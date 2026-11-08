@@ -1,0 +1,27 @@
+const List<String> turkiyeSehirleri = [
+  "ADANA", "ADIYAMAN", "AFYONKARAHİSAR", "AĞRI", "AKSARAY", "AMASYA", "ANKARA", "ANTALYA", "ARDAHAN", "ARTVİN", 
+  "AYDIN", "BALIKESİR", "BARTIN", "BATMAN", "BAYBURT", "BİLECİK", "BİNGÖL", "BİTLİS", "BOLU", "BURDUR", "BURSA", 
+  "ÇANAKKALE", "ÇANKIRI", "ÇORUM", "DENİZLİ", "DİYARBAKIR", "DÜZCE", "EDİRNE", "ELAZIĞ", "ERZİNCAN", "ERZURUM", 
+  "ESKİŞEHİR", "GAZİANTEP", "GİRESUN", "GÜMÜŞHANE", "HAKKARİ", "HATAY", "IĞDIR", "ISPARTA", "İSTANBUL", "İZMİR", 
+  "KAHRAMANMARAŞ", "KARABÜK", "KARAMAN", "KARS", "KASTAMONU", "KAYSERİ", "KIRIKKALE", "KIRKLARELİ", "KIRŞEHİR", 
+  "KİLİS", "KOCAELİ", "KONYA", "KÜTAHYA", "MALATYA", "MANİSA", "MARDİN", "MERSİN", "MUĞLA", "MUŞ", "NEVŞEHİR", 
+  "NİĞDE", "ORDU", "OSMANİYE", "RİZE", "SAKARYA", "SAMSUN", "SİİRT", "SİNOP", "SİVAS", "ŞANLIURFA", "ŞIRNAK", 
+  "TEKİRDAĞ", "TOKAT", "TRABZON", "TUNCELİ", "UŞAK", "VAN", "YALOVA", "YOZGAT", "ZONGULDAK"
+];
+
+const List<String> dunyaSehirleri = [
+  "MEKKE (MECCA)", "MEDİNE (MEDINA)", "KUDÜS (JERUSALEM)", "BERLİN", "LONDRA (LONDON)", 
+  "PARİS", "VİYANA (VIENNA)", "AMSTERDAM", "BRÜKSEL (BRUSSELS)", "KÖLN (COLOGNE)", 
+  "FRANKFURT", "MÜNİH (MUNICH)", "NEW YORK", "LOS ANGELES", "CHICAGO", "TORONTO", 
+  "KAHİRE (CAIRO)", "BAĞDAT (BAGHDAD)", "ŞAM (DAMASCUS)", "RİYAD (RIYADH)", "DUBAİ", 
+  "DOHA", "KUVEYT (KUWAIT)", "BAKÜ (BAKU)", "TAŞKENT (TASHKENT)", "ALMATI (ALMATY)", 
+  "AŞKABAT (ASHGABAT)", "BİŞKEK (BISHKEK)", "SARAYBOSNA (SARAJEVO)", "ÜSKÜP (SKOPJE)", 
+  "TİRAN (TIRANA)", "ROMA (ROME)", "MADRİD", "STOCKHOLM", "OSLO", "HELSİNKİ", 
+  "VARŞOVA (WARSAW)", "MOSKOVA (MOSCOW)", "TOKYO", "PEKİN (BEIJING)", "SİNGAPUR", 
+  "KUALA LUMPUR", "CAKARTA (JAKARTA)", "İSLAMABAD", "KABİL (KABUL)"
+];
+
+final List<String> tumSehirler = [
+  ...turkiyeSehirleri,
+  ...dunyaSehirleri,
+];
