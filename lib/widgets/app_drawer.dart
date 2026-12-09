@@ -61,7 +61,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.46';
+  static const String _surum = '1.3.47';
 
   /// Arka plan güncelleme kontrolünde karşılaştırılacak geçerli sürüm.
   static String get mevcutSurum => _surum;

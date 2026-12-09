@@ -73,6 +73,35 @@ void main() {
         }
       }
 
+      final tr = kaynaklarMetinHaritasi['tr']!;
+      for (final deger in [
+        tr.giris,
+        tr.bolumKuran,
+        tr.bolumVakitler,
+        tr.bolumYaziTipleri,
+        tr.bolumLisanslar,
+        tr.kuranArapcaBaslik,
+        tr.kuranArapcaAciklama,
+        tr.kuranApiBaslik,
+        tr.kuranApiAciklama,
+        tr.kuranTrBaslik,
+        tr.kuranTrAciklama,
+        tr.kuranEnBaslik,
+        tr.kuranEnAciklama,
+        tr.vakitPaketBaslik,
+        tr.vakitPaketAciklama,
+        tr.vakitImsakiyemBaslik,
+        tr.vakitImsakiyemAciklama,
+        tr.vakitDiyanetBaslik,
+        tr.vakitDiyanetAciklama,
+        tr.vakitAladhanBaslik,
+        tr.vakitAladhanAciklama,
+        tr.acikKaynakAltBaslik,
+        tr.telifNotu,
+      ]) {
+        expect(deger, isNot(contains('—')), reason: 'TR metninde uzun tire olmamalı');
+      }
+
       final en = kaynaklarMetinHaritasi['en']!;
       for (final dil in const ['ar', 'ru', 'kk', 'fa', 'ur']) {
         final m = kaynaklarMetinHaritasi[dil]!;
@@ -135,7 +164,7 @@ void main() {
             'Amiri',
             'scripts.sil.org/OFL',
             ceviri('acik_kaynak_lisanslari'),
-            'Kaaba Photo — Ishan (@seefromthesky)',
+            'Kaaba Photo: Ishan (@seefromthesky)',
             'github.com/yunsemrd • MIT',
             'Zikirmatik v1.3.41',
           ]) {
@@ -227,7 +256,7 @@ void main() {
     );
 
     testWidgets(
-      'AppDrawer içinden KaynaklarPage v1.3.46 ile açılır ve geri butonuyla kapanır',
+      'AppDrawer içinden KaynaklarPage v1.3.47 ile açılır ve geri butonuyla kapanır',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -252,7 +281,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final sayfa = tester.widget<KaynaklarPage>(find.byType(KaynaklarPage));
-        expect(sayfa.uygulamaSurum, '1.3.46');
+        expect(sayfa.uygulamaSurum, '1.3.47');
 
         await tester.tap(find.byKey(const Key('kaynaklar_geri_buton')));
         await tester.pumpAndSettle();

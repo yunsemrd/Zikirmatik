@@ -208,8 +208,25 @@ class NotificationService {
     }
   }
 
+  @visibleForTesting
+  static Future<IzinDurumu> Function()? debugIzinDurumuGetir;
+
+  @visibleForTesting
+  static Future<bool> Function()? debugTamAlarmIzniIste;
+
+  @visibleForTesting
+  static Future<bool> Function()? debugAyarlariAc;
+
+  @visibleForTesting
+  static void debugResetIzinKancalari() {
+    debugIzinDurumuGetir = null;
+    debugTamAlarmIzniIste = null;
+    debugAyarlariAc = null;
+  }
+
   static Future<IzinDurumu> izinDurumu() async {
-    await init();
+    final ozel = debugIzinDurumuGetir;
+    if (ozel != null) return ozel();
     try {
       final bildirim = await Permission.notification.status;
       if (!bildirim.isGranted) return IzinDurumu.bildirimYok;
@@ -222,6 +239,30 @@ class NotificationService {
     } catch (e) {
       debugPrint('İzin durumu okunamadı: $e');
       return IzinDurumu.tamam;
+    }
+  }
+
+  static Future<bool> tamAlarmIzniIste() async {
+    final ozel = debugTamAlarmIzniIste;
+    if (ozel != null) return ozel();
+    if (defaultTargetPlatform != TargetPlatform.android) return true;
+
+    try {
+      final mevcut = await Permission.scheduleExactAlarm.status;
+      if (mevcut.isGranted) return true;
+      final sonuc = await Permission.scheduleExactAlarm.request();
+      return sonuc.isGranted;
+    } catch (_) {
+      try {
+        final izinVerildi = await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.requestExactAlarmsPermission();
+        if (izinVerildi == true) return true;
+      } catch (_) {}
+      await (debugAyarlariAc?.call() ?? openAppSettings());
+      return false;
     }
   }
 

@@ -76,7 +76,13 @@ Future<void> main() async {
           duration: const Duration(seconds: 10),
           action: SnackBarAction(
             label: ceviri('ayarlar'),
-            onPressed: () => openAppSettings(),
+            onPressed: () {
+              if (durum == IzinDurumu.tamAlarmYok) {
+                unawaited(NotificationService.tamAlarmIzniIste());
+              } else {
+                unawaited(openAppSettings());
+              }
+            },
           ),
         ),
       );

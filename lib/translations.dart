@@ -72,6 +72,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Bildirim izni verilmedi. Vakit hatırlatıcıları çalışmayacak.",
     'tam_alarm_izni_yok':
         "Tam alarm izni yok; hatırlatıcılar birkaç dakika gecikebilir.",
+    'tam_alarm_izni': 'Tam alarm izni',
+    'tam_alarm_izni_acik': 'Açık (vakit bildirimleri tam saatinde çalar)',
     'ayarlar': "Ayarlar",
     'kaynaklar': 'Kaynaklar',
     'acik_kaynak_lisanslari': 'Açık Kaynak Lisansları',
@@ -300,6 +302,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Notification permission not granted. Prayer reminders will not work.",
     'tam_alarm_izni_yok':
         "Exact alarm permission missing; reminders may be delayed by a few minutes.",
+    'tam_alarm_izni': 'Exact alarm permission',
+    'tam_alarm_izni_acik': 'Enabled (prayer reminders ring on time)',
     'ayarlar': "Settings",
     'kaynaklar': 'Sources',
     'acik_kaynak_lisanslari': 'Open Source Licenses',
@@ -528,6 +532,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'bildirim_izni_yok': "لم يتم منح إذن الإشعارات. لن تعمل تذكيرات الصلاة.",
     'tam_alarm_izni_yok':
         "إذن المنبه الدقيق غير متوفر؛ قد تتأخر التذكيرات بضع دقائق.",
+    'tam_alarm_izni': 'إذن المنبّه الدقيق',
+    'tam_alarm_izni_acik': 'مفعّل (تعمل تنبيهات الصلاة في وقتها بدقة)',
     'ayarlar': "الإعدادات",
     'kaynaklar': 'المصادر',
     'acik_kaynak_lisanslari': 'تراخيص المصادر المفتوحة',
@@ -757,6 +763,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Benachrichtigungsberechtigung nicht erteilt. Gebetserinnerungen funktionieren nicht.",
     'tam_alarm_izni_yok':
         "Keine Berechtigung für exakte Alarme; Erinnerungen können sich um einige Minuten verzögern.",
+    'tam_alarm_izni': 'Berechtigung für exakte Alarme',
+    'tam_alarm_izni_acik': 'Aktiv (Gebetserinnerungen klingeln pünktlich)',
     'ayarlar': "Einstellungen",
     'kaynaklar': 'Quellen',
     'acik_kaynak_lisanslari': 'Open-Source-Lizenzen',
@@ -987,6 +995,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Autorisation de notification non accordée. Les rappels de prière ne fonctionneront pas.",
     'tam_alarm_izni_yok':
         "Autorisation d'alarme exacte manquante ; les rappels peuvent être retardés de quelques minutes.",
+    'tam_alarm_izni': "Autorisation d'alarme exacte",
+    'tam_alarm_izni_acik': "Activée (les rappels sonnent à l'heure exacte)",
     'ayarlar': "Paramètres",
     'kaynaklar': 'Sources',
     'acik_kaynak_lisanslari': 'Licences open source',
@@ -1216,6 +1226,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Разрешение на уведомления не предоставлено. Напоминания о намазе не будут работать.",
     'tam_alarm_izni_yok':
         "Нет разрешения на точные будильники; напоминания могут задерживаться на несколько минут.",
+    'tam_alarm_izni': 'Разрешение на точные будильники',
+    'tam_alarm_izni_acik': 'Включено (напоминания срабатывают вовремя)',
     'ayarlar': "Настройки",
     'kaynaklar': 'Источники',
     'acik_kaynak_lisanslari': 'Лицензии с открытым кодом',
@@ -1443,6 +1455,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Bildiriş icazəsi verilmədi. Namaz xatırlatmaları işləməyəcək.",
     'tam_alarm_izni_yok':
         "Dəqiq alarm icazəsi yoxdur; xatırlatmalar bir neçə dəqiqə gecikə bilər.",
+    'tam_alarm_izni': 'Dəqiq siqnal icazəsi',
+    'tam_alarm_izni_acik': 'Açıqdır (vaxt bildirişləri tam saatında çalır)',
     'ayarlar': "Parametrlər",
     'kaynaklar': 'Mənbələr',
     'acik_kaynak_lisanslari': 'Açıq mənbə lisenziyaları',
@@ -1671,6 +1685,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Bildirishnoma ruxsati berilmadi. Namoz eslatmalari ishlamaydi.",
     'tam_alarm_izni_yok':
         "Aniq alarm ruxsati yo'q; eslatmalar bir necha daqiqa kechikishi mumkin.",
+    'tam_alarm_izni': "Aniq uyg'otkich ruxsati",
+    'tam_alarm_izni_acik': "Yoqilgan (eslatmalar o'z vaqtida chalinadi)",
     'ayarlar': "Sozlamalar",
     'kaynaklar': 'Manbalar',
     'acik_kaynak_lisanslari': 'Ochiq kod litsenziyalari',
@@ -1900,6 +1916,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Хабарлама рұқсаты берілмеді. Намаз еске салғыштары жұмыс істемейді.",
     'tam_alarm_izni_yok':
         "Дәл дабыл рұқсаты жоқ; еске салғыштар бірнеше минутқа кешігуі мүмкін.",
+    'tam_alarm_izni': 'Дәл оятқыш рұқсаты',
+    'tam_alarm_izni_acik': 'Қосулы (еске салғыштар дәл уақытында соғады)',
     'ayarlar': "Параметрлер",
     'kaynaklar': 'Дереккөздер',
     'acik_kaynak_lisanslari': 'Ашық бастапқы лицензиялар',
@@ -2128,6 +2146,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "اجازه اعلان داده نشده است. یادآورهای نماز کار نمی‌کنند.",
     'tam_alarm_izni_yok':
         "مجوز زنگ هشدار دقیق وجود ندارد؛ یادآورها ممکن است چند دقیقه تأخیر داشته باشند.",
+    'tam_alarm_izni': 'مجوز هشدار دقیق',
+    'tam_alarm_izni_acik': 'فعال (یادآوری‌های نماز سر وقت پخش می‌شوند)',
     'ayarlar': "تنظیمات",
     'kaynaklar': 'منابع',
     'acik_kaynak_lisanslari': 'مجوزهای متن‌باز',
@@ -2356,6 +2376,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "اطلاع کی اجازت نہیں دی گئی۔ نماز کی یاد دہانیاں کام نہیں کریں گی۔",
     'tam_alarm_izni_yok':
         "درست الارم کی اجازت نہیں؛ یاد دہانیاں چند منٹ تاخیر سے ہو سکتی ہیں۔",
+    'tam_alarm_izni': 'درست الارم کی اجازت',
+    'tam_alarm_izni_acik': 'فعال (نماز کی یاددہانیاں عین وقت پر بجتی ہیں)',
     'ayarlar': "ترتیبات",
     'kaynaklar': 'ذرائع',
     'acik_kaynak_lisanslari': 'اوپن سورس لائسنس',
@@ -2585,6 +2607,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Izin notifikasi tidak diberikan. Pengingat salat tidak akan berfungsi.",
     'tam_alarm_izni_yok':
         "Izin alarm tepat tidak ada; pengingat mungkin tertunda beberapa menit.",
+    'tam_alarm_izni': 'Izin alarm tepat waktu',
+    'tam_alarm_izni_acik': 'Aktif (pengingat salat berbunyi tepat waktu)',
     'ayarlar': "Pengaturan",
     'kaynaklar': 'Sumber',
     'acik_kaynak_lisanslari': 'Lisensi Sumber Terbuka',
@@ -2814,6 +2838,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Kebenaran pemberitahuan tidak diberikan. Peringatan solat tidak akan berfungsi.",
     'tam_alarm_izni_yok':
         "Kebenaran penggera tepat tiada; peringatan mungkin lewat beberapa minit.",
+    'tam_alarm_izni': 'Kebenaran penggera tepat',
+    'tam_alarm_izni_acik': 'Aktif (peringatan solat berbunyi tepat pada waktunya)',
     'ayarlar': "Tetapan",
     'kaynaklar': 'Sumber',
     'acik_kaynak_lisanslari': 'Lesen Sumber Terbuka',
@@ -3042,6 +3068,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "No se concedió el permiso de notificaciones. Los recordatorios de oración no funcionarán.",
     'tam_alarm_izni_yok':
         "Falta el permiso de alarma exacta; los recordatorios pueden retrasarse unos minutos.",
+    'tam_alarm_izni': 'Permiso de alarmas exactas',
+    'tam_alarm_izni_acik': 'Activado (los recordatorios suenan a la hora exacta)',
     'ayarlar': "Ajustes",
     'kaynaklar': 'Fuentes',
     'acik_kaynak_lisanslari': 'Licencias de código abierto',
@@ -3273,6 +3301,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Permesso di notifica non concesso. I promemoria delle preghiere non funzioneranno.",
     'tam_alarm_izni_yok':
         "Manca il permesso per le sveglie esatte; i promemoria potrebbero ritardare di qualche minuto.",
+    'tam_alarm_izni': 'Autorizzazione allarmi esatti',
+    'tam_alarm_izni_acik': "Attiva (i promemoria suonano all'ora esatta)",
     'ayarlar': "Impostazioni",
     'kaynaklar': 'Fonti',
     'acik_kaynak_lisanslari': 'Licenze open source',
@@ -3503,6 +3533,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Meldingstoestemming niet verleend. Gebedsherinneringen werken niet.",
     'tam_alarm_izni_yok':
         "Geen toestemming voor exacte alarmen; herinneringen kunnen enkele minuten vertraagd zijn.",
+    'tam_alarm_izni': 'Toestemming voor exacte alarmen',
+    'tam_alarm_izni_acik': 'Ingeschakeld (herinneringen gaan stipt af)',
     'ayarlar': "Instellingen",
     'kaynaklar': 'Bronnen',
     'acik_kaynak_lisanslari': 'Open source-licenties',
@@ -3732,6 +3764,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Dozvola za obavještenja nije data. Podsjetnici za namaz neće raditi.",
     'tam_alarm_izni_yok':
         "Nema dozvole za tačne alarme; podsjetnici mogu kasniti nekoliko minuta.",
+    'tam_alarm_izni': 'Dozvola za tačne alarme',
+    'tam_alarm_izni_acik': 'Uključeno (podsjetnici zvone u tačno vrijeme)',
     'ayarlar': "Postavke",
     'kaynaklar': 'Izvori',
     'acik_kaynak_lisanslari': 'Licence otvorenog koda',
@@ -3961,6 +3995,8 @@ const Map<String, Map<String, String>> dilSozlugu = {
         "Leja për njoftime nuk u dha. Kujtesat e namazit nuk do të funksionojnë.",
     'tam_alarm_izni_yok':
         "Mungon leja për alarme të sakta; kujtesat mund të vonohen disa minuta.",
+    'tam_alarm_izni': 'Leja e alarmeve të sakta',
+    'tam_alarm_izni_acik': 'Aktive (rikujtuesit bien në kohën e saktë)',
     'ayarlar': "Cilësimet",
     'kaynaklar': 'Burimet',
     'acik_kaynak_lisanslari': 'Licencat e burimit të hapur',

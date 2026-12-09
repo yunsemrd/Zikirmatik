@@ -56,53 +56,56 @@ const String tanzilTelifBildirimi =
 const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
   'tr': KaynaklarMetin(
     giris:
-        'Zikirmatik tamamen ücretsiz, reklamsız ve ticari olmayan bir uygulamadır. '
-        'Uygulamada kullanılan Kur\'an metinleri, namaz vakti servisleri ve yazı '
-        'tipleri aşağıdaki kaynaklardan alınmıştır.',
+        'Zikirmatik ücretsiz ve reklamsız bir uygulamadır. Kur\'an metinleri, '
+        'namaz vakitleri, fotoğraf ve yazı tipleri aşağıdaki kaynaklardan '
+        'alınmıştır.',
     bolumKuran: 'Kur\'an-ı Kerim',
     bolumVakitler: 'Namaz Vakitleri',
     bolumYaziTipleri: 'Yazı Tipleri',
-    bolumLisanslar: 'Lisanslar & İletişim',
-    kuranArapcaBaslik: 'Arapça Kur\'an-ı Kerim — Tanzil Project',
+    bolumLisanslar: 'Lisanslar ve İletişim',
+    kuranArapcaBaslik: 'Arapça Kur\'an-ı Kerim (Tanzil Project)',
     kuranArapcaAciklama:
-        'Creative Commons Attribution 3.0 (CC BY 3.0) lisansı kapsamında, '
-        'Kur\'an metni üzerinde hiçbir değişiklik yapılmadan kullanılmıştır.',
-    kuranApiBaslik: 'Al Quran Cloud API (Islamic Network)',
+        'CC BY 3.0 lisansıyla paylaşılır. Uygulamadaki çevrimdışı Arapça PDF '
+        'metni değiştirilmeden kullanıldı.',
+    kuranApiBaslik: 'Al Quran Cloud (Islamic Network)',
     kuranApiAciklama:
-        'Kur\'an verileri api.alquran.cloud/v1/quran/ üzerinden alınmıştır; '
-        'temel Arapça metin Tanzil Project tarafından sağlanmaktadır.',
-    kuranTrBaslik: 'Türkçe Meâl — Elmalılı M. Hamdi Yazır (1935)',
+        'Çevrimdışı Kur\'an verileri hazırlanırken '
+        'api.alquran.cloud/v1/quran/ kullanıldı. Arapça metin Tanzil Project '
+        'kaynaklıdır.',
+    kuranTrBaslik: 'Türkçe Meâl: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
-        'Hak Dini Kur\'an Dili (1935 orijinal meâl, kamu malı — 5846 sayılı '
-        'FSEK m. 27) ve Vikikaynak düzenlemesi (CC BY-SA 4.0) esas alınmıştır.',
-    kuranEnBaslik: 'İngilizce Çeviri — Marmaduke Pickthall',
-    kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, kamu malı).',
+        'Uygulamadaki çevrimdışı Türkçe PDF, 1935 tarihli orijinal Hak Dini '
+        'Kur\'an Dili meâli (kamu malı) ve Vikikaynak düzenlemesi (CC BY-SA '
+        '4.0) kullanılarak hazırlandı.',
+    kuranEnBaslik: 'İngilizce Meâl: Marmaduke Pickthall',
+    kuranEnAciklama:
+        'Çevrimdışı İngilizce PDF, The Meaning of the Glorious Qur\'an '
+        '(1930, kamu malı) metninden hazırlandı.',
     vakitPaketBaslik:
-        'Türkiye 81 İl Yıllık Vakit Paketi — Zikirmatik (GitHub Releases)',
+        'Türkiye 81 İl Yıllık Vakit Paketi (GitHub Releases)',
     vakitPaketAciklama:
-        'Türkiye\'deki 81 ilin Diyanet / İmsakiyem kaynaklı yıllık vakit '
-        'paketi (tr_{yıl}.json.gz) GitHub Releases üzerinden anonim olarak '
-        'indirilir ve cihazda çevrimdışı saklanır.',
+        '81 ilin Diyanet ve İmsakiyem kaynaklı yıllık vakit paketi '
+        '(tr_{yıl}.json.gz) GitHub Releases üzerinden anonim indirilir ve '
+        'cihazda çevrimdışı saklanır.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Türkiye Yıllık Vakitleri (Diyanet uyumlu)',
+        'İmsakiyem API (Diyanet uyumlu)',
     vakitImsakiyemAciklama:
-        'Türkiye şehirleri için yıllık Diyanet uyumlu namaz vakitleri '
-        'GPL-3.0 açık kaynaklı İmsakiyem API projesinden '
-        '(ezanvakti.imsakiyem.com) derlenir ve yedek kaynak olarak da '
-        'kullanılır.',
-    vakitDiyanetBaslik: 'Türkiye Vakitleri (Diyanet uyumlu)',
+        'Türkiye\'nin yıllık vakitleri GPL-3.0 açık kaynaklı İmsakiyem API '
+        '(ezanvakti.imsakiyem.com) üzerinden derlenir; paket alınamazsa '
+        'yedek olarak kullanılır.',
+    vakitDiyanetBaslik: 'Türkiye Yedek Vakit Servisleri (Diyanet uyumlu)',
     vakitDiyanetAciklama:
-        'Türkiye şehirleri için ezanvakti.emushaf.net ve '
-        'namazvakti.mtopal.dev servisleri Diyanet uyumlu yedek kaynak olarak '
-        'kullanılır.',
+        'Ana kaynaklara ulaşılamazsa ezanvakti.emushaf.net ve '
+        'namazvakti.mtopal.dev yedek olarak devreye girer.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
-        'Dünya şehirleri, GPS koordinatları ve yedek hesaplamalar '
-        'api.aladhan.com üzerinden alınır.',
-    acikKaynakAltBaslik: 'Flutter ve üçüncü taraf paket lisansları',
+        'Dünya şehirleri, GPS konumu ve yedek hesaplamalar için '
+        'api.aladhan.com kullanılır.',
+    acikKaynakAltBaslik: 'Flutter ve kullanılan açık kaynak paketlerin lisansları',
     telifNotu:
-        'Telif veya içerik bildirimi için GitHub üzerinden ulaşabilirsiniz; '
-        'hak sahibi talebi hâlinde ilgili içerik derhal güncellenir veya kaldırılır.',
+        'Telif veya içerikle ilgili bir bildiriminiz varsa GitHub üzerinden '
+        'yazabilirsiniz; gereken düzeltme ya da kaldırma işlemi en kısa '
+        'sürede yapılır.',
   ),
   'en': KaynaklarMetin(
     giris:
@@ -113,29 +116,33 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Prayer Times',
     bolumYaziTipleri: 'Fonts',
     bolumLisanslar: 'Licenses & Contact',
-    kuranArapcaBaslik: 'Arabic Quran Text — Tanzil Project',
+    kuranArapcaBaslik: 'Arabic Quran Text: Tanzil Project',
     kuranArapcaAciklama:
         'Distributed under the Creative Commons Attribution 3.0 (CC BY 3.0) '
-        'license and used verbatim without any modification to the Quranic text.',
+        'license and used verbatim without modification in the bundled Arabic '
+        'PDF.',
     kuranApiBaslik: 'Al Quran Cloud API (Islamic Network)',
     kuranApiAciklama:
-        'Quran data retrieved via api.alquran.cloud/v1/quran/; the baseline '
-        'Arabic text is provided by the Tanzil Project.',
-    kuranTrBaslik: 'Turkish Translation — Elmalılı M. Hamdi Yazır (1935)',
+        'Used while preparing offline Quran data via '
+        'api.alquran.cloud/v1/quran/; the baseline Arabic text is provided by '
+        'the Tanzil Project.',
+    kuranTrBaslik: 'Turkish Translation: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
-        'Based on Hak Dini Kur\'an Dili (1935 original translation, public '
-        'domain) and the Turkish Wikisource edition (CC BY-SA 4.0).',
-    kuranEnBaslik: 'English Translation — Marmaduke Pickthall',
+        'The bundled offline Turkish PDF was prepared from Hak Dini Kur\'an '
+        'Dili (1935 original translation, public domain) and the Turkish '
+        'Wikisource edition (CC BY-SA 4.0).',
+    kuranEnBaslik: 'English Translation: Marmaduke Pickthall',
     kuranEnAciklama:
-        'The Meaning of the Glorious Qur\'an (1930, public domain).',
+        'The bundled offline English PDF is based on The Meaning of the '
+        'Glorious Qur\'an (1930, public domain).',
     vakitPaketBaslik:
-        'Turkey 81-Province Yearly Package — Zikirmatik (GitHub Releases)',
+        'Turkey 81-Province Yearly Package: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'The yearly prayer times package for all 81 provinces in Turkey '
         '(tr_{year}.json.gz, sourced from Diyanet / İmsakiyem) is downloaded '
         'anonymously from GitHub Releases and stored offline on your device.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Turkey Yearly Prayer Times (Diyanet compatible)',
+        'İmsakiyem API: Turkey Yearly Prayer Times (Diyanet compatible)',
     vakitImsakiyemAciklama:
         'Yearly Diyanet-compatible prayer times for cities in Turkey are '
         'sourced from the GPL-3.0 open-source İmsakiyem API project '
@@ -162,7 +169,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'مواقيت الصلاة',
     bolumYaziTipleri: 'الخطوط',
     bolumLisanslar: 'التراخيص والتواصل',
-    kuranArapcaBaslik: 'نص القرآن الكريم العربي — مشروع تنزيل (Tanzil Project)',
+    kuranArapcaBaslik: 'نص القرآن الكريم العربي: مشروع تنزيل (Tanzil Project)',
     kuranArapcaAciklama:
         'مرخّص بموجب المشاع الإبداعي النسبة 3.0 (CC BY 3.0)، ومستخدم كما هو '
         'حرفيًا دون أي تعديل على النص القرآني.',
@@ -170,20 +177,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'تم جلب بيانات القرآن عبر api.alquran.cloud/v1/quran/؛ النص العربي '
         'الأساسي مقدّم من مشروع تنزيل.',
-    kuranTrBaslik: 'الترجمة التركية — إلماليلي محمد حمدي يازر (1935)',
+    kuranTrBaslik: 'الترجمة التركية: إلماليلي محمد حمدي يازر (1935)',
     kuranTrAciklama:
         'مبنية على الترجمة الأصلية لعام 1935 (ملكية عامة) ونسخة ويكي مصدر '
         'التركية (CC BY-SA 4.0).',
-    kuranEnBaslik: 'الترجمة الإنجليزية — مارمادوك بيكثال',
+    kuranEnBaslik: 'الترجمة الإنجليزية: مارمادوك بيكثال',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930، ملكية عامة).',
     vakitPaketBaslik:
-        'حزمة المواقيت السنوية لـ 81 ولاية تركية — Zikirmatik (GitHub Releases)',
+        'حزمة المواقيت السنوية لـ 81 ولاية تركية: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'تُحمَّل الحزمة السنوية لمواقيت الصلاة لـ 81 ولاية في تركيا '
         '(tr_{year}.json.gz، من مصدر ديانت / İmsakiyem) بشكل مجهول عبر '
         'GitHub Releases وتُحفظ محليًا للعمل دون إنترنت.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — مواقيت تركيا السنوية (متوافقة مع ديانت)',
+        'İmsakiyem API: مواقيت تركيا السنوية (متوافقة مع ديانت)',
     vakitImsakiyemAciklama:
         'تُستمد مواقيت الصلاة السنوية المتوافقة مع رئاسة الشؤون الدينية '
         'لمدن تركيا من مشروع İmsakiyem API مفتوح المصدر بترخيص GPL-3.0 '
@@ -210,7 +217,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Gebetszeiten',
     bolumYaziTipleri: 'Schriftarten',
     bolumLisanslar: 'Lizenzen & Kontakt',
-    kuranArapcaBaslik: 'Arabischer Korantext — Tanzil Project',
+    kuranArapcaBaslik: 'Arabischer Korantext: Tanzil Project',
     kuranArapcaAciklama:
         'Unter der Lizenz Creative Commons Attribution 3.0 (CC BY 3.0) '
         'veröffentlicht und unverändert im Wortlaut verwendet.',
@@ -218,20 +225,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Korandaten abgerufen über api.alquran.cloud/v1/quran/; der arabische '
         'Basistext stammt vom Tanzil Project.',
-    kuranTrBaslik: 'Türkische Übersetzung — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Türkische Übersetzung: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Basierend auf Hak Dini Kur\'an Dili (Originalausgabe 1935, gemeinfrei) '
         'und der türkischen Wikisource-Ausgabe (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Englische Übersetzung — Marmaduke Pickthall',
+    kuranEnBaslik: 'Englische Übersetzung: Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, gemeinfrei).',
     vakitPaketBaslik:
-        'Türkei-Jahrespaket (81 Provinzen) — Zikirmatik (GitHub Releases)',
+        'Türkei-Jahrespaket (81 Provinzen): Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Das jährliche Gebetszeiten-Paket für alle 81 Provinzen der Türkei '
         '(tr_{year}.json.gz, Quelle: Diyanet / İmsakiyem) wird anonym über '
         'GitHub Releases geladen und offline auf dem Gerät gespeichert.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Jährliche Gebetszeiten Türkei (Diyanet-kompatibel)',
+        'İmsakiyem API: Jährliche Gebetszeiten Türkei (Diyanet-kompatibel)',
     vakitImsakiyemAciklama:
         'Jährliche Diyanet-kompatible Gebetszeiten für Städte in der Türkei '
         'stammen aus dem Open-Source-Projekt İmsakiyem API (GPL-3.0, '
@@ -259,7 +266,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Horaires de prière',
     bolumYaziTipleri: 'Polices',
     bolumLisanslar: 'Licences et contact',
-    kuranArapcaBaslik: 'Texte arabe du Coran — Tanzil Project',
+    kuranArapcaBaslik: 'Texte arabe du Coran: Tanzil Project',
     kuranArapcaAciklama:
         'Distribué sous licence Creative Commons Attribution 3.0 (CC BY 3.0) '
         'et utilisé mot pour mot sans aucune modification du texte coranique.',
@@ -267,22 +274,22 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Données coraniques récupérées via api.alquran.cloud/v1/quran/ ; le '
         'texte arabe de base est fourni par Tanzil Project.',
-    kuranTrBaslik: 'Traduction turque — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Traduction turque: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Basée sur Hak Dini Kur\'an Dili (traduction originale de 1935, domaine '
         'public) et l\'édition Wikisource en turc (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Traduction anglaise — Marmaduke Pickthall',
+    kuranEnBaslik: 'Traduction anglaise: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domaine public).',
     vakitPaketBaslik:
-        'Pack annuel 81 provinces de Turquie — Zikirmatik (GitHub Releases)',
+        'Pack annuel 81 provinces de Turquie: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Le pack annuel des horaires de prière pour les 81 provinces de '
         'Turquie (tr_{year}.json.gz, source Diyanet / İmsakiyem) est téléchargé '
         'de manière anonyme depuis GitHub Releases et stocké hors ligne sur '
         'votre appareil.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Horaires annuels en Turquie (compatibles Diyanet)',
+        'İmsakiyem API: Horaires annuels en Turquie (compatibles Diyanet)',
     vakitImsakiyemAciklama:
         'Les horaires annuels compatibles Diyanet pour les villes de Turquie '
         'proviennent du projet open source İmsakiyem API sous licence GPL-3.0 '
@@ -305,14 +312,14 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
   ),
   'ru': KaynaklarMetin(
     giris:
-        'Zikirmatik — полностью бесплатное некоммерческое приложение без '
+        'Zikirmatik - полностью бесплатное некоммерческое приложение без '
         'рекламы. Тексты Корана, сервисы времени намаза и шрифты взяты из '
         'приведённых ниже источников.',
     bolumKuran: 'Священный Коран',
     bolumVakitler: 'Время намаза',
     bolumYaziTipleri: 'Шрифты',
     bolumLisanslar: 'Лицензии и контакты',
-    kuranArapcaBaslik: 'Арабский текст Корана — Tanzil Project',
+    kuranArapcaBaslik: 'Арабский текст Корана: Tanzil Project',
     kuranArapcaAciklama:
         'Распространяется по лицензии Creative Commons Attribution 3.0 '
         '(CC BY 3.0) и используется дословно без каких-либо изменений текста.',
@@ -320,21 +327,21 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Данные Корана получены через api.alquran.cloud/v1/quran/; базовый '
         'арабский текст предоставлен проектом Tanzil Project.',
-    kuranTrBaslik: 'Турецкий перевод — Элмалылы М. Хамди Языр (1935)',
+    kuranTrBaslik: 'Турецкий перевод: Элмалылы М. Хамди Языр (1935)',
     kuranTrAciklama:
         'На основе оригинального перевода 1935 года (общественное достояние) '
         'и турецкой редакции Викитеки (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Английский перевод — Мармадьюк Пиктхолл',
+    kuranEnBaslik: 'Английский перевод: Мармадьюк Пиктхолл',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, общественное достояние).',
     vakitPaketBaslik:
-        'Годовой пакет для 81 провинции Турции — Zikirmatik (GitHub Releases)',
+        'Годовой пакет для 81 провинции Турции: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Годовой пакет расписания намаза для всех 81 провинций Турции '
         '(tr_{year}.json.gz, источник Diyanet / İmsakiyem) анонимно '
         'загружается с GitHub Releases и хранится на устройстве офлайн.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Годовое расписание для Турции (Diyanet)',
+        'İmsakiyem API: Годовое расписание для Турции (Diyanet)',
     vakitImsakiyemAciklama:
         'Годовое расписание намаза, совместимое с Diyanet, для городов '
         'Турции берётся из открытого проекта İmsakiyem API (лицензия '
@@ -364,7 +371,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Namaz Vaxtları',
     bolumYaziTipleri: 'Şriftlər',
     bolumLisanslar: 'Lisenziyalar və Əlaqə',
-    kuranArapcaBaslik: 'Ərəbcə Qurani-Kərim mətni — Tanzil Project',
+    kuranArapcaBaslik: 'Ərəbcə Qurani-Kərim mətni: Tanzil Project',
     kuranArapcaAciklama:
         'Creative Commons Attribution 3.0 (CC BY 3.0) lisenziyası ilə Quran '
         'mətninə heç bir dəyişiklik edilmədən olduğu kimi istifadə olunub.',
@@ -372,21 +379,21 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Quran məlumatları api.alquran.cloud/v1/quran/ üzərindən əldə edilib; '
         'əsas ərəb mətni Tanzil Project tərəfindən təmin olunur.',
-    kuranTrBaslik: 'Türkcə Tərcümə — Elmalılı M. Həmdi Yazır (1935)',
+    kuranTrBaslik: 'Türkcə Tərcümə: Elmalılı M. Həmdi Yazır (1935)',
     kuranTrAciklama:
         'Hak Dini Kur\'an Dili (1935-ci il orijinal tərcümə, ictimai mülkiyyət) '
         'və Türkcə Vikimənbə nəşri (CC BY-SA 4.0) əsasında hazırlanıb.',
-    kuranEnBaslik: 'İngiliscə Tərcümə — Marmaduke Pickthall',
+    kuranEnBaslik: 'İngiliscə Tərcümə: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, ictimai mülkiyyət).',
     vakitPaketBaslik:
-        'Türkiyə 81 Vilayət İllik Vaxt Paketi — Zikirmatik (GitHub Releases)',
+        'Türkiyə 81 Vilayət İllik Vaxt Paketi: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Türkiyənin 81 vilayəti üçün Diyanet / İmsakiyem mənbəli illik '
         'namaz vaxtı paketi (tr_{year}.json.gz) GitHub Releases üzərindən '
         'anonim yüklənir və cihazda oflayn saxlanılır.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Türkiyə İllik Vaxtları (Diyanet uyğun)',
+        'İmsakiyem API: Türkiyə İllik Vaxtları (Diyanet uyğun)',
     vakitImsakiyemAciklama:
         'Türkiyə şəhərləri üçün illik Diyanet uyğun namaz vaxtları GPL-3.0 '
         'açıq mənbəli İmsakiyem API layihəsindən (ezanvakti.imsakiyem.com) '
@@ -415,7 +422,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Namoz vaqtlari',
     bolumYaziTipleri: 'Shriftlar',
     bolumLisanslar: 'Litsenziyalar va aloqa',
-    kuranArapcaBaslik: 'Arabcha Qur\'on matni — Tanzil Project',
+    kuranArapcaBaslik: 'Arabcha Qur\'on matni: Tanzil Project',
     kuranArapcaAciklama:
         'Creative Commons Attribution 3.0 (CC BY 3.0) litsenziyasi asosida '
         'Qur\'on matniga hech qanday o\'zgartirish kiritmasdan foydalanilgan.',
@@ -423,21 +430,21 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Qur\'on ma\'lumotlari api.alquran.cloud/v1/quran/ orqali olingan; '
         'asosiy arabcha matn Tanzil Project tomonidan taqdim etiladi.',
-    kuranTrBaslik: 'Turkcha tarjima — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Turkcha tarjima: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Hak Dini Kur\'an Dili (1935-yilgi asl tarjima, jamoat mulki) va '
         'Turkcha Vikimanba nashri (CC BY-SA 4.0) asosida tayyorlangan.',
-    kuranEnBaslik: 'Inglizcha tarjima — Marmaduke Pickthall',
+    kuranEnBaslik: 'Inglizcha tarjima: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, jamoat mulki).',
     vakitPaketBaslik:
-        'Turkiya 81 viloyat yillik vaqt paketi — Zikirmatik (GitHub Releases)',
+        'Turkiya 81 viloyat yillik vaqt paketi: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Turkiyaning 81 viloyati uchun Diyanet / İmsakiyem manbali yillik '
         'namoz vaqti paketi (tr_{year}.json.gz) GitHub Releases orqali '
         'anonim yuklab olinadi va qurilmada oflayn saqlanadi.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Turkiya yillik vaqtlari (Diyanet mos)',
+        'İmsakiyem API: Turkiya yillik vaqtlari (Diyanet mos)',
     vakitImsakiyemAciklama:
         'Turkiya shaharlari uchun yillik Diyanetga mos namoz vaqtlari GPL-3.0 '
         'ochiq kodli İmsakiyem API loyihasidan (ezanvakti.imsakiyem.com) '
@@ -459,14 +466,14 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
   ),
   'kk': KaynaklarMetin(
     giris:
-        'Zikirmatik — толықтай тегін, жарнамасыз және коммерциялық емес '
+        'Zikirmatik - толықтай тегін, жарнамасыз және коммерциялық емес '
         'қолданба. Қолданбадағы Құран мәтіндері, намаз уақыты қызметтері мен '
         'қаріптер төмендегі дереккөздерден алынған.',
     bolumKuran: 'Қасиетті Құран',
     bolumVakitler: 'Намаз уақыттары',
     bolumYaziTipleri: 'Қаріптер',
     bolumLisanslar: 'Лицензиялар және байланыс',
-    kuranArapcaBaslik: 'Арабша Құран мәтіні — Tanzil Project',
+    kuranArapcaBaslik: 'Арабша Құран мәтіні: Tanzil Project',
     kuranArapcaAciklama:
         'Creative Commons Attribution 3.0 (CC BY 3.0) лицензиясы бойынша '
         'Құран мәтініне ешбір өзгеріс енгізбей, түпнұсқа күйінде қолданылды.',
@@ -474,21 +481,21 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Құран деректері api.alquran.cloud/v1/quran/ арқылы алынды; негізгі '
         'арабша мәтінді Tanzil Project ұсынады.',
-    kuranTrBaslik: 'Түрікше аударма — Элмалылы М. Хамди Языр (1935)',
+    kuranTrBaslik: 'Түрікше аударма: Элмалылы М. Хамди Языр (1935)',
     kuranTrAciklama:
         '1935 жылғы түпнұсқа аударма (қоғамдық игілік) және түрікше '
         'Уикиқайнар басылымы (CC BY-SA 4.0) негізінде.',
-    kuranEnBaslik: 'Ағылшынша аударма — Мармадьюк Пиктхолл',
+    kuranEnBaslik: 'Ағылшынша аударма: Мармадьюк Пиктхолл',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, қоғамдық игілік).',
     vakitPaketBaslik:
-        'Түркияның 81 өңірінің жылдық пакеті — Zikirmatik (GitHub Releases)',
+        'Түркияның 81 өңірінің жылдық пакеті: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Түркияның 81 өңірі үшін Diyanet / İmsakiyem дереккөзінен алынған '
         'жылдық намаз уақыты пакеті (tr_{year}.json.gz) GitHub Releases '
         'арқылы анонимді жүктеліп, құрылғыда офлайн сақталады.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Түркияның жылдық уақыттары (Diyanet деректері)',
+        'İmsakiyem API: Түркияның жылдық уақыттары (Diyanet деректері)',
     vakitImsakiyemAciklama:
         'Түркия қалалары үшін жылдық Diyanet-ке сәйкес намаз уақыттары '
         'GPL-3.0 ашық бастапқы коды бар İmsakiyem API жобасынан '
@@ -518,7 +525,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'اوقات شرعی',
     bolumYaziTipleri: 'قلم‌ها',
     bolumLisanslar: 'مجوزها و تماس',
-    kuranArapcaBaslik: 'متن عربی قرآن کریم — پروژه تنزیل (Tanzil Project)',
+    kuranArapcaBaslik: 'متن عربی قرآن کریم: پروژه تنزیل (Tanzil Project)',
     kuranArapcaAciklama:
         'تحت مجوز Creative Commons Attribution 3.0 (CC BY 3.0) و بدون هیچ‌گونه '
         'تغییر در متن قرآنی، عیناً استفاده شده است.',
@@ -526,21 +533,21 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'داده‌های قرآن از طریق api.alquran.cloud/v1/quran/ دریافت شده است؛ '
         'متن پایه عربی توسط Tanzil Project ارائه می‌شود.',
-    kuranTrBaslik: 'ترجمه ترکی — المالیلی محمد حمدی یازیر (۱۹۳۵)',
+    kuranTrBaslik: 'ترجمه ترکی: المالیلی محمد حمدی یازیر (۱۹۳۵)',
     kuranTrAciklama:
         'بر پایه ترجمه اصلی سال ۱۹۳۵ (مالکیت عمومی) و نسخه ویکی‌نبشته ترکی '
         '(CC BY-SA 4.0).',
-    kuranEnBaslik: 'ترجمه انگلیسی — مارمادوک پیکتال',
+    kuranEnBaslik: 'ترجمه انگلیسی: مارمادوک پیکتال',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (۱۹۳۰، مالکیت عمومی).',
     vakitPaketBaslik:
-        'بسته سالانه ۸۱ استان ترکیه — Zikirmatik (GitHub Releases)',
+        'بسته سالانه ۸۱ استان ترکیه: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'بسته سالانه اوقات شرعی برای ۸۱ استان ترکیه (tr_{year}.json.gz، '
         'با منبع دیانت / İmsakiyem) به‌صورت ناشناس از GitHub Releases '
         'دریافت و به‌طور آفلاین در دستگاه ذخیره می‌شود.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — اوقات شرعی سالانه ترکیه (سازگار با دیانت)',
+        'İmsakiyem API: اوقات شرعی سالانه ترکیه (سازگار با دیانت)',
     vakitImsakiyemAciklama:
         'اوقات شرعی سالانه و سازگار با دیانت برای شهرهای ترکیه از پروژه '
         'متن‌باز İmsakiyem API با مجوز GPL-3.0 (ezanvakti.imsakiyem.com) '
@@ -568,7 +575,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'اوقاتِ نماز',
     bolumYaziTipleri: 'فونٹس',
     bolumLisanslar: 'لائسنس اور رابطہ',
-    kuranArapcaBaslik: 'عربی قرآنی متن — تنزیل پراجیکٹ (Tanzil Project)',
+    kuranArapcaBaslik: 'عربی قرآنی متن: تنزیل پراجیکٹ (Tanzil Project)',
     kuranArapcaAciklama:
         'Creative Commons Attribution 3.0 (CC BY 3.0) لائسنس کے تحت، قرآنی '
         'متن میں کسی بھی تبدیلی کے بغیر ہو بہو استعمال کیا گیا ہے۔',
@@ -576,20 +583,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'قرآنی ڈیٹا api.alquran.cloud/v1/quran/ سے حاصل کیا گیا ہے؛ بنیادی '
         'عربی متن Tanzil Project کی جانب سے فراہم کیا جاتا ہے۔',
-    kuranTrBaslik: 'ترکی ترجمہ — المالیلی ایم حمدی یازر (1935)',
+    kuranTrBaslik: 'ترکی ترجمہ: المالیلی ایم حمدی یازر (1935)',
     kuranTrAciklama:
         '1935 کے اصل ترجمے (عوامی ملکیت) اور ترکی ویکی سورس ایڈیشن '
         '(CC BY-SA 4.0) پر مبنی۔',
-    kuranEnBaslik: 'انگریزی ترجمہ — مارماڈیوک پکتھال',
+    kuranEnBaslik: 'انگریزی ترجمہ: مارماڈیوک پکتھال',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930، عوامی ملکیت)۔',
     vakitPaketBaslik:
-        'ترکی کے 81 صوبوں کا سالانہ پیکج — Zikirmatik (GitHub Releases)',
+        'ترکی کے 81 صوبوں کا سالانہ پیکج: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'ترکی کے 81 صوبوں کے لیے دیانت / İmsakiyem سے حاصل کردہ سالانہ '
         'اوقاتِ نماز کا پیکج (tr_{year}.json.gz) GitHub Releases سے گمنام '
         'طور پر ڈاؤن لوڈ ہو کر آلے پر آف لائن محفوظ رہتا ہے۔',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — ترکی کے سالانہ اوقاتِ نماز (دیانت سے ہم آہنگ)',
+        'İmsakiyem API: ترکی کے سالانہ اوقاتِ نماز (دیانت سے ہم آہنگ)',
     vakitImsakiyemAciklama:
         'ترکی کے شہروں کے لیے سالانہ دیانت سے ہم آہنگ اوقاتِ نماز '
         'GPL-3.0 اوپن سورس İmsakiyem API منصوبے (ezanvakti.imsakiyem.com) '
@@ -618,7 +625,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Waktu Salat',
     bolumYaziTipleri: 'Fon',
     bolumLisanslar: 'Lisensi & Kontak',
-    kuranArapcaBaslik: 'Teks Arab Al-Qur\'an — Tanzil Project',
+    kuranArapcaBaslik: 'Teks Arab Al-Qur\'an: Tanzil Project',
     kuranArapcaAciklama:
         'Didistribusikan di bawah lisensi Creative Commons Attribution 3.0 '
         '(CC BY 3.0) dan digunakan apa adanya tanpa mengubah teks Al-Qur\'an.',
@@ -626,22 +633,22 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Data Al-Qur\'an diambil melalui api.alquran.cloud/v1/quran/; teks '
         'Arab dasar disediakan oleh Tanzil Project.',
-    kuranTrBaslik: 'Terjemahan Turki — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Terjemahan Turki: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Berdasarkan Hak Dini Kur\'an Dili (terjemahan asli 1935, domain '
         'publik) dan edisi Wikisource bahasa Turki (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Terjemahan Inggris — Marmaduke Pickthall',
+    kuranEnBaslik: 'Terjemahan Inggris: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domain publik).',
     vakitPaketBaslik:
-        'Paket Tahunan 81 Provinsi Turki — Zikirmatik (GitHub Releases)',
+        'Paket Tahunan 81 Provinsi Turki: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Paket waktu salat tahunan untuk 81 provinsi di Turki '
         '(tr_{year}.json.gz, bersumber dari Diyanet / İmsakiyem) diunduh '
         'secara anonim melalui GitHub Releases dan disimpan luring di '
         'perangkat Anda.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Waktu Salat Tahunan Turki (kompatibel Diyanet)',
+        'İmsakiyem API: Waktu Salat Tahunan Turki (kompatibel Diyanet)',
     vakitImsakiyemAciklama:
         'Waktu salat tahunan yang kompatibel dengan Diyanet untuk kota-kota '
         'di Turki bersumber dari proyek API sumber terbuka GPL-3.0 İmsakiyem '
@@ -671,7 +678,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Waktu Solat',
     bolumYaziTipleri: 'Fon',
     bolumLisanslar: 'Lesen & Hubungi',
-    kuranArapcaBaslik: 'Teks Arab Al-Quran — Tanzil Project',
+    kuranArapcaBaslik: 'Teks Arab Al-Quran: Tanzil Project',
     kuranArapcaAciklama:
         'Diedarkan di bawah lesen Creative Commons Attribution 3.0 (CC BY 3.0) '
         'dan digunakan secara tepat tanpa sebarang pengubahsuaian pada teks al-Quran.',
@@ -679,20 +686,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Data al-Quran diambil melalui api.alquran.cloud/v1/quran/; teks Arab '
         'asas disediakan oleh Tanzil Project.',
-    kuranTrBaslik: 'Terjemahan Turki — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Terjemahan Turki: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Berdasarkan Hak Dini Kur\'an Dili (terjemahan asal 1935, domain awam) '
         'dan edisi Wikisource bahasa Turki (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Terjemahan Inggeris — Marmaduke Pickthall',
+    kuranEnBaslik: 'Terjemahan Inggeris: Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, domain awam).',
     vakitPaketBaslik:
-        'Pakej Tahunan 81 Wilayah Turki — Zikirmatik (GitHub Releases)',
+        'Pakej Tahunan 81 Wilayah Turki: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Pakej waktu solat tahunan bagi 81 wilayah di Turki (tr_{year}.json.gz, '
         'sumber Diyanet / İmsakiyem) dimuat turun secara tanpa nama daripada '
         'GitHub Releases dan disimpan secara luar talian pada peranti anda.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Waktu Solat Tahunan Turki (serasi Diyanet)',
+        'İmsakiyem API: Waktu Solat Tahunan Turki (serasi Diyanet)',
     vakitImsakiyemAciklama:
         'Waktu solat tahunan yang serasi dengan Diyanet bagi bandar di Turki '
         'diperoleh daripada projek API sumber terbuka GPL-3.0 İmsakiyem API '
@@ -722,7 +729,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Horarios de oración',
     bolumYaziTipleri: 'Fuentes',
     bolumLisanslar: 'Licencias y contacto',
-    kuranArapcaBaslik: 'Texto árabe del Corán — Tanzil Project',
+    kuranArapcaBaslik: 'Texto árabe del Corán: Tanzil Project',
     kuranArapcaAciklama:
         'Distribuido bajo licencia Creative Commons Attribution 3.0 (CC BY 3.0) '
         'y utilizado literalmente sin modificar el texto coránico.',
@@ -730,22 +737,22 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Datos del Corán obtenidos mediante api.alquran.cloud/v1/quran/; el '
         'texto árabe base es proporcionado por Tanzil Project.',
-    kuranTrBaslik: 'Traducción al turco — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Traducción al turco: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Basada en Hak Dini Kur\'an Dili (traducción original de 1935, dominio '
         'público) y la edición turca de Wikisource (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Traducción al inglés — Marmaduke Pickthall',
+    kuranEnBaslik: 'Traducción al inglés: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, dominio público).',
     vakitPaketBaslik:
-        'Paquete anual de 81 provincias de Turquía — Zikirmatik (GitHub Releases)',
+        'Paquete anual de 81 provincias de Turquía: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'El paquete anual de horarios de oración para las 81 provincias de '
         'Turquía (tr_{year}.json.gz, fuente Diyanet / İmsakiyem) se descarga '
         'de forma anónima desde GitHub Releases y se guarda sin conexión en tu '
         'dispositivo.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Horarios anuales de Turquía (compatibles con Diyanet)',
+        'İmsakiyem API: Horarios anuales de Turquía (compatibles con Diyanet)',
     vakitImsakiyemAciklama:
         'Los horarios anuales compatibles con Diyanet para ciudades de '
         'Turquía proceden del proyecto API de código abierto GPL-3.0 İmsakiyem '
@@ -775,7 +782,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Orari di preghiera',
     bolumYaziTipleri: 'Caratteri',
     bolumLisanslar: 'Licenze e contatti',
-    kuranArapcaBaslik: 'Testo arabo del Corano — Tanzil Project',
+    kuranArapcaBaslik: 'Testo arabo del Corano: Tanzil Project',
     kuranArapcaAciklama:
         'Distribuito con licenza Creative Commons Attribution 3.0 (CC BY 3.0) e '
         'utilizzato integralmente senza alcuna modifica al testo coranico.',
@@ -783,22 +790,22 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Dati del Corano ottenuti tramite api.alquran.cloud/v1/quran/; il '
         'testo arabo di base è fornito da Tanzil Project.',
-    kuranTrBaslik: 'Traduzione turca — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Traduzione turca: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Basata su Hak Dini Kur\'an Dili (traduzione originale del 1935, '
         'pubblico dominio) e sull\'edizione turca di Wikisource (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Traduzione inglese — Marmaduke Pickthall',
+    kuranEnBaslik: 'Traduzione inglese: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, pubblico dominio).',
     vakitPaketBaslik:
-        'Pacchetto annuale 81 province Turchia — Zikirmatik (GitHub Releases)',
+        'Pacchetto annuale 81 province Turchia: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Il pacchetto annuale degli orari di preghiera per tutte le 81 '
         'province della Turchia (tr_{year}.json.gz, fonte Diyanet / İmsakiyem) '
         'viene scaricato in modo anonimo da GitHub Releases e salvato offline '
         'sul dispositivo.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Orari annuali Turchia (compatibili Diyanet)',
+        'İmsakiyem API: Orari annuali Turchia (compatibili Diyanet)',
     vakitImsakiyemAciklama:
         'Gli orari annuali compatibili con Diyanet per le città della Turchia '
         'provengono dal progetto API open source GPL-3.0 İmsakiyem API '
@@ -828,7 +835,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Gebedstijden',
     bolumYaziTipleri: 'Lettertypen',
     bolumLisanslar: 'Licenties & Contact',
-    kuranArapcaBaslik: 'Arabische Korantekst — Tanzil Project',
+    kuranArapcaBaslik: 'Arabische Korantekst: Tanzil Project',
     kuranArapcaAciklama:
         'Verspreid onder de Creative Commons Attribution 3.0 (CC BY 3.0)-licentie '
         'en letterlijk gebruikt zonder enige wijziging aan de Korantekst.',
@@ -836,21 +843,21 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Korangegevens opgehaald via api.alquran.cloud/v1/quran/; de Arabische '
         'basistekst wordt geleverd door het Tanzil Project.',
-    kuranTrBaslik: 'Turkse vertaling — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Turkse vertaling: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Gebaseerd op Hak Dini Kur\'an Dili (oorspronkelijke vertaling uit '
         '1935, publiek domein) en de Turkse Wikisource-editie (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Engelse vertaling — Marmaduke Pickthall',
+    kuranEnBaslik: 'Engelse vertaling: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, publiek domein).',
     vakitPaketBaslik:
-        'Jaarpakket 81 Turkse provincies — Zikirmatik (GitHub Releases)',
+        'Jaarpakket 81 Turkse provincies: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Het jaarlijkse gebedstijdenpakket voor alle 81 provincies in Turkije '
         '(tr_{year}.json.gz, bron: Diyanet / İmsakiyem) wordt anoniem via '
         'GitHub Releases gedownload en offline op uw apparaat opgeslagen.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Jaarlijkse gebedstijden Turkije (Diyanet-compatibel)',
+        'İmsakiyem API: Jaarlijkse gebedstijden Turkije (Diyanet-compatibel)',
     vakitImsakiyemAciklama:
         'Jaarlijkse Diyanet-compatibele gebedstijden voor Turkse steden zijn '
         'afkomstig van het GPL-3.0 open-source İmsakiyem API-project '
@@ -878,7 +885,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Namaska vremena',
     bolumYaziTipleri: 'Fontovi',
     bolumLisanslar: 'Licence i kontakt',
-    kuranArapcaBaslik: 'Arapski tekst Kur\'ana — Tanzil Project',
+    kuranArapcaBaslik: 'Arapski tekst Kur\'ana: Tanzil Project',
     kuranArapcaAciklama:
         'Distribuira se pod licencom Creative Commons Attribution 3.0 '
         '(CC BY 3.0) i koristi doslovno bez ikakvih izmjena kur\'anskog teksta.',
@@ -886,20 +893,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Podaci Kur\'ana preuzeti su putem api.alquran.cloud/v1/quran/; osnovni '
         'arapski tekst obezbjeđuje Tanzil Project.',
-    kuranTrBaslik: 'Turski prevod — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Turski prevod: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Zasnovano na djelu Hak Dini Kur\'an Dili (originalni prevod iz 1935, '
         'javno dobro) i turskom izdanju Wikisource (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Engleski prevod — Marmaduke Pickthall',
+    kuranEnBaslik: 'Engleski prevod: Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, javno dobro).',
     vakitPaketBaslik:
-        'Godišnji paket za 81 pokrajinu Turske — Zikirmatik (GitHub Releases)',
+        'Godišnji paket za 81 pokrajinu Turske: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Godišnji paket namaskih vremena za 81 pokrajinu Turske '
         '(tr_{year}.json.gz, izvor Diyanet / İmsakiyem) preuzima se anonimno '
         'putem GitHub Releases i čuva offline na vašem uređaju.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Godišnja vremena za Tursku (usklađeno s Diyanetom)',
+        'İmsakiyem API: Godišnja vremena za Tursku (usklađeno s Diyanetom)',
     vakitImsakiyemAciklama:
         'Godišnja namaska vremena usklađena s Diyanetom za gradove u Turskoj '
         'potiču iz GPL-3.0 open-source projekta İmsakiyem API '
@@ -927,7 +934,7 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     bolumVakitler: 'Kohët e namazit',
     bolumYaziTipleri: 'Fontet',
     bolumLisanslar: 'Licencat dhe kontakti',
-    kuranArapcaBaslik: 'Teksti arab i Kuranit — Tanzil Project',
+    kuranArapcaBaslik: 'Teksti arab i Kuranit: Tanzil Project',
     kuranArapcaAciklama:
         'Shpërndahet sipas licencës Creative Commons Attribution 3.0 '
         '(CC BY 3.0) dhe përdoret fjalë për fjalë pa asnjë ndryshim në tekstin '
@@ -936,22 +943,22 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranApiAciklama:
         'Të dhënat e Kuranit janë marrë përmes api.alquran.cloud/v1/quran/; '
         'teksti bazë arab ofrohet nga Tanzil Project.',
-    kuranTrBaslik: 'Përkthimi turqisht — Elmalılı M. Hamdi Yazır (1935)',
+    kuranTrBaslik: 'Përkthimi turqisht: Elmalılı M. Hamdi Yazır (1935)',
     kuranTrAciklama:
         'Bazuar në Hak Dini Kur\'an Dili (përkthimi origjinal i vitit 1935, '
         'domen publik) dhe botimin turk në Wikisource (CC BY-SA 4.0).',
-    kuranEnBaslik: 'Përkthimi anglisht — Marmaduke Pickthall',
+    kuranEnBaslik: 'Përkthimi anglisht: Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domen publik).',
     vakitPaketBaslik:
-        'Paketa vjetore e 81 provincave të Turqisë — Zikirmatik (GitHub Releases)',
+        'Paketa vjetore e 81 provincave të Turqisë: Zikirmatik (GitHub Releases)',
     vakitPaketAciklama:
         'Paketa vjetore e kohëve të namazit për 81 provincat e Turqisë '
         '(tr_{year}.json.gz, burimi Diyanet / İmsakiyem) shkarkohet në '
         'mënyrë anonime nga GitHub Releases dhe ruhet jashtë linje në '
         'pajisjen tuaj.',
     vakitImsakiyemBaslik:
-        'İmsakiyem API — Kohët vjetore për Turqinë (në përputhje me Diyanet)',
+        'İmsakiyem API: Kohët vjetore për Turqinë (në përputhje me Diyanet)',
     vakitImsakiyemAciklama:
         'Kohët vjetore të namazit në përputhje me Diyanet për qytetet e '
         'Turqisë vijnë nga projekti API me burim të hapur GPL-3.0 İmsakiyem '

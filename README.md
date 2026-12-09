@@ -86,6 +86,8 @@ flutter build apk --release --target-platform android-arm64
 
 > Split APK (`--split-per-abi`) kullanılmıyor; güncel telefonlar için tek arm64 dosyası yeterli.
 
+> **Kurulum notu:** GitHub Releases üzerinden indirilen APK dosyaları Google Play dışından kurulduğu için Android "Bilinmeyen kaynaklar" veya "Google Play Protect" uyarısı gösterebilir. Bu uyarı, uygulamanın açık kaynak olarak doğrudan derlenip dağıtılmasından kaynaklanır; kaynak kodun tamamı bu depoda incelenebilir.
+
 > `android/key.properties` ve `*.jks` dosyaları **asla** commit edilmemelidir.
 > Keystore kaybolursa uygulama güncellenemez; mutlaka yedekleyin.
 

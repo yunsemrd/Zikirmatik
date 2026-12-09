@@ -593,186 +593,267 @@ class AppDialogs {
     BuildContext scaffoldContext, {
     Map<String, dynamic>? vakitler,
   }) {
-    const hatirlatmaSecenekleri = [0, 5, 10, 15, 20, 30];
-    final kapali = StorageService.kapaliVakitlerSync();
-    var sessiz = StorageService.sessizSaatlerAcik();
-    var sessizBaslangic = StorageService.sessizBaslangicDakika();
-    var sessizBitis = StorageService.sessizBitisDakika();
-    final kayitliHatirlatma = StorageService.vakitHatirlatmaDakika();
-    var hatirlatma = hatirlatmaSecenekleri.contains(kayitliHatirlatma)
-        ? kayitliHatirlatma
-        : (kayitliHatirlatma <= 0 ? 0 : 10);
-
     showAppSheet(
       context: scaffoldContext,
       title: ceviri('bildirim_secenekleri'),
       subtitle: ceviri('bildirim_secenekleri_alt'),
       heightFactor: 0.86,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            final vakitlerYerel = vakitler;
-            final vakitVarMi =
-                vakitlerYerel != null && vakitlerYerel.isNotEmpty;
-            final cuma = vakitlerYerel == null ? false : cumaMi(vakitlerYerel);
+      builder: (sheetContext) => _BildirimSecenekleriIcerigi(
+        scaffoldContext: scaffoldContext,
+        sheetContext: sheetContext,
+        vakitler: vakitler,
+      ),
+    );
+  }
+}
 
-            Future<void> yenidenPlanla() async {
-              if (vakitlerYerel == null || vakitlerYerel.isEmpty) return;
-              await NotificationService.schedulePrayerNotifications(
-                Map<String, dynamic>.from(vakitlerYerel),
-                force: true,
-              );
-            }
+class _BildirimSecenekleriIcerigi extends StatefulWidget {
+  final BuildContext scaffoldContext;
+  final BuildContext sheetContext;
+  final Map<String, dynamic>? vakitler;
 
-            Future<void> sessizSaatSec(bool baslangicMi) async {
-              final mevcut = baslangicMi ? sessizBaslangic : sessizBitis;
-              final secilen = await showTimePicker(
-                context: context,
-                initialTime: TimeOfDay(hour: mevcut ~/ 60, minute: mevcut % 60),
-              );
-              if (!sheetContext.mounted || secilen == null) return;
-              final dakika = secilen.hour * 60 + secilen.minute;
-              setSheetState(() {
-                if (baslangicMi) {
-                  sessizBaslangic = dakika;
+  const _BildirimSecenekleriIcerigi({
+    required this.scaffoldContext,
+    required this.sheetContext,
+    this.vakitler,
+  });
+
+  @override
+  State<_BildirimSecenekleriIcerigi> createState() =>
+      _BildirimSecenekleriIcerigiState();
+}
+
+class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi>
+    with WidgetsBindingObserver {
+  static const List<int> _hatirlatmaSecenekleri = [0, 5, 10, 15, 20, 30];
+
+  late final Set<int> _kapali;
+  late bool _sessiz;
+  late int _sessizBaslangic;
+  late int _sessizBitis;
+  late int _hatirlatma;
+  IzinDurumu _izinDurumu = IzinDurumu.tamam;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _kapali = StorageService.kapaliVakitlerSync();
+    _sessiz = StorageService.sessizSaatlerAcik();
+    _sessizBaslangic = StorageService.sessizBaslangicDakika();
+    _sessizBitis = StorageService.sessizBitisDakika();
+    final kayitliHatirlatma = StorageService.vakitHatirlatmaDakika();
+    _hatirlatma = _hatirlatmaSecenekleri.contains(kayitliHatirlatma)
+        ? kayitliHatirlatma
+        : (kayitliHatirlatma <= 0 ? 0 : 10);
+    unawaited(_izinDurumunuYenile(yenidenPlanlaGerekirse: false));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_izinDurumunuYenile(yenidenPlanlaGerekirse: true));
+    }
+  }
+
+  bool get _vakitVarMi =>
+      widget.vakitler != null && widget.vakitler!.isNotEmpty;
+
+  Future<void> _yenidenPlanla() async {
+    final vakitler = widget.vakitler;
+    if (vakitler == null || vakitler.isEmpty) return;
+    await NotificationService.schedulePrayerNotifications(
+      Map<String, dynamic>.from(vakitler),
+      force: true,
+    );
+  }
+
+  Future<void> _izinDurumunuYenile({
+    required bool yenidenPlanlaGerekirse,
+  }) async {
+    final onceki = _izinDurumu;
+    final yeni = await NotificationService.izinDurumu();
+    if (!mounted) return;
+    if (yeni != _izinDurumu) {
+      setState(() => _izinDurumu = yeni);
+    }
+    if (yenidenPlanlaGerekirse &&
+        onceki == IzinDurumu.tamAlarmYok &&
+        yeni == IzinDurumu.tamam &&
+        _vakitVarMi) {
+      await _yenidenPlanla();
+    }
+  }
+
+  Future<void> _sessizSaatSec(bool baslangicMi) async {
+    final mevcut = baslangicMi ? _sessizBaslangic : _sessizBitis;
+    final secilen = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: mevcut ~/ 60, minute: mevcut % 60),
+    );
+    if (!mounted || secilen == null) return;
+    final dakika = secilen.hour * 60 + secilen.minute;
+    setState(() {
+      if (baslangicMi) {
+        _sessizBaslangic = dakika;
+      } else {
+        _sessizBitis = dakika;
+      }
+    });
+    await StorageService.saveSessizAraligi(_sessizBaslangic, _sessizBitis);
+    await _yenidenPlanla();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vakitlerYerel = widget.vakitler;
+    final cuma = vakitlerYerel == null ? false : cumaMi(vakitlerYerel);
+    final tamAlarmEksik = _izinDurumu == IzinDurumu.tamAlarmYok;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      children: [
+        _BolumEtiketi(ceviri('tum_vakitler')),
+        _GrupKarti(
+          children: [
+            for (var i = 0; i < vakitAnahtarlari.length; i++)
+              _AyarSatiri(
+                icon: vakitIkonlari[i],
+                baslik: vakitEtiketi(i, cuma: cuma),
+                altBaslik: vakitlerYerel == null
+                    ? null
+                    : vakitSaat(vakitlerYerel, i),
+                altBaslikYonu: TextDirection.ltr,
+                deger: !_kapali.contains(i),
+                onChanged: (acik) async {
+                  setState(() {
+                    if (acik) {
+                      _kapali.remove(i);
+                    } else {
+                      _kapali.add(i);
+                    }
+                  });
+                  await StorageService.saveKapaliVakitler(_kapali);
+                  if (!acik && !_vakitVarMi) {
+                    if (_kapali.length == vakitAnahtarlari.length) {
+                      await NotificationService.cancelPrayerNotifications();
+                    } else {
+                      await NotificationService.cancelVakitNotification(i);
+                    }
+                  } else {
+                    await _yenidenPlanla();
+                  }
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _BolumEtiketi(ceviri('vakit_hatirlatma')),
+        _GrupKarti(
+          children: [
+            _HatirlatmaSeciciSatiri(
+              deger: _hatirlatma,
+              secenekler: _hatirlatmaSecenekleri,
+              onChanged: (yeni) async {
+                setState(() => _hatirlatma = yeni);
+                await StorageService.saveVakitHatirlatmaDakika(yeni);
+                await StorageService.vakitHatirlatmalariniTemizle();
+                if (yeni == 0 && !_vakitVarMi) {
+                  await NotificationService.cancelHatirlatmaNotifications();
                 } else {
-                  sessizBitis = dakika;
+                  await _yenidenPlanla();
                 }
-              });
-              await StorageService.saveSessizAraligi(
-                sessizBaslangic,
-                sessizBitis,
-              );
-              await yenidenPlanla();
-            }
-
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-              children: [
-                _BolumEtiketi(ceviri('tum_vakitler')),
-                _GrupKarti(
-                  children: [
-                    for (var i = 0; i < vakitAnahtarlari.length; i++)
-                      _AyarSatiri(
-                        icon: vakitIkonlari[i],
-                        baslik: vakitEtiketi(i, cuma: cuma),
-                        altBaslik: vakitlerYerel == null
-                            ? null
-                            : vakitSaat(vakitlerYerel, i),
-                        altBaslikYonu: TextDirection.ltr,
-                        deger: !kapali.contains(i),
-                        onChanged: (acik) async {
-                          setSheetState(() {
-                            if (acik) {
-                              kapali.remove(i);
-                            } else {
-                              kapali.add(i);
-                            }
-                          });
-                          await StorageService.saveKapaliVakitler(kapali);
-                          if (!acik && !vakitVarMi) {
-                            if (kapali.length == vakitAnahtarlari.length) {
-                              await NotificationService
-                                  .cancelPrayerNotifications();
-                            } else {
-                              await NotificationService
-                                  .cancelVakitNotification(i);
-                            }
-                          } else {
-                            await yenidenPlanla();
-                          }
-                        },
+              },
+            ),
+            _AyarSatiri(
+              icon: Icons.nightlight_round,
+              baslik: ceviri('sessiz_saatler'),
+              altBaslik:
+                  '${dakikaGoster(_sessizBaslangic)} – '
+                  '${dakikaGoster(_sessizBitis)}',
+              altBaslikYonu: TextDirection.ltr,
+              deger: _sessiz,
+              onChanged: (acik) async {
+                setState(() => _sessiz = acik);
+                await StorageService.saveSessizSaatler(acik);
+                await _yenidenPlanla();
+              },
+            ),
+            if (_sessiz)
+              _SessizAralikSatiri(
+                baslangic: _sessizBaslangic,
+                bitis: _sessizBitis,
+                onBaslangicSec: () => _sessizSaatSec(true),
+                onBitisSec: () => _sessizSaatSec(false),
+              ),
+            _GrupAksiyonSatiri(
+              key: const Key('bildirim_tam_alarm_satiri'),
+              icon: Icons.alarm_on_outlined,
+              baslik: ceviri('tam_alarm_izni'),
+              altBaslik: tamAlarmEksik
+                  ? ceviri('tam_alarm_izni_yok')
+                  : ceviri('tam_alarm_izni_acik'),
+              vurgulu: tamAlarmEksik,
+              onTap: () async {
+                final acildi = await NotificationService.tamAlarmIzniIste();
+                if (!mounted) return;
+                await _izinDurumunuYenile(yenidenPlanlaGerekirse: false);
+                if (acildi && _vakitVarMi) {
+                  await _yenidenPlanla();
+                }
+              },
+            ),
+            _GrupAksiyonSatiri(
+              icon: Icons.battery_saver_outlined,
+              baslik: ceviri('pil_ayarlari'),
+              altBaslik: ceviri('izin_aciklama'),
+              onTap: openAppSettings,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _BolumEtiketi(ceviri('bildirim')),
+        _GrupKarti(
+          children: [
+            if (_vakitVarMi)
+              _GrupAksiyonSatiri(
+                icon: Icons.notifications_active_outlined,
+                baslik: ceviri('alarmlari_yenile'),
+                altBaslik: ceviri('alarmlari_yenile_alt'),
+                vurgulu: true,
+                onTap: () async {
+                  Navigator.of(widget.sheetContext).pop();
+                  await _yenidenPlanla();
+                  if (widget.scaffoldContext.mounted) {
+                    ScaffoldMessenger.of(widget.scaffoldContext).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ceviri('alarm_kuruldu'),
+                          textDirection: metinYonu,
+                        ),
+                        duration: const Duration(seconds: 3),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _BolumEtiketi(ceviri('vakit_hatirlatma')),
-                _GrupKarti(
-                  children: [
-                    _HatirlatmaSeciciSatiri(
-                      deger: hatirlatma,
-                      secenekler: hatirlatmaSecenekleri,
-                      onChanged: (yeni) async {
-                        setSheetState(() => hatirlatma = yeni);
-                        await StorageService.saveVakitHatirlatmaDakika(yeni);
-                        await StorageService.vakitHatirlatmalariniTemizle();
-                        if (yeni == 0 && !vakitVarMi) {
-                          await NotificationService
-                              .cancelHatirlatmaNotifications();
-                        } else {
-                          await yenidenPlanla();
-                        }
-                      },
-                    ),
-                    _AyarSatiri(
-                      icon: Icons.nightlight_round,
-                      baslik: ceviri('sessiz_saatler'),
-                      altBaslik: '${dakikaGoster(sessizBaslangic)} – '
-                          '${dakikaGoster(sessizBitis)}',
-                      altBaslikYonu: TextDirection.ltr,
-                      deger: sessiz,
-                      onChanged: (acik) async {
-                        setSheetState(() => sessiz = acik);
-                        await StorageService.saveSessizSaatler(acik);
-                        await yenidenPlanla();
-                      },
-                    ),
-                    if (sessiz)
-                      _SessizAralikSatiri(
-                        baslangic: sessizBaslangic,
-                        bitis: sessizBitis,
-                        onBaslangicSec: () => sessizSaatSec(true),
-                        onBitisSec: () => sessizSaatSec(false),
-                      ),
-                    _GrupAksiyonSatiri(
-                      icon: Icons.battery_saver_outlined,
-                      baslik: ceviri('pil_ayarlari'),
-                      altBaslik: ceviri('izin_aciklama'),
-                      onTap: openAppSettings,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _BolumEtiketi(ceviri('bildirim')),
-                _GrupKarti(
-                  children: [
-                    if (vakitVarMi)
-                      _GrupAksiyonSatiri(
-                        icon: Icons.notifications_active_outlined,
-                        baslik: ceviri('alarmlari_yenile'),
-                        altBaslik: ceviri('alarmlari_yenile_alt'),
-                        vurgulu: true,
-                        onTap: () async {
-                          Navigator.of(sheetContext).pop();
-                          await yenidenPlanla();
-                          if (scaffoldContext.mounted) {
-                            ScaffoldMessenger.of(scaffoldContext).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  ceviri('alarm_kuruldu'),
-                                  textDirection: metinYonu,
-                                ),
-                                duration: const Duration(seconds: 3),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    _GrupAksiyonSatiri(
-                      icon: Icons.notifications_outlined,
-                      baslik: ceviri('simdi_at'),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        NotificationService.sendInstantNotification();
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        );
-      },
+                    );
+                  }
+                },
+              ),
+            _GrupAksiyonSatiri(
+              icon: Icons.notifications_outlined,
+              baslik: ceviri('simdi_at'),
+              onTap: () {
+                Navigator.of(widget.sheetContext).pop();
+                NotificationService.sendInstantNotification();
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -909,6 +990,7 @@ class _GrupAksiyonSatiri extends StatelessWidget {
   final VoidCallback onTap;
 
   const _GrupAksiyonSatiri({
+    super.key,
     required this.icon,
     required this.baslik,
     this.altBaslik,

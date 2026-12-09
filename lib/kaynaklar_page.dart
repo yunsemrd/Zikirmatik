@@ -237,7 +237,7 @@ class KaynaklarPage extends StatelessWidget {
                         _BaglantiSatiri(
                           key: const Key('kaynaklar_kabe_gorsel'),
                           icon: Icons.photo_outlined,
-                          baslik: 'Kaaba Photo — Ishan (@seefromthesky)',
+                          baslik: 'Kaaba Photo: Ishan (@seefromthesky)',
                           baslikYonu: TextDirection.ltr,
                           altBaslik: 'Unsplash License • unsplash.com',
                           altBaslikYonu: TextDirection.ltr,

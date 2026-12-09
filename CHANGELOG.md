@@ -2,6 +2,26 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.47] - 2026-12-09
+
+### Eklendi
+
+- **Tam alarm izin akışı**: `NotificationService.tamAlarmIzniIste()`, başlangıç
+  uyarısında `tamAlarmYok` durumu için doğrudan tam alarm izin ekranı yönlendirmesi
+  ve Bildirim Seçenekleri ekranında canlı güncellenen `Tam alarm izni` satırı
+  (18 dilde) eklendi; pil ayarları satırı korunup pil muafiyeti izni eklenmedi.
+- **README kurulum notu**: GitHub Releases üzerinden indirilen APK'lar için
+  Android "Bilinmeyen kaynaklar / Google Play Protect" uyarısını açıklayan not
+  eklendi.
+
+### Değiştirildi
+
+- **Kaynaklar & Lisanslar sadeleştirmesi**: Türkçe metinlerdeki uzun tireler
+  (`—`) ve aşırı resmi ifadeler sade, doğal Türkçeye çevrildi; tüm dillerde
+  başlık ayırıcıları düzenlendi, Kâbe fotoğrafı Unsplash atfı temizlendi ve
+  Kur'an PDF kaynak açıklamaları uygulama içindeki çevrimdışı PDF dosyalarıyla
+  tutarlı hâle getirildi.
+
 ## [1.3.46] - 2026-12-09
 
 ### Eklendi
