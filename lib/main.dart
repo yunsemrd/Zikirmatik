@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'app.dart';
+import 'guncelleme_servisi.dart';
 import 'languages.dart';
 import 'notification_service.dart';
 import 'storage_service.dart';
+import 'widgets/app_drawer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +43,10 @@ Future<void> main() async {
   runApp(const MyApp());
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    unawaited(
+      GuncellemeServisi.arkaPlandaKontrolEt(mevcutSurum: AppDrawer.mevcutSurum),
+    );
+
     try {
       await NotificationService.init();
 

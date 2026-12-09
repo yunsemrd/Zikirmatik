@@ -47,6 +47,14 @@ kendi gizlilik politikaları geçerlidir.
 - Bildirim izni vermezseniz hiçbir hatırlatıcı gönderilmez.
 - Tam alarm izni verilmezse hatırlatıcılar birkaç dakika gecikebilir.
 
+### Anonim sürüm kontrolü
+- Uygulama, yeni bir sürüm olup olmadığını görmek için günde en fazla bir kez
+  `https://api.github.com/repos/yunsemrd/Zikirmatik/releases/latest` adresine
+  anonim bir istek gönderir. Bu istekte kişisel veri, konum, cihaz kimliği veya
+  hesap bilgisi gönderilmez.
+- Güncelleme dosyası yalnızca siz "Güncelle" satırına dokunduğunuzda indirilir.
+  İndirmeyi iptal ederseniz yarım kalan `.apk` dosyası cihazdan silinir.
+
 ### Reklam ve analitik
 Uygulamada reklam ağı, analitik veya izleme (tracking) SDK'sı bulunmaz.
 Hiçbir veri üçüncü taraflarla paylaşılmaz veya satılmaz.
@@ -102,6 +110,15 @@ these services apply.
 - Notifications are scheduled locally on your device.
 - If you do not grant notification permission, no reminders are sent.
 - Without exact alarm permission, reminders may be delayed by a few minutes.
+
+### Anonymous version check
+- To check whether a new version is available, the app sends an anonymous
+  request to
+  `https://api.github.com/repos/yunsemrd/Zikirmatik/releases/latest` at most
+  once a day. No personal data, location, device identifier, or account
+  information is sent with this request.
+- The update file is downloaded only when you tap the "Update" row. If you
+  cancel the download, the partial `.apk` file is deleted from your device.
 
 ### Advertising and analytics
 The app contains no advertising network, analytics or tracking SDKs. No data is

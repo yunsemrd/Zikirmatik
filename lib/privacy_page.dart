@@ -943,9 +943,190 @@ class PrivacyPage extends StatelessWidget {
     ],
   };
 
+  static const Map<String, ({String baslik, String aciklama})>
+  _surumKontroluMap = {
+    'tr': (
+      baslik: 'Sürüm Kontrolü',
+      aciklama:
+          'Uygulama, yeni bir sürüm olup olmadığını görmek için günde en fazla '
+          'bir kez GitHub Releases API adresine (api.github.com) anonim bir '
+          'istek gönderir. Bu istekte kişisel veri, konum veya cihaz kimliği '
+          'gönderilmez. Güncelleme dosyası yalnızca siz "Güncelle" satırına '
+          'dokunduğunuzda indirilir; iptal ederseniz yarım kalan dosya silinir.',
+    ),
+    'en': (
+      baslik: 'Version Check',
+      aciklama:
+          'To check whether a new version is available, the app sends an '
+          'anonymous request to the GitHub Releases API (api.github.com) at '
+          'most once a day. No personal data, location, or device identifiers '
+          'are sent with this request. The update file is downloaded only when '
+          'you tap the "Update" row; if you cancel, the partial file is deleted.',
+    ),
+    'ar': (
+      baslik: 'فحص الإصدار',
+      aciklama:
+          'للتحقق من توفر إصدار جديد، يرسل التطبيق طلبًا مجهولاً إلى واجهة '
+          'GitHub Releases (api.github.com) مرة واحدة على الأكثر يوميًا. لا '
+          'تُرسل أي بيانات شخصية أو موقع أو معرّفات جهاز مع هذا الطلب. ولا '
+          'يُتنزَّل ملف التحديث إلا عند النقر على سطر "تحديث"، وإذا ألغيت '
+          'العملية يُحذف الملف غير المكتمل.',
+    ),
+    'de': (
+      baslik: 'Versionsprüfung',
+      aciklama:
+          'Um zu prüfen, ob eine neue Version verfügbar ist, sendet die App '
+          'höchstens einmal täglich eine anonyme Anfrage an die '
+          'GitHub-Releases-API (api.github.com). Dabei werden keine '
+          'persönlichen Daten, Standortdaten oder Gerätekennungen übertragen. '
+          'Die Updatedatei wird nur heruntergeladen, wenn Sie auf die Zeile '
+          '„Aktualisieren“ tippen; bei Abbruch wird die unvollständige Datei '
+          'gelöscht.',
+    ),
+    'fr': (
+      baslik: 'Vérification de version',
+      aciklama:
+          'Pour vérifier si une nouvelle version est disponible, l’application '
+          'envoie au plus une fois par jour une requête anonyme à l’API GitHub '
+          'Releases (api.github.com). Aucune donnée personnelle, localisation '
+          'ou identifiant d’appareil n’est transmis. Le fichier de mise à jour '
+          'n’est téléchargé que lorsque vous touchez la ligne « Mettre à jour » ; '
+          'en cas d’annulation, le fichier partiel est supprimé.',
+    ),
+    'ru': (
+      baslik: 'Проверка версии',
+      aciklama:
+          'Чтобы проверить наличие новой версии, приложение не чаще одного '
+          'раза в день отправляет анонимный запрос к API GitHub Releases '
+          '(api.github.com). При этом не передаются персональные данные, '
+          'местоположение или идентификаторы устройства. Файл обновления '
+          'загружается только после нажатия на строку «Обновить»; при отмене '
+          'незавершённый файл удаляется.',
+    ),
+    'az': (
+      baslik: 'Versiya yoxlaması',
+      aciklama:
+          'Yeni versiyanın olub-olmadığını yoxlamaq üçün tətbiq gündə ən çoxu '
+          'bir dəfə GitHub Releases API (api.github.com) ünvanına anonim sorğu '
+          'göndərir. Bu sorğu ilə şəxsi məlumat, məkan və ya cihaz '
+          'identifikatoru göndərilmir. Yeniləmə faylı yalnız siz "Yenilə" '
+          'sətrinə toxunduqda endirilir; ləğv etsəniz yarımçıq fayl silinir.',
+    ),
+    'uz': (
+      baslik: 'Versiyani tekshirish',
+      aciklama:
+          'Yangi versiya mavjudligini tekshirish uchun ilova kuniga ko‘pi '
+          'bilan bir marta GitHub Releases API (api.github.com) manziliga '
+          'anonim so‘rov yuboradi. Bu so‘rovda shaxsiy ma’lumotlar, joylashuv '
+          'yoki qurilma identifikatorlari yuborilmaydi. Yangilanish fayli faqat '
+          'siz "Yangilash" qatoriga bosganingizda yuklanadi; bekor qilsangiz '
+          'chala fayl o‘chiriladi.',
+    ),
+    'kk': (
+      baslik: 'Нұсқаны тексеру',
+      aciklama:
+          'Жаңа нұсқа бар-жоғын тексеру үшін қолданба күніне кемінде бір рет '
+          'GitHub Releases API (api.github.com) мекенжайына анонимді сұрау '
+          'жібереді. Бұл сұраумен жеке деректер, орналасқан жер немесе '
+          'құрылғы идентификаторлары жіберілмейді. Жаңарту файлы тек сіз '
+          '«Жаңарту» жолына басқанда жүктеледі; болдырмасаңыз, аяқталмаған '
+          'файл жойылады.',
+    ),
+    'fa': (
+      baslik: 'بررسی نسخه',
+      aciklama:
+          'برای بررسی وجود نسخه جدید، برنامه حداکثر یک بار در روز یک درخواست '
+          'ناشناس به API انتشارهای GitHub (api.github.com) ارسال می‌کند. هیچ '
+          'داده شخصی، موقعیت مکانی یا شناسه دستگاهی با این درخواست ارسال '
+          'نمی‌شود. فایل به‌روزرسانی تنها زمانی دانلود می‌شود که روی سطر '
+          '«به‌روزرسانی» ضربه بزنید؛ در صورت لغو، فایل ناقص حذف می‌شود.',
+    ),
+    'ur': (
+      baslik: 'ورژن کی جانچ',
+      aciklama:
+          'یہ جانچنے کے لیے کہ آیا کوئی نیا ورژن دستیاب ہے، ایپ دن میں زیادہ '
+          'سے زیادہ ایک بار GitHub Releases API (api.github.com) پر ایک گمنام '
+          'درخواست بھیجتی ہے۔ اس درخواست کے ساتھ کوئی ذاتی ڈیٹا، مقام یا آلے '
+          'کی شناخت نہیں بھیجی جاتی۔ اپ ڈیٹ فائل صرف اس وقت ڈاؤن لوڈ ہوتی ہے '
+          'جب آپ "اپ ڈیٹ" والی سطر پر ٹیپ کریں؛ منسوخ کرنے پر نامکمل فائل '
+          'حذف کر دی جاتی ہے۔',
+    ),
+    'id': (
+      baslik: 'Pemeriksaan Versi',
+      aciklama:
+          'Untuk memeriksa apakah ada versi baru, aplikasi mengirim permintaan '
+          'anonim ke API GitHub Releases (api.github.com) paling banyak sekali '
+          'sehari. Tidak ada data pribadi, lokasi, atau pengenal perangkat yang '
+          'dikirim. Berkas pembaruan hanya diunduh saat Anda mengetuk baris '
+          '"Perbarui"; jika dibatalkan, berkas yang belum lengkap dihapus.',
+    ),
+    'ms': (
+      baslik: 'Pemeriksaan Versi',
+      aciklama:
+          'Untuk menyemak sama ada versi baharu tersedia, aplikasi menghantar '
+          'permintaan tanpa nama ke API GitHub Releases (api.github.com) paling '
+          'banyak sekali sehari. Tiada data peribadi, lokasi atau pengecam '
+          'peranti dihantar. Fail kemas kini hanya dimuat turun apabila anda '
+          'mengetik baris "Kemas kini"; jika dibatalkan, fail separa dipadam.',
+    ),
+    'es': (
+      baslik: 'Comprobación de versión',
+      aciklama:
+          'Para comprobar si hay una nueva versión, la aplicación envía como '
+          'máximo una vez al día una solicitud anónima a la API de GitHub '
+          'Releases (api.github.com). No se envían datos personales, ubicación '
+          'ni identificadores del dispositivo. El archivo de actualización solo '
+          'se descarga al tocar la fila "Actualizar"; si cancelas, el archivo '
+          'incompleto se elimina.',
+    ),
+    'it': (
+      baslik: 'Controllo versione',
+      aciklama:
+          'Per verificare se è disponibile una nuova versione, l’app invia al '
+          'massimo una volta al giorno una richiesta anonima all’API GitHub '
+          'Releases (api.github.com). Nessun dato personale, posizione o '
+          'identificatore del dispositivo viene inviato. Il file di '
+          'aggiornamento viene scaricato solo quando tocchi la riga "Aggiorna"; '
+          'se annulli, il file incompleto viene eliminato.',
+    ),
+    'nl': (
+      baslik: 'Versiecontrole',
+      aciklama:
+          'Om te controleren of er een nieuwe versie is, stuurt de app maximaal '
+          'één keer per dag een anoniem verzoek naar de GitHub Releases-API '
+          '(api.github.com). Er worden geen persoonsgegevens, locatie of '
+          'apparaat-ID\'s verzonden. Het updatebestand wordt pas gedownload als '
+          'je op de regel "Bijwerken" tikt; bij annuleren wordt het '
+          'onvolledige bestand verwijderd.',
+    ),
+    'bs': (
+      baslik: 'Provjera verzije',
+      aciklama:
+          'Da provjeri postoji li nova verzija, aplikacija najviše jednom '
+          'dnevno šalje anoniman zahtjev GitHub Releases API-ju '
+          '(api.github.com). Pritom se ne šalju lični podaci, lokacija ni '
+          'identifikatori uređaja. Datoteka ažuriranja preuzima se samo kada '
+          'dodirnete red "Ažuriraj"; ako otkažete, nedovršena datoteka se '
+          'briše.',
+    ),
+    'sq': (
+      baslik: 'Kontrolli i versionit',
+      aciklama:
+          'Për të kontrolluar nëse ka një version të ri, aplikacioni dërgon më '
+          'së shumti një herë në ditë një kërkesë anonime te API-ja GitHub '
+          'Releases (api.github.com). Me këtë kërkesë nuk dërgohen të dhëna '
+          'personale, vendndodhje ose identifikues të pajisjes. Skedari i '
+          'përditësimit shkarkohet vetëm kur prekni rreshtin "Përditëso"; nëse '
+          'anuloni, skedari i papërfunduar fshihet.',
+    ),
+  };
+
   @visibleForTesting
-  static List<({String baslik, String aciklama})> maddelerForDil(String dil) =>
-      _maddelerMap[dil] ?? _maddelerMap['en']!;
+  static List<({String baslik, String aciklama})> maddelerForDil(String dil) {
+    final temel = _maddelerMap[dil] ?? _maddelerMap['en']!;
+    final surumKontrolu = _surumKontroluMap[dil] ?? _surumKontroluMap['en']!;
+    return [...temel, surumKontrolu];
+  }
 
   @visibleForTesting
   static String sonGuncellemeForDil(String dil) =>

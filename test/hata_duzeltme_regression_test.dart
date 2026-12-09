@@ -414,21 +414,21 @@ void main() {
       }
     });
 
-    test('Tüm 18 dilde PrivacyPage 6 gizlilik maddesi ve son güncelleme eksiksizdir',
+    test('Tüm 18 dilde PrivacyPage 7 gizlilik maddesi ve son güncelleme eksiksizdir',
         () {
       final trMaddeler = PrivacyPage.maddelerForDil('tr');
       final enMaddeler = PrivacyPage.maddelerForDil('en');
       final trGuncelleme = PrivacyPage.sonGuncellemeForDil('tr');
       final enGuncelleme = PrivacyPage.sonGuncellemeForDil('en');
 
-      expect(trMaddeler.length, 6);
+      expect(trMaddeler.length, 7);
       expect(trGuncelleme.trim(), isNotEmpty);
 
       for (final dil in dunyaDilleriMap.keys) {
         final maddeler = PrivacyPage.maddelerForDil(dil);
         final guncelleme = PrivacyPage.sonGuncellemeForDil(dil).trim();
 
-        expect(maddeler.length, 6, reason: '$dil için 6 madde olmalı');
+        expect(maddeler.length, 7, reason: '$dil için 7 madde olmalı');
         expect(guncelleme, isNotEmpty, reason: '$dil son güncelleme boş');
 
         if (dil != 'tr') {
@@ -438,7 +438,7 @@ void main() {
           expect(guncelleme, isNot(enGuncelleme), reason: '$dil son güncelleme EN kalmış');
         }
 
-        for (var i = 0; i < 6; i++) {
+        for (var i = 0; i < 7; i++) {
           final m = maddeler[i];
           expect(m.baslik.trim(), isNotEmpty, reason: '$dil madde $i başlık boş');
           expect(m.aciklama.trim(), isNotEmpty, reason: '$dil madde $i açıklama boş');
