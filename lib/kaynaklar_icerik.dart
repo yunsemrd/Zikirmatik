@@ -12,6 +12,8 @@ class KaynaklarMetin {
   final String kuranTrAciklama;
   final String kuranEnBaslik;
   final String kuranEnAciklama;
+  final String vakitImsakiyemBaslik;
+  final String vakitImsakiyemAciklama;
   final String vakitDiyanetBaslik;
   final String vakitDiyanetAciklama;
   final String vakitAladhanBaslik;
@@ -33,6 +35,8 @@ class KaynaklarMetin {
     required this.kuranTrAciklama,
     required this.kuranEnBaslik,
     required this.kuranEnAciklama,
+    required this.vakitImsakiyemBaslik,
+    required this.vakitImsakiyemAciklama,
     required this.vakitDiyanetBaslik,
     required this.vakitDiyanetAciklama,
     required this.vakitAladhanBaslik,
@@ -69,10 +73,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'FSEK m. 27) ve Vikikaynak düzenlemesi (CC BY-SA 4.0) esas alınmıştır.',
     kuranEnBaslik: 'İngilizce Çeviri — Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, kamu malı).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Türkiye Yıllık Vakitleri (Diyanet uyumlu)',
+    vakitImsakiyemAciklama:
+        'Türkiye şehirleri için yıllık Diyanet uyumlu namaz vakitleri '
+        'öncelikli olarak GPL-3.0 açık kaynaklı İmsakiyem API projesi '
+        '(ezanvakti.imsakiyem.com) üzerinden alınır.',
     vakitDiyanetBaslik: 'Türkiye Vakitleri (Diyanet uyumlu)',
     vakitDiyanetAciklama:
-        'Türkiye şehirleri için namaz vakitleri Diyanet ilçe verileriyle '
-        'namazvakti.mtopal.dev üzerinden alınır.',
+        'Türkiye şehirleri için ezanvakti.emushaf.net ve '
+        'namazvakti.mtopal.dev servisleri Diyanet uyumlu yedek kaynak olarak '
+        'kullanılır.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Dünya şehirleri, GPS koordinatları ve yedek hesaplamalar '
@@ -106,10 +117,16 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'English Translation — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, public domain).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Turkey Yearly Prayer Times (Diyanet compatible)',
+    vakitImsakiyemAciklama:
+        'Yearly Diyanet-compatible prayer times for cities in Turkey are '
+        'fetched primarily from the GPL-3.0 open-source İmsakiyem API project '
+        '(ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Turkey Prayer Times (Diyanet compatible)',
     vakitDiyanetAciklama:
-        'Prayer times for cities in Turkey are fetched from '
-        'namazvakti.mtopal.dev using Diyanet district data.',
+        'For cities in Turkey, ezanvakti.emushaf.net and namazvakti.mtopal.dev '
+        'serve as Diyanet-compatible backup sources.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Worldwide cities, GPS coordinates, and fallback calculations are '
@@ -142,10 +159,16 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'التركية (CC BY-SA 4.0).',
     kuranEnBaslik: 'الترجمة الإنجليزية — مارمادوك بيكثال',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930، ملكية عامة).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — مواقيت تركيا السنوية (متوافقة مع ديانت)',
+    vakitImsakiyemAciklama:
+        'يتم جلب مواقيت الصلاة السنوية المتوافقة مع رئاسة الشؤون الدينية '
+        'لمدن تركيا بشكل أساسي من مشروع İmsakiyem API مفتوح المصدر بترخيص '
+        'GPL-3.0 عبر ezanvakti.imsakiyem.com.',
     vakitDiyanetBaslik: 'مواقيت تركيا (متوافقة مع رئاسة الشؤون الدينية)',
     vakitDiyanetAciklama:
-        'يتم جلب مواقيت الصلاة لمدن تركيا من namazvakti.mtopal.dev وفق '
-        'بيانات المناطق المعتمدة.',
+        'تُستخدم خدمتا ezanvakti.emushaf.net وnamazvakti.mtopal.dev كمصادر '
+        'احتياطية متوافقة مع بيانات ديانت لمدن تركيا.',
     vakitAladhanBaslik: 'واجهة Aladhan لمواقيت الصلاة (Islamic Network)',
     vakitAladhanAciklama:
         'يتم جلب مواقيت المدن العالمية وإحداثيات GPS والحسابات الاحتياطية '
@@ -177,12 +200,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'Basierend auf Hak Dini Kur\'an Dili (Originalausgabe 1935, gemeinfrei) '
         'und der türkischen Wikisource-Ausgabe (CC BY-SA 4.0).',
     kuranEnBaslik: 'Englische Übersetzung — Marmaduke Pickthall',
-    kuranEnAciklama:
-        'The Meaning of the Glorious Qur\'an (1930, gemeinfrei).',
+    kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, gemeinfrei).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Jährliche Gebetszeiten Türkei (Diyanet-kompatibel)',
+    vakitImsakiyemAciklama:
+        'Jährliche Diyanet-kompatible Gebetszeiten für Städte in der Türkei '
+        'werden vorrangig über das Open-Source-Projekt İmsakiyem API '
+        '(GPL-3.0, ezanvakti.imsakiyem.com) abgerufen.',
     vakitDiyanetBaslik: 'Gebetszeiten Türkei (Diyanet-kompatibel)',
     vakitDiyanetAciklama:
-        'Gebetszeiten für Städte in der Türkei werden über '
-        'namazvakti.mtopal.dev mit Diyanet-Bezirksdaten abgerufen.',
+        'Für Städte in der Türkei dienen ezanvakti.emushaf.net und '
+        'namazvakti.mtopal.dev als Diyanet-kompatible Ersatzquellen.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Weltweite Städte, GPS-Koordinaten und Ausweichberechnungen werden über '
@@ -217,10 +245,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Traduction anglaise — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domaine public).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Horaires annuels en Turquie (compatibles Diyanet)',
+    vakitImsakiyemAciklama:
+        'Les horaires annuels de prière compatibles Diyanet pour les villes '
+        'de Turquie sont récupérés en priorité via le projet open source '
+        'İmsakiyem API sous licence GPL-3.0 (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Horaires en Turquie (compatibles Diyanet)',
     vakitDiyanetAciklama:
-        'Les horaires des villes de Turquie sont récupérés depuis '
-        'namazvakti.mtopal.dev à partir des données de district de la Diyanet.',
+        'Pour les villes de Turquie, ezanvakti.emushaf.net et '
+        'namazvakti.mtopal.dev servent de sources de secours compatibles '
+        'Diyanet.',
     vakitAladhanBaslik: 'API Aladhan Prayer Times (Islamic Network)',
     vakitAladhanAciklama:
         'Les villes mondiales, les coordonnées GPS et les calculs de secours '
@@ -255,10 +290,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Английский перевод — Мармадьюк Пиктхолл',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, общественное достояние).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Годовое расписание для Турции (Diyanet)',
+    vakitImsakiyemAciklama:
+        'Годовое расписание намаза, совместимое с Diyanet, для городов '
+        'Турции в первую очередь загружается через открытый проект '
+        'İmsakiyem API (лицензия GPL-3.0, ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Время намаза в Турции (данные Diyanet)',
     vakitDiyanetAciklama:
-        'Время намаза для городов Турции загружается с namazvakti.mtopal.dev '
-        'по районным данным Diyanet.',
+        'Для городов Турции сервисы ezanvakti.emushaf.net и '
+        'namazvakti.mtopal.dev используются как резервные источники данных, '
+        'совместимые с Diyanet.',
     vakitAladhanBaslik: 'API времени намаза Aladhan (Islamic Network)',
     vakitAladhanAciklama:
         'Расписание для городов мира, GPS-координаты и резервные расчёты '
@@ -293,10 +335,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'İngiliscə Tərcümə — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, ictimai mülkiyyət).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Türkiyə İllik Vaxtları (Diyanet uyğun)',
+    vakitImsakiyemAciklama:
+        'Türkiyə şəhərləri üçün illik Diyanet uyğun namaz vaxtları ilk '
+        'növbədə GPL-3.0 açıq mənbəli İmsakiyem API layihəsi '
+        '(ezanvakti.imsakiyem.com) üzərindən alınır.',
     vakitDiyanetBaslik: 'Türkiyə Vaxtları (Diyanet uyğun)',
     vakitDiyanetAciklama:
-        'Türkiyə şəhərləri üçün namaz vaxtları Diyanet rayon məlumatları ilə '
-        'namazvakti.mtopal.dev üzərindən alınır.',
+        'Türkiyə şəhərləri üçün ezanvakti.emushaf.net və '
+        'namazvakti.mtopal.dev xidmətləri Diyanet uyğun ehtiyat mənbələr '
+        'kimi istifadə olunur.',
     vakitAladhanBaslik: 'Aladhan Namaz Vaxtları API (Islamic Network)',
     vakitAladhanAciklama:
         'Dünya şəhərləri, GPS koordinatları və ehtiyat hesablamalar '
@@ -331,10 +380,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Inglizcha tarjima — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, jamoat mulki).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Turkiya yillik vaqtlari (Diyanet mos)',
+    vakitImsakiyemAciklama:
+        'Turkiya shaharlari uchun yillik Diyanetga mos namoz vaqtlari birinchi '
+        'navbatda GPL-3.0 ochiq kodli İmsakiyem API loyihasi '
+        '(ezanvakti.imsakiyem.com) orqali olinadi.',
     vakitDiyanetBaslik: 'Turkiya vaqtlari (Diyanet mos)',
     vakitDiyanetAciklama:
-        'Turkiya shaharlari uchun namoz vaqtlari Diyanet tuman ma\'lumotlari '
-        'bilan namazvakti.mtopal.dev orqali olinadi.',
+        'Turkiya shaharlari uchun ezanvakti.emushaf.net va '
+        'namazvakti.mtopal.dev xizmatlari Diyanetga mos zaxira manbalar '
+        'sifatida ishlatiladi.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Dunyo shaharlari, GPS koordinatalari va zaxira hisob-kitoblar '
@@ -369,10 +425,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Ағылшынша аударма — Мармадьюк Пиктхолл',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, қоғамдық игілік).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Түркияның жылдық уақыттары (Diyanet деректері)',
+    vakitImsakiyemAciklama:
+        'Түркия қалалары үшін жылдық Diyanet-ке сәйкес намаз уақыттары '
+        'бірінші кезекте GPL-3.0 ашық бастапқы коды бар İmsakiyem API жобасы '
+        '(ezanvakti.imsakiyem.com) арқылы алынады.',
     vakitDiyanetBaslik: 'Түркия уақыттары (Diyanet деректері)',
     vakitDiyanetAciklama:
-        'Түркия қалаларының намаз уақыттары Diyanet аудан деректерімен '
-        'namazvakti.mtopal.dev арқылы алынады.',
+        'Түркия қалалары үшін ezanvakti.emushaf.net және '
+        'namazvakti.mtopal.dev қызметтері Diyanet-ке сәйкес қосалқы '
+        'дереккөздер ретінде пайдаланылады.',
     vakitAladhanBaslik: 'Aladhan намаз уақыттары API (Islamic Network)',
     vakitAladhanAciklama:
         'Әлем қалалары, GPS координаттары және қосалқы есептеулер '
@@ -407,10 +470,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'ترجمه انگلیسی — مارمادوک پیکتال',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (۱۹۳۰، مالکیت عمومی).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — اوقات شرعی سالانه ترکیه (سازگار با دیانت)',
+    vakitImsakiyemAciklama:
+        'اوقات شرعی سالانه و سازگار با دیانت برای شهرهای ترکیه در اولویت '
+        'از پروژه متن‌باز İmsakiyem API با مجوز GPL-3.0 '
+        '(ezanvakti.imsakiyem.com) دریافت می‌شود.',
     vakitDiyanetBaslik: 'اوقات شرعی ترکیه (سازگار با دیانت)',
     vakitDiyanetAciklama:
-        'اوقات شرعی شهرهای ترکیه با داده‌های منطقه‌ای دیانت از طریق '
-        'namazvakti.mtopal.dev دریافت می‌شود.',
+        'برای شهرهای ترکیه، سرویس‌های ezanvakti.emushaf.net و '
+        'namazvakti.mtopal.dev به‌عنوان منابع پشتیبان سازگار با دیانت '
+        'استفاده می‌شوند.',
     vakitAladhanBaslik: 'رابط اوقات شرعی Aladhan (Islamic Network)',
     vakitAladhanAciklama:
         'شهرهای جهان، مختصات GPS و محاسبات پشتیبان از طریق api.aladhan.com '
@@ -442,12 +512,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         '1935 کے اصل ترجمے (عوامی ملکیت) اور ترکی ویکی سورس ایڈیشن '
         '(CC BY-SA 4.0) پر مبنی۔',
     kuranEnBaslik: 'انگریزی ترجمہ — مارماڈیوک پکتھال',
-    kuranEnAciklama:
-        'The Meaning of the Glorious Qur\'an (1930، عوامی ملکیت)۔',
+    kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930، عوامی ملکیت)۔',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — ترکی کے سالانہ اوقاتِ نماز (دیانت سے ہم آہنگ)',
+    vakitImsakiyemAciklama:
+        'ترکی کے شہروں کے لیے سالانہ دیانت سے ہم آہنگ اوقاتِ نماز بنیادی '
+        'طور پر GPL-3.0 اوپن سورس İmsakiyem API منصوبے '
+        '(ezanvakti.imsakiyem.com) سے حاصل کیے جاتے ہیں۔',
     vakitDiyanetBaslik: 'ترکی کے اوقاتِ نماز (دیانت سے ہم آہنگ)',
     vakitDiyanetAciklama:
-        'ترکی کے شہروں کے اوقاتِ نماز دیانت کے ضلعی ڈیٹا کے ساتھ '
-        'namazvakti.mtopal.dev سے حاصل کیے جاتے ہیں۔',
+        'ترکی کے شہروں کے لیے ezanvakti.emushaf.net اور '
+        'namazvakti.mtopal.dev دیانت سے ہم آہنگ متبادل ذرائع کے طور پر کام '
+        'کرتے ہیں۔',
     vakitAladhanBaslik: 'Aladhan اوقاتِ نماز API (Islamic Network)',
     vakitAladhanAciklama:
         'عالمی شہروں، GPS کوآرڈینیٹس اور متبادل حسابات کا ڈیٹا '
@@ -481,10 +557,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Terjemahan Inggris — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domain publik).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Waktu Salat Tahunan Turki (kompatibel Diyanet)',
+    vakitImsakiyemAciklama:
+        'Waktu salat tahunan yang kompatibel dengan Diyanet untuk kota-kota '
+        'di Turki diambil secara utama dari proyek API sumber terbuka GPL-3.0 '
+        'İmsakiyem API (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Waktu Salat Turki (kompatibel Diyanet)',
     vakitDiyanetAciklama:
-        'Waktu salat untuk kota-kota di Turki diambil dari '
-        'namazvakti.mtopal.dev menggunakan data distrik Diyanet.',
+        'Untuk kota-kota di Turki, ezanvakti.emushaf.net dan '
+        'namazvakti.mtopal.dev berfungsi sebagai sumber cadangan yang '
+        'kompatibel dengan Diyanet.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Kota di seluruh dunia, koordinat GPS, dan perhitungan cadangan '
@@ -517,12 +600,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'Berdasarkan Hak Dini Kur\'an Dili (terjemahan asal 1935, domain awam) '
         'dan edisi Wikisource bahasa Turki (CC BY-SA 4.0).',
     kuranEnBaslik: 'Terjemahan Inggeris — Marmaduke Pickthall',
-    kuranEnAciklama:
-        'The Meaning of the Glorious Qur\'an (1930, domain awam).',
+    kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, domain awam).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Waktu Solat Tahunan Turki (serasi Diyanet)',
+    vakitImsakiyemAciklama:
+        'Waktu solat tahunan yang serasi dengan Diyanet bagi bandar di Turki '
+        'diperoleh secara utama daripada projek API sumber terbuka GPL-3.0 '
+        'İmsakiyem API (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Waktu Solat Turki (serasi Diyanet)',
     vakitDiyanetAciklama:
-        'Waktu solat bagi bandar di Turki diperoleh daripada '
-        'namazvakti.mtopal.dev menggunakan data daerah Diyanet.',
+        'Bagi bandar di Turki, ezanvakti.emushaf.net dan '
+        'namazvakti.mtopal.dev berfungsi sebagai sumber sandaran yang serasi '
+        'dengan Diyanet.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Bandar seluruh dunia, koordinat GPS dan pengiraan sandaran diperoleh '
@@ -557,10 +646,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Traducción al inglés — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, dominio público).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Horarios anuales de Turquía (compatibles con Diyanet)',
+    vakitImsakiyemAciklama:
+        'Los horarios anuales de oración compatibles con Diyanet para '
+        'ciudades de Turquía se obtienen principalmente del proyecto API de '
+        'código abierto GPL-3.0 İmsakiyem API (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Horarios de Turquía (compatibles con Diyanet)',
     vakitDiyanetAciklama:
-        'Los horarios para ciudades de Turquía se obtienen de '
-        'namazvakti.mtopal.dev con datos distritales de Diyanet.',
+        'Para las ciudades de Turquía, ezanvakti.emushaf.net y '
+        'namazvakti.mtopal.dev actúan como fuentes de respaldo compatibles con '
+        'Diyanet.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Las ciudades del mundo, coordenadas GPS y cálculos de respaldo se '
@@ -595,10 +691,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Traduzione inglese — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, pubblico dominio).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Orari annuali Turchia (compatibili Diyanet)',
+    vakitImsakiyemAciklama:
+        'Gli orari annuali di preghiera compatibili con Diyanet per le città '
+        'della Turchia sono recuperati principalmente dal progetto API open '
+        'source GPL-3.0 İmsakiyem API (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Orari Turchia (compatibili Diyanet)',
     vakitDiyanetAciklama:
-        'Gli orari per le città della Turchia sono recuperati da '
-        'namazvakti.mtopal.dev tramite i dati distrettuali Diyanet.',
+        'Per le città della Turchia, ezanvakti.emushaf.net e '
+        'namazvakti.mtopal.dev fungono da fonti di riserva compatibili con '
+        'Diyanet.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Le città internazionali, le coordinate GPS e i calcoli di riserva '
@@ -633,10 +736,16 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Engelse vertaling — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, publiek domein).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Jaarlijkse gebedstijden Turkije (Diyanet-compatibel)',
+    vakitImsakiyemAciklama:
+        'Jaarlijkse Diyanet-compatibele gebedstijden voor Turkse steden '
+        'worden primair opgehaald via het GPL-3.0 open-source İmsakiyem '
+        'API-project (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Gebedstijden Turkije (Diyanet-compatibel)',
     vakitDiyanetAciklama:
-        'Gebedstijden voor Turkse steden worden opgehaald via '
-        'namazvakti.mtopal.dev met districtgegevens van Diyanet.',
+        'Voor Turkse steden dienen ezanvakti.emushaf.net en '
+        'namazvakti.mtopal.dev als Diyanet-compatibele back-upbronnen.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Wereldwijde steden, GPS-coördinaten en terugvalberekeningen worden '
@@ -669,12 +778,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'Zasnovano na djelu Hak Dini Kur\'an Dili (originalni prevod iz 1935, '
         'javno dobro) i turskom izdanju Wikisource (CC BY-SA 4.0).',
     kuranEnBaslik: 'Engleski prevod — Marmaduke Pickthall',
-    kuranEnAciklama:
-        'The Meaning of the Glorious Qur\'an (1930, javno dobro).',
+    kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, javno dobro).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Godišnja vremena za Tursku (usklađeno s Diyanetom)',
+    vakitImsakiyemAciklama:
+        'Godišnja namaska vremena usklađena s Diyanetom za gradove u Turskoj '
+        'preuzimaju se prvenstveno putem GPL-3.0 open-source projekta '
+        'İmsakiyem API (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Vremena za Tursku (usklađeno s Diyanetom)',
     vakitDiyanetAciklama:
-        'Namaska vremena za gradove u Turskoj preuzimaju se s '
-        'namazvakti.mtopal.dev koristeći okružne podatke Diyaneta.',
+        'Za gradove u Turskoj, ezanvakti.emushaf.net i namazvakti.mtopal.dev '
+        'služe kao rezervni izvori usklađeni s Diyanetom.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Svjetski gradovi, GPS koordinate i rezervni proračuni preuzimaju se '
@@ -710,10 +824,17 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Përkthimi anglisht — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domen publik).',
+    vakitImsakiyemBaslik:
+        'İmsakiyem API — Kohët vjetore për Turqinë (në përputhje me Diyanet)',
+    vakitImsakiyemAciklama:
+        'Kohët vjetore të namazit në përputhje me Diyanet për qytetet e '
+        'Turqisë merren kryesisht nga projekti API me burim të hapur GPL-3.0 '
+        'İmsakiyem API (ezanvakti.imsakiyem.com).',
     vakitDiyanetBaslik: 'Kohët për Turqinë (në përputhje me Diyanet)',
     vakitDiyanetAciklama:
-        'Kohët e namazit për qytetet e Turqisë merren nga '
-        'namazvakti.mtopal.dev duke përdorur të dhënat e rretheve të Diyanet.',
+        'Për qytetet e Turqisë, ezanvakti.emushaf.net dhe '
+        'namazvakti.mtopal.dev shërbejnë si burime rezervë në përputhje me '
+        'Diyanet.',
     vakitAladhanBaslik: 'Aladhan Prayer Times API (Islamic Network)',
     vakitAladhanAciklama:
         'Qytetet botërore, koordinatat GPS dhe llogaritjet rezervë merren '

@@ -11,11 +11,7 @@ class KaynaklarPage extends StatelessWidget {
   final String uygulamaSurum;
   final Future<void> Function(Uri uri)? urlAcici;
 
-  const KaynaklarPage({
-    super.key,
-    required this.uygulamaSurum,
-    this.urlAcici,
-  });
+  const KaynaklarPage({super.key, required this.uygulamaSurum, this.urlAcici});
 
   Future<void> _urlAc(String rawUrl) async {
     final uri = Uri.parse(rawUrl);
@@ -113,6 +109,13 @@ class KaynaklarPage extends StatelessWidget {
                   ),
                   _bolumBasligi(metin.bolumVakitler),
                   _KaynakKarti(
+                    key: const Key('kaynaklar_imsakiyem_kart'),
+                    baslik: metin.vakitImsakiyemBaslik,
+                    aciklama: metin.vakitImsakiyemAciklama,
+                    urlEtiketi: 'ezanvakti.imsakiyem.com',
+                    onTap: () => _urlAc('https://ezanvakti.imsakiyem.com'),
+                  ),
+                  _KaynakKarti(
                     key: const Key('kaynaklar_diyanet_kart'),
                     baslik: metin.vakitDiyanetBaslik,
                     aciklama: metin.vakitDiyanetAciklama,
@@ -173,7 +176,8 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslik: 'The Amiri Project Authors • SIL OFL 1.1',
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
-                          onTap: () => _urlAc('https://github.com/aliftype/amiri'),
+                          onTap: () =>
+                              _urlAc('https://github.com/aliftype/amiri'),
                         ),
                         const Divider(
                           height: 1,
@@ -417,11 +421,7 @@ class _BaglantiSatiri extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: AppColors.gold,
-                size: 19,
-              ),
+              Icon(icon, color: AppColors.gold, size: 19),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -448,11 +448,7 @@ class _BaglantiSatiri extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                trailingIcon,
-                size: 18,
-                color: AppColors.textMuted,
-              ),
+              Icon(trailingIcon, size: 18, color: AppColors.textMuted),
             ],
           ),
         ),

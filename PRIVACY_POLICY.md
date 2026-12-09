@@ -1,6 +1,6 @@
 # Zikirmatik – Gizlilik Politikası / Privacy Policy
 
-Son güncelleme / Last updated: 5 Aralık 2026 / 5 December 2026
+Son güncelleme / Last updated: 9 Aralık 2026 / 9 December 2026
 
 ## Türkçe
 
@@ -21,16 +21,21 @@ sunucularında toplamaz, saklamaz veya satmaz.
   hesaplanır. Konum hiçbir sunucuya gönderilmez.
 - "Konumumu GPS ile Bul" özelliğini kullanırsanız koordinatlarınız namaz vakti
   hesaplanması için yalnızca `https://api.aladhan.com` servisine gönderilir;
-  Diyanet vakit servisine (`https://namazvakti.mtopal.dev`) GPS koordinatı
-  iletilmez.
+  Türkiye Diyanet vakit servislerine (`https://ezanvakti.imsakiyem.com`,
+  `https://ezanvakti.emushaf.net`, `https://namazvakti.mtopal.dev`) GPS
+  koordinatı iletilmez.
 - Konum izni vermek zorunlu değildir; şehir listesinden manuel seçim yapabilirsiniz.
 
 ### Üçüncü taraf servisler
 Namaz vakitlerini hesaplamak için seçiminize göre aşağıdaki servisler kullanılır:
-- `https://namazvakti.mtopal.dev` — Türkiye şehirleri için yalnızca Diyanet
-  ilçe kimliği (ID) iletilir; GPS koordinatı gönderilmez.
+- `https://ezanvakti.imsakiyem.com` — Türkiye şehirleri için birincil yıllık
+  vakit servisidir; yalnızca Diyanet ilçe kimliği (ID) iletilir, GPS koordinatı
+  gönderilmez.
+- `https://ezanvakti.emushaf.net` ve `https://namazvakti.mtopal.dev` — Türkiye
+  şehirleri için yedek servislerdir; yalnızca Diyanet ilçe kimliği (ID)
+  iletilir, GPS koordinatı gönderilmez.
 - `https://api.aladhan.com` — Dünya şehirleri, özel olarak eklenen şehirler ve
-  GPS koordinatları için birincil servis; Türkiye şehirleri için yedek
+  GPS koordinatları için birincil servis; Türkiye şehirleri için son çare yedek
   hesaplama servisidir.
 
 Bu servislere yalnızca şehir/ilçe kimliği veya koordinat bilgisi ve tarih
@@ -72,15 +77,20 @@ data on its servers.
 - The qibla direction is calculated **on your device** using its location and
   compass sensors. Your location is never sent to a server.
 - If you use "Find my location with GPS", your coordinates are sent only to
-  `https://api.aladhan.com` to calculate prayer times; the Diyanet service
-  (`https://namazvakti.mtopal.dev`) does not receive GPS coordinates.
+  `https://api.aladhan.com` to calculate prayer times; the Turkey Diyanet
+  services (`https://ezanvakti.imsakiyem.com`, `https://ezanvakti.emushaf.net`,
+  `https://namazvakti.mtopal.dev`) do not receive GPS coordinates.
 - Granting location permission is optional; you can pick a city manually.
 
 ### Third-party services
 Depending on your selection, prayer times are fetched from the following
 services:
-- `https://namazvakti.mtopal.dev` — used for cities in Turkey with Diyanet
-  district IDs only; does not receive GPS coordinates.
+- `https://ezanvakti.imsakiyem.com` — primary yearly service for cities in
+  Turkey; receives Diyanet district IDs only and does not receive GPS
+  coordinates.
+- `https://ezanvakti.emushaf.net` and `https://namazvakti.mtopal.dev` — backup
+  services for cities in Turkey; receive Diyanet district IDs only and do not
+  receive GPS coordinates.
 - `https://api.aladhan.com` — primary service for worldwide cities, custom
   cities, and GPS coordinates; fallback service for cities in Turkey.
 

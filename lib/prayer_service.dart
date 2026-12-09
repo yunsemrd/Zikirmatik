@@ -30,6 +30,8 @@ class PrayerService {
 
   static final Map<String, DateTime> _sonAylikArkaPlanDenemeleri = {};
 
+  static final Map<String, DateTime> _saglayiciBekleme = {};
+
   static Future<void>? _sonAylikArkaPlanIslemi;
 
   @visibleForTesting
@@ -50,6 +52,7 @@ class PrayerService {
     _aylikOnbellek.clear();
     _aylikOnbellekZamani.clear();
     _sonAylikArkaPlanDenemeleri.clear();
+    _saglayiciBekleme.clear();
     _sonAylikArkaPlanIslemi = null;
     debugSunniSimdi = null;
   }
@@ -324,6 +327,17 @@ class PrayerService {
     return (lat: lat, lon: lon);
   }
 
+  static bool _diyanetYoluKullanilacakMi(String city) {
+    if (_koordinatCoz(city) != null) return false;
+    final normalized = _normalize(_cleanCityName(city));
+    final diyanetIlceId = diyanetIlceKodlari[normalized];
+    final isTurkishCity =
+        diyanetIlceId != null || _normalizeTurkiyeSehirleri.contains(normalized);
+    return isTurkishCity &&
+        diyanetIlceId != null &&
+        _varsayilanDiyanetAyariMi();
+  }
+
   static Future<Map<String, dynamic>> _fetchPrayerTimesInternal(
     String city, {
     bool force = false,
@@ -336,7 +350,8 @@ class PrayerService {
         }
         return aylikOge.gun;
       }
-      if (await _aylikOnbellekVarMi(city)) {
+      if (!_diyanetYoluKullanilacakMi(city) &&
+          await _aylikOnbellekVarMi(city)) {
         _aylikArkaPlandaYenile(city);
       }
     }
@@ -511,29 +526,19 @@ class PrayerService {
     return liste;
   }
 
-  static ({int yil, int ay}) _sonrakiTakvimAyi({
-    String? timezone,
-    bool turkiyeSaati = false,
-  }) {
-    final simdi = _sehirSimdi(timezone: timezone, turkiyeSaati: turkiyeSaati);
-    final sonraki = DateTime(simdi.year, simdi.month + 1, 1);
-    return (yil: sonraki.year, ay: sonraki.month);
-  }
-
   static Future<({List<Map<String, String>> aylik, String? timezone})>
-  _fetchAladhanSonrakiAy(String city, {String? timezone}) async {
-    final hedef = _sonrakiTakvimAyi(
-      timezone: timezone,
-      turkiyeSaati: _turkiyeSehriMi(city),
-    );
+  _fetchAladhanSonrakiYil(
+    String city, {
+    required int yil,
+    String? timezone,
+  }) async {
     final koordinat = _koordinatCoz(city);
     if (koordinat != null) {
       return _fetchAladhanMonthlyByCoordinates(
         koordinat.lat,
         koordinat.lon,
         timezone: timezone,
-        yil: hedef.yil,
-        ay: hedef.ay,
+        yil: yil,
       );
     }
 
@@ -546,20 +551,15 @@ class PrayerService {
       country: country,
       turkiyeSaati: turkiyeSaati,
       timezone: timezone,
-      yil: hedef.yil,
-      ay: hedef.ay,
+      yil: yil,
     );
-  }
-
-  static int _aySonunaKalanGun(DateTime simdi) {
-    final sonGun = DateTime(simdi.year, simdi.month + 1, 0).day;
-    return sonGun - simdi.day + 1;
   }
 
   static Future<List<Map<String, String>>> _aylikVerisiniTamamla(
     String city,
     List<Map<String, String>> aylik, {
     String? timezone,
+    bool aladhanSonrakiYilKontrol = true,
   }) async {
     var birlesik = aylik;
     var tz = timezone;
@@ -569,18 +569,32 @@ class PrayerService {
         timezone: sehirTz,
         turkiyeSaati: _turkiyeSehriMi(city),
       );
-      // Aladhan yalnızca istenen takvim ayını döndürür. Ay sonuna 5 günden
-      // az kaldığında sonraki ayı da çekip birleştiriyoruz; böylece ay/yıl
-      // geçişinde (çevrimdışıyken bile) sonraki günler hazır olur.
-      if (_aySonunaKalanGun(sehirSimdi) < 5) {
-        final sonraki = await _fetchAladhanSonrakiAy(city, timezone: sehirTz);
+      final bugunIso =
+          '${sehirSimdi.year.toString().padLeft(4, '0')}-'
+          '${_ikiHane(sehirSimdi.month)}-'
+          '${_ikiHane(sehirSimdi.day)}';
+
+      final guncel = birlesik.where((gun) {
+        final iso = (gun['iso'] ?? '').trim();
+        return iso.isEmpty || iso.compareTo(bugunIso) >= 0;
+      }).toList();
+      if (guncel.isNotEmpty) {
+        birlesik = guncel;
+      }
+
+      if (aladhanSonrakiYilKontrol && _kalanGunSayisi(birlesik, bugunIso) < 10) {
+        final sonraki = await _fetchAladhanSonrakiYil(
+          city,
+          yil: sehirSimdi.year + 1,
+          timezone: sehirTz,
+        );
         if (sonraki.aylik.isNotEmpty) {
-          birlesik = _aylikListeleriBirlestir(aylik, sonraki.aylik);
+          birlesik = _aylikListeleriBirlestir(birlesik, sonraki.aylik);
           tz ??= sonraki.timezone;
         }
       }
     } catch (e) {
-      debugPrint('Sonraki ay vakitleri alınamadı, mevcut veri korunuyor: $e');
+      debugPrint('Sonraki yıl vakitleri alınamadı, mevcut veri korunuyor: $e');
     }
     await _cacheMonthlyPrayerTimes(city, birlesik, timezone: tz);
     return birlesik;
@@ -790,6 +804,7 @@ class PrayerService {
           city,
           veri.aylik,
           timezone: 'Europe/Istanbul',
+          aladhanSonrakiYilKontrol: false,
         );
       } catch (e) {
         debugPrint("Aylık Diyanet API hatası, Aladhan'a geçiliyor: $e");
@@ -926,9 +941,41 @@ class PrayerService {
     return veri.bugun;
   }
 
-  static Future<({Map<String, dynamic> bugun, List<Map<String, String>> aylik})>
-  _fetchDiyanetVerisi(int ilceId) async {
-    final url = "https://namazvakti.mtopal.dev/vakitler/$ilceId";
+  static final RegExp _saatFormatiRegex = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
+  static bool _gecerliSaatMi(String saat) =>
+      _saatFormatiRegex.hasMatch(saat.trim());
+
+  static bool _tumVakitlerGecerliMi(Map<String, String> gun) {
+    const alanlar = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'];
+    return alanlar.every((alan) => _gecerliSaatMi(gun[alan] ?? ''));
+  }
+
+  static bool _saglayiciBeklemedeMi(String saglayici) {
+    final bitis = _saglayiciBekleme[saglayici];
+    if (bitis == null) return false;
+    if (DateTime.now().isBefore(bitis)) return true;
+    _saglayiciBekleme.remove(saglayici);
+    return false;
+  }
+
+  static void _saglayici429Kaydet(String saglayici, http.Response response) {
+    final ham = response.headers['retry-after']?.trim();
+    final saniye = int.tryParse(ham ?? '');
+    final beklemeSaniye = (saniye != null && saniye > 0) ? saniye : 300;
+    _saglayiciBekleme[saglayici] = DateTime.now().add(
+      Duration(seconds: beklemeSaniye),
+    );
+  }
+
+  static Future<http.Response> _diyanetIstekGonder(
+    String saglayici,
+    String url, {
+    required Duration timeout,
+  }) async {
+    if (_saglayiciBeklemedeMi(saglayici)) {
+      throw Exception('$saglayici bekleme süresinde');
+    }
     final response = await httpClient
         .get(
           Uri.parse(url),
@@ -938,47 +985,203 @@ class PrayerService {
             'Accept': 'application/json',
           },
         )
-        .timeout(const Duration(seconds: 4));
+        .timeout(timeout);
+    if (response.statusCode == 429) {
+      _saglayici429Kaydet(saglayici, response);
+      throw Exception('$saglayici hız sınırı (429)');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('$saglayici HTTP ${response.statusCode}');
+    }
+    return response;
+  }
 
-    if (response.statusCode == 200) {
-      final list = json.decode(response.body);
-      if (list is List && list.isNotEmpty) {
-        final vakitListesi = list
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
-            .where(_gecerliDiyanetOgesi)
-            .toList();
+  static List<Map<String, String>> _diyanetListeVerisiniAyristir(
+    dynamic decoded, {
+    required String bugunIso,
+    required String saglayiciAdi,
+  }) {
+    if (decoded is! List || decoded.isEmpty) {
+      throw Exception('$saglayiciAdi servisi boş yanıt döndü');
+    }
+    final aylik = <Map<String, String>>[];
+    for (final raw in decoded) {
+      if (raw is! Map) continue;
+      final item = Map<String, dynamic>.from(raw);
+      if (!_gecerliDiyanetOgesi(item)) continue;
+      final norm = _diyanetOgesiniNormalizeEt(item);
+      if (!_tumVakitlerGecerliMi(norm)) continue;
+      final iso = (norm['iso'] ?? '').trim();
+      if (iso.isNotEmpty && iso.compareTo(bugunIso) < 0) continue;
+      aylik.add(norm);
+    }
+    if (aylik.isEmpty) {
+      throw Exception('$saglayiciAdi yanıtında geçerli vakit bulunamadı');
+    }
+    return aylik;
+  }
 
-        if (vakitListesi.isNotEmpty) {
-          final aylik = vakitListesi.map(_diyanetOgesiniNormalizeEt).toList();
+  static Future<List<Map<String, String>>> _fetchImsakiyemVerisi(
+    int ilceId, {
+    required String bugunIso,
+  }) async {
+    final response = await _diyanetIstekGonder(
+      'imsakiyem',
+      'https://ezanvakti.imsakiyem.com/api/prayer-times/$ilceId/yearly',
+      timeout: const Duration(seconds: 12),
+    );
+    final decoded = json.decode(response.body);
+    if (decoded is! Map || decoded['success'] == false) {
+      throw Exception('imsakiyem yanıtı geçersiz');
+    }
+    final data = decoded['data'];
+    if (data is! List || data.isEmpty) {
+      throw Exception('imsakiyem veri listesi boş');
+    }
 
-          final now = turkiyeSimdi();
-          final gun = _ikiHane(now.day);
-          final ay = _ikiHane(now.month);
-          final bugunStr = '$gun.$ay.${now.year}';
-          final bugunIsoStr = '${now.year}-$ay-$gun';
+    final aylik = <Map<String, String>>[];
+    for (final raw in data) {
+      if (raw is! Map) continue;
+      final item = Map<String, dynamic>.from(raw);
+      final rawDate = item['date']?.toString().trim() ?? '';
+      final hamTarih = rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate;
+      final m = _ymdRegex.firstMatch(hamTarih);
+      if (m == null) continue;
+      final y = m.group(1)!;
+      final ayNum = int.tryParse(m.group(2)!);
+      final gunNum = int.tryParse(m.group(3)!);
+      if (ayNum == null ||
+          gunNum == null ||
+          ayNum < 1 ||
+          ayNum > 12 ||
+          gunNum < 1 ||
+          gunNum > 31) {
+        continue;
+      }
+      final ay = _ikiHane(ayNum);
+      final gun = _ikiHane(gunNum);
+      final iso = '$y-$ay-$gun';
+      if (iso.compareTo(bugunIso) < 0) continue;
 
-          Map<String, String>? todayItem;
-          for (final item in aylik) {
-            if (item['tarih'] == bugunStr || item['iso'] == bugunIsoStr) {
-              todayItem = item;
-              break;
-            }
-          }
-          if (todayItem == null) {
-            throw Exception('Diyanet yanıtı bugünün tarihini içermiyor');
-          }
+      final timesRaw = item['times'];
+      if (timesRaw is! Map) continue;
+      final times = Map<String, dynamic>.from(timesRaw);
 
-          return (
-            bugun: _aylikOgedenGunlukHarita(
-              todayItem,
-              timezone: 'Europe/Istanbul',
-            ),
-            aylik: aylik,
-          );
-        }
+      final gunHaritasi = <String, String>{
+        'tarih': '$gun.$ay.$y',
+        'iso': iso,
+        'imsak': _temizSaat(times['imsak']),
+        'gunes': _temizSaat(times['gunes']),
+        'ogle': _temizSaat(times['ogle']),
+        'ikindi': _temizSaat(times['ikindi']),
+        'aksam': _temizSaat(times['aksam']),
+        'yatsi': _temizSaat(times['yatsi']),
+      };
+      if (!_tumVakitlerGecerliMi(gunHaritasi)) continue;
+      aylik.add(gunHaritasi);
+    }
+
+    if (aylik.isEmpty) {
+      throw Exception('imsakiyem yanıtında geçerli vakit bulunamadı');
+    }
+    aylik.sort((a, b) => (a['iso'] ?? '').compareTo(b['iso'] ?? ''));
+    return aylik;
+  }
+
+  static Future<List<Map<String, String>>> _fetchEmushafVerisi(
+    int ilceId, {
+    required String bugunIso,
+  }) async {
+    final response = await _diyanetIstekGonder(
+      'emushaf',
+      'https://ezanvakti.emushaf.net/vakitler/$ilceId',
+      timeout: const Duration(seconds: 5),
+    );
+    return _diyanetListeVerisiniAyristir(
+      json.decode(response.body),
+      bugunIso: bugunIso,
+      saglayiciAdi: 'emushaf',
+    );
+  }
+
+  static Future<List<Map<String, String>>> _fetchMtopalVerisi(
+    int ilceId, {
+    required String bugunIso,
+  }) async {
+    final response = await _diyanetIstekGonder(
+      'mtopal',
+      'https://namazvakti.mtopal.dev/vakitler/$ilceId',
+      timeout: const Duration(seconds: 4),
+    );
+    return _diyanetListeVerisiniAyristir(
+      json.decode(response.body),
+      bugunIso: bugunIso,
+      saglayiciAdi: 'mtopal',
+    );
+  }
+
+  static Map<String, String>? _bugunuListedeBul(
+    List<Map<String, String>> aylik,
+    String bugunTarih,
+    String bugunIso,
+  ) {
+    for (final item in aylik) {
+      if (item['tarih'] == bugunTarih || item['iso'] == bugunIso) {
+        return item;
       }
     }
+    return null;
+  }
+
+  static Future<({Map<String, dynamic> bugun, List<Map<String, String>> aylik})>
+  _fetchDiyanetVerisi(int ilceId) async {
+    final now = _sehirSimdi(turkiyeSaati: true);
+    final gun = _ikiHane(now.day);
+    final ay = _ikiHane(now.month);
+    final bugunStr = '$gun.$ay.${now.year}';
+    final bugunIsoStr = '${now.year}-$ay-$gun';
+
+    final saglayicilar = <Future<List<Map<String, String>>> Function()>[
+      () async {
+        var aylik = await _fetchImsakiyemVerisi(ilceId, bugunIso: bugunIsoStr);
+        if (_kalanGunSayisi(aylik, bugunIsoStr) < 7) {
+          try {
+            final emushafListe = await _fetchEmushafVerisi(
+              ilceId,
+              bugunIso: bugunIsoStr,
+            );
+            if (emushafListe.isNotEmpty) {
+              aylik = _aylikListeleriBirlestir(aylik, emushafListe);
+            }
+          } catch (e) {
+            debugPrint('Yıl sonu emushaf birleştirme atlandı: $e');
+          }
+        }
+        return aylik;
+      },
+      () => _fetchEmushafVerisi(ilceId, bugunIso: bugunIsoStr),
+      () => _fetchMtopalVerisi(ilceId, bugunIso: bugunIsoStr),
+    ];
+
+    for (final getir in saglayicilar) {
+      try {
+        final aylik = await getir();
+        final todayItem = _bugunuListedeBul(aylik, bugunStr, bugunIsoStr);
+        if (todayItem == null) {
+          throw Exception('Diyanet yanıtı bugünün tarihini içermiyor');
+        }
+        return (
+          bugun: _aylikOgedenGunlukHarita(
+            todayItem,
+            timezone: 'Europe/Istanbul',
+          ),
+          aylik: aylik,
+        );
+      } catch (e) {
+        debugPrint('Diyanet sağlayıcı denemesi başarısız: $e');
+      }
+    }
+
     throw Exception('Diyanet servisi geçersiz yanıt döndü');
   }
 
@@ -993,15 +1196,15 @@ class PrayerService {
   }) async {
     final now = _sehirSimdi(timezone: timezone, turkiyeSaati: turkiyeSaati);
     final hedefYil = yil ?? now.year;
-    final hedefAy = ay ?? now.month;
+    final yolEk = ay == null ? '$hedefYil' : '$hedefYil/$ay';
     final asciiCity = _toAscii(city);
     final url = country.isEmpty
-        ? "https://api.aladhan.com/v1/calendarByAddress/$hedefYil/$hedefAy?address=${Uri.encodeComponent(asciiCity)}${_aladhanAyarParametreleri()}"
-        : "https://api.aladhan.com/v1/calendarByCity/$hedefYil/$hedefAy?city=${Uri.encodeComponent(asciiCity)}&country=${Uri.encodeComponent(country)}${_aladhanAyarParametreleri()}";
+        ? "https://api.aladhan.com/v1/calendarByAddress/$yolEk?address=${Uri.encodeComponent(asciiCity)}${_aladhanAyarParametreleri()}"
+        : "https://api.aladhan.com/v1/calendarByCity/$yolEk?city=${Uri.encodeComponent(asciiCity)}&country=${Uri.encodeComponent(country)}${_aladhanAyarParametreleri()}";
 
     final response = await httpClient
         .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 6));
+        .timeout(const Duration(seconds: 12));
     if (response.statusCode == 200) {
       return _aladhanTakvimYanitiniAyristir(response.body);
     }
@@ -1020,13 +1223,13 @@ class PrayerService {
   }) async {
     final now = _sehirSimdi(timezone: timezone);
     final hedefYil = yil ?? now.year;
-    final hedefAy = ay ?? now.month;
+    final yolEk = ay == null ? '$hedefYil' : '$hedefYil/$ay';
     final url =
-        "https://api.aladhan.com/v1/calendar/$hedefYil/$hedefAy?latitude=$lat&longitude=$lon${_aladhanAyarParametreleri()}";
+        "https://api.aladhan.com/v1/calendar/$yolEk?latitude=$lat&longitude=$lon${_aladhanAyarParametreleri()}";
 
     final response = await httpClient
         .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 6));
+        .timeout(const Duration(seconds: 12));
     if (response.statusCode == 200) {
       return _aladhanTakvimYanitiniAyristir(response.body);
     }
@@ -1038,8 +1241,31 @@ class PrayerService {
   static ({List<Map<String, String>> aylik, String? timezone})
   _aladhanTakvimYanitiniAyristir(String body) {
     final decoded = json.decode(body);
-    final rawList = decoded is Map ? decoded['data'] : null;
-    if (rawList is! List || rawList.isEmpty) {
+    final data = decoded is Map ? decoded['data'] : null;
+    final List<dynamic> rawList;
+    if (data is List) {
+      rawList = data;
+    } else if (data is Map) {
+      final siraliAnahtarlar = data.keys.map((k) => k.toString()).toList()
+        ..sort((a, b) {
+          final na = int.tryParse(a);
+          final nb = int.tryParse(b);
+          if (na != null && nb != null) return na.compareTo(nb);
+          if (na != null) return -1;
+          if (nb != null) return 1;
+          return a.compareTo(b);
+        });
+      rawList = <dynamic>[];
+      for (final anahtar in siraliAnahtarlar) {
+        final ayListesi = data[anahtar];
+        if (ayListesi is List) {
+          rawList.addAll(ayListesi);
+        }
+      }
+    } else {
+      throw Exception('Aladhan aylık yanıtı boş');
+    }
+    if (rawList.isEmpty) {
       throw Exception('Aladhan aylık yanıtı boş');
     }
 
@@ -1492,15 +1718,22 @@ class PrayerService {
                   : memKayit?.timezone);
 
         final kalanGun = _kalanGunSayisi(liste, bugunIso);
-        final zaman =
-            _disktenAylikZamani(prefs) ?? _aylikOnbellekZamani[memKey];
-        final kayitliAy = prefs.getString('cache_aylik_vakitler_ay');
+        final zaman = diskListe != null
+            ? _disktenAylikZamani(prefs)
+            : _aylikOnbellekZamani[memKey];
+        final kayitliAy = diskListe != null
+            ? prefs.getString('cache_aylik_vakitler_ay')
+            : null;
         final buAy = bugunIso.substring(0, 7);
         final yas = zaman == null ? null : DateTime.now().difference(zaman);
-        final yenileGerekli =
-            kalanGun < 5 ||
-            (yas != null && yas > const Duration(days: 7)) ||
-            (kayitliAy != null && kayitliAy.isNotEmpty && kayitliAy != buAy);
+        final yillikOnbellek = liste.length >= 40;
+        final yenileGerekli = yillikOnbellek
+            ? (kalanGun < 7 || (yas != null && yas > const Duration(days: 90)))
+            : (kalanGun < 5 ||
+                  (yas != null && yas > const Duration(days: 7)) ||
+                  (kayitliAy != null &&
+                      kayitliAy.isNotEmpty &&
+                      kayitliAy != buAy));
 
         return (
           gun: _aylikOgedenGunlukHarita(gun, timezone: tz),

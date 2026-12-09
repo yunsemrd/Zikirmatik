@@ -12,9 +12,12 @@ odaklı bir Flutter uygulaması.
   çalışır.
 - **Zikir sayacı**: Büyük dairesel halkaya dokunarak zikir çekme, titreşimli
   geri bildirim, sıfırlama onayı ve 400 ms gecikmeli güvenli kayıt.
-- **Namaz vakitleri**: Türkiye şehirleri için Diyanet vakitleri; dünya
-  şehirleri, özel şehirler, GPS koordinatları ve yedek hesaplamalar için
-  Aladhan desteği. Vakitler günde bir kez otomatik yenilenir.
+- **Namaz vakitleri**: Türkiye şehirleri için öncelikli olarak
+  `ezanvakti.imsakiyem.com` üzerinden yıllık Diyanet uyumlu vakitler (yedek
+  olarak `ezanvakti.emushaf.net` ve `namazvakti.mtopal.dev`); dünya şehirleri,
+  özel şehirler, GPS koordinatları ve genel yedek hesaplamalar için
+  `api.aladhan.com` desteği. Çekilen vakitler yıllık olarak cihazda çevrimdışı
+  önbelleklenir.
 - **Sonraki vakit geri sayımı & kerahat vakitleri**: Ana ekranda bir sonraki
   vakte kalan süre (seçili şehir farklı saat dilimindeyse şehrin duvar saatine
   göre hesaplanır) ile sabah, öğle ve akşam kerahat aralıkları.
@@ -140,9 +143,13 @@ aşağıdaki kaynaklardan alınmıştır:
 - **İngilizce Çeviri:** Marmaduke Pickthall, *The Meaning of the Glorious
   Qur'an* (1930, public domain),
   `assets/Kuran_Ingilizce_Duzeltilmis_Final.pdf`.
-- **Namaz Vakitleri:** [namazvakti.mtopal.dev](https://namazvakti.mtopal.dev)
-  (Diyanet) ve [Aladhan Prayer Times API](https://aladhan.com)
-  (`api.aladhan.com`).
+- **Namaz Vakitleri:** Türkiye yıllık birincil Diyanet uyumlu API olarak
+  [İmsakiyem API](https://ezanvakti.imsakiyem.com) (`ezanvakti.imsakiyem.com`,
+  GPL-3.0 açık kaynaklı API projesi); Türkiye yedek kaynakları olarak
+  [ezanvakti.emushaf.net](https://ezanvakti.emushaf.net) ve
+  [namazvakti.mtopal.dev](https://namazvakti.mtopal.dev); dünya şehirleri,
+  GPS koordinatları ve yedek hesaplamalar için
+  [Aladhan Prayer Times API](https://aladhan.com) (`api.aladhan.com`).
 - **Yazı Tipleri:** Lora, Inter ve Amiri —
   [SIL Open Font License 1.1 (SIL OFL 1.1)](https://scripts.sil.org/OFL).
   Lisans metinleri depoda `assets/fonts/OFL-*.txt` olarak yer alır.

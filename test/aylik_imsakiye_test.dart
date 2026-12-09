@@ -19,6 +19,24 @@ String _dmy(DateTime dt) =>
 String _iso(DateTime dt) =>
     '${dt.year}-${_ikiHane(dt.month)}-${_ikiHane(dt.day)}';
 
+List<Map<String, dynamic>> _sahteImsakiyem30Gun(DateTime baslangic) {
+  return List.generate(30, (i) {
+    final gun = baslangic.add(Duration(days: i));
+    final dk = _ikiHane(10 + (i % 45));
+    return {
+      'date': '${_iso(gun)}T00:00:00.000Z',
+      'times': {
+        'imsak': '06:$dk',
+        'gunes': '07:$dk',
+        'ogle': '12:$dk',
+        'ikindi': '15:$dk',
+        'aksam': '17:$dk',
+        'yatsi': '19:$dk',
+      },
+    };
+  });
+}
+
 List<Map<String, dynamic>> _sahteDiyanet30Gun(DateTime baslangic) {
   return List.generate(30, (i) {
     final gun = baslangic.add(Duration(days: i));
@@ -70,16 +88,21 @@ void main() {
   });
 
   group('PrayerService 30 günlük önbellek ve aylık imsakiye', () {
-    test('30 günlük Diyanet yanıtını normalize ederek önbellekler', () async {
+    test('Yıllık/çok günlük İmsakiyem yanıtını normalize ederek önbellekler',
+        () async {
       var istekSayisi = 0;
-      final bugun = DateTime.now();
-      final sahte = _sahteDiyanet30Gun(bugun);
+      final bugun = PrayerService.turkiyeSimdi();
+      final sahte = _sahteImsakiyem30Gun(bugun);
 
       PrayerService.httpClient = MockClient((request) async {
         istekSayisi++;
-        if (request.url.host.contains('mtopal.dev')) {
+        if (request.url.host.contains('imsakiyem.com')) {
           return http.Response(
-            jsonEncode(sahte),
+            jsonEncode({
+              'success': true,
+              'code': 200,
+              'data': sahte,
+            }),
             200,
             headers: {'content-type': 'application/json'},
           );

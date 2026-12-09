@@ -2,6 +2,21 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.44] - 2026-12-09
+
+### Değiştirildi
+
+- **1 yıllık vakit önbelleği ve sağlayıcı zinciri**: Türkiye şehirleri için
+  birincil kaynak `ezanvakti.imsakiyem.com` yıllık endpoint'ine taşındı; yedek
+  zinciri `imsakiyem → emushaf → mtopal → Aladhan` sırasıyla çalışır ve `429`
+  durumunda `Retry-After` soğuma uygulanır.
+- **Yıl sonu kesintisiz geçişi & Dünya yıllık Aladhan**: Aralık sonunda kalan
+  gün azalınca Türkiye için `emushaf`, dünya şehirleri ve GPS için Aladhan
+  sonraki yıl verisi otomatik birleştirilir; UTC tarih kayması önlendi.
+- **Kaynaklar & Gizlilik güncellemeleri**: 18 dilde Kaynaklar ekranı,
+  Gizlilik ekranı, `PRIVACY_POLICY.md` ve `README.md` yeni vakit sağlayıcılarını
+  içerecek şekilde güncellendi.
+
 ## [1.3.43] - 2026-12-09
 
 ### Düzeltildi

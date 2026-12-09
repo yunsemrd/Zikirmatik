@@ -10,24 +10,24 @@ class PrivacyPage extends StatelessWidget {
   const PrivacyPage({super.key});
 
   static const Map<String, String> _sonGuncellemeMap = {
-    'tr': 'Son güncelleme: 5 Aralık 2026',
-    'en': 'Last updated: 5 December 2026',
-    'ar': 'آخر تحديث: 5 ديسمبر 2026',
-    'de': 'Zuletzt aktualisiert: 5. Dezember 2026',
-    'fr': 'Dernière mise à jour : 5 décembre 2026',
-    'ru': 'Последнее обновление: 5 декабря 2026 г.',
-    'az': 'Son yenilənmə: 5 dekabr 2026',
-    'uz': 'Oxirgi yangilanish: 2026-yil 5-dekabr',
-    'kk': 'Соңғы жаңарту: 2026 жылғы 5 желтоқсан',
-    'fa': 'آخرین به‌روزرسانی: ۵ دسامبر ۲۰۲۶',
-    'ur': 'آخری اپ ڈیٹ: 5 دسمبر 2026',
-    'id': 'Pembaruan terakhir: 5 Desember 2026',
-    'ms': 'Kemas kini terakhir: 5 Disember 2026',
-    'es': 'Última actualización: 5 de diciembre de 2026',
-    'it': 'Ultimo aggiornamento: 5 dicembre 2026',
-    'nl': 'Laatst bijgewerkt: 5 december 2026',
-    'bs': 'Posljednje ažuriranje: 5. decembar 2026.',
-    'sq': 'Përditësimi i fundit: 5 dhjetor 2026',
+    'tr': 'Son güncelleme: 9 Aralık 2026',
+    'en': 'Last updated: 9 December 2026',
+    'ar': 'آخر تحديث: 9 ديسمبر 2026',
+    'de': 'Zuletzt aktualisiert: 9. Dezember 2026',
+    'fr': 'Dernière mise à jour : 9 décembre 2026',
+    'ru': 'Последнее обновление: 9 декабря 2026 г.',
+    'az': 'Son yenilənmə: 9 dekabr 2026',
+    'uz': 'Oxirgi yangilanish: 2026-yil 9-dekabr',
+    'kk': 'Соңғы жаңарту: 2026 жылғы 9 желтоқсан',
+    'fa': 'آخرین به‌روزرسانی: ۹ دسامبر ۲۰۲۶',
+    'ur': 'آخری اپ ڈیٹ: 9 دسمبر 2026',
+    'id': 'Pembaruan terakhir: 9 Desember 2026',
+    'ms': 'Kemas kini terakhir: 9 Disember 2026',
+    'es': 'Última actualización: 9 de diciembre de 2026',
+    'it': 'Ultimo aggiornamento: 9 dicembre 2026',
+    'nl': 'Laatst bijgewerkt: 9 december 2026',
+    'bs': 'Posljednje ažuriranje: 9. decembar 2026.',
+    'sq': 'Përditësimi i fundit: 9 dhjetor 2026',
   };
 
   static const Map<String, List<({String baslik, String aciklama})>>
@@ -47,11 +47,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'İnternet Bağlantısı',
         aciklama:
             'Namaz vakitleri için Türkiye şehirlerinde yalnızca Diyanet ilçe '
-            'kimliği namazvakti.mtopal.dev servisine iletilir (GPS koordinatı '
-            'gönderilmez). Dünya şehirleri, özel şehirler ve GPS koordinatları '
-            'için birincil servis, Türkiye için yedek servis olarak '
-            'api.aladhan.com kullanılır. Konumunuz hesap oluşturmak için '
-            'kullanılmaz ve tarafımızca saklanmaz.',
+            'kimliği ezanvakti.imsakiyem.com servisine (ve yedek servisler '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev\'e) iletilir; GPS '
+            'koordinatı gönderilmez. Dünya şehirleri, özel şehirler ve GPS '
+            'koordinatları için birincil servis, Türkiye için yedek servis '
+            'olarak api.aladhan.com kullanılır. Konumunuz hesap oluşturmak '
+            'için kullanılmaz ve tarafımızca saklanmaz.',
       ),
       (
         baslik: 'Konum Kullanımı',
@@ -95,11 +96,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Internet Connection',
         aciklama:
             'For prayer times, cities in Turkey send only Diyanet district IDs '
-            'to namazvakti.mtopal.dev (no GPS coordinates are sent there). '
-            'api.aladhan.com is the primary service for worldwide cities, '
-            'custom cities, and GPS coordinates, and serves as a fallback for '
-            'Turkey. Your location is not used to create an account and is not '
-            'stored by us.',
+            'to ezanvakti.imsakiyem.com (and backup services '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); no GPS coordinates '
+            'are sent there. api.aladhan.com is used for worldwide cities, '
+            'custom cities, GPS coordinates, and fallback. Your location is '
+            'not used to create an account and is not stored by us.',
       ),
       (
         baslik: 'Location Usage',
@@ -144,10 +145,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'الاتصال بالإنترنت',
         aciklama:
             'لعرض مواقيت الصلاة، تُرسل لمدن تركيا معرّفات المناطق التابعة '
-            'للديانة فقط إلى namazvakti.mtopal.dev (ولا تُرسل إليه إحداثيات '
-            'GPS). وتُستخدم خدمة api.aladhan.com كخدمة أساسية لمدن العالم '
-            'والمدن المخصصة وإحداثيات GPS، وكخدمة احتياطية لتركيا. لا يُستخدم '
-            'موقعك لإنشاء حساب ولا نحتفظ به.',
+            'للديانة فقط إلى ezanvakti.imsakiyem.com (والخدمتين الاحتياطيتين '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev)، ولا تُرسل إليها '
+            'إحداثيات GPS. وتُستخدم خدمة api.aladhan.com لمدن العالم والمدن '
+            'المخصصة وإحداثيات GPS وكخدمة احتياطية. لا يُستخدم موقعك لإنشاء '
+            'حساب ولا نحتفظ به.',
       ),
       (
         baslik: 'استخدام الموقع',
@@ -170,8 +172,7 @@ class PrivacyPage extends StatelessWidget {
       ),
       (
         baslik: 'خصوصية الأطفال',
-        aciklama:
-            'التطبيق غير موجه للأطفال ولا يجمع بيانات من الأطفال عن قصد.',
+        aciklama: 'التطبيق غير موجه للأطفال ولا يجمع بيانات من الأطفال عن قصد.',
       ),
     ],
     'de': [
@@ -190,11 +191,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Internetverbindung',
         aciklama:
             'Für Gebetszeiten in Städten der Türkei werden nur Diyanet-'
-            'Bezirks-IDs an namazvakti.mtopal.dev gesendet (keine '
-            'GPS-Koordinaten). api.aladhan.com ist der primäre Dienst für '
-            'weltweite Städte, benutzerdefinierte Städte und GPS-Koordinaten '
-            'sowie der Ersatzdienst für die Türkei. Ihr Standort wird nicht '
-            'zur Kontoerstellung verwendet und nicht von uns gespeichert.',
+            'Bezirks-IDs an ezanvakti.imsakiyem.com (sowie die Ersatzdienste '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) gesendet (keine '
+            'GPS-Koordinaten). api.aladhan.com wird für weltweite Städte, '
+            'benutzerdefinierte Städte, GPS-Koordinaten und als Ersatzdienst '
+            'verwendet. Ihr Standort wird nicht zur Kontoerstellung verwendet '
+            'und nicht von uns gespeichert.',
       ),
       (
         baslik: 'Standortnutzung',
@@ -242,12 +244,12 @@ class PrivacyPage extends StatelessWidget {
         aciklama:
             'Pour les horaires de prière des villes de Turquie, seuls les '
             'identifiants de district Diyanet sont envoyés à '
-            'namazvakti.mtopal.dev (aucune coordonnée GPS n\'y est transmise). '
-            'api.aladhan.com est le service principal pour les villes du '
-            'monde, les villes personnalisées et les coordonnées GPS, ainsi '
-            'que le service de secours pour la Turquie. Votre position n\'est '
-            'pas utilisée pour créer un compte et n\'est pas conservée par nos '
-            'soins.',
+            'ezanvakti.imsakiyem.com (ainsi qu\'aux services de secours '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) ; aucune '
+            'coordonnée GPS n\'y est transmise. api.aladhan.com est utilisé '
+            'pour les villes du monde, les villes personnalisées, les '
+            'coordonnées GPS et en secours. Votre position n\'est pas utilisée '
+            'pour créer un compte et n\'est pas conservée par nos soins.',
       ),
       (
         baslik: 'Utilisation de la localisation',
@@ -293,12 +295,14 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Подключение к интернету',
         aciklama:
-            'Для расписания намаза в городах Турции на namazvakti.mtopal.dev '
-            'передаются только идентификаторы районов Диянета (GPS-координаты '
-            'туда не отправляются). Сервис api.aladhan.com является основным '
-            'для городов мира, пользовательских городов и GPS-координат, а '
-            'также резервным для Турции. Ваше местоположение не используется '
-            'для создания учётной записи и не сохраняется нами.',
+            'Для расписания намаза в городах Турции на '
+            'ezanvakti.imsakiyem.com (и резервные сервисы '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) передаются только '
+            'идентификаторы районов Диянета (GPS-координаты туда не '
+            'отправляются). Сервис api.aladhan.com используется для городов '
+            'мира, пользовательских городов, GPS-координат и в качестве '
+            'резервного. Ваше местоположение не используется для создания '
+            'учётной записи и не сохраняется нами.',
       ),
       (
         baslik: 'Использование геолокации',
@@ -344,9 +348,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'İnternet Bağlantısı',
         aciklama:
             'Namaz vaxtları üçün Türkiyə şəhərlərində yalnız Diyanət rayon '
-            'kimliyi namazvakti.mtopal.dev xidmətinə göndərilir (GPS '
-            'koordinatı göndərilmir). Dünya şəhərləri, xüsusi şəhərlər və GPS '
-            'koordinatları üçün əsas, Türkiyə üçün isə ehtiyat xidmət kimi '
+            'kimliyi ezanvakti.imsakiyem.com (və ehtiyat xidmətlər '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) xidmətinə '
+            'göndərilir (GPS koordinatı göndərilmir). Dünya şəhərləri, xüsusi '
+            'şəhərlər, GPS koordinatları və ehtiyat hesablama üçün '
             'api.aladhan.com istifadə olunur. Məkanınız hesab yaratmaq üçün '
             'istifadə edilmir və tərəfimizdən saxlanılmır.',
       ),
@@ -393,12 +398,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Internetga ulanish',
         aciklama:
             'Namoz vaqtlari uchun Turkiya shaharlarida faqat Diyanet tuman '
-            'IDsi namazvakti.mtopal.dev xizmatiga yuboriladi (GPS '
-            'koordinatalari yuborilmaydi). Dunyo shaharlari, maxsus shaharlar '
-            'va GPS koordinatalari uchun asosiy, Turkiya uchun esa zaxira '
-            'xizmat sifatida api.aladhan.com ishlatiladi. Joylashuvingiz '
-            'hisob yaratish uchun ishlatilmaydi va biz tomonimizdan '
-            'saqlanmaydi.',
+            'IDsi ezanvakti.imsakiyem.com (hamda zaxira xizmatlar '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) xizmatiga '
+            'yuboriladi (GPS koordinatalari yuborilmaydi). Dunyo shaharlari, '
+            'maxsus shaharlar, GPS koordinatalari va zaxira hisoblash uchun '
+            'api.aladhan.com ishlatiladi. Joylashuvingiz hisob yaratish uchun '
+            'ishlatilmaydi va biz tomonimizdan saqlanmaydi.',
       ),
       (
         baslik: 'Joylashuvdan foydalanish',
@@ -445,12 +450,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Интернет байланысы',
         aciklama:
             'Намаз уақыттары үшін Түркия қалаларында тек Диянет аудан '
-            'идентификаторы namazvakti.mtopal.dev қызметіне жіберіледі (GPS '
-            'координаттары жіберілмейді). Әлем қалалары, қосылған қалалар '
-            'және GPS координаттары үшін негізгі, ал Түркия үшін қосалқы '
-            'қызмет ретінде api.aladhan.com пайдаланылады. Орналасқан жеріңіз '
-            'тіркелгі жасау үшін пайдаланылмайды және біз тарапымыздан '
-            'сақталмайды.',
+            'идентификаторы ezanvakti.imsakiyem.com (және қосалқы қызметтер '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) қызметіне '
+            'жіберіледі (GPS координаттары жіберілмейді). Әлем қалалары, '
+            'қосылған қалалар, GPS координаттары және қосалқы есептеулер '
+            'үшін api.aladhan.com пайдаланылады. Орналасқан жеріңіз тіркелгі '
+            'жасау үшін пайдаланылмайды және біз тарапымыздан сақталмайды.',
       ),
       (
         baslik: 'Орынды пайдалану',
@@ -495,11 +500,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'اتصال به اینترنت',
         aciklama:
             'برای اوقات شرعی شهرهای ترکیه تنها شناسه منطقه دیانت به '
-            'namazvakti.mtopal.dev ارسال می‌شود (مختصات GPS به آنجا ارسال '
-            'نمی‌شود). سرویس api.aladhan.com سرویس اصلی برای شهرهای جهان، '
-            'شهرهای دلخواه و مختصات GPS و سرویس پشتیبان برای ترکیه است. '
-            'موقعیت شما برای ساخت حساب استفاده نمی‌شود و توسط ما ذخیره '
-            'نمی‌گردد.',
+            'ezanvakti.imsakiyem.com (و سرویس‌های پشتیبان '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) ارسال می‌شود و '
+            'مختصات GPS به آنجا ارسال نمی‌گردد. سرویس api.aladhan.com برای '
+            'شهرهای جهان، شهرهای دلخواه، مختصات GPS و به‌عنوان پشتیبان '
+            'استفاده می‌شود. موقعیت شما برای ساخت حساب استفاده نمی‌شود و '
+            'توسط ما ذخیره نمی‌گردد.',
       ),
       (
         baslik: 'استفاده از موقعیت مکانی',
@@ -544,11 +550,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'انٹرنیٹ کنکشن',
         aciklama:
             'نماز کے اوقات کے لیے ترکی کے شہروں کا صرف دیانت ضلع آئی ڈی '
-            'namazvakti.mtopal.dev کو بھیجا جاتا ہے (وہاں GPS کوآرڈینیٹس '
-            'نہیں بھیجے جاتے)۔ دنیا کے شہروں، حسبِ منشا شہروں اور GPS '
-            'کوآرڈینیٹس کے لیے api.aladhan.com بنیادی سروس اور ترکی کے لیے '
-            'متبادل سروس ہے۔ آپ کا مقام اکاؤنٹ بنانے کے لیے استعمال نہیں ہوتا '
-            'اور ہم اسے محفوظ نہیں کرتے۔',
+            'ezanvakti.imsakiyem.com (اور متبادل سروسز '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) کو بھیجا جاتا ہے '
+            '(وہاں GPS کوآرڈینیٹس نہیں بھیجے جاتے)۔ دنیا کے شہروں، حسبِ '
+            'منشا شہروں، GPS کوآرڈینیٹس اور متبادل حساب کے لیے '
+            'api.aladhan.com استعمال ہوتا ہے۔ آپ کا مقام اکاؤنٹ بنانے کے لیے '
+            'استعمال نہیں ہوتا اور ہم اسے محفوظ نہیں کرتے۔',
       ),
       (
         baslik: 'مقام کا استعمال',
@@ -593,11 +600,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Koneksi Internet',
         aciklama:
             'Untuk waktu salat kota di Turki, hanya ID distrik Diyanet yang '
-            'dikirim ke namazvakti.mtopal.dev (koordinat GPS tidak dikirim ke '
-            'sana). api.aladhan.com adalah layanan utama untuk kota dunia, '
-            'kota khusus, dan koordinat GPS, serta layanan cadangan untuk '
-            'Turki. Lokasi Anda tidak digunakan untuk membuat akun dan tidak '
-            'kami simpan.',
+            'dikirim ke ezanvakti.imsakiyem.com (serta layanan cadangan '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); koordinat GPS '
+            'tidak dikirim ke sana. api.aladhan.com digunakan untuk kota '
+            'dunia, kota khusus, koordinat GPS, dan cadangan. Lokasi Anda '
+            'tidak digunakan untuk membuat akun dan tidak kami simpan.',
       ),
       (
         baslik: 'Penggunaan Lokasi',
@@ -642,11 +649,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Sambungan Internet',
         aciklama:
             'Untuk waktu solat bandar di Turki, hanya ID daerah Diyanet '
-            'dihantar ke namazvakti.mtopal.dev (koordinat GPS tidak dihantar '
-            'ke sana). api.aladhan.com ialah perkhidmatan utama bagi bandar '
-            'seluruh dunia, bandar tersuai dan koordinat GPS, serta '
-            'perkhidmatan sandaran bagi Turki. Lokasi anda tidak digunakan '
-            'untuk mencipta akaun dan tidak disimpan oleh kami.',
+            'dihantar ke ezanvakti.imsakiyem.com (serta perkhidmatan sandaran '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); koordinat GPS '
+            'tidak dihantar ke sana. api.aladhan.com digunakan bagi bandar '
+            'seluruh dunia, bandar tersuai, koordinat GPS dan sandaran. '
+            'Lokasi anda tidak digunakan untuk mencipta akaun dan tidak '
+            'disimpan oleh kami.',
       ),
       (
         baslik: 'Penggunaan Lokasi',
@@ -693,11 +701,12 @@ class PrivacyPage extends StatelessWidget {
         aciklama:
             'Para los horarios de oración en ciudades de Turquía, solo se '
             'envían los identificadores de distrito de Diyanet a '
-            'namazvakti.mtopal.dev (no recibe coordenadas GPS). '
-            'api.aladhan.com es el servicio principal para ciudades del mundo, '
-            'ciudades personalizadas y coordenadas GPS, y sirve de respaldo '
-            'para Turquía. Tu ubicación no se utiliza para crear cuentas ni la '
-            'almacenamos nosotros.',
+            'ezanvakti.imsakiyem.com (y a los servicios de respaldo '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); no reciben '
+            'coordenadas GPS. api.aladhan.com se utiliza para ciudades del '
+            'mundo, ciudades personalizadas, coordenadas GPS y respaldo. Tu '
+            'ubicación no se utiliza para crear cuentas ni la almacenamos '
+            'nosotros.',
       ),
       (
         baslik: 'Uso de la ubicación',
@@ -744,11 +753,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Connessione Internet',
         aciklama:
             'Per gli orari di preghiera delle città in Turchia vengono inviati '
-            'solo gli ID di distretto Diyanet a namazvakti.mtopal.dev (non '
-            'riceve coordinate GPS). api.aladhan.com è il servizio principale '
-            'per le città del mondo, le città personalizzate e le coordinate '
-            'GPS, e funge da riserva per la Turchia. La tua posizione non '
-            'viene usata per creare account e non viene memorizzata da noi.',
+            'solo gli ID di distretto Diyanet a ezanvakti.imsakiyem.com (e ai '
+            'servizi di riserva ezanvakti.emushaf.net / '
+            'namazvakti.mtopal.dev); non ricevono coordinate GPS. '
+            'api.aladhan.com è utilizzato per le città del mondo, le città '
+            'personalizzate, le coordinate GPS e come riserva. La tua posizione '
+            'non viene usata per creare account e non viene memorizzata da noi.',
       ),
       (
         baslik: 'Utilizzo della posizione',
@@ -795,10 +805,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Internetverbinding',
         aciklama:
             'Voor gebedstijden in Turkse steden worden alleen Diyanet-'
-            'district-ID\'s verzonden naar namazvakti.mtopal.dev (ontvangt geen '
-            'GPS-coördinaten). api.aladhan.com is de primaire dienst voor '
-            'wereldsteden, aangepaste steden en GPS-coördinaten, en de '
-            'reservedienst voor Turkije. Uw locatie wordt niet gebruikt om een '
+            'district-ID\'s verzonden naar ezanvakti.imsakiyem.com (en de '
+            'reservediensten ezanvakti.emushaf.net / namazvakti.mtopal.dev); '
+            'deze ontvangen geen GPS-coördinaten. api.aladhan.com wordt '
+            'gebruikt voor wereldsteden, aangepaste steden, GPS-coördinaten '
+            'en als reservedienst. Uw locatie wordt niet gebruikt om een '
             'account aan te maken en wordt niet door ons opgeslagen.',
       ),
       (
@@ -845,11 +856,12 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Internet veza',
         aciklama:
             'Za namaska vremena u gradovima Turske servisu '
-            'namazvakti.mtopal.dev šalju se samo Diyanet ID-ovi okruga (GPS '
-            'koordinate se tamo ne šalju). api.aladhan.com je primarni servis '
-            'za svjetske gradove, prilagođene gradove i GPS koordinate, te '
-            'rezervni servis za Tursku. Vaša lokacija se ne koristi za '
-            'kreiranje računa i mi je ne pohranjujemo.',
+            'ezanvakti.imsakiyem.com (te rezervnim servisima '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) šalju se samo '
+            'Diyanet ID-ovi okruga (GPS koordinate se tamo ne šalju). '
+            'api.aladhan.com se koristi za svjetske gradove, prilagođene '
+            'gradove, GPS koordinate i kao rezervni servis. Vaša lokacija se '
+            'ne koristi za kreiranje računa i mi je ne pohranjujemo.',
       ),
       (
         baslik: 'Korištenje lokacije',
@@ -894,10 +906,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Lidhja me internetin',
         aciklama:
             'Për kohët e namazit në qytetet e Turqisë, te '
-            'namazvakti.mtopal.dev dërgohen vetëm ID-të e rretheve të '
-            'Diyanetit (nuk dërgohen koordinata GPS). api.aladhan.com është '
-            'shërbimi kryesor për qytetet e botës, qytetet e personalizuara '
-            'dhe koordinatat GPS, si dhe shërbim rezervë për Turqinë. '
+            'ezanvakti.imsakiyem.com (dhe shërbimet rezervë '
+            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) dërgohen vetëm '
+            'ID-të e rretheve të Diyanetit (nuk dërgohen koordinata GPS). '
+            'api.aladhan.com përdoret për qytetet e botës, qytetet e '
+            'personalizuara, koordinatat GPS dhe si shërbim rezervë. '
             'Vendndodhja juaj nuk përdoret për të krijuar llogari dhe nuk '
             'ruhet nga ne.',
       ),
@@ -974,9 +987,7 @@ class PrivacyPage extends StatelessWidget {
                           Text(
                             ceviri('gizlilik_kisa'),
                             textDirection: metinYonu,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: AppColors.textSecondary,
                                   height: 1.5,
@@ -986,12 +997,8 @@ class PrivacyPage extends StatelessWidget {
                           Text(
                             sonGuncellemeForDil(dil),
                             textDirection: metinYonu,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: AppColors.textMuted,
-                                ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppColors.textMuted),
                           ),
                         ],
                       ),
@@ -1039,12 +1046,8 @@ class PrivacyPage extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   'github.com/yunsemrd',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: AppColors.textMuted,
-                                      ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: AppColors.textMuted),
                                 ),
                               ],
                             ),

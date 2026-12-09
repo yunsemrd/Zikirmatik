@@ -43,27 +43,29 @@ void main() {
         'fetchMonthlyPrayerTimes eşzamanlı çağrıları tek istekte birleştirir ve kopyaları izole eder',
         () async {
       var istekSayisi = 0;
-      final now = DateTime.now();
+      final now = PrayerService.turkiyeSimdi();
       String p(int v) => v.toString().padLeft(2, '0');
-      final bugun = '${p(now.day)}.${p(now.month)}.${now.year}';
-      final bugunIso = '${now.year}-${p(now.month)}-${p(now.day)}';
+      final gunler = List.generate(10, (i) {
+        final gun = now.add(Duration(days: i));
+        final iso = '${gun.year}-${p(gun.month)}-${p(gun.day)}';
+        return {
+          'date': '${iso}T00:00:00.000Z',
+          'times': {
+            'imsak': '05:45',
+            'gunes': '07:15',
+            'ogle': '12:50',
+            'ikindi': '15:30',
+            'aksam': '17:55',
+            'yatsi': '19:18',
+          },
+        };
+      });
 
       PrayerService.httpClient = MockClient((request) async {
         istekSayisi++;
         await Future<void>.delayed(const Duration(milliseconds: 40));
         return http.Response(
-          jsonEncode([
-            {
-              'Imsak': '05:45',
-              'Gunes': '07:15',
-              'Ogle': '12:50',
-              'Ikindi': '15:30',
-              'Aksam': '17:55',
-              'Yatsi': '19:18',
-              'MiladiTarihKisa': bugun,
-              'MiladiTarihKisaIso8601': bugunIso,
-            },
-          ]),
+          jsonEncode({'success': true, 'code': 200, 'data': gunler}),
           200,
           headers: {'content-type': 'application/json'},
         );
@@ -77,7 +79,7 @@ void main() {
 
       expect(istekSayisi, 1);
       for (final liste in sonuclar) {
-        expect(liste, hasLength(1));
+        expect(liste, hasLength(10));
         expect(liste.first['imsak'], '05:45');
       }
 

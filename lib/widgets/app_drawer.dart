@@ -58,7 +58,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.43';
+  static const String _surum = '1.3.44';
 
   static const BorderRadius _butonRadius = BorderRadius.all(
     Radius.circular(AppRadius.sm),
