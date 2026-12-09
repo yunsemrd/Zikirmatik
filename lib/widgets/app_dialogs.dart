@@ -1,93 +1,222 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
+
 import '../cities.dart';
+import '../kerahat_service.dart';
 import '../languages.dart';
 import '../notification_service.dart';
-import '../vakit_satiri.dart';
-import '../kerahat_service.dart';
+import '../saat_format.dart';
+import '../sonraki_vakit.dart';
+import '../storage_service.dart';
+import '../theme/app_theme.dart';
+import 'common/app_sheet.dart';
+import 'home/prayer_display.dart';
+
+class _DilGirdisi {
+  final String kod;
+  final String ad;
+  final String adKucuk;
+
+  const _DilGirdisi({
+    required this.kod,
+    required this.ad,
+    required this.adKucuk,
+  });
+}
+
+class _SehirAramaGirdisi {
+  final String sehir;
+  final String baslik;
+  final String altBaslik;
+  final List<String> aramaAnahtarlari;
+
+  const _SehirAramaGirdisi({
+    required this.sehir,
+    required this.baslik,
+    required this.altBaslik,
+    required this.aramaAnahtarlari,
+  });
+}
+
+class _SehirAramaIndeksi {
+  final String dil;
+  final List<_SehirAramaGirdisi> girdiler;
+  final Set<String> tamEslesmeler;
+
+  const _SehirAramaIndeksi({
+    required this.dil,
+    required this.girdiler,
+    required this.tamEslesmeler,
+  });
+}
 
 class AppDialogs {
-  /// Dil seçim diyaloğu
+  static const double _dilSatirYuksekligi = 50;
+  static const double _tekSatirTileYuksekligi = 52;
+  static const double _ciftSatirTileYuksekligi = 64;
+
+  static final List<_DilGirdisi> _dilGirdileri = [
+    for (final entry in dunyaDilleriMap.entries)
+      _DilGirdisi(
+        kod: entry.key,
+        ad: entry.value,
+        adKucuk: entry.value.toLowerCase(),
+      ),
+  ];
+
+  static _SehirAramaIndeksi? _sehirIndeksiOnbellek;
+
+  static _SehirAramaIndeksi _sehirIndeksiGetir() {
+    final dil = LanguageManager.current;
+    final mevcut = _sehirIndeksiOnbellek;
+    if (mevcut != null && mevcut.dil == dil) return mevcut;
+
+    final turkiyeEtiketi = ceviri('turkiye');
+    final tamEslesmeler = <String>{};
+    final girdiler = <_SehirAramaGirdisi>[];
+
+    for (final k in kitaSirasi) {
+      tamEslesmeler.add(aramaAnahtari(ceviri(kitaAnahtari(k))));
+    }
+    for (final u in dunyaUlkeleri) {
+      tamEslesmeler.add(aramaAnahtari(u.ad));
+      tamEslesmeler.add(aramaAnahtari(ulkeAdiGoster(u.ad)));
+      tamEslesmeler.add(aramaAnahtari(ulkeAdiGoster(u.ad, 'tr')));
+      tamEslesmeler.add(aramaAnahtari(ulkeAdiGoster(u.ad, 'en')));
+    }
+
+    for (final s in tumSehirler) {
+      final baslik = sehirAdiGoster(s);
+      final sHam = aramaAnahtari(s);
+      final sDil = aramaAnahtari(baslik);
+      final sTr = aramaAnahtari(sehirAdiGoster(s, 'tr'));
+      final sEn = aramaAnahtari(sehirAdiGoster(s, 'en'));
+      tamEslesmeler
+        ..add(sHam)
+        ..add(sDil)
+        ..add(sTr)
+        ..add(sEn);
+
+      final aramaSeti = <String>{sHam, sDil, sTr, sEn};
+      final ulke = ulkeBul(s);
+      final String altBaslik;
+      if (ulke != null) {
+        altBaslik = ulkeAdiGoster(ulke.ad);
+        aramaSeti
+          ..add(aramaAnahtari(ulke.ad))
+          ..add(aramaAnahtari(altBaslik))
+          ..add(aramaAnahtari(ulkeAdiGoster(ulke.ad, 'tr')))
+          ..add(aramaAnahtari(ulkeAdiGoster(ulke.ad, 'en')))
+          ..add(aramaAnahtari(ceviri(kitaAnahtari(ulke.kita))));
+      } else {
+        altBaslik = turkiyeEtiketi;
+      }
+
+      girdiler.add(
+        _SehirAramaGirdisi(
+          sehir: s,
+          baslik: baslik,
+          altBaslik: altBaslik,
+          aramaAnahtarlari: aramaSeti.toList(growable: false),
+        ),
+      );
+    }
+
+    final olusturulan = _SehirAramaIndeksi(
+      dil: dil,
+      girdiler: girdiler,
+      tamEslesmeler: tamEslesmeler,
+    );
+    _sehirIndeksiOnbellek = olusturulan;
+    return olusturulan;
+  }
+
   static void dilSeciciAc({
     required BuildContext context,
     required VoidCallback onDilDegisti,
   }) {
-    String arama = "";
-    showDialog(
+    String arama = '';
+    bool seciliyor = false;
+    showAppSheet(
       context: context,
-      builder: (context) {
+      title: ceviri('dil'),
+      subtitle: ceviri('dil_alt'),
+      builder: (sheetContext) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final filtrelenmis = dunyaDilleriMap.keys
-                .where((k) => dunyaDilleriMap[k]!
-                    .toLowerCase()
-                    .contains(arama.toLowerCase()))
-                .toList();
-            return AlertDialog(
-              backgroundColor: Colors.black.withAlpha(220),
-              title: Text(
-                ceviri('dil'),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+          builder: (context, setSheetState) {
+            final aranan = arama.trim().toLowerCase();
+            final filtrelenmis = aranan.isEmpty
+                ? _dilGirdileri
+                : _dilGirdileri
+                    .where((g) => g.adKucuk.contains(aranan))
+                    .toList(growable: false);
+
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                  child: _AramaKutusu(
+                    hintText: ceviri('dil_ara'),
+                    onChanged: (v) => setSheetState(() => arama = v),
+                  ),
                 ),
-              ),
-              content: SizedBox(
-                width: double.maxFinite,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      onChanged: (v) => setDialogState(() => arama = v),
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        hintText: ceviri('ara'),
-                        hintStyle:
-                            const TextStyle(color: Colors.white54, fontSize: 14),
-                        prefixIcon:
-                            const Icon(Icons.search, color: Colors.yellow),
-                        enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey),
-                        ),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.yellow),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Flexible(
-                      child: SizedBox(
-                        height: 350,
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: filtrelenmis.length,
-                          itemBuilder: (context, index) {
-                            final kod = filtrelenmis[index];
-                            final secili = LanguageManager.current == kod;
-                            return ListTile(
-                              title: Text(
-                                dunyaDilleriMap[kod]!,
-                                style: const TextStyle(color: Colors.white),
+                Expanded(
+                  child: filtrelenmis.isEmpty
+                      ? const Center(
+                          child: Icon(
+                            Icons.search_off_rounded,
+                            color: AppColors.textMuted,
+                            size: 32,
+                          ),
+                        )
+                      : Align(
+                          alignment: Alignment.topCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceElevated,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.md),
+                                border: Border.all(color: AppColors.border),
                               ),
-                              trailing: secili
-                                  ? const Icon(Icons.check_circle,
-                                      color: Colors.yellow)
-                                  : null,
-                              onTap: () async {
-                                await LanguageManager.setLanguage(kod);
-                                onDilDegisti();
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                }
-                              },
-                            );
-                          },
+                              clipBehavior: Clip.hardEdge,
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                itemExtent: _dilSatirYuksekligi,
+                                cacheExtent: 400,
+                                itemCount: filtrelenmis.length,
+                                itemBuilder: (context, index) {
+                                  final girdi = filtrelenmis[index];
+                                  final secili =
+                                      LanguageManager.current == girdi.kod;
+                                  return _DilSatiri(
+                                    ad: girdi.ad,
+                                    kod: girdi.kod,
+                                    secili: secili,
+                                    altAyirici: index < filtrelenmis.length - 1,
+                                    onTap: () async {
+                                      if (seciliyor) return;
+                                      seciliyor = true;
+                                      await LanguageManager.setLanguage(
+                                        girdi.kod,
+                                      );
+                                      onDilDegisti();
+                                      if (sheetContext.mounted) {
+                                        Navigator.of(sheetContext).pop();
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
                 ),
-              ),
+              ],
             );
           },
         );
@@ -95,177 +224,249 @@ class AppDialogs {
     );
   }
 
-  /// Şehir seçim diyaloğu (Türkiye + Dünya Şehirleri + GPS Konum Bulma + Özel Şehir Arama)
   static void sehirSeciciAc({
     required BuildContext context,
     required String seciliSehir,
     required Function(String) onSehirSecildi,
   }) {
-    String arama = "";
+    String arama = '';
     bool konumAraniyor = false;
+    String? konumHata;
 
-    showDialog(
+    final sonUlke = StorageService.sehirSonUlke();
+    String aktifSekme = turkiyeSehirleri.contains(seciliSehir) ? 'turkiye' : 'dunya';
+    final indeks = _sehirIndeksiGetir();
+
+    showAppSheet(
       context: context,
-      builder: (dialogContext) {
+      title: ceviri('sehir_sec'),
+      subtitle: sehirAdiGoster(seciliSehir),
+      heightFactor: 0.84,
+      builder: (sheetContext) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final filtrelenmis = tumSehirler
-                .where((s) => s.toUpperCase().contains(arama.toUpperCase()))
-                .toList();
+          builder: (context, setSheetState) {
+            final aramaTemiz = arama.trim();
+            final aramaBos = aramaTemiz.isEmpty;
+            final aramaAnahtar = aramaBos ? '' : aramaAnahtari(aramaTemiz);
+            final filtrelenmis = aramaBos
+                ? const <_SehirAramaGirdisi>[]
+                : indeks.girdiler
+                    .where(
+                      (g) => g.aramaAnahtarlari.any(
+                        (m) => m.contains(aramaAnahtar),
+                      ),
+                    )
+                    .toList(growable: false);
+            final ozelVar =
+                !aramaBos && !indeks.tamEslesmeler.contains(aramaAnahtar);
 
-            return AlertDialog(
-              backgroundColor: Colors.grey[900],
-              title: Text(
-                ceviri('sehir_sec'),
-                style: TextStyle(
-                  color: Colors.yellow[300],
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              content: SizedBox(
-                width: double.maxFinite,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // GPS Butonu
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.yellow[700],
-                        foregroundColor: Colors.black,
-                        minimumSize: const Size(double.infinity, 40),
+            Future<void> konumBul() async {
+              setSheetState(() {
+                konumAraniyor = true;
+                konumHata = null;
+              });
+              try {
+                final servisAcik = await Geolocator.isLocationServiceEnabled();
+                if (!sheetContext.mounted) return;
+                if (!servisAcik) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                  return;
+                }
+                LocationPermission permission =
+                    await Geolocator.checkPermission();
+                if (!sheetContext.mounted) return;
+                if (permission == LocationPermission.denied) {
+                  permission = await Geolocator.requestPermission();
+                  if (!sheetContext.mounted) return;
+                }
+                if (permission == LocationPermission.whileInUse ||
+                    permission == LocationPermission.always) {
+                  final pos = await Geolocator.getCurrentPosition(
+                    locationSettings: const LocationSettings(
+                      accuracy: LocationAccuracy.medium,
+                    ),
+                  ).timeout(const Duration(seconds: 5));
+                  if (!sheetContext.mounted) return;
+                  onSehirSecildi(
+                    '${pos.latitude.toStringAsFixed(2)}, '
+                    '${pos.longitude.toStringAsFixed(2)}',
+                  );
+                  Navigator.of(sheetContext).pop();
+                } else {
+                  if (sheetContext.mounted) {
+                    setSheetState(() => konumHata = ceviri('izin_ver'));
+                  }
+                }
+              } on LocationServiceDisabledException {
+                if (sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                }
+              } on PermissionDeniedException {
+                if (sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                }
+              } catch (_) {
+                if (sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('hata_baglanti'));
+                }
+              } finally {
+                if (sheetContext.mounted) {
+                  setSheetState(() => konumAraniyor = false);
+                }
+              }
+            }
+
+            void sec(String sehir) {
+              final ulke = ulkeBul(sehir);
+              if (ulke != null) {
+                unawaited(StorageService.saveSehirSonUlke(ulke.ad));
+              }
+              onSehirSecildi(sehir);
+              if (sheetContext.mounted) {
+                Navigator.of(sheetContext).pop();
+              }
+            }
+
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: konumAraniyor ? null : konumBul,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.surfaceElevated,
+                        foregroundColor: AppColors.gold,
+                        side: const BorderSide(color: AppColors.border),
+                        minimumSize: const Size(0, 42),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
-                      onPressed: konumAraniyor
-                          ? null
-                          : () async {
-                              setDialogState(() => konumAraniyor = true);
-                              try {
-                                LocationPermission permission =
-                                    await Geolocator.checkPermission();
-                                if (permission == LocationPermission.denied) {
-                                  permission =
-                                      await Geolocator.requestPermission();
-                                }
-                                if (permission == LocationPermission.whileInUse ||
-                                    permission == LocationPermission.always) {
-                                  final pos =
-                                      await Geolocator.getCurrentPosition(
-                                    locationSettings: const LocationSettings(
-                                      accuracy: LocationAccuracy.medium,
-                                    ),
-                                  ).timeout(const Duration(seconds: 5));
-                                  // Koordinatı şehir formatında gönder
-                                  onSehirSecildi(
-                                      "${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)}");
-                                  if (dialogContext.mounted) {
-                                    Navigator.pop(dialogContext);
-                                  }
-                                } else {
-                                  if (dialogContext.mounted) {
-                                    ScaffoldMessenger.of(dialogContext)
-                                        .showSnackBar(
-                                      SnackBar(
-                                          content: Text(ceviri('izin_ver'))),
-                                    );
-                                  }
-                                }
-                              } catch (_) {
-                                if (dialogContext.mounted) {
-                                  ScaffoldMessenger.of(dialogContext)
-                                      .showSnackBar(
-                                    SnackBar(
-                                        content:
-                                            Text(ceviri('hata_baglanti'))),
-                                  );
-                                }
-                              } finally {
-                                setDialogState(() => konumAraniyor = false);
-                              }
-                            },
                       icon: konumAraniyor
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.black,
+                                color: AppColors.gold,
                               ),
                             )
-                          : const Icon(Icons.my_location, size: 20),
+                          : const Icon(Icons.my_location_rounded, size: 17),
                       label: Text(
                         konumAraniyor
                             ? ceviri('yukleniyor')
                             : ceviri('gps_ile_bul'),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        textDirection: metinYonu,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      onChanged: (v) => setDialogState(() => arama = v),
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        hintText: ceviri('ara'),
-                        hintStyle: const TextStyle(color: Colors.grey),
-                        prefixIcon:
-                            Icon(Icons.search, color: Colors.yellow[300]),
-                        enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey),
-                        ),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.yellow),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Flexible(
-                      child: SizedBox(
-                        height: 300,
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: [
-                            // Eğer aranan şehir listede yoksa kullanıcıya özel şehir seçme imkanı ver
-                            if (arama.trim().isNotEmpty &&
-                                !filtrelenmis.any((s) =>
-                                    s.toUpperCase() == arama.trim().toUpperCase()))
-                              ListTile(
-                                leading: const Icon(Icons.add_location_alt,
-                                    color: Colors.yellow),
-                                title: Text(
-                                  "${ceviri('ozel_sehir')}: ${arama.trim().toUpperCase()}",
-                                  style: const TextStyle(
-                                    color: Colors.yellow,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                onTap: () {
-                                  onSehirSecildi(arama.trim().toUpperCase());
-                                  Navigator.pop(dialogContext);
-                                },
-                              ),
-                            ...filtrelenmis.map((sehir) {
-                              return ListTile(
-                                title: Text(sehir,
-                                    style:
-                                        const TextStyle(color: Colors.white)),
-                                trailing: seciliSehir == sehir
-                                    ? Icon(Icons.check_circle,
-                                        color: Colors.yellow[300])
-                                    : null,
-                                onTap: () {
-                                  onSehirSecildi(sehir);
-                                  Navigator.pop(dialogContext);
-                                },
-                              );
-                            }),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                if (konumHata != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Container(
+                      key: const Key('sehir_secici_konum_hata'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withAlpha(24),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(
+                          color: AppColors.error.withAlpha(110),
+                        ),
+                      ),
+                      child: Row(
+                        textDirection: metinYonu,
+                        children: [
+                          const Icon(
+                            Icons.location_off_rounded,
+                            size: 16,
+                            color: AppColors.error,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              konumHata!,
+                              textDirection: metinYonu,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                  child: _AramaKutusu(
+                    hintText: ceviri('ara'),
+                    onChanged: (v) => setSheetState(() {
+                      arama = v;
+                      konumHata = null;
+                    }),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: _SehirSekmeCubugu(
+                    aktifSekme: aktifSekme,
+                    onSekmeSec: (sekme) =>
+                        setSheetState(() => aktifSekme = sekme),
+                  ),
+                ),
+                Expanded(
+                  child: aramaBos
+                      ? _SehirListesi(
+                          aktifSekme: aktifSekme,
+                          seciliSehir: seciliSehir,
+                          sonUlke: sonUlke,
+                          onSec: sec,
+                          onSekmeSec: (sekme) =>
+                              setSheetState(() => aktifSekme = sekme),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                          itemExtent: _ciftSatirTileYuksekligi,
+                          cacheExtent: 400,
+                          itemCount: filtrelenmis.length + (ozelVar ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (ozelVar && index == 0) {
+                              final ozelAd = aramaTemiz.toUpperCase();
+                              return _SheetListTile(
+                                icon: Icons.add_location_alt_outlined,
+                                baslik: '${ceviri('ozel_sehir')}: $ozelAd',
+                                baslikYonu: metinYonu,
+                                vurgulu: true,
+                                onTap: () => sec(ozelAd),
+                              );
+                            }
+                            final girdi =
+                                filtrelenmis[ozelVar ? index - 1 : index];
+                            return _SheetListTile(
+                              icon: Icons.place_outlined,
+                              baslik: girdi.baslik,
+                              baslikYonu: metinYonu,
+                              altBaslik: girdi.altBaslik,
+                              secili: seciliSehir == girdi.sehir,
+                              onTap: () => sec(girdi.sehir),
+                            );
+                          },
+                        ),
+                ),
+              ],
             );
           },
         );
@@ -273,7 +474,6 @@ class AppDialogs {
     );
   }
 
-  /// Detaylı ezan vakitleri ve kerahat diyaloğu
   static void vakitPenceresiAc({
     required BuildContext context,
     required String seciliSehir,
@@ -282,155 +482,1444 @@ class AppDialogs {
     required Map<String, dynamic> vakitler,
     required KerahatVakitleri kerahat,
   }) {
-    showDialog(
+    showAppSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: Text(
-          "${ceviri('vakitler')} ($seciliSehir)",
-          style: TextStyle(
-            color: Colors.yellow[300],
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: yukleniyor
-            ? const SizedBox(
-                height: 100,
-                child: Center(
-                  child: CircularProgressIndicator(color: Colors.yellow),
+      title: ceviri('vakitler'),
+      subtitle: sehirAdiGoster(seciliSehir),
+      heightFactor: 0.82,
+      builder: (sheetContext) {
+        if (yukleniyor) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (hataMesaji.isNotEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.cloud_off_rounded,
+                    color: AppColors.error,
+                    size: 32,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    hataMesaji,
+                    textAlign: TextAlign.center,
+                    textDirection: metinYonu,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final cuma = cumaMi(vakitler);
+        final gunes = hamVakitSaati(vakitler, 'Sunrise', 'gunes');
+        final ogle = hamVakitSaati(vakitler, 'Dhuhr', 'ogle');
+        final aksam = hamVakitSaati(vakitler, 'Maghrib', 'aksam');
+
+        final simdi = sehirDuvarSaati(vakitler);
+        final simdiDakika = simdi.hour * 60 + simdi.minute;
+        bool aktif(int? baslangic, int? bitis) {
+          if (baslangic == null || bitis == null) return false;
+          return simdiDakika >= baslangic && simdiDakika < bitis;
+        }
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+          children: [
+            for (var i = 0; i < vakitAnahtarlari.length; i++)
+              _VakitSatiriYeni(
+                ikon: vakitIkonlari[i],
+                baslik: vakitEtiketi(i, cuma: cuma),
+                saat: vakitSaat(vakitler, i),
+                vurgulu: i == 2 && cuma,
+              ),
+            if (!kerahat.bosMu) ...[
+              const SizedBox(height: 14),
+              const Divider(),
+              const SizedBox(height: 14),
+              Text(
+                ceviri('kerahat_baslik'),
+                textDirection: metinYonu,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
                 ),
-              )
-            : hataMesaji.isNotEmpty
-                ? Text(hataMesaji, style: const TextStyle(color: Colors.red))
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      VakitSatiri(
-                        baslik: ceviri('v_imsak'),
-                        saat: vakitler['Fajr'] ?? vakitler['imsak'],
+              ),
+              const SizedBox(height: 8),
+              _VakitSatiriYeni(
+                ikon: Icons.wb_sunny_outlined,
+                baslik: ceviri('kerahat_sabah'),
+                saat:
+                    '${saatGoster(gunes)} – ${saatGoster(kerahat.sabahBitis)}',
+                vurgulu: aktif(
+                  dakikaDegeri(gunes),
+                  dakikaDegeri(kerahat.sabahBitis),
+                ),
+              ),
+              _VakitSatiriYeni(
+                ikon: Icons.wb_sunny_rounded,
+                baslik: ceviri('kerahat_ogle'),
+                saat:
+                    '${saatGoster(kerahat.ogleBaslangic)} – ${saatGoster(ogle)}',
+                vurgulu: aktif(
+                  dakikaDegeri(kerahat.ogleBaslangic),
+                  dakikaDegeri(ogle),
+                ),
+              ),
+              _VakitSatiriYeni(
+                ikon: Icons.nights_stay_outlined,
+                baslik: ceviri('kerahat_aksam'),
+                saat:
+                    '${saatGoster(kerahat.aksamBaslangic)} – ${saatGoster(aksam)}',
+                vurgulu: aktif(
+                  dakikaDegeri(kerahat.aksamBaslangic),
+                  dakikaDegeri(aksam),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  static void bildirimSecenekleriGoster(
+    BuildContext scaffoldContext, {
+    Map<String, dynamic>? vakitler,
+  }) {
+    const hatirlatmaSecenekleri = [0, 5, 10, 15, 20, 30];
+    final kapali = StorageService.kapaliVakitlerSync();
+    var sessiz = StorageService.sessizSaatlerAcik();
+    var sessizBaslangic = StorageService.sessizBaslangicDakika();
+    var sessizBitis = StorageService.sessizBitisDakika();
+    final kayitliHatirlatma = StorageService.vakitHatirlatmaDakika();
+    var hatirlatma = hatirlatmaSecenekleri.contains(kayitliHatirlatma)
+        ? kayitliHatirlatma
+        : (kayitliHatirlatma <= 0 ? 0 : 10);
+
+    showAppSheet(
+      context: scaffoldContext,
+      title: ceviri('bildirim_secenekleri'),
+      subtitle: ceviri('bildirim_secenekleri_alt'),
+      heightFactor: 0.86,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final vakitlerYerel = vakitler;
+            final vakitVarMi =
+                vakitlerYerel != null && vakitlerYerel.isNotEmpty;
+            final cuma = vakitlerYerel == null ? false : cumaMi(vakitlerYerel);
+
+            Future<void> yenidenPlanla() async {
+              if (vakitlerYerel == null || vakitlerYerel.isEmpty) return;
+              await NotificationService.schedulePrayerNotifications(
+                Map<String, dynamic>.from(vakitlerYerel),
+                force: true,
+              );
+            }
+
+            Future<void> sessizSaatSec(bool baslangicMi) async {
+              final mevcut = baslangicMi ? sessizBaslangic : sessizBitis;
+              final secilen = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay(hour: mevcut ~/ 60, minute: mevcut % 60),
+              );
+              if (!sheetContext.mounted || secilen == null) return;
+              final dakika = secilen.hour * 60 + secilen.minute;
+              setSheetState(() {
+                if (baslangicMi) {
+                  sessizBaslangic = dakika;
+                } else {
+                  sessizBitis = dakika;
+                }
+              });
+              await StorageService.saveSessizAraligi(
+                sessizBaslangic,
+                sessizBitis,
+              );
+              await yenidenPlanla();
+            }
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              children: [
+                _BolumEtiketi(ceviri('tum_vakitler')),
+                _GrupKarti(
+                  children: [
+                    for (var i = 0; i < vakitAnahtarlari.length; i++)
+                      _AyarSatiri(
+                        icon: vakitIkonlari[i],
+                        baslik: vakitEtiketi(i, cuma: cuma),
+                        altBaslik: vakitlerYerel == null
+                            ? null
+                            : vakitSaat(vakitlerYerel, i),
+                        altBaslikYonu: TextDirection.ltr,
+                        deger: !kapali.contains(i),
+                        onChanged: (acik) async {
+                          setSheetState(() {
+                            if (acik) {
+                              kapali.remove(i);
+                            } else {
+                              kapali.add(i);
+                            }
+                          });
+                          await StorageService.saveKapaliVakitler(kapali);
+                          if (!acik && !vakitVarMi) {
+                            if (kapali.length == vakitAnahtarlari.length) {
+                              await NotificationService
+                                  .cancelPrayerNotifications();
+                            } else {
+                              await NotificationService
+                                  .cancelVakitNotification(i);
+                            }
+                          } else {
+                            await yenidenPlanla();
+                          }
+                        },
                       ),
-                      VakitSatiri(
-                        baslik: ceviri('v_gunes'),
-                        saat: vakitler['Sunrise'] ?? vakitler['gunes'],
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _BolumEtiketi(ceviri('vakit_hatirlatma')),
+                _GrupKarti(
+                  children: [
+                    _HatirlatmaSeciciSatiri(
+                      deger: hatirlatma,
+                      secenekler: hatirlatmaSecenekleri,
+                      onChanged: (yeni) async {
+                        setSheetState(() => hatirlatma = yeni);
+                        await StorageService.saveVakitHatirlatmaDakika(yeni);
+                        await StorageService.vakitHatirlatmalariniTemizle();
+                        if (yeni == 0 && !vakitVarMi) {
+                          await NotificationService
+                              .cancelHatirlatmaNotifications();
+                        } else {
+                          await yenidenPlanla();
+                        }
+                      },
+                    ),
+                    _AyarSatiri(
+                      icon: Icons.nightlight_round,
+                      baslik: ceviri('sessiz_saatler'),
+                      altBaslik: '${dakikaGoster(sessizBaslangic)} – '
+                          '${dakikaGoster(sessizBitis)}',
+                      altBaslikYonu: TextDirection.ltr,
+                      deger: sessiz,
+                      onChanged: (acik) async {
+                        setSheetState(() => sessiz = acik);
+                        await StorageService.saveSessizSaatler(acik);
+                        await yenidenPlanla();
+                      },
+                    ),
+                    if (sessiz)
+                      _SessizAralikSatiri(
+                        baslangic: sessizBaslangic,
+                        bitis: sessizBitis,
+                        onBaslangicSec: () => sessizSaatSec(true),
+                        onBitisSec: () => sessizSaatSec(false),
                       ),
-                      VakitSatiri(
-                        baslik: ceviri('v_ogle'),
-                        saat: vakitler['Dhuhr'] ?? vakitler['ogle'],
+                    _GrupAksiyonSatiri(
+                      icon: Icons.battery_saver_outlined,
+                      baslik: ceviri('pil_ayarlari'),
+                      altBaslik: ceviri('izin_aciklama'),
+                      onTap: openAppSettings,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _BolumEtiketi(ceviri('bildirim')),
+                _GrupKarti(
+                  children: [
+                    if (vakitVarMi)
+                      _GrupAksiyonSatiri(
+                        icon: Icons.notifications_active_outlined,
+                        baslik: ceviri('alarmlari_yenile'),
+                        altBaslik: ceviri('alarmlari_yenile_alt'),
+                        vurgulu: true,
+                        onTap: () async {
+                          Navigator.of(sheetContext).pop();
+                          await yenidenPlanla();
+                          if (scaffoldContext.mounted) {
+                            ScaffoldMessenger.of(scaffoldContext).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ceviri('alarm_kuruldu'),
+                                  textDirection: metinYonu,
+                                ),
+                                duration: const Duration(seconds: 3),
+                              ),
+                            );
+                          }
+                        },
                       ),
-                      VakitSatiri(
-                        baslik: ceviri('v_ikindi'),
-                        saat: vakitler['Asr'] ?? vakitler['ikindi'],
+                    _GrupAksiyonSatiri(
+                      icon: Icons.notifications_outlined,
+                      baslik: ceviri('simdi_at'),
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        NotificationService.sendInstantNotification();
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _AramaKutusu extends StatefulWidget {
+  final String hintText;
+  final ValueChanged<String> onChanged;
+
+  const _AramaKutusu({
+    required this.hintText,
+    required this.onChanged,
+  });
+
+  @override
+  State<_AramaKutusu> createState() => _AramaKutusuState();
+}
+
+class _AramaKutusuState extends State<_AramaKutusu> {
+  final TextEditingController _controller = TextEditingController();
+  Timer? _debounce;
+  bool _bosMu = true;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _temizle() {
+    _debounce?.cancel();
+    _controller.clear();
+    if (!_bosMu) {
+      setState(() => _bosMu = true);
+    }
+    widget.onChanged('');
+  }
+
+  void _degisti(String v) {
+    final yeniBosMu = v.isEmpty;
+    if (yeniBosMu != _bosMu) {
+      setState(() => _bosMu = yeniBosMu);
+    }
+    _debounce?.cancel();
+    if (yeniBosMu) {
+      widget.onChanged('');
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 80), () {
+      if (mounted) widget.onChanged(v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      textDirection: metinYonu,
+      onChanged: _degisti,
+      decoration: InputDecoration(
+        isDense: true,
+        hintText: widget.hintText,
+        hintTextDirection: metinYonu,
+        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        suffixIcon: _bosMu
+            ? null
+            : IconButton(
+                onPressed: _temizle,
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+      ),
+    );
+  }
+}
+
+class _BolumEtiketi extends StatelessWidget {
+  final String metin;
+
+  const _BolumEtiketi(this.metin);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Text(
+        metin,
+        textDirection: metinYonu,
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.25,
+          color: AppColors.textMuted,
+        ),
+      ),
+    );
+  }
+}
+
+class _GrupKarti extends StatelessWidget {
+  final List<Widget> children;
+
+  const _GrupKarti({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              children[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GrupAksiyonSatiri extends StatelessWidget {
+  final IconData icon;
+  final String baslik;
+  final String? altBaslik;
+  final bool vurgulu;
+  final VoidCallback onTap;
+
+  const _GrupAksiyonSatiri({
+    required this.icon,
+    required this.baslik,
+    this.altBaslik,
+    this.vurgulu = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      splashColor: AppColors.gold.withAlpha(14),
+      highlightColor: Colors.transparent,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 19,
+                color: vurgulu ? AppColors.gold : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      baslik,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection: metinYonu,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: vurgulu
+                            ? AppColors.goldBright
+                            : AppColors.textPrimary,
                       ),
-                      VakitSatiri(
-                        baslik: ceviri('v_aksam'),
-                        saat: vakitler['Maghrib'] ?? vakitler['aksam'],
-                      ),
-                      VakitSatiri(
-                        baslik: ceviri('v_yatsi'),
-                        saat: vakitler['Isha'] ?? vakitler['yatsi'],
-                      ),
-                      const Divider(color: Colors.grey),
-                      VakitSatiri(
-                        baslik: ceviri('kerahat_sabah'),
-                        saat:
-                            '${vakitler['Sunrise'] ?? '--:--'} → ${kerahat.sabahBitis}',
-                      ),
-                      VakitSatiri(
-                        baslik: ceviri('kerahat_ogle'),
-                        saat:
-                            '${kerahat.ogleBaslangic} → ${vakitler['Dhuhr'] ?? '--:--'}',
-                      ),
-                      VakitSatiri(
-                        baslik: ceviri('kerahat_aksam'),
-                        saat:
-                            '${kerahat.aksamBaslangic} → ${vakitler['Maghrib'] ?? '--:--'}',
+                    ),
+                    if (altBaslik != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        altBaslik!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: metinYonu,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 19,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DilSatiri extends StatelessWidget {
+  final String ad;
+  final String kod;
+  final bool secili;
+  final bool altAyirici;
+  final VoidCallback onTap;
+
+  const _DilSatiri({
+    required this.ad,
+    required this.kod,
+    required this.secili,
+    required this.altAyirici,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final adYonu = const {'ar', 'fa', 'ur'}.contains(kod)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+    return InkWell(
+      onTap: onTap,
+      splashColor: AppColors.gold.withAlpha(16),
+      highlightColor: Colors.transparent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: secili ? AppColors.gold.withAlpha(16) : Colors.transparent,
+          border: altAyirici
+              ? const Border(bottom: BorderSide(color: AppColors.border))
+              : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  ad,
+                  textDirection: adYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
+                    color:
+                        secili ? AppColors.goldBright : AppColors.textPrimary,
                   ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color:
+                      secili ? AppColors.gold.withAlpha(22) : AppColors.surface,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  kod.toUpperCase(),
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                    color: secili ? AppColors.gold : AppColors.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              if (secili) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.gold,
+                  size: 19,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HatirlatmaSeciciSatiri extends StatelessWidget {
+  final int deger;
+  final List<int> secenekler;
+  final ValueChanged<int> onChanged;
+
+  const _HatirlatmaSeciciSatiri({
+    required this.deger,
+    required this.secenekler,
+    required this.onChanged,
+  });
+
+  String _etiket(int dk) =>
+      dk == 0 ? ceviri('kapali') : '$dk ${ceviri('dk_once')}';
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxSecimGenisligi =
+                (constraints.maxWidth * 0.42).clamp(96.0, 156.0);
+            return Row(
+              children: [
+                Icon(
+                  Icons.notifications_active_outlined,
+                  size: 19,
+                  color: deger > 0 ? AppColors.gold : AppColors.textMuted,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    ceviri('vakit_hatirlatma'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: metinYonu,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: deger > 0
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<int>(
+                      value: deger,
+                      isExpanded: false,
+                      isDense: true,
+                      dropdownColor: AppColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      icon: const Icon(
+                        Icons.expand_more_rounded,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                      selectedItemBuilder: (context) => [
+                        for (final secenek in secenekler)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: maxSecimGenisligi,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: 1.0,
+                              child: Text(
+                                _etiket(secenek),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: metinYonu,
+                              ),
+                            ),
+                          ),
+                      ],
+                      items: [
+                        for (final secenek in secenekler)
+                          DropdownMenuItem<int>(
+                            value: secenek,
+                            child: Text(
+                              _etiket(secenek),
+                              textDirection: metinYonu,
+                            ),
+                          ),
+                      ],
+                      onChanged: (yeni) {
+                        if (yeni != null) onChanged(yeni);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _SessizAralikSatiri extends StatelessWidget {
+  final int baslangic;
+  final int bitis;
+  final VoidCallback onBaslangicSec;
+  final VoidCallback onBitisSec;
+
+  const _SessizAralikSatiri({
+    required this.baslangic,
+    required this.bitis,
+    required this.onBaslangicSec,
+    required this.onBitisSec,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 46),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
+        child: Row(
+          children: [
+            Icon(
+              Icons.schedule_rounded,
+              size: 18,
+              color: AppColors.gold,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                ceviri('sessiz_aralik'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textDirection: metinYonu,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _SaatRozeti(
+              saat: dakikaGoster(baslangic),
+              onTap: onBaslangicSec,
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 5),
+              child: Text(
+                '–',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
+            _SaatRozeti(
+              saat: dakikaGoster(bitis),
+              onTap: onBitisSec,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SaatRozeti extends StatelessWidget {
+  final String saat;
+  final VoidCallback onTap;
+
+  const _SaatRozeti({required this.saat, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: AppColors.gold.withAlpha(16),
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          child: Text(
+            saat,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.gold,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AyarSatiri extends StatelessWidget {
+  final IconData icon;
+  final String baslik;
+  final String? altBaslik;
+  final TextDirection? altBaslikYonu;
+  final bool deger;
+  final ValueChanged<bool> onChanged;
+
+  const _AyarSatiri({
+    required this.icon,
+    required this.baslik,
+    this.altBaslik,
+    this.altBaslikYonu,
+    required this.deger,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: deger ? AppColors.gold.withAlpha(8) : Colors.transparent,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 19,
+                color: deger ? AppColors.gold : AppColors.textMuted,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      baslik,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection: metinYonu,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: deger
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                    if (altBaslik != null) ...[
+                      const SizedBox(height: 1),
+                      Text(
+                        altBaslik!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: altBaslikYonu ?? metinYonu,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textMuted,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Transform.scale(
+                scale: 0.88,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Switch.adaptive(
+                  value: deger,
+                  onChanged: onChanged,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  activeTrackColor: AppColors.gold.withAlpha(120),
+                  activeThumbColor: AppColors.gold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetListTile extends StatelessWidget {
+  final IconData icon;
+  final String baslik;
+  final TextDirection? baslikYonu;
+  final String? altBaslik;
+  final bool secili;
+  final bool vurgulu;
+  final VoidCallback onTap;
+
+  const _SheetListTile({
+    required this.icon,
+    required this.baslik,
+    this.baslikYonu,
+    this.altBaslik,
+    this.secili = false,
+    this.vurgulu = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final renk = vurgulu ? AppColors.goldBright : AppColors.textPrimary;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        color: secili ? AppColors.gold.withAlpha(14) : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        clipBehavior: Clip.hardEdge,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: AppColors.gold.withAlpha(14),
+          highlightColor: Colors.transparent,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              child: Row(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: secili || vurgulu
+                          ? AppColors.gold.withAlpha(20)
+                          : AppColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 16,
+                      color: secili || vurgulu
+                          ? AppColors.gold
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          baslik,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: baslikYonu ?? metinYonu,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: renk,
+                          ),
+                        ),
+                        if (altBaslik != null) ...[
+                          const SizedBox(height: 1),
+                          Text(
+                            altBaslik!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: metinYonu,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (secili)
+                    Icon(
+                      Icons.check_circle_rounded,
+                      color: AppColors.gold,
+                      size: 19,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VakitSatiriYeni extends StatelessWidget {
+  final IconData ikon;
+  final String baslik;
+  final String saat;
+  final bool vurgulu;
+
+  const _VakitSatiriYeni({
+    required this.ikon,
+    required this.baslik,
+    required this.saat,
+    this.vurgulu = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: vurgulu
+            ? AppColors.gold.withAlpha(12)
+            : AppColors.surfaceElevated.withAlpha(140),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: vurgulu ? AppColors.gold.withAlpha(70) : AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            ikon,
+            size: 17,
+            color: vurgulu ? AppColors.gold : AppColors.textMuted,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
-              ceviri('kapat'),
-              style: TextStyle(color: Colors.yellow[300]),
+              baslik,
+              textDirection: metinYonu,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: vurgulu ? FontWeight.w600 : FontWeight.w500,
+                color:
+                    vurgulu ? AppColors.textPrimary : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            saat,
+            textDirection: TextDirection.ltr,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: vurgulu ? AppColors.gold : AppColors.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontSize: 14,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SehirSekmeCubugu extends StatelessWidget {
+  final String aktifSekme;
+  final ValueChanged<String> onSekmeSec;
+
+  const _SehirSekmeCubugu({
+    required this.aktifSekme,
+    required this.onSekmeSec,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SehirSekmeDugmesi(
+              key: const Key('sehir_sekme_dunya'),
+              icon: Icons.public_rounded,
+              etiket: ceviri('dunya'),
+              secili: aktifSekme == 'dunya',
+              onTap: () => onSekmeSec('dunya'),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Expanded(
+            child: _SehirSekmeDugmesi(
+              key: const Key('sehir_sekme_turkiye'),
+              icon: Icons.flag_outlined,
+              etiket: ceviri('turkiye'),
+              sayi: '${turkiyeSehirleri.length}',
+              secili: aktifSekme == 'turkiye',
+              onTap: () => onSekmeSec('turkiye'),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  /// Bildirim seçenekleri alt sayfası (BottomSheet)
-  static void bildirimSecenekleriGoster(BuildContext scaffoldContext) {
-    showModalBottomSheet(
-      context: scaffoldContext,
-      backgroundColor: Colors.grey[900],
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (bottomSheetContext) => SafeArea(
-        child: Wrap(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                ceviri('secenekler'),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+class _SehirSekmeDugmesi extends StatelessWidget {
+  final IconData icon;
+  final String etiket;
+  final String? sayi;
+  final bool secili;
+  final VoidCallback onTap;
+
+  const _SehirSekmeDugmesi({
+    super.key,
+    required this.icon,
+    required this.etiket,
+    this.sayi,
+    required this.secili,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: secili ? AppColors.gold.withAlpha(20) : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: AppColors.gold.withAlpha(14),
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: secili ? AppColors.gold : AppColors.textMuted,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  etiket,
+                  textDirection: metinYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: secili ? AppColors.gold : AppColors.textSecondary,
+                  ),
                 ),
               ),
-            ),
-            const Divider(color: Colors.grey),
-            ListTile(
-              leading: const Icon(Icons.flash_on, color: Colors.orangeAccent),
-              title: Text(
-                ceviri('simdi_at'),
-                style: const TextStyle(color: Colors.white),
-              ),
-              onTap: () {
-                Navigator.pop(bottomSheetContext);
-                NotificationService.sendInstantNotification();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.timer, color: Colors.lightBlueAccent),
-              title: Text(
-                ceviri('gecikmeli_at'),
-                style: const TextStyle(color: Colors.white),
-              ),
-              onTap: () {
-                Navigator.pop(bottomSheetContext);
-                NotificationService.scheduleTestNotification();
-                ScaffoldMessenger.of(scaffoldContext).showSnackBar(
-                  SnackBar(
-                    content: Text(ceviri('alarm_kuruldu')),
-                    duration: const Duration(seconds: 3),
+              if (sayi != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  '($sayi)',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: secili ? AppColors.gold : AppColors.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.science, color: Colors.greenAccent),
-              title: const Text(
-                'Ezan Vakti Testi (1-6 dk)',
-                style: TextStyle(color: Colors.white),
-              ),
-              onTap: () {
-                Navigator.pop(bottomSheetContext);
-                NotificationService.testPrayerNotifications();
-                ScaffoldMessenger.of(scaffoldContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('6 sahte ezan bildirimi kuruldu (1-6 dk)'),
-                    duration: Duration(seconds: 3),
-                  ),
-                );
-              },
-            ),
-          ],
+                ),
+              ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _SehirListesi extends StatefulWidget {
+  final String aktifSekme;
+  final String seciliSehir;
+  final String? sonUlke;
+  final ValueChanged<String> onSec;
+  final ValueChanged<String> onSekmeSec;
+
+  const _SehirListesi({
+    required this.aktifSekme,
+    required this.seciliSehir,
+    required this.sonUlke,
+    required this.onSec,
+    required this.onSekmeSec,
+  });
+
+  @override
+  State<_SehirListesi> createState() => _SehirListesiState();
+}
+
+enum _DunyaSatirTuru { kita, ulke, sehir }
+
+class _DunyaSatir {
+  final _DunyaSatirTuru tur;
+  final Kita? kita;
+  final DunyaUlke? ulke;
+  final String? sehir;
+
+  const _DunyaSatir.kita(this.kita)
+      : tur = _DunyaSatirTuru.kita,
+        ulke = null,
+        sehir = null;
+
+  const _DunyaSatir.ulke(this.ulke)
+      : tur = _DunyaSatirTuru.ulke,
+        kita = null,
+        sehir = null;
+
+  const _DunyaSatir.sehir(this.sehir)
+      : tur = _DunyaSatirTuru.sehir,
+        kita = null,
+        ulke = null;
+}
+
+class _SehirListesiState extends State<_SehirListesi> {
+  final Set<Kita> _kapaliKitalar = <Kita>{};
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.aktifSekme == 'dunya') {
+      return _dunyaListesi(context);
+    }
+    return _turkiyeListesi(context);
+  }
+
+  Widget _turkiyeListesi(BuildContext context) {
+    return CustomScrollView(
+      key: const PageStorageKey<String>('sehir_liste_turkiye'),
+      cacheExtent: 400,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+          sliver: SliverFixedExtentList(
+            itemExtent: AppDialogs._tekSatirTileYuksekligi,
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => _sehirSatiri(turkiyeSehirleri[index]),
+              childCount: turkiyeSehirleri.length,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+          sliver: SliverToBoxAdapter(
+            child: _dunyaGecisSatiri(context),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dunyaListesi(BuildContext context) {
+    final ogeler = <_DunyaSatir>[];
+    for (final kita in kitaSirasi) {
+      ogeler.add(_DunyaSatir.kita(kita));
+      if (_kapaliKitalar.contains(kita)) continue;
+      for (final ulke in dunyaUlkeleri) {
+        if (ulke.kita != kita) continue;
+        ogeler.add(_DunyaSatir.ulke(ulke));
+        for (final sehir in ulke.sehirler) {
+          ogeler.add(_DunyaSatir.sehir(sehir));
+        }
+      }
+    }
+
+    return CustomScrollView(
+      key: const PageStorageKey<String>('sehir_liste_dunya'),
+      cacheExtent: 400,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+          sliver: SliverList.builder(
+            itemCount: ogeler.length,
+            itemBuilder: (context, index) {
+              final oge = ogeler[index];
+              switch (oge.tur) {
+                case _DunyaSatirTuru.kita:
+                  return _kitaBasligi(oge.kita!);
+                case _DunyaSatirTuru.ulke:
+                  return _ulkeBasligi(oge.ulke!);
+                case _DunyaSatirTuru.sehir:
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 16),
+                    child: RepaintBoundary(child: _sehirSatiri(oge.sehir!)),
+                  );
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dunyaGecisSatiri(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        key: const Key('sehir_dunya_gecis'),
+        onTap: () => widget.onSekmeSec('dunya'),
+        splashColor: AppColors.gold.withAlpha(14),
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                Icons.public_rounded,
+                size: 19,
+                color: AppColors.gold,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  ceviri('dunya'),
+                  textDirection: metinYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _kitaBasligi(Kita kita) {
+    final acik = !_kapaliKitalar.contains(kita);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => setState(() {
+          if (!_kapaliKitalar.add(kita)) _kapaliKitalar.remove(kita);
+        }),
+        splashColor: AppColors.gold.withAlpha(12),
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 8, 8),
+          child: Row(
+            children: [
+              Icon(
+                acik ? Icons.expand_more_rounded : Icons.chevron_right_rounded,
+                size: 19,
+                color: AppColors.gold,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ceviri(kitaAnahtari(kita)),
+                  textDirection: metinYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ulkeBasligi(DunyaUlke ulke) {
+    final vurgulu = widget.sonUlke == ulke.ad;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        key: Key('sehir_ulke_${ulke.ad}'),
+        onTap: () => widget.onSec(ulke.sehirler.first),
+        splashColor: AppColors.gold.withAlpha(14),
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 12, 6),
+          child: Row(
+            children: [
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: vurgulu ? AppColors.gold : AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  ulkeAdiGoster(ulke.ad),
+                  textDirection: metinYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: vurgulu ? AppColors.gold : AppColors.textMuted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sehirSatiri(String sehir) {
+    return _SheetListTile(
+      icon: Icons.place_outlined,
+      baslik: sehirAdiGoster(sehir),
+      baslikYonu: metinYonu,
+      secili: widget.seciliSehir == sehir,
+      onTap: () => widget.onSec(sehir),
     );
   }
 }

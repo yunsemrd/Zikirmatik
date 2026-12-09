@@ -1,15 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import 'languages.dart';
 import 'notification_service.dart';
 import 'prayer_service.dart';
 import 'storage_service.dart';
+import 'timezone_service.dart';
 import 'kerahat_service.dart';
-import 'dua.dart';
-import 'ayet_service.dart';
+import 'esmaul_husna_page.dart';
+import 'hicri_takvim.dart';
+import 'ramazan_page.dart';
+import 'settings_page.dart';
+import 'theme/app_theme.dart';
 import 'widgets/app_drawer.dart';
-import 'widgets/prayer_header.dart';
-import 'widgets/kerahat_card.dart';
+import 'widgets/app_drawer_host.dart';
 import 'widgets/app_dialogs.dart';
+import 'widgets/common/app_background.dart';
+import 'widgets/home/dhikr_ring.dart';
+import 'widgets/home/home_header.dart';
+import 'widgets/home/kerahat_summary.dart';
+import 'widgets/home/next_prayer_hero.dart';
+import 'widgets/home/prayer_times_strip.dart';
 
 class MyHomePage extends StatefulWidget {
   final String title;
@@ -20,275 +33,622 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final GlobalKey<AppDrawerHostState> _drawerKey =
+      GlobalKey<AppDrawerHostState>();
 
-  static const List<String> _zikirListesi = [
+  static const List<String> _varsayilanZikirler = [
     "subhanallah",
     "elhamdulillah",
     "allahu ekber",
     "la ilahe illallah",
-    "astaghfirullah",
   ];
 
   int _counter = 0;
+  final ValueNotifier<int> _counterNotifier = ValueNotifier<int>(0);
   String _zikiradi = "subhanallah";
-  String _seciliSehir = "DÜZCE";
+  String _seciliSehir = StorageService.varsayilanSehir;
+
+  int _toplamSayac = 0;
 
   Map<String, dynamic> _vakitler = {};
   bool _yukleniyor = true;
   String _hataMesaji = "";
 
   KerahatVakitleri _kerahat = KerahatVakitleri.bos();
-  Map<String, dynamic>? _gununDuasi;
+
+  String _hicriMetin = '';
+  List<String> _bolumSirasi = StorageService.varsayilanBolumSirasi;
+
+  Set<String> _gizliBolumler = const {};
+
+  Timer? _geceYenilemeTimer;
+
+  Timer? _sayacKaydetTimer;
+
+  bool _baslangicYuklendi = false;
+  bool _bekleyenSayacKaydi = false;
+  int _baslangicOncesiArtis = 0;
+  int _vakitIstekId = 0;
+
+  Timer? _sehirUyariTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    AyetService.init();
-    DuaService.init();
+    LanguageManager.activeLanguage.addListener(_aktifDilDinleyici);
+    _gorunumTercihleriniYenile();
+    if (StorageService.hazir) {
+      _baslangicVerileriniUygula(StorageService.loadAllSync());
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final data = await StorageService.loadAll();
+      if (!_baslangicYuklendi) {
+        final data = StorageService.hazir
+            ? StorageService.loadAllSync()
+            : await StorageService.loadAll();
+        if (!mounted) return;
+        setState(() => _baslangicVerileriniUygula(data));
+      }
       if (!mounted) return;
-      setState(() {
-        _counter = data['counter'] as int;
-        _zikiradi = data['zikir'] as String;
-        _seciliSehir = data['city'] as String;
-      });
+      if (_seciliSehir == StorageService.varsayilanSehir) {
+        _sehirSecimUyarisiGoster();
+      }
       await _fetchPrayerTimes();
+      if (!mounted) return;
+      _geceYenilemePlanla();
     });
+  }
+
+  void _baslangicVerileriniUygula(Map<String, dynamic> data) {
+    final artis = _baslangicOncesiArtis;
+    _baslangicOncesiArtis = 0;
+    final counter = (data['counter'] as int) + artis;
+    final kayitliZikir = data['zikir'] as String;
+    _counter = counter;
+    _counterNotifier.value = counter;
+    _toplamSayac = StorageService.toplamZikir() + artis;
+    _zikiradi = _gecerliZikirMi(kayitliZikir)
+        ? kayitliZikir
+        : _varsayilanZikirler.first;
+    _seciliSehir = data['city'] as String;
+    _gorunumTercihleriniYenile();
+    _baslangicYuklendi = true;
   }
 
   @override
   void dispose() {
+    LanguageManager.activeLanguage.removeListener(_aktifDilDinleyici);
+    _geceYenilemeTimer?.cancel();
+    _sehirUyariTimer?.cancel();
+    _bekleyenSayaclariFlushEt();
+    _counterNotifier.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _aktifDilDinleyici() {
+    if (!mounted) return;
+    setState(_gorunumTercihleriniYenile);
+  }
+
+  void _gorunumTercihleriniYenile() {
+    _hicriMetin = bugunHicri().metin;
+    _gizliBolumler = StorageService.gizliBolumler();
+    _bolumSirasi = StorageService.bolumSirasi();
+  }
+
+  bool _gizliMi(String bolum) => _gizliBolumler.contains(bolum);
+
+  Future<void> _tumSayaclariKaydet() async {
+    await Future.wait([
+      StorageService.saveCounter(_counter),
+      StorageService.saveToplamZikir(_toplamSayac),
+    ]);
+  }
+
+  void _bekleyenSayaclariFlushEt() {
+    _sayacKaydetTimer?.cancel();
+    _sayacKaydetTimer = null;
+    if (!_baslangicYuklendi || !_bekleyenSayacKaydi) return;
+    _bekleyenSayacKaydi = false;
+    unawaited(_tumSayaclariKaydet());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // Uygulama arka plandan öne geldiğinde gün değiştiyse vakitleri yenile
-      NotificationService.shouldRefreshNotifications().then((shouldRefresh) {
-        if (shouldRefresh && mounted) {
-          _fetchPrayerTimes();
-        }
-      });
+      unawaited(_uygulamaOneGeldi());
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.hidden) {
+      _bekleyenSayaclariFlushEt();
     }
   }
 
-  Future<void> _incrementCounter() async {
-    setState(() => _counter++);
-    await StorageService.saveCounter(_counter);
+  Future<void> _uygulamaOneGeldi() async {
+    await StorageService.reload();
+    await refreshLocalTimezone();
+    if (!mounted) return;
+    if (bugunHicri().metin != _hicriMetin) {
+      setState(_gorunumTercihleriniYenile);
+    }
+    final yenileGerekli =
+        await NotificationService.shouldRefreshNotifications();
+    if (!mounted) return;
+    if (yenileGerekli) {
+      await _fetchPrayerTimes();
+      if (!mounted) return;
+      _geceYenilemePlanla();
+      return;
+    }
+    _geceYenilemePlanla();
+    if (_vakitler.isNotEmpty) {
+      unawaited(
+        NotificationService.schedulePrayerNotifications(
+          Map<String, dynamic>.from(_vakitler),
+        ).catchError((_) {}),
+      );
+    }
   }
 
-  Future<void> _sifirla() async {
-    setState(() => _counter = 0);
-    await StorageService.saveCounter(0);
+  void _geceYenilemePlanla() {
+    _geceYenilemeTimer?.cancel();
+    final simdi = DateTime.now();
+    final yarin = DateTime(simdi.year, simdi.month, simdi.day + 1);
+    _geceYenilemeTimer = Timer(yarin.difference(simdi), () async {
+      if (!mounted) return;
+      setState(_gorunumTercihleriniYenile);
+      await _fetchPrayerTimes();
+      if (!mounted) return;
+      _geceYenilemePlanla();
+    });
   }
+
+  void _incrementCounter() {
+    _hafifTitresim();
+    final yeni = _counter + 1;
+    _counter = yeni;
+    _toplamSayac++;
+    if (!_baslangicYuklendi) {
+      _baslangicOncesiArtis++;
+    }
+    _bekleyenSayacKaydi = true;
+    _counterNotifier.value = yeni;
+    _sayacKaydetTimer?.cancel();
+    _sayacKaydetTimer = Timer(
+      const Duration(milliseconds: 400),
+      _bekleyenSayaclariFlushEt,
+    );
+  }
+
+  DateTime _sonTitresim = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _hafifTitresim() {
+    final simdi = DateTime.now();
+    if (simdi.difference(_sonTitresim).inMilliseconds < 80) return;
+    _sonTitresim = simdi;
+    if (StorageService.titreximAcik()) {
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  Future<bool> _sifirla() async {
+    if (_counter > 0 && StorageService.sifirlamaOnayi()) {
+      final onay = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text(ceviri('sifirla'), textDirection: metinYonu),
+          content: Text(
+            ceviri('sifirla_onay_mesaji'),
+            textDirection: metinYonu,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(ceviri('kapat'), textDirection: metinYonu),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.gold,
+                foregroundColor: Colors.black,
+              ),
+              child: Text(ceviri('sifirla_onayla'), textDirection: metinYonu),
+            ),
+          ],
+        ),
+      );
+      if (onay != true || !mounted) return false;
+    }
+    if (StorageService.titreximAcik()) {
+      HapticFeedback.mediumImpact();
+    }
+    _sayacKaydetTimer?.cancel();
+    _sayacKaydetTimer = null;
+    _counter = 0;
+    _counterNotifier.value = 0;
+    if (_bekleyenSayacKaydi) {
+      _bekleyenSayacKaydi = false;
+      await _tumSayaclariKaydet();
+    } else {
+      if (_toplamSayac > 0) {
+        await StorageService.saveToplamZikir(_toplamSayac);
+      }
+      await StorageService.saveCounter(0);
+    }
+    return true;
+  }
+
+  bool _gecerliZikirMi(String zikir) =>
+      _varsayilanZikirler.contains(zikir) ||
+      esmaulHusnaListesi.any((e) => e.okunusu == zikir);
 
   Future<void> _zikirDegistir() async {
-    final currentIndex = _zikirListesi.indexOf(_zikiradi);
-    final nextIndex = (currentIndex + 1) % _zikirListesi.length;
-    final yeniZikir = _zikirListesi[nextIndex];
+    final currentIndex = _varsayilanZikirler.indexOf(_zikiradi);
+    final nextIndex = (currentIndex + 1) % _varsayilanZikirler.length;
+    await _zikirSec(_varsayilanZikirler[nextIndex]);
+  }
 
+  Future<void> _zikirSec(String yeniZikir) async {
     setState(() => _zikiradi = yeniZikir);
     await StorageService.saveZikir(yeniZikir);
   }
 
-  Future<void> _fetchPrayerTimes() async {
-    setState(() {
-      _yukleniyor = true;
-      _hataMesaji = "";
-    });
+  Future<void> _ramazanAc() async {
+    if (_seciliSehir == StorageService.varsayilanSehir) {
+      _sehirSec();
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RamazanPage(
+          vakitler: _vakitler,
+          sehir: _seciliSehir,
+        ),
+      ),
+    );
+    _gorunumYenile();
+  }
+
+  Future<void> _dilDegisti() async {
+    if (!mounted) return;
+    setState(_gorunumTercihleriniYenile);
+    if (_vakitler.isNotEmpty) {
+      await NotificationService.schedulePrayerNotifications(
+        _vakitler,
+        force: true,
+      );
+    }
+  }
+
+  void _ayarlarAc() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SettingsPage(
+          onDilSec: () => AppDialogs.dilSeciciAc(
+            context: context,
+            onDilDegisti: _dilDegisti,
+          ),
+          onBildirim: () => AppDialogs.bildirimSecenekleriGoster(
+            context,
+            vakitler: _vakitler,
+          ),
+          onVakitAyarlariDegisti: () => _fetchPrayerTimes(force: true),
+          onGorunumDegisti: _gorunumYenile,
+        ),
+      ),
+    );
+  }
+
+  void _gorunumYenile() {
+    if (!mounted) return;
+    setState(_gorunumTercihleriniYenile);
+  }
+
+  Future<void> _fetchPrayerTimes({bool force = false}) async {
+    if (!mounted) return;
+    final istekId = ++_vakitIstekId;
+    final hedefSehir = _seciliSehir;
+
+    if (hedefSehir == StorageService.varsayilanSehir) {
+      if (_vakitler.isNotEmpty || _yukleniyor || _hataMesaji.isNotEmpty) {
+        setState(() {
+          _vakitler = {};
+          _kerahat = KerahatVakitleri.bos();
+          _yukleniyor = false;
+          _hataMesaji = "";
+        });
+      }
+      return;
+    }
+
+    if (_vakitler.isEmpty) {
+      final onbellek = await PrayerService.cachedPrayerTimes(
+        hedefSehir,
+        anyDate: true,
+      );
+      if (!mounted || istekId != _vakitIstekId || hedefSehir != _seciliSehir) {
+        return;
+      }
+      if (onbellek != null) {
+        setState(() {
+          _vakitler = onbellek;
+          _kerahat = KerahatVakitleri.hesapla(onbellek);
+          _yukleniyor = false;
+          _hataMesaji = "";
+        });
+      } else {
+        setState(() {
+          _yukleniyor = true;
+          _hataMesaji = "";
+        });
+      }
+    } else if (_hataMesaji.isNotEmpty) {
+      setState(() => _hataMesaji = "");
+    }
 
     try {
-      final vakitler = await PrayerService.fetchPrayerTimes(_seciliSehir);
-      if (!mounted) return;
-
-      final kerahat = KerahatVakitleri.hesapla(vakitler);
-      final dua = DuaService.rastgeleDua();
+      final vakitler =
+          await PrayerService.fetchPrayerTimes(hedefSehir, force: force);
+      if (!mounted || istekId != _vakitIstekId || hedefSehir != _seciliSehir) {
+        return;
+      }
 
       setState(() {
         _vakitler = vakitler;
-        _kerahat = kerahat;
-        _gununDuasi = dua;
+        _kerahat = KerahatVakitleri.hesapla(vakitler);
         _yukleniyor = false;
+        _hataMesaji = "";
       });
 
-      await NotificationService.schedulePrayerNotifications(_vakitler);
+      unawaited(
+        NotificationService.schedulePrayerNotifications(
+          vakitler,
+          force: force,
+        ).catchError((_) {}),
+      );
     } catch (e) {
-      if (!mounted) return;
+      debugPrint('Vakitler alınamadı: $e');
+      if (!mounted || istekId != _vakitIstekId || hedefSehir != _seciliSehir) {
+        return;
+      }
       setState(() {
-        _hataMesaji = "${ceviri('hata')}: $e";
         _yukleniyor = false;
+        if (_vakitler.isEmpty) _hataMesaji = ceviri('hata_vakit');
       });
+      if (_vakitler.isNotEmpty) {
+        unawaited(
+          NotificationService.schedulePrayerNotifications(
+            Map<String, dynamic>.from(_vakitler),
+            force: force,
+            tarihiKaydet: false,
+          ).catchError((_) {}),
+        );
+      }
     }
   }
 
   Future<void> _sehirDegistir(String yeniSehir) async {
-    setState(() => _seciliSehir = yeniSehir);
+    _vakitIstekId++;
+    unawaited(
+      NotificationService.cancelPrayerNotifications().catchError((_) {}),
+    );
+    setState(() {
+      _seciliSehir = yeniSehir;
+      _vakitler = {};
+      _kerahat = KerahatVakitleri.bos();
+      _hataMesaji = "";
+      _yukleniyor = true;
+    });
     await StorageService.saveCity(yeniSehir);
+    if (!mounted || _seciliSehir != yeniSehir) return;
     await _fetchPrayerTimes();
+  }
+
+  void _sehirSec() {
+    AppDialogs.sehirSeciciAc(
+      context: context,
+      seciliSehir: _seciliSehir,
+      onSehirSecildi: _sehirDegistir,
+    );
+  }
+
+  void _sehirSecimUyarisiGoster() {
+    _sehirUyariTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      final controller = messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            ceviri('sehir_secin_uyari'),
+            textDirection: metinYonu,
+          ),
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: ceviri('sehir_sec'),
+            onPressed: _sehirSec,
+          ),
+        ),
+      );
+      _sehirUyariTimer = Timer(const Duration(seconds: 6), () {
+        try {
+          controller.close();
+        } catch (_) {}
+      });
+    });
+  }
+
+  void _vakitPenceresi() {
+    if (_seciliSehir == StorageService.varsayilanSehir) {
+      _sehirSec();
+      return;
+    }
+    AppDialogs.vakitPenceresiAc(
+      context: context,
+      seciliSehir: _seciliSehir,
+      yukleniyor: _yukleniyor,
+      hataMesaji: _hataMesaji,
+      vakitler: _vakitler,
+      kerahat: _kerahat,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: Colors.black,
-      drawer: AppDrawer(
-        seciliSehir: _seciliSehir,
-        onSifirla: _sifirla,
-        onZikirDegistir: _zikirDegistir,
-        onVakitler: () => AppDialogs.vakitPenceresiAc(
-          context: context,
+      backgroundColor: AppColors.background,
+      body: AppDrawerHost(
+        key: _drawerKey,
+        drawer: AppDrawer(
           seciliSehir: _seciliSehir,
-          yukleniyor: _yukleniyor,
-          hataMesaji: _hataMesaji,
-          vakitler: _vakitler,
-          kerahat: _kerahat,
+          hicriTarih: _hicriMetin,
+          onSehirSec: _sehirSec,
+          onAyarlar: _ayarlarAc,
+          onRamazan: _ramazanAc,
+          onEsmaSecildi: _zikirSec,
+          onKapat: () => _drawerKey.currentState?.closeDrawer(),
         ),
-        onSehirSec: () => AppDialogs.sehirSeciciAc(
-          context: context,
-          seciliSehir: _seciliSehir,
-          onSehirSecildi: _sehirDegistir,
-        ),
-        onDilSec: () => AppDialogs.dilSeciciAc(
-          context: context,
-          onDilDegisti: () async {
-            setState(() {});
-            await NotificationService.schedulePrayerNotifications(_vakitler);
-          },
-        ),
-        onBildirimSecenekleri: () =>
-            AppDialogs.bildirimSecenekleriGoster(context),
-      ),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("assets/kabe.jpg"),
-            fit: BoxFit.cover,
+        child: AppBackground(
+          showKaaba: true,
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, kisit) {
+                final metinOlcegi =
+                    MediaQuery.textScalerOf(context).scale(16) / 16;
+                final kompakt = kisit.maxHeight < 670 || metinOlcegi > 1.15;
+                final ustBaslik = RepaintBoundary(
+                  child: HomeHeader(
+                    sehir: _seciliSehir,
+                    onMenu: () => _drawerKey.currentState?.openDrawer(),
+                    onCityTap: _sehirSec,
+                  ),
+                );
+                final bolumler = <Widget>[
+                  ustBaslik,
+                  for (final bolum in _bolumSirasi)
+                    ..._bolumOgeleri(bolum, kompakt: kompakt),
+                  const SizedBox(height: 10),
+                ];
+
+                if (kompakt) {
+                  return SingleChildScrollView(
+                    child: Column(children: bolumler),
+                  );
+                }
+
+                return Column(children: bolumler);
+              },
+            ),
           ),
-        ),
-        child: Column(
-          children: [
-            // Ezan Vakitleri Kutusu
-            PrayerHeader(
-              yukleniyor: _yukleniyor,
-              hataMesaji: _hataMesaji,
-              vakitler: _vakitler,
-              seciliSehir: _seciliSehir,
-            ),
-
-            // Kerahat Vakitleri Kutusu
-            KerahatCard(kerahat: _kerahat),
-
-            // Günün Duası Kartı
-            if (_gununDuasi != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(180),
-                    borderRadius: BorderRadius.circular(10),
-                    border:
-                        Border.all(color: const Color(0x80FFD600), width: 1),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '🤲 ${ceviri('gunun_duasi')}',
-                        style: const TextStyle(
-                          color: Colors.tealAccent,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _gununDuasi!['Dua'] ?? '',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontStyle: FontStyle.italic,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Sayacın olduğu merkez alan
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$_zikiradi:',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(blurRadius: 15, color: Colors.black),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '$_counter',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 90,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(blurRadius: 15, color: Colors.black),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(left: 45.0, right: 15.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            FloatingActionButton(
-              heroTag: 'menu_btn',
-              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-              backgroundColor: Colors.yellow[300],
-              child: const Icon(Icons.menu),
-            ),
-            FloatingActionButton(
-              heroTag: 'counter_btn',
-              onPressed: _incrementCounter,
-              backgroundColor: Colors.yellow[300],
-              tooltip: 'arttir',
-              child: const Icon(Icons.add),
-            ),
-          ],
         ),
       ),
     );
+  }
+
+  Widget _zikirHalkasi(double maxBoyut) {
+    return RepaintBoundary(
+      child: ValueListenableBuilder<int>(
+        valueListenable: _counterNotifier,
+        builder: (context, counter, _) {
+          return DhikrRing(
+            zikir: _zikiradi,
+            counter: counter,
+            maxBoyut: maxBoyut,
+            onTap: _incrementCounter,
+            onReset: _sifirla,
+            onChange: _zikirDegistir,
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _bolumOgeleri(String bolum, {required bool kompakt}) {
+    const bolumBoslugu =
+        EdgeInsets.fromLTRB(AppSpacing.lg, 3, AppSpacing.lg, 3);
+
+    switch (bolum) {
+      case 'vakit_karti':
+        if (_gizliMi(bolum)) return const [];
+        return [
+          Padding(
+            padding: bolumBoslugu,
+            child: RepaintBoundary(
+              child: NextPrayerHero(
+                vakitler: _vakitler,
+                yukleniyor: _yukleniyor,
+                hataMesaji: _hataMesaji,
+                seciliSehir: _seciliSehir,
+                sehirBekleniyor: _seciliSehir == StorageService.varsayilanSehir,
+                onRetry: () => _fetchPrayerTimes(force: true),
+                onSelectCity: _sehirSec,
+                onTap: _vakitPenceresi,
+              ),
+            ),
+          ),
+        ];
+      case 'vakit_seridi':
+        if (_gizliMi(bolum) ||
+            _yukleniyor ||
+            _hataMesaji.isNotEmpty ||
+            _vakitler.isEmpty) {
+          return const [];
+        }
+        return [
+          Padding(
+            padding: bolumBoslugu,
+            child: RepaintBoundary(
+              child: PrayerTimesStrip(vakitler: _vakitler),
+            ),
+          ),
+        ];
+      case 'kerahat_ozeti':
+        if (_kerahat.bosMu || _gizliMi(bolum)) return const [];
+        return [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              3,
+            ),
+            child: RepaintBoundary(
+              child: KerahatSummary(kerahat: _kerahat, vakitler: _vakitler),
+            ),
+          ),
+        ];
+      case StorageService.zikirHalkasiBolumu:
+        if (kompakt) {
+          return [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                10,
+                AppSpacing.lg,
+                6,
+              ),
+              child: _zikirHalkasi(285),
+            ),
+          ];
+        }
+        return [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: 2,
+              ),
+              child: _zikirHalkasi(385),
+            ),
+          ),
+        ];
+      default:
+        return const [];
+    }
   }
 }

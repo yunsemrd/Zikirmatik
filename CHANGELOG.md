@@ -1,0 +1,373 @@
+# Değişiklik Günlüğü
+
+Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
+
+## [1.3.43] - 2026-12-09
+
+### Düzeltildi
+
+- **Arka plan "Sessize Al" bildirimi**: Arka planda sessize alma aksiyonu artık
+  eski tek günlük `cache_vakitler_json` kaydı yerine seçili şehir için
+  `PrayerService.cachedPrayerTimes` (aylık önbellek dahil) üzerinden güncel
+  vakitleri okuyarak alarmları yeniden planlar.
+- **Kıble ekranı hata mesajı**: Konum alınamadığında ham teknik istisna metni
+  yerine 18 dilde kullanıcı dostu yerel hata mesajı gösterilir.
+- **Kur'an sure araması**: Arapça hareke/hemze varyantları ve Türkçe aksanlar
+  normalize edilerek harekesiz ve aksansız sure araması desteklendi.
+
+### Değiştirildi
+
+- **Android uygulama kimliği**: `applicationId`, `namespace` ve `MainActivity`
+  paketi `com.yunsemrd.zikirmatik` olarak güncellendi.
+- **Depolama temizliği**: `StorageService` ve çağrı noktalarındaki artık
+  kullanılmayan eski ayar kalıntıları temizlendi.
+
+## [1.3.42] - 2026-12-07
+
+### Değiştirildi
+
+- **Aylık vakit önbelleği öncelikli okuma**: Ana ekran vakitleri artık önce
+  aylık önbellekten okunur; geçerli veri bugünü içeriyorsa ağ isteği atılmaz.
+  Ay sonuna 5 günden az kalınca veya veri 7 günden eskiyse arka planda sessizce
+  yenilenir, hata durumunda mevcut veri korunur.
+- **Ay/yıl geçişi dayanıklılığı**: Aladhan için sonraki ay verisi de çekilip
+  tekrarsız ve sıralı biçimde birleştirilir; Diyanet verisi ay sonunda sınırlı
+  olduğundan çevrimdışı geçişlerde sonraki günler hazır tutulur.
+
+### Düzeltildi
+
+- Aylık önbellek zamanı ve ay bilgisi ayrıca saklanır; eski kayıtlar geriye
+  dönük uyumlu kalır ve gereksiz ağ isteği tetiklemez.
+
+## [1.3.41] - 2026-12-06
+
+### Değiştirildi
+
+- **GitHub profil bağlantıları güncellendi**: Uygulama içi Kaynaklar, Gizlilik,
+  Çekmece bağlantıları ve dokümanlardaki GitHub profil adresleri
+  `https://github.com/yunsemrd` olarak güncellendi.
+
+## [1.3.40] - 2026-12-05
+
+### Düzeltildi
+
+- **Kur'an-ı Kerim, Kamu Spotu ve RTL arayüz kenar durumları**: PDF okuyucu
+  durum/yaşam döngüsü ve hata yönetimi sertleştirildi; harekesiz Arapça arama
+  desteği eklendi; sağdan sola (RTL) dillerde başlık, alt sayfa, çekmece ve
+  paylaşım kartı düzenleri iyileştirildi.
+- **Vakit, saat biçimlendirme ve servis güvenilirliği**: Saat ayrıştırma ve
+  negatif dakika sarma (`saat_format`), sonraki vakit hesaplaması, depolama,
+  saat/zaman dilimi ve bildirim servislerindeki kenar durumlar giderildi.
+- **Android Gradle, CI, gizlilik ve lisans uyumluluğu**: Release/ProGuard ve
+  manifest temizliği yapıldı, CI doğrulamaları genişletildi, gizlilik politikası
+  ve uygulama içi gizlilik ekranı güncellendi ve OFL font lisans dosyaları
+  paket varlıklarına eklendi.
+
+## [1.3.39] - 2026-12-05
+
+### Düzeltildi
+
+- **Kur'an-ı Kerim PDF okuyucu**: JPEG sayfa dönüştürmede siyah arka plan
+  sorunu beyaz arka plan (`#FFFFFF`) ile giderildi; okuma modu geçişinde widget
+  ağacı korunarak sayfa yeniden yükleme/titreme önlendi.
+- **Bildirim ve namaz vakti planlama**: Tüm bildirim iptal/planlama işlemleri
+  sıralı yürütmeye alındı, eksik/fazla yönetilen alarmlar doğrulandı, gün içi
+  sessize alınan vakitler ve sahur alarmı için hatalı tekrarlar giderildi, arka
+  plan sessize alma akışı güçlendirildi, izin uyarısı yalnızca arayüz hazır
+  olduğunda işaretlendi ve şehir/vakit yenilemedeki yarış koşulları önlendi.
+- **Kıble pusulası**: Kayıtlı şehir yokken Düzce/İstanbul varsayılanına düşme
+  hatası kaldırıldı; dikey tutuşta pusula hesaplaması, ivmeölçer yumuşatma
+  filtresi, sensör zaman aşımı ve GPS yenileme butonu eklendi.
+- **Kamu Spotu ve sayfa içi geri bildirimler**: Temiz süre saat hesabı
+  `gecenSaat % 24` olarak düzeltildi; görsel kart paylaşımı ve şehir seçici
+  konum hataları alt sayfanın altında gizlenen SnackBar yerine sayfa içi durum
+  mesajıyla gösterildi.
+- **Android, alt sayfa ve CI iyileştirmeleri**: `AndroidManifest.xml` için
+  `taskAffinity=""` ve `density|uiMode` eklendi, uçtan uca şeffaf gezinme
+  çubuğu ve alt sayfa boşluk/klavye hesaplaması düzeltildi; CI iş akışına
+  salt-okunur izinler, `ANDROID_HOME`/`ANDROID_SDK_ROOT` uyumu ve
+  `ic_notification` / `ic_notification_large` APK kaynak doğrulaması eklendi.
+
+## [1.3.38] - 2026-12-05
+
+### Değiştirildi
+
+- **Kaynaklar & Lisans güncellemeleri**: `README.md` içindeki eski özellik ve
+  imza notları güncellendi, `assets/` dizini için lisans kapsamı netleştirildi,
+  Kâbe görseli (`assets/kabe.jpg`) için Unsplash fotoğrafçısı Ishan
+  (`@seefromthesky`) atfı hem `README.md` hem uygulama içi Kaynaklar ekranına
+  eklendi ve kullanılmayan `StorageService.saveHedef` metodu temizlendi.
+
+## [1.3.37] - 2026-12-05
+
+### Eklendi
+
+- **18 dilde Esmaül Hüsna, Tesbihat ve Kamu Spotu desteği**: 99 Esmaül Hüsna
+  anlamı, 7 adımlı namaz tesbihatı başlık/meâlleri ve 18 Kamu Spotu içeriği
+  desteklenen tüm 18 dilde (TR, EN ve 16 ek dünya dili) eksiksiz olarak sunuldu.
+
+## [1.3.36] - 2026-12-04
+
+### Düzeltildi
+
+- **Android ProGuard ve Manifest uyumluluğu**: Release R8/ProGuard küçültmesinde
+  paket sınıflarının korunması için kurallar eklendi ve manifest izin/yapılandırma
+  ayarı güncellendi.
+- **Bildirim ve namaz vakti servisleri**: Bildirim zamanlama/aksiyon kenar
+  durumları ve namaz vakti hesaplama/önbellek hataları giderildi.
+- **Kamu Spotu dayanıklılığı ve günün spotu**: `KamuSpotuTakipServisi` bozuk
+  veya farklı türdeki `SharedPreferences` değerlerine karşı güvenli hâle
+  getirildi; günün spotu seçimi dinamikleştirildi.
+- **Kur'an, Kıble, Ramazan ve yardımcı ekran UX iyileştirmeleri**: PDF okuyucu,
+  Kıble pusulası, Ramazan/İmsakiye, Esmaül Hüsna, Tesbihat ve diyaloglardaki
+  etkileşim ve yaşam döngüsü hataları düzeltildi.
+- **Ölü kod temizliği**: Kullanılmayan `StorageService` ve ayar kalıntıları ile
+  ilgili eski testler temizlendi.
+
+## [1.3.35] - 2026-12-04
+
+### Eklendi
+
+- **3 dilli PDF Kur'an-ı Kerim okuyucu**: Türkçe, İngilizce ve Arapça Kur'an-ı
+  Kerim PDF desteği; aktif uygulama diline göre uygun mushaf/meâl ile açılış,
+  sure ve 30 cüz listesi, yer imleri ve tam ekran okuma modu.
+- **18 dilde Kaynaklar & Lisanslar ekranı**: Tanzil Project, Al Quran Cloud,
+  Elmalılı M. Hamdi Yazır (1935) / Vikikaynak, Marmaduke Pickthall,
+  Diyanet/Aladhan vakit servisleri, SIL OFL 1.1 yazı tipleri ve açık kaynak
+  paket lisansları.
+- **Sistem diliyle otomatik açılış**: Uygulama ilk açılışta cihazın sistem
+  dilini algılayarak desteklenen 18 dil arasından otomatik başlar.
+
+### Değişti
+
+- **Tek birleşik çekmece ve birleştirilmiş Ramazan & İmsakiye**: Ayrı yan
+  menüler tek sade çekmecede toplandı; Ramazan modu ve aylık imsakiye tek
+  ekranda birleştirildi.
+- **Dünya öncelikli şehir seçici**: Şehir seçici, uluslararası kullanım için
+  Dünya bölümü öncelikli olacak şekilde güncellendi.
+- **Kod tabanı, iOS ve dokümantasyon temizliği**: Ölü kodlar, gereksiz yorumlar
+  ve kullanılmayan iOS proje kalıntıları temizlendi; `README.md`,
+  `PRIVACY_POLICY.md` ve uygulama içi gizlilik tarihleri güncellendi.
+
+### Düzeltildi
+
+- **Gradle debug imzalama düzeltmesi**: Android derleme yapılandırmasındaki
+  debug imzalama sorunu giderildi.
+- **Özel şehirler için Aladhan `ByAddress` düzeltmesi**: Özel ve dünya
+  şehirlerinde namaz vakti sorguları Aladhan `ByAddress` uç noktası ile
+  düzeltildi.
+
+### Kaldırıldı
+
+- **Sadeleştirme kapsamında kaldırılan özellikler**: Dualar, Hatim, Hicri
+  Takvim sayfası, Namaz Rehberi, ayrı "Diğer Özellikler" çekmecesi ve
+  kullanılmayan ayarlar kaldırıldı.
+
+## [1.3.25] - 2026-12-03
+
+### Kaldırıldı
+
+- **Ayetler özelliği tamamen kaldırıldı**: `lib/ayet_service.dart`, `assets/Ayetler.json`, `assets/ayetler_ceviriler.json`, `AppDrawer` içindeki Ayetler menü girişi, yedekleme/geri yükleme `ayet_favorileri` anahtarı, 18 dildeki ilgili 5 çeviri anahtarı ve ilişkili testler kaldırıldı.
+
+## [1.3.23] - 2026-11-29
+
+### Eklendi
+
+- **Ana ekranı özelleştirme**: Ayarlar → Görünüm altındaki panelden vakit kartı,
+  vakit şeridi, kerahat özeti, zikir programı şeridi, günün duası kartı ve hızlı
+  erişim tek tek açılıp kapatılabiliyor. Değişiklik anında uygulanır; zikir
+  halkası uygulamanın ana işlevi olduğu için kapatılamaz.
+- **Kaza namazı takibi**: beş vakit için borç/ödenen sayaçları ve toplu
+  sıfırlama.
+- **Hicri takvim sayfası**: aylık hicri/miladi takvim, dini günler ve bugüne
+  dönüş.
+- **Ramazan modu**: imsak/iftar geri sayımı, sahur alarmı ve oruç takibi.
+- **Zikir programları**: sabah, akşam, yatmadan önce ve cuma setleri; adımlar
+  tamamlandıkça otomatik olarak sıradaki zikre geçilir ve kaldığı yerden
+  sürdürülür.
+- **Zikir geri bildirimi ayarları**: titreşim, tık sesi ve ekranı açık tutma.
+- **Vakit öncesi hatırlatma** (kapalı / 5 / 10 / 15 dk) ve bildirimde
+  "Sessize al" aksiyonu. Sessize alınan vakit o gün için susturulur.
+- **Vakit hesaplama seçenekleri**: hesaplama yöntemi, mezhep (ikindi) ve
+  yüksek enlem ayarı. Türkiye'de özel yöntem seçilirse Aladhan kullanılır.
+- **Dualarda arama, favoriler, son okunanlar**, rastgele dua ve kopyalama.
+- **Kur'an'da çoklu yer imi**, 30 cüzlük liste, okuma modu (tam ekran),
+  ekranı açık tutma ve sayfa kaydırıcısı.
+- **Yedeklemeyi dosyaya kaydetme, paylaşma ve dosyadan geri yükleme**.
+- Yeni ayarlar ve özellikler için 18 dilde çeviri anahtarları.
+- Şehir seçicide **Türkiye** ve **Dünya** ayrı açılır-kapanır bölümler oldu.
+  Dünya şehirleri kıtalara, kıtalar ülkelere göre gruplandı.
+- **Ayarlar sayfası**: dil, bildirim, yedekleme, gizlilik ve şehir seçici
+  tercihleri tek yerde.
+- **Genişletilmiş ayarlar**: ayarlarda arama; görünüm (yazı boyutu, 12/24 saat,
+  kerahat gizleme, animasyon azaltma, günün duası kartı), ana ekran hızlı erişim
+  seçimi, titreşim şiddeti, varsayılan zikir hedefi, vakit bazında hatırlatma,
+  ezan bildirim sesi (ses + titreşim / yalnızca titreşim / sessiz), düzenlenebilir
+  sessiz saat aralığı, Cuma ve günün duası bildirimleri, hicri tarih kaydırması,
+  Kur'an'da kaldığı yerden devam anahtarı ve tüm verileri sıfırlama.
+- Şehir seçici tercihleri: "Türkiye bölümü kapalı başlasın" ve "son kullanılan
+  ülke açık kalsın".
+- Dua listesi 15'ten 200'e çıkarıldı. Kur'an ayetlerinden dualar (Bakara,
+  Âl-i İmrân, A'râf, Enbiyâ, Furkan, Tâhâ, Neml, Kasas, Ahkâf, İbrâhim, Haşr,
+  Mü'min, Mümtehine, Nûh, Yûnus, Kehf, Secde, Sâd ve diğerleri) ile hadis
+  kaynaklı dualar (Buhârî, Müslim, Tirmizî, İbn Mâce) eklendi. Her duanın
+  kaynağı metnin sonunda parantez içinde yazılı.
+
+### Değişti
+
+- Menüde dil, bildirim, yedekleme ve gizlilik satırları Ayarlar sayfasına
+  taşındı; istatistik zikir grubuna alındı.
+- Şehir araması Türkçe karakterden bağımsız: "berlin" yazınca "BERLİN",
+  "sam" yazınca "ŞAM" bulunuyor.
+- Ana ekrandaki geri sayım kartı artık her saniye baştan kurulmuyor; yalnızca
+  geri sayım yazısı ve ilerleme çubuğu yenileniyor.
+- Ramazan sayfası saniyede bir tüm sayfayı yeniden kurmuyor; yalnızca
+  imsak/iftar geri sayım yazıları yenileniyor. Oruç takvimi ve kartlar sabit
+  kalıyor.
+- Ana ekranda günün duası geldiğinde tüm ekran yerine yalnızca dua kartı
+  yenileniyor. Hicri tarih ve görünüm tercihleri her çizimde yeniden
+  okunmuyor; gece yarısında ve uygulamaya dönüşte tazeleniyor.
+- Ayarlarda arama yaparken sayfa her tuşta yeniden kurulmuyor; kısa bir
+  gecikmeyle filtre uygulanıyor.
+- "Kerahat vakitlerini gizle" ve "günün duası kartı" anahtarları tek
+  "Ana ekranı özelleştir" paneline taşındı; eski tercihler korunuyor.
+- Kıble sayfası sensör olayı başına tüm ekranı yeniden çizmiyor; ibre ve açı
+  göstergeleri ayrı katmanlarda güncelleniyor. Sensörler arka planda kapanıyor.
+- Vakit şeridi ve kerahat özeti saniyede bir yerine dakikada bir uyanıyor.
+- Aynı şehir için eşzamanlı vakit istekleri tek isteğe indirildi; başarısız
+  istek 30 saniye boyunca tekrar denenmiyor ("Tekrar dene" bunu atlar).
+- Günlük zikir sayıları bellekte tutuluyor; her kayıtta JSON baştan
+  çözülmüyor.
+- Uygulamaya dönüşte alarm doğrulaması en fazla 30 dakikada bir yapılıyor.
+- Tema bir kez üretiliyor; zikir halkası animasyonu yalnızca halkayı boyuyor.
+- Yedek sürümü 2'ye çıkarıldı; yeni ayarlar ve veriler yedeğe dahil.
+
+### Düzeltildi
+
+- Hicri ay adları artık seçili dilde gösteriliyor; önceden 18 dilde de Türkçe
+  yazılıyordu. Dil değişince menüdeki hicri tarih anında tazeleniyor.
+- Zikir halkasının ekran okuyucu etiketi çevrilmemiş "arttir" yerine seçili
+  dilde; sayaç değeri ve "dokununca bir artar" ipucu da okunuyor. Ana ekran ve
+  Ramazan geri sayımları "kalan süre" etiketiyle duyuruluyor.
+- Küçük ekranlarda ve büyük yazı ölçeğinde zikir halkasının taşması giderildi.
+- Vakit öncesi hatırlatma planlanırken geçmiş saate alarm kurulması engellendi.
+
+### Kaldırıldı
+
+- Kaldırılan yedekleme özelliğinden geriye kalan kullanılmayan `file_picker`
+  bağımlılığı ve `yedek_paylas` / `yedek_dosya_ipucu` çeviri anahtarları
+  temizlendi; paket sayısı ve izin beyanları azaldı.
+- **Zekât Hesaplayıcı tamamen kaldırıldı.** "Diğer Özellikler" çekmecesindeki
+  giriş, hesaplayıcı sayfası, canlı altın/döviz kuru servisi (`truncgil`,
+  Fawaz XAU kaynakları), 46 çeviri anahtarı × 18 dil, "Nisap" kavram bilgisi
+  penceresi ve ilgili testler silindi. Böylece kalan son harici finans API'si
+  de uygulamadan çıktı.
+
+
+## [1.2.1] - 2026-11-12
+
+### Düzeltildi
+
+- **Bildirimler release sürümde hiç çalışmıyordu.** R8/kaynak küçültme,
+  `ic_notification` drawable'ını siliyor; bildirim servisi başlatılırken
+  `invalid_icon` hatası alıyordu. `res/raw/keep.xml` ile kaynak korundu.
+- Vakit alarmları sistemden silindiğinde (güncelleme, zorla durdurma, uyku
+  modu) uygulama artık kendini onarıyor; imza tek başına yeterli değildi.
+- Bildirim imzasındaki gün, cihaz saati yerine seçili şehrin saat diliminden
+  hesaplanıyor.
+- Ağ hatasında da önbellekteki vakitlerle bildirimler kuruluyor.
+
+### Eklendi
+
+- Vakit başına bildirim açma/kapama ve sessiz saatler.
+- Zikir istatistikleri (bugün, toplam, 7 günlük grafik, seri).
+- Özel zikir ekleme/silme.
+- Yedekleme ve geri yükleme (panoya kopyalanan metinle).
+- Menüde hicri tarih.
+- Bildirim menüsüne "Pil ve uyku ayarları" yönlendirmesi.
+- CI'a release derleme + bildirim ikonu kaynak kontrolü.
+
+### Değişti
+
+- Sürüm `1.2.1+4`.
+- `key.properties` yoksa release derleme hata veriyor; yerel test için
+  `-PallowDebugSigning=true` gerekiyor.
+- Bildirim izni yalnızca ilk açılışta isteniyor, uyarı bir kez gösteriliyor.
+- Açılışta dil, ilk kareden önce yükleniyor (dil değişme titremesi bitti).
+- Çok büyük yazı ölçeğinde ana ekran taşma yerine kaydırmaya geçiyor.
+
+## [1.2.0] - 2026-11-11
+
+### Değişti
+
+- Arayüz baştan aşağı **Gece & Altın** tasarım diliyle yenilendi: koyu
+  yeşil/siyah zemin, sıcak altın vurgular ve çok soluk Kâbe dokusu.
+- Ana ekran; şehir/tarih/menü üst çubuğu, bir sonraki vakit hero kartı,
+  geri sayım, altı vakit şeridi, büyük dairesel zikir halkası, hızlı
+  aksiyonlar, günün duası ve kerahat özetiyle yeniden tasarlandı.
+- Menü; gökkuşağı renkleri ve iç içe açılır bölümler yerine gruplu, sade
+  satırlara dönüştürüldü.
+- Şehir, dil, zikir hedefi, vakitler ve bildirim seçimleri `AlertDialog`
+  yerine alttan açılan modern sheet'lere taşındı.
+- Kur'an-ı Kerim, kıble pusulası, dua/ayet ve gizlilik sayfaları yeni tema
+  ve bileşenlerle uyumlu hale getirildi.
+- Zikir halkasına dokunma animasyonu, hedef ilerleme yayı ve tamamlanma
+  kutlaması eklendi.
+- Ana ekran ve menüdeki hızlı erişimler yeniden düzenlendi.
+
+### Korundu
+
+- 18 dil, RTL desteği ve mevcut tüm özellikler.
+- Diyanet/Aladhan vakit mantığı, kerahat hesabı, bildirim planlama,
+  kıble sensör hesabı, Kur'an'da kaldığın yerden devam ve gizlilik metni.
+- Yeni bir çeviri anahtarı eklenmedi; mevcut 88 anahtar kullanıldı.
+
+### Kaldırıldı
+
+- Yeni ana ekranda kullanılmayan eski widget'lar: `PrayerHeader`,
+  `NextPrayerCountdown`, `KerahatCard`, `VakitKutusu`, `VakitSatiri`.
+
+### Sürüm
+
+- `1.2.0+3`.
+
+## [1.1.0] - 2026-11-10
+
+### Eklendi
+
+- Ana ekranda bir sonraki vakte kalan süre sayacı.
+- Zikir hedefi (33 / 99 / 1000) ve hedef ilerleme çubuğu; hedefe her
+  ulaşıldığında kutlama ve titreşim.
+- Kur'an-ı Kerim'de son okunan sayfayı kaydetme ve "kaldığın yerden devam"
+  seçeneği.
+- Zikir sayacında dokunma titreşimi.
+- GitHub Actions CI: analiz, test ve Android derleme kontrolü.
+- Proje README'si ve bu değişiklik günlüğü.
+
+### Değişti
+
+- Sürüm `1.1.0+2` olarak güncellendi.
+- Menüdeki sürüm bilgisi güncellendi.
+
+## [1.0.0] - 2026-11-10
+
+### Eklendi
+
+- 18 dilde arayüz ve cihaz diline göre otomatik seçim.
+- Diyanet vakitleri ve Aladhan yedek servisi.
+- Kerahat vakitleri, kıble pusulası, Kur'an PDF görüntüleyici, dua ve ayet
+  sayfaları.
+- Yerel bildirimler; bildirim ve tam alarm izni durumunda kullanıcı
+  bilgilendirmesi.
+- Gizlilik politikası sayfası.
+
+### Düzeltildi
+
+- Syncfusion PDF görüntüleyici yerine lisans gerektirmeyen `pdfx` kullanımı.
+- `USE_EXACT_ALARM` izni kaldırıldı; izin yoksa yaklaşık alarm kullanımı.
+- Kerahat hesabı yaz saati geçişlerinden bağımsız hale getirildi.
+- Zikir sayacı diske her dokunuşta değil, gecikmeli ve güvenli şekilde
+  yazılıyor.
+- Koyu arayüzle uyumlu açılış ekranı ve tema.
+- Paket adı `com.yunusgdr.zikirmatik`; release imzası ve R8/ProGuard
+  yapılandırması.

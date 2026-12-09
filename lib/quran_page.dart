@@ -1,168 +1,767 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:flutter/services.dart';
+import 'package:pdfx/pdfx.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'languages.dart';
+import 'quran_sureler.dart' as quran_sureler;
+import 'storage_service.dart';
+import 'theme/app_theme.dart';
+import 'widgets/common/app_background.dart';
+
+enum QuranSurum { turkce, ingilizce, arapca }
 
 class QuranPage extends StatefulWidget {
   final String pdfAsset;
   final String baslik;
+  final QuranSurum surum;
 
   const QuranPage({
     super.key,
     required this.pdfAsset,
     required this.baslik,
+    this.surum = QuranSurum.turkce,
   });
+
+  factory QuranPage.dilIcin(String dilKodu) {
+    switch (dilKodu) {
+      case 'tr':
+        return QuranPage(
+          pdfAsset: 'assets/turkcequran.pdf',
+          baslik: ceviri('kuran_baslik'),
+          surum: QuranSurum.turkce,
+        );
+      case 'ar':
+        return QuranPage(
+          pdfAsset: 'assets/Kuran_Arapca.pdf',
+          baslik: ceviri('kuran'),
+          surum: QuranSurum.arapca,
+        );
+      default:
+        return QuranPage(
+          pdfAsset: 'assets/Kuran_Ingilizce_Duzeltilmis_Final.pdf',
+          baslik: ceviri('ingilizce_kuran_baslik'),
+          surum: QuranSurum.ingilizce,
+        );
+    }
+  }
+
+  static const int baslangicSayfasi = 1;
+
+  static const Map<int, int> cuzBaslangicSayfalari = {
+    1: 1,
+    2: 21,
+    3: 42,
+    4: 62,
+    5: 82,
+    6: 102,
+    7: 121,
+    8: 143,
+    9: 164,
+    10: 185,
+    11: 204,
+    12: 224,
+    13: 246,
+    14: 266,
+    15: 288,
+    16: 309,
+    17: 334,
+    18: 354,
+    19: 375,
+    20: 400,
+    21: 420,
+    22: 441,
+    23: 462,
+    24: 489,
+    25: 509,
+    26: 533,
+    27: 555,
+    28: 581,
+    29: 603,
+    30: 632,
+  };
+
+  static const Map<String, int> sureListesi = {
+    'Fatiha': 1,
+    'Bakara': 1,
+    'Âl-i İmran': 49,
+    'Nisa': 77,
+    'Maide': 106,
+    'En\'am': 128,
+    'A\'raf': 152,
+    'Enfal': 180,
+    'Tevbe': 190,
+    'Yunus': 210,
+    'Hud': 223,
+    'Yusuf': 239,
+    'Ra\'d': 253,
+    'İbrahim': 260,
+    'Hicr': 266,
+    'Nahl': 273,
+    'İsra': 288,
+    'Kehf': 300,
+    'Meryem': 313,
+    'Taha': 322,
+    'Enbiya': 334,
+    'Hac': 344,
+    'Mü\'minun': 354,
+    'Nur': 363,
+    'Furkan': 373,
+    'Şuara': 381,
+    'Neml': 395,
+    'Kasas': 404,
+    'Ankebut': 415,
+    'Rum': 423,
+    'Lokman': 430,
+    'Secde': 434,
+    'Ahzab': 437,
+    'Sebe': 447,
+    'Fatır': 454,
+    'Yasin': 460,
+    'Saffat': 467,
+    'Sad': 477,
+    'Zümer': 484,
+    'Mü\'min': 494,
+    'Fussilet': 503,
+    'Şura': 510,
+    'Zuhruf': 517,
+    'Duhan': 525,
+    'Casiye': 528,
+    'Ahkaf': 533,
+    'Muhammed': 538,
+    'Fetih': 543,
+    'Hucurat': 547,
+    'Kaf': 550,
+    'Zariyat': 554,
+    'Tur': 557,
+    'Necm': 561,
+    'Kamer': 564,
+    'Rahman': 568,
+    'Vakıa': 572,
+    'Hadid': 577,
+    'Mücadele': 581,
+    'Haşr': 585,
+    'Mümtehine': 589,
+    'Saff': 592,
+    'Cuma': 593,
+    'Münafikun': 595,
+    'Teğabün': 596,
+    'Talak': 599,
+    'Tahrim': 601,
+    'Mülk': 603,
+    'Kalem': 606,
+    'Hakka': 609,
+    'Mearic': 612,
+    'Nuh': 615,
+    'Cin': 617,
+    'Müzzemmil': 620,
+    'Müddessir': 622,
+    'Kıyamet': 625,
+    'İnsan': 627,
+    'Mürselat': 629,
+    'Nebe': 632,
+    'Naziat': 634,
+    'Abese': 636,
+    'Tekvir': 638,
+    'İnfitar': 640,
+    'Mutaffifin': 641,
+    'İnşikak': 643,
+    'Büruc': 644,
+    'Tarık': 645,
+    'A\'la': 646,
+    'Ğaşiye': 647,
+    'Fecr': 648,
+    'Beled': 650,
+    'Şems': 651,
+    'Leyl': 652,
+    'Duha': 653,
+    'İnşirah': 654,
+    'Tin': 654,
+    'Alak': 655,
+    'Kadir': 656,
+    'Beyyine': 656,
+    'Zilzal': 657,
+    'Adiyat': 658,
+    'Karia': 658,
+    'Tekasür': 659,
+    'Asr': 659,
+    'Hümeze': 660,
+    'Fil': 660,
+    'Kureyş': 661,
+    'Maun': 661,
+    'Kevser': 661,
+    'Kafirun': 662,
+    'Nasr': 662,
+    'Tebbet': 662,
+    'İhlas': 663,
+    'Felak': 663,
+    'Nas': 663,
+  };
+
+  static final List<MapEntry<String, int>> tumSureKayitlari =
+      sureListesi.entries.toList(growable: false);
+
+  static const Map<int, int> ingilizceCuzBaslangicSayfalari = {
+    1: 1,
+    2: 23,
+    3: 44,
+    4: 66,
+    5: 88,
+    6: 109,
+    7: 129,
+    8: 153,
+    9: 174,
+    10: 197,
+    11: 217,
+    12: 240,
+    13: 263,
+    14: 285,
+    15: 310,
+    16: 334,
+    17: 361,
+    18: 384,
+    19: 408,
+    20: 437,
+    21: 459,
+    22: 483,
+    23: 506,
+    24: 536,
+    25: 558,
+    26: 585,
+    27: 610,
+    28: 642,
+    29: 665,
+    30: 698,
+  };
+
+  static const Map<int, int> arapcaCuzBaslangicSayfalari = {
+    1: 1,
+    2: 9,
+    3: 17,
+    4: 24,
+    5: 33,
+    6: 40,
+    7: 48,
+    8: 57,
+    9: 65,
+    10: 73,
+    11: 81,
+    12: 89,
+    13: 97,
+    14: 106,
+    15: 114,
+    16: 122,
+    17: 132,
+    18: 140,
+    19: 149,
+    20: 158,
+    21: 166,
+    22: 175,
+    23: 183,
+    24: 192,
+    25: 201,
+    26: 210,
+    27: 219,
+    28: 229,
+    29: 239,
+    30: 250,
+  };
+
+  static const List<int> ingilizceSureSayfalari = [
+    1, 1, 52, 83, 114, 136, 162, 191, 202, 224,
+    239, 256, 271, 278, 285, 293, 310, 324, 338, 348,
+    361, 373, 384, 395, 405, 414, 430, 441, 454, 463,
+    470, 475, 478, 490, 497, 504, 511, 523, 531, 541,
+    552, 559, 567, 576, 580, 585, 590, 595, 601, 604,
+    608, 612, 616, 621, 625, 631, 637, 642, 646, 650,
+    653, 655, 656, 658, 661, 663, 665, 669, 673, 676,
+    679, 682, 685, 687, 690, 693, 695, 698, 701, 704,
+    706, 708, 709, 712, 713, 715, 716, 717, 718, 720,
+    722, 723, 724, 725, 725, 726, 727, 728, 729, 729,
+    730, 731, 731, 732, 733, 733, 734, 734, 735, 735,
+    736, 736, 736, 737,
+  ];
+
+  static const List<int> arapcaSureSayfalari = [
+    1, 1, 20, 31, 42, 51, 60, 71, 75, 83,
+    89, 95, 100, 103, 106, 108, 114, 119, 124, 127,
+    132, 136, 140, 143, 148, 151, 156, 159, 164, 167,
+    170, 172, 173, 177, 180, 182, 185, 188, 191, 195,
+    199, 201, 204, 207, 208, 210, 212, 214, 216, 217,
+    218, 220, 221, 222, 224, 225, 227, 229, 231, 232,
+    233, 234, 235, 236, 237, 238, 239, 240, 241, 242,
+    243, 244, 245, 246, 247, 248, 249, 250, 250, 251,
+    252, 253, 253, 254, 254, 255, 255, 256, 256, 257,
+    257, 258, 258, 258, 259, 259, 259, 260, 260, 260,
+    261, 261, 261, 261, 262, 262, 262, 262, 263, 263,
+    263, 263, 264, 264,
+  ];
+
+  static final List<MapEntry<String, int>> ingilizceSureKayitlari =
+      List<MapEntry<String, int>>.generate(
+    tumSureKayitlari.length,
+    (i) => MapEntry(tumSureKayitlari[i].key, ingilizceSureSayfalari[i]),
+    growable: false,
+  );
+
+  static final List<MapEntry<String, int>> arapcaSureKayitlari =
+      List<MapEntry<String, int>>.generate(
+    tumSureKayitlari.length,
+    (i) => MapEntry(tumSureKayitlari[i].key, arapcaSureSayfalari[i]),
+    growable: false,
+  );
+
+  static List<MapEntry<String, int>> sureKayitlariForSurum(QuranSurum surum) {
+    switch (surum) {
+      case QuranSurum.turkce:
+        return tumSureKayitlari;
+      case QuranSurum.ingilizce:
+        return ingilizceSureKayitlari;
+      case QuranSurum.arapca:
+        return arapcaSureKayitlari;
+    }
+  }
+
+  static Map<int, int> cuzSayfalariForSurum(QuranSurum surum) {
+    switch (surum) {
+      case QuranSurum.turkce:
+        return cuzBaslangicSayfalari;
+      case QuranSurum.ingilizce:
+        return ingilizceCuzBaslangicSayfalari;
+      case QuranSurum.arapca:
+        return arapcaCuzBaslangicSayfalari;
+    }
+  }
+
+  static int cuzBulForSayfa(
+    int sayfa, {
+    QuranSurum surum = QuranSurum.turkce,
+  }) {
+    int sonuc = 1;
+    for (final giris in cuzSayfalariForSurum(surum).entries) {
+      if (sayfa >= giris.value) {
+        sonuc = giris.key;
+      } else {
+        break;
+      }
+    }
+    return sonuc;
+  }
+
+  static int aktifSureIndexForSayfa(
+    int sayfa, {
+    int? seciliSureIndex,
+    QuranSurum surum = QuranSurum.turkce,
+  }) {
+    final kayitlar = sureKayitlariForSurum(surum);
+    if (seciliSureIndex != null &&
+        seciliSureIndex >= 0 &&
+        seciliSureIndex < kayitlar.length &&
+        kayitlar[seciliSureIndex].value == sayfa) {
+      return seciliSureIndex;
+    }
+    if (sayfa <= baslangicSayfasi) return 0;
+
+    for (var i = 0; i < kayitlar.length; i++) {
+      if (kayitlar[i].value == sayfa) {
+        return i;
+      }
+    }
+
+    var targetIndex = 0;
+    for (var i = 0; i < kayitlar.length; i++) {
+      if (kayitlar[i].value < sayfa) {
+        targetIndex = i;
+      } else {
+        break;
+      }
+    }
+    return targetIndex;
+  }
+
+  static int sayfaSinirla(
+    int sayfa,
+    int toplamSayfa, {
+    int varsayilan = baslangicSayfasi,
+  }) {
+    if (toplamSayfa <= 0) return varsayilan;
+    if (sayfa < 1 || sayfa > toplamSayfa) {
+      return varsayilan.clamp(1, toplamSayfa);
+    }
+    return sayfa;
+  }
+
+  static Set<int> gecerliYerImleri(Iterable<int> yerImleri, int toplamSayfa) {
+    if (toplamSayfa <= 0) {
+      return yerImleri.where((s) => s >= 1).toSet();
+    }
+    return yerImleri.where((s) => s >= 1 && s <= toplamSayfa).toSet();
+  }
+
+  static String sureAdiCevir(String trSureAdi, [String? dilKodu]) =>
+      quran_sureler.sureAdiCevir(trSureAdi, dilKodu);
+
+  static String sureAramaNormalize(String metin) {
+    final buffer = StringBuffer();
+    for (final rune in metin.runes) {
+      if ((rune >= 0x064B && rune <= 0x065F) ||
+          rune == 0x0670 ||
+          rune == 0x0640 ||
+          rune == 0x0307) {
+        continue;
+      }
+      switch (rune) {
+        case 0x0622: // آ
+        case 0x0623: // أ
+        case 0x0625: // إ
+        case 0x0671: // ٱ
+          buffer.write('ا');
+        case 0x0629: // ة
+          buffer.write('ه');
+        case 0x0649: // ى
+          buffer.write('ي');
+        case 0x0130: // İ
+        case 0x0049: // I
+        case 0x0131: // ı
+        case 0x00CE: // Î
+        case 0x00EE: // î
+        case 0x0069: // i
+          buffer.write('i');
+        case 0x00C2: // Â
+        case 0x00E2: // â
+        case 0x00C1: // Á
+        case 0x00E1: // á
+        case 0x00C0: // À
+        case 0x00E0: // à
+          buffer.write('a');
+        case 0x00DB: // Û
+        case 0x00FB: // û
+        case 0x00DC: // Ü
+        case 0x00FC: // ü
+          buffer.write('u');
+        case 0x00D6: // Ö
+        case 0x00F6: // ö
+          buffer.write('o');
+        case 0x011E: // Ğ
+        case 0x011F: // ğ
+          buffer.write('g');
+        case 0x015E: // Ş
+        case 0x015F: // ş
+          buffer.write('s');
+        case 0x00C7: // Ç
+        case 0x00E7: // ç
+          buffer.write('c');
+        case 0x0027: // '
+        case 0x2019: // ’
+          break;
+        default:
+          buffer.write(String.fromCharCode(rune).toLowerCase());
+      }
+    }
+    return buffer.toString();
+  }
 
   @override
   State<QuranPage> createState() => _QuranPageState();
 }
 
-class _QuranPageState extends State<QuranPage> {
-  late PdfViewerController _pdfController;
+class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
+  PdfController? _pdfController;
+  PdfDocument? _aktifDokuman;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  int _currentPage = 1;
-  int _totalPages = 0;
-  final TextEditingController _pageInputController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
 
-  final Map<String, int> sureListesi = {
-    'Fatiha': 65,
-    'Bakara': 67,
-    'Âl-i İmran': 123,
-    'Nisa': 150,
-    'Maide': 180,
-    'En\'am': 203,
-    'A\'raf': 228,
-    'Enfal': 256,
-    'Tevbe': 267,
-    'Yunus': 288,
-    'Hud': 302,
-    'Yusuf': 318,
-    'Ra\'d': 331,
-    'İbrahim': 338,
-    'Hicr': 344,
-    'Nahl': 351,
-    'İsra': 365,
-    'Kehf': 379,
-    'Meryem': 393,
-    'Taha': 403,
-    'Enbiya': 416,
-    'Hac': 427,
-    'Mü\'minun': 437,
-    'Nur': 447,
-    'Furkan': 458,
-    'Şuara': 466,
-    'Neml': 479,
-    'Kasas': 489,
-    'Ankebut': 500,
-    'Rum': 509,
-    'Lokman': 517,
-    'Secde': 522,
-    'Ahzab': 525,
-    'Sebe': 536,
-    'Fatır': 543,
-    'Yasin': 549,
-    'Saffat': 555,
-    'Sad': 565,
-    'Zümer': 572,
-    'Mü\'min': 581,
-    'Fussilet': 591,
-    'Şura': 598,
-    'Zuhruf': 604,
-    'Duhan': 612,
-    'Casiye': 616,
-    'Ahkaf': 620,
-    'Muhammed': 625,
-    'Fetih': 630,
-    'Hucurat': 635,
-    'Kaf': 638,
-    'Zariyat': 642,
-    'Tur': 646,
-    'Necm': 650,
-    'Kamer': 654,
-    'Rahman': 658,
-    'Vakıa': 662,
-    'Hadid': 666,
-    'Mücadele': 671,
-    'Haşr': 675,
-    'Mümtehine': 680,
-    'Saff': 684,
-    'Cuma': 686,
-    'Münafikun': 688,
-    'Teğabün': 690,
-    'Talak': 693,
-    'Tahrim': 695,
-    'Mülk': 697,
-    'Kalem': 700,
-    'Hakka': 704,
-    'Mearic': 707,
-    'Nuh': 710,
-    'Cin': 713,
-    'Müzzemmil': 716,
-    'Müddessir': 718,
-    'Kıyamet': 721,
-    'İnsan': 723,
-    'Mürselat': 726,
-    'Nebe': 729,
-    'Naziat': 731,
-    'Abese': 734,
-    'Tekvir': 736,
-    'İnfitar': 738,
-    'Mutaffifin': 739,
-    'İnşikak': 741,
-    'Büruc': 743,
-    'Tarık': 745,
-    'A\'la': 746,
-    'Ğaşiye': 747,
-    'Fecr': 748,
-    'Beled': 750,
-    'Şems': 751,
-    'Leyl': 752,
-    'Duha': 753,
-    'İnşirah': 754,
-    'Tin': 755,
-    'Alak': 756,
-    'Kadir': 758,
-    'Beyyine': 759,
-    'Zilzal': 760,
-    'Adiyat': 761,
-    'Karia': 762,
-    'Tekasür': 763,
-    'Asr': 764,
-    'Hümeze': 764,
-    'Fil': 765,
-    'Kureyş': 765,
-    'Maun': 766,
-    'Kevser': 766,
-    'Kafirun': 767,
-    'Nasr': 767,
-    'Tebbet': 768,
-    'İhlas': 768,
-    'Felak': 769,
-    'Nas': 769,
+  int _currentPage = QuranPage.baslangicSayfasi;
+  int _totalPages = 0;
+  double? _suruklenenSayfa;
+  bool _pdfYukleniyor = true;
+  bool _pdfHatasi = false;
+  bool _okumaModu = false;
+  bool _kaldiginYerUyarisiBekliyor = false;
+  int? _kullaniciSeciliSureIndex;
+  int _drawerSekme = 0;
+  Set<int> _yerImleri = {};
+  final TextEditingController _pageInputController = TextEditingController();
+  final TextEditingController _sureAramaController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  String _sureArama = '';
+
+  Timer? _sayfaKaydetTimer;
+  Timer? _sureAramaDebounce;
+  static const Duration _sureAramaGecikmesi = Duration(milliseconds: 80);
+
+  static const Map<int, String> _cuzBaslangicSureleri = {
+    1: 'Fatiha',
+    2: 'Bakara',
+    3: 'Bakara',
+    4: 'Âl-i İmran',
+    5: 'Nisa',
+    6: 'Nisa',
+    7: 'Maide',
+    8: 'En\'am',
+    9: 'A\'raf',
+    10: 'Enfal',
+    11: 'Tevbe',
+    12: 'Hud',
+    13: 'Yusuf',
+    14: 'Hicr',
+    15: 'İsra',
+    16: 'Kehf',
+    17: 'Enbiya',
+    18: 'Mü\'minun',
+    19: 'Furkan',
+    20: 'Neml',
+    21: 'Ankebut',
+    22: 'Ahzab',
+    23: 'Yasin',
+    24: 'Zümer',
+    25: 'Fussilet',
+    26: 'Ahkaf',
+    27: 'Zariyat',
+    28: 'Mücadele',
+    29: 'Mülk',
+    30: 'Nebe',
   };
+
+  List<MapEntry<String, int>> get _sureKayitlari =>
+      QuranPage.sureKayitlariForSurum(widget.surum);
+
+  Map<int, int> get _cuzSayfalari =>
+      QuranPage.cuzSayfalariForSurum(widget.surum);
+
+  Future<int> _loadSonSayfa() {
+    switch (widget.surum) {
+      case QuranSurum.turkce:
+        return StorageService.loadKuranSayfa();
+      case QuranSurum.ingilizce:
+        return StorageService.loadIngilizceKuranSayfa();
+      case QuranSurum.arapca:
+        return StorageService.loadArapcaKuranSayfa();
+    }
+  }
+
+  Future<void> _saveSonSayfa(int sayfa) {
+    switch (widget.surum) {
+      case QuranSurum.turkce:
+        return StorageService.saveKuranSayfa(sayfa);
+      case QuranSurum.ingilizce:
+        return StorageService.saveIngilizceKuranSayfa(sayfa);
+      case QuranSurum.arapca:
+        return StorageService.saveArapcaKuranSayfa(sayfa);
+    }
+  }
+
+  List<int> _yerImleriSync() {
+    switch (widget.surum) {
+      case QuranSurum.turkce:
+        return StorageService.kuranYerImleriSync();
+      case QuranSurum.ingilizce:
+        return StorageService.ingilizceKuranYerImleriSync();
+      case QuranSurum.arapca:
+        return StorageService.arapcaKuranYerImleriSync();
+    }
+  }
+
+  Future<void> _saveYerImleri(List<int> sayfalar) {
+    switch (widget.surum) {
+      case QuranSurum.turkce:
+        return StorageService.saveKuranYerImleri(sayfalar);
+      case QuranSurum.ingilizce:
+        return StorageService.saveIngilizceKuranYerImleri(sayfalar);
+      case QuranSurum.arapca:
+        return StorageService.saveArapcaKuranYerImleri(sayfalar);
+    }
+  }
+
+  Future<bool> _yerImiToggle(int sayfa) {
+    switch (widget.surum) {
+      case QuranSurum.turkce:
+        return StorageService.kuranYerImiDegistir(sayfa);
+      case QuranSurum.ingilizce:
+        return StorageService.ingilizceKuranYerImiDegistir(sayfa);
+      case QuranSurum.arapca:
+        return StorageService.arapcaKuranYerImiDegistir(sayfa);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _pdfController = PdfViewerController();
-    _pageInputController.text = '1';
+    WidgetsBinding.instance.addObserver(this);
+    _yerImleri = _yerImleriSync().toSet();
+    _sonSayfadanAc();
+  }
+
+  @override
+  void didUpdateWidget(covariant QuranPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pdfAsset != widget.pdfAsset ||
+        oldWidget.surum != widget.surum) {
+      _sayfaKaydetTimer?.cancel();
+      _aktifDokumaniKapat();
+      _yerImleri = _yerImleriSync().toSet();
+      _kullaniciSeciliSureIndex = null;
+      _suruklenenSayfa = null;
+      _pdfHatasi = false;
+      _pdfYukleniyor = true;
+      _totalPages = 0;
+      _sonSayfadanAc();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.hidden) {
+      unawaited(WakelockPlus.disable().catchError((_) {}));
+    } else if (state == AppLifecycleState.resumed && _okumaModu) {
+      unawaited(WakelockPlus.enable().catchError((_) {}));
+    }
+  }
+
+  Future<void> _ekranAcikUygula() async {
+    try {
+      if (_okumaModu) {
+        await WakelockPlus.enable();
+      } else {
+        await WakelockPlus.disable();
+      }
+    } catch (e) {
+      debugPrint('Ekran açık tutulamadı: $e');
+    }
+  }
+
+  Future<void> _sonSayfadanAc() async {
+    var kayitli = 0;
+    try {
+      kayitli = await _loadSonSayfa();
+    } catch (e) {
+      debugPrint('Kur\'an son sayfası okunamadı: $e');
+    }
+    if (!mounted) return;
+
+    final baslangic =
+        kayitli > 0 ? kayitli : QuranPage.baslangicSayfasi;
+    setState(() {
+      _kaldiginYerUyarisiBekliyor =
+          kayitli > 0 && kayitli != QuranPage.baslangicSayfasi;
+      _currentPage = baslangic;
+      _pageInputController.text = '$baslangic';
+      _pdfYukle(baslangic);
+    });
+  }
+
+  Future<void> _bastanBasla() async {
+    _sayfaKaydetTimer?.cancel();
+    await _saveSonSayfa(0);
+    if (!mounted) return;
+    setState(() {
+      _kaldiginYerUyarisiBekliyor = false;
+      _kullaniciSeciliSureIndex = null;
+      _suruklenenSayfa = null;
+      _pdfHatasi = false;
+      _pdfYukleniyor = true;
+      _totalPages = 0;
+      _currentPage = QuranPage.baslangicSayfasi;
+      _pageInputController.text = '${QuranPage.baslangicSayfasi}';
+      _pdfYukle(QuranPage.baslangicSayfasi);
+    });
+  }
+
+  void _aktifDokumaniKapat() {
+    final eski = _aktifDokuman;
+    _aktifDokuman = null;
+    if (eski != null) {
+      unawaited(eski.close().catchError((_) {}));
+    }
+  }
+
+  void _pdfYukle(int sayfa) {
+    _aktifDokumaniKapat();
+    final eskiController = _pdfController;
+    _pdfController = PdfController(
+      document: PdfDocument.openAsset(widget.pdfAsset),
+      initialPage: sayfa,
+    );
+    if (eskiController != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        eskiController.dispose();
+      });
+    }
+  }
+
+  Future<PdfPageImage?> _yuksekCozunurlukRender(PdfPage page) {
+    const double hedefOlcek = 2.5;
+    const double maxBoyut = 2400.0;
+    final double enUzun = math.max(page.width, page.height);
+    final double olcek =
+        enUzun > 0 ? math.min(hedefOlcek, maxBoyut / enUzun) : hedefOlcek;
+    return page.render(
+      width: page.width * olcek,
+      height: page.height * olcek,
+      format: PdfPageImageFormat.jpeg,
+      backgroundColor: '#FFFFFF',
+      quality: 92,
+    );
+  }
+
+  void _yenidenYukle() {
+    setState(() {
+      _suruklenenSayfa = null;
+      _pdfHatasi = false;
+      _pdfYukleniyor = true;
+      _totalPages = 0;
+      _pdfYukle(_currentPage);
+    });
+  }
+
+  void _sayfaKaydet(int sayfa) {
+    _sayfaKaydetTimer?.cancel();
+    _sayfaKaydetTimer = Timer(const Duration(milliseconds: 500), () {
+      _saveSonSayfa(sayfa);
+    });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sayfaKaydetTimer?.cancel();
+    _sureAramaDebounce?.cancel();
+    if (_totalPages > 0) {
+      _saveSonSayfa(_currentPage);
+    }
     _pageInputController.dispose();
-    _pdfController.dispose();
+    _sureAramaController.dispose();
+    _pdfController?.dispose();
+    _pdfController = null;
+    _aktifDokumaniKapat();
     _scrollController.dispose();
+    if (_okumaModu) {
+      unawaited(WakelockPlus.disable().catchError((_) {}));
+      unawaited(
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
+      );
+    }
     super.dispose();
   }
 
   void _goToPage(int page) {
+    if (_pdfController == null || _totalPages <= 0) return;
     if (page < 1 || page > _totalPages) return;
-    _pdfController.jumpToPage(page);
+    if (_kullaniciSeciliSureIndex != null &&
+        _sureKayitlari[_kullaniciSeciliSureIndex!].value != page) {
+      setState(() => _kullaniciSeciliSureIndex = null);
+    }
+    _pdfController!.jumpToPage(page);
     _pageInputController.text = '$page';
   }
 
   void _handlePageInput(String value) {
-    final page = int.tryParse(value.trim());
+    final page = int.tryParse(batiRakamlari(value.trim()));
     if (page != null && page >= 1 && page <= _totalPages) {
       _goToPage(page);
     } else {
@@ -171,27 +770,75 @@ class _QuranPageState extends State<QuranPage> {
     FocusScope.of(context).unfocus();
   }
 
-  /// Mevcut sayfaya göre drawer'daki sureyi bulup listeyi oraya kaydırır.
+  Future<void> _okumaModuDegistir() async {
+    final yeni = !_okumaModu;
+    setState(() => _okumaModu = yeni);
+    if (yeni) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    } else {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
+    if (!mounted) return;
+    await _ekranAcikUygula();
+  }
+
+  Future<void> _yerImiDegistir() async {
+    final eklendi = await _yerImiToggle(_currentPage);
+    if (!mounted) return;
+    setState(() {
+      if (eklendi) {
+        _yerImleri.add(_currentPage);
+      } else {
+        _yerImleri.remove(_currentPage);
+      }
+    });
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ceviri(eklendi ? 'yer_imine_eklendi' : 'yer_iminden_cikarildi'),
+            textDirection: metinYonu,
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  int get _aktifSureIndex => QuranPage.aktifSureIndexForSayfa(
+        _currentPage,
+        seciliSureIndex: _kullaniciSeciliSureIndex,
+        surum: widget.surum,
+      );
+
+  List<MapEntry<String, int>> _gorunenSureKayitlari(String dilKodu) {
+    final sorgu = QuranPage.sureAramaNormalize(_sureArama.trim());
+    final sureKayitlari = _sureKayitlari;
+    if (sorgu.isEmpty) return sureKayitlari;
+    return sureKayitlari.where((giris) {
+      final trAdi = giris.key;
+      final yerellesmis = QuranPage.sureAdiCevir(trAdi, dilKodu);
+      final arapca = QuranPage.sureAdiCevir(trAdi, 'ar');
+      return QuranPage.sureAramaNormalize(yerellesmis).contains(sorgu) ||
+          QuranPage.sureAramaNormalize(trAdi).contains(sorgu) ||
+          QuranPage.sureAramaNormalize(arapca).contains(sorgu);
+    }).toList();
+  }
+
   void _scrollToCurrentSurah() {
     if (!_scrollController.hasClients) return;
 
-    // Şu anki sayfanın hangi sure aralığında olduğunu bul
-    int targetIndex = 0;
-    final entries = sureListesi.entries.toList();
-    for (int i = 0; i < entries.length; i++) {
-      if (_currentPage >= entries[i].value) {
-        targetIndex = i;
-      } else {
-        break;
-      }
-    }
+    final aktifSureAdi = _sureKayitlari[_aktifSureIndex].key;
+    final gorunenKayitlar =
+        _gorunenSureKayitlari(LanguageManager.activeLanguage.value);
+    final hedefIndex =
+        gorunenKayitlar.indexWhere((giris) => giris.key == aktifSureAdi);
+    if (hedefIndex < 0) return;
 
-    // Her bir liste öğesinin yaklaşık yüksekliği (ListTile default ~48px)
     const itemHeight = 48.0;
-    final offset = targetIndex * itemHeight;
+    final offset = hedefIndex * itemHeight;
 
-    // Taşmayı önle
-    final maxScroll = _scrollController.position.maxScrollExtent;
+    final maxScroll = math.max(0.0, _scrollController.position.maxScrollExtent);
     final safeOffset = offset.clamp(0.0, maxScroll);
 
     _scrollController.animateTo(
@@ -201,175 +848,830 @@ class _QuranPageState extends State<QuranPage> {
     );
   }
 
-  /// Sure seçildiğinde hem sayfayı aç hem drawer'ı kapat.
-  void _onSureSelected(int sayfaNo) {
+  void _onSureSelected(int sayfaNo, {int? sureIndex}) {
+    if (_totalPages <= 0) return;
+    setState(() => _kullaniciSeciliSureIndex = sureIndex);
     _goToPage(sayfaNo);
-    Navigator.pop(context); // drawer'ı kapat
+    Navigator.pop(context);
+  }
+
+  Widget _hataGorunumu() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.gold.withAlpha(14),
+                border: Border.all(color: AppColors.gold.withAlpha(50)),
+              ),
+              child: Icon(
+                Icons.menu_book_rounded,
+                color: AppColors.gold,
+                size: 30,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              ceviri('kuran_yuklenemedi'),
+              textAlign: TextAlign.center,
+              textDirection: metinYonu,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    height: 1.55,
+                  ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: _yenidenYukle,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(
+                ceviri('tekrar_dene'),
+                textDirection: metinYonu,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sayfaButonu({
+    required IconData icon,
+    required VoidCallback? onTap,
+  }) {
+    return IconButton(
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surfaceElevated,
+        disabledBackgroundColor: AppColors.surface.withAlpha(90),
+        shape: const CircleBorder(),
+        minimumSize: const Size(42, 42),
+      ),
+      icon: Icon(
+        icon,
+        size: 17,
+        color: onTap == null ? AppColors.textMuted : AppColors.textPrimary,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: Colors.grey[950],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[900],
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(widget.baslik,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
-        actions: [
-          // Sayfa göstergesi
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8.0),
-              child: Text(
-                'Sayfa: $_currentPage / $_totalPages',
-                style: const TextStyle(color: Colors.white70, fontSize: 14),
-              ),
+    return PopScope(
+      canPop: !_okumaModu,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _okumaModu) {
+          _okumaModuDegistir();
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: AppColors.background,
+        appBar: _okumaModu ? null : _appBar(),
+        endDrawer: _drawer(),
+        body: AppBackground(
+          showKaaba: false,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: _okumaModu
+                        ? EdgeInsets.zero
+                        : const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                    child: DecoratedBox(
+                      decoration: _okumaModu
+                          ? const BoxDecoration()
+                          : BoxDecoration(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                      child: ClipRRect(
+                        borderRadius: _okumaModu
+                            ? BorderRadius.zero
+                            : BorderRadius.circular(AppRadius.md),
+                        child: _pdfAlani(),
+                      ),
+                    ),
+                  ),
+                ),
+
+                if (!_okumaModu) _altGezinti(),
+              ],
             ),
           ),
-          // Direkt sureleri açan buton
-          IconButton(
-            icon: const Icon(Icons.format_list_bulleted, color: Colors.white),
-            tooltip: 'Sureler',
-            onPressed: () {
-              _scaffoldKey.currentState?.openEndDrawer();
-              // Drawer açıldıktan sonra mevcut sureye kaydır
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                _scrollToCurrentSurah();
-              });
-            },
+        ),
+        floatingActionButton: _okumaModu
+            ? SafeArea(
+                child: FloatingActionButton.small(
+                  heroTag: 'okuma_cikis',
+                  backgroundColor: AppColors.surfaceHigh,
+                  foregroundColor: AppColors.gold,
+                  tooltip: ceviri('okuma_modu_kapat'),
+                  onPressed: _okumaModuDegistir,
+                  child: const Icon(Icons.fullscreen_exit_rounded, size: 20),
+                ),
+              )
+            : null,
+      ),
+    );
+  }
+
+  bool get _belgeHazir => !_pdfYukleniyor && !_pdfHatasi && _totalPages > 0;
+
+  PreferredSizeWidget _appBar() {
+    final aktifSureTr = _sureKayitlari[_aktifSureIndex].key;
+    final aktifSureAdi = QuranPage.sureAdiCevir(aktifSureTr);
+    final altBaslik = _pdfYukleniyor
+        ? ceviri('yukleniyor')
+        : !_belgeHazir
+            ? ceviri('kuran_yuklenemedi')
+            : '${ceviri('sayfa')}: $_currentPage / $_totalPages • $aktifSureAdi • ${ceviri('cuz')} ${_cuzBulundu(_currentPage)}';
+
+    return AppBar(
+      titleSpacing: 4,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.baslik,
+            textDirection: metinYonu,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            altBaslik,
+            textDirection: metinYonu,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
-      // ---------- SAĞ DRAWER (SURE LİSTESİ) ----------
-      endDrawer: Drawer(
-        width: MediaQuery.of(context).size.width * 0.55,
-        child: Container(
-          color: Colors.black,
-          child: Column(
-            children: [
-              Container(
-                height: 70,
-                width: double.infinity,
-                color: Colors.yellow[300],
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.only(left: 20, top: 20),
-                child: const Text('Sureler',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 18)),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: EdgeInsets.zero,
-                  itemCount: sureListesi.length,
-                  itemBuilder: (context, index) {
-                    final sureAdi = sureListesi.keys.elementAt(index);
-                    final sayfaNo = sureListesi[sureAdi]!;
-                    return ListTile(
-                      title: Text(sureAdi,
-                          style: const TextStyle(color: Colors.white, fontSize: 14)),
-                      trailing: Text('$sayfaNo',
-                          style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold)),
-                      onTap: () => _onSureSelected(sayfaNo),
-                    );
+      actions: [
+        IconButton(
+          icon: Icon(
+            _yerImleri.contains(_currentPage)
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+          ),
+          color: _yerImleri.contains(_currentPage)
+              ? AppColors.gold
+              : AppColors.textPrimary,
+          tooltip: ceviri('yer_imleri'),
+          onPressed: _belgeHazir ? _yerImiDegistir : null,
+        ),
+        IconButton(
+          icon: const Icon(Icons.fullscreen_rounded),
+          tooltip: ceviri('okuma_modu'),
+          onPressed: _belgeHazir ? _okumaModuDegistir : null,
+        ),
+        IconButton(
+          icon: const Icon(Icons.format_list_bulleted_rounded),
+          tooltip: ceviri('sureler'),
+          onPressed: () async {
+            _scaffoldKey.currentState?.openEndDrawer();
+            await Future.delayed(const Duration(milliseconds: 350));
+            if (mounted && _drawerSekme == 0) _scrollToCurrentSurah();
+          },
+        ),
+        const SizedBox(width: 6),
+      ],
+    );
+  }
+
+  Widget _pdfAlani() {
+    return ColoredBox(
+      color: AppColors.backgroundSoft,
+      child: _pdfHatasi
+          ? _hataGorunumu()
+          : _pdfController == null
+              ? const Center(child: CircularProgressIndicator())
+              : PdfView(
+                  key: ObjectKey(_pdfController),
+                  controller: _pdfController!,
+                  renderer: _yuksekCozunurlukRender,
+                  scrollDirection: Axis.horizontal,
+                  pageSnapping: true,
+                  onDocumentLoaded: (document) {
+                    if (!mounted) {
+                      unawaited(document.close().catchError((_) {}));
+                      return;
+                    }
+                    final eski = _aktifDokuman;
+                    _aktifDokuman = document;
+                    if (eski != null && !identical(eski, document)) {
+                      unawaited(eski.close().catchError((_) {}));
+                    }
+                    final toplam = document.pagesCount;
+                    final guvenliSayfa =
+                        QuranPage.sayfaSinirla(_currentPage, toplam);
+                    final sayfaDuzeltildi = guvenliSayfa != _currentPage;
+                    final temizYerImleri =
+                        QuranPage.gecerliYerImleri(_yerImleri, toplam);
+                    final yerImleriTemizlendi =
+                        temizYerImleri.length != _yerImleri.length;
+                    final snackbarGoster =
+                        _kaldiginYerUyarisiBekliyor && !sayfaDuzeltildi;
+                    final kayitliSayfa = _currentPage;
+
+                    setState(() {
+                      _totalPages = toplam;
+                      _pdfYukleniyor = false;
+                      _kaldiginYerUyarisiBekliyor = false;
+                      if (sayfaDuzeltildi) {
+                        _currentPage = guvenliSayfa;
+                        _kullaniciSeciliSureIndex = null;
+                      }
+                      if (yerImleriTemizlendi) {
+                        _yerImleri = temizYerImleri;
+                      }
+                      _pageInputController.text = '$_currentPage';
+                    });
+
+                    if (yerImleriTemizlendi) {
+                      unawaited(
+                        _saveYerImleri(
+                          _yerImleri.toList()..sort(),
+                        ),
+                      );
+                    }
+
+                    if (snackbarGoster) {
+                      ScaffoldMessenger.maybeOf(context)
+                        ?..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${ceviri('kaldigin_yer')} • $kayitliSayfa',
+                              textDirection: metinYonu,
+                            ),
+                            duration: const Duration(seconds: 6),
+                            action: SnackBarAction(
+                              label: ceviri('bastan_basla'),
+                              onPressed: _bastanBasla,
+                            ),
+                          ),
+                        );
+                    }
+
+                    if (sayfaDuzeltildi) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) {
+                          _pdfController?.jumpToPage(_currentPage);
+                        }
+                      });
+                    }
+                    _sayfaKaydet(_currentPage);
+                  },
+                  onDocumentError: (error) {
+                    if (!mounted) return;
+                    debugPrint('Kur\'an PDF yüklenemedi: $error');
+                    setState(() {
+                      _pdfHatasi = true;
+                      _pdfYukleniyor = false;
+                      _kaldiginYerUyarisiBekliyor = false;
+                    });
+                  },
+                  onPageChanged: (page) {
+                    if (!mounted) return;
+                    setState(() {
+                      _currentPage = page;
+                      _pageInputController.text = '$_currentPage';
+                      if (_kullaniciSeciliSureIndex != null &&
+                          _sureKayitlari[_kullaniciSeciliSureIndex!].value !=
+                              page) {
+                        _kullaniciSeciliSureIndex = null;
+                      }
+                    });
+                    _sayfaKaydet(page);
                   },
                 ),
+    );
+  }
+
+  Widget _altGezinti() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 2),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withAlpha(235),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              _sayfaButonu(
+                icon: Icons.arrow_back_ios_new_rounded,
+                onTap:
+                    _currentPage > 1 ? () => _goToPage(_currentPage - 1) : null,
+              ),
+              Expanded(
+                child: Center(
+                  child: SizedBox(
+                    width: 96,
+                    height: 42,
+                    child: TextField(
+                      controller: _pageInputController,
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontFeatures: const [
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: '$_currentPage',
+                        hintTextDirection: TextDirection.ltr,
+                        isDense: true,
+                        filled: true,
+                        fillColor: AppColors.surfaceElevated,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 8,
+                        ),
+                      ),
+                      onSubmitted: _handlePageInput,
+                      onTapOutside: (_) {
+                        _pageInputController.text = '$_currentPage';
+                        FocusScope.of(context).unfocus();
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              _sayfaButonu(
+                icon: Icons.arrow_forward_ios_rounded,
+                onTap: _currentPage < _totalPages
+                    ? () => _goToPage(_currentPage + 1)
+                    : null,
+              ),
+            ],
+          ),
+          if (_totalPages > 1)
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 2,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                tickMarkShape: SliderTickMarkShape.noTickMark,
+                activeTrackColor: AppColors.gold,
+                inactiveTrackColor: AppColors.border,
+                thumbColor: AppColors.gold,
+              ),
+              child: Slider(
+                min: 1,
+                max: _totalPages.toDouble(),
+                divisions: _totalPages - 1,
+                value: (_suruklenenSayfa ?? _currentPage.toDouble())
+                    .clamp(1.0, _totalPages.toDouble()),
+                label: '${_suruklenenSayfa?.round() ?? _currentPage}',
+                onChanged: (deger) {
+                  setState(() => _suruklenenSayfa = deger);
+                },
+                onChangeEnd: (deger) {
+                  final hedef = deger.round();
+                  setState(() => _suruklenenSayfa = null);
+                  _goToPage(hedef);
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _drawer() {
+    return Drawer(
+      width: math.min(MediaQuery.sizeOf(context).width * 0.78, 340.0),
+      backgroundColor: AppColors.backgroundSoft,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 10, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ceviri('kuran'),
+                          textDirection: metinYonu,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _pdfYukleniyor
+                              ? ceviri('yukleniyor')
+                              : _belgeHazir
+                                  ? '${ceviri('sayfa')}: $_currentPage / $_totalPages • ${ceviri('cuz')} ${_cuzBulundu(_currentPage)}'
+                                  : '',
+                          textDirection: metinYonu,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  _drawerSekmesi(0, ceviri('sureler')),
+                  const SizedBox(width: 8),
+                  _drawerSekmesi(1, ceviri('cuzler')),
+                  const SizedBox(width: 8),
+                  _drawerSekmesi(2, ceviri('yer_imleri')),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Divider(),
+            Expanded(child: _drawerIcerigi()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _drawerSekmesi(int deger, String etiket) {
+    final secili = _drawerSekme == deger;
+    const yaricap = BorderRadius.all(Radius.circular(AppRadius.pill));
+    return Expanded(
+      child: Material(
+        color: secili
+            ? AppColors.gold.withAlpha(20)
+            : AppColors.surface.withAlpha(160),
+        borderRadius: yaricap,
+        child: InkWell(
+          onTap: () => setState(() => _drawerSekme = deger),
+          borderRadius: yaricap,
+          splashColor: AppColors.gold.withAlpha(14),
+          highlightColor: Colors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Text(
+              etiket,
+              textDirection: metinYonu,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: secili ? FontWeight.w600 : FontWeight.w400,
+                color: secili ? AppColors.gold : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _drawerIcerigi() {
+    if (_drawerSekme == 2) return _yerImiListesi();
+    return ValueListenableBuilder<String>(
+      valueListenable: LanguageManager.activeLanguage,
+      builder: (context, aktifDil, _) {
+        if (_drawerSekme == 1) return _cuzListesi(aktifDil);
+        return _sureListesi(aktifDil);
+      },
+    );
+  }
+
+  Widget _sureListesi(String dilKodu) {
+    final sorgu = _sureArama.trim().toLowerCase();
+    final sureKayitlari = _sureKayitlari;
+    final aktifSureAdi = sureKayitlari[_aktifSureIndex].key;
+    final gorunenKayitlar = _gorunenSureKayitlari(dilKodu);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          child: TextField(
+            controller: _sureAramaController,
+            textDirection: metinYonu,
+            onChanged: (val) {
+              _sureAramaDebounce?.cancel();
+              if (val.trim().isEmpty) {
+                if (_sureArama != val) setState(() => _sureArama = val);
+                return;
+              }
+              _sureAramaDebounce = Timer(_sureAramaGecikmesi, () {
+                if (mounted) setState(() => _sureArama = val);
+              });
+            },
+            style:
+                const TextStyle(fontSize: 13.5, color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              hintText: ceviri('sureler'),
+              hintTextDirection: metinYonu,
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                size: 18,
+                color: AppColors.textMuted,
+              ),
+              suffixIcon: _sureArama.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: AppColors.textMuted,
+                      ),
+                      onPressed: () {
+                        _sureAramaDebounce?.cancel();
+                        _sureAramaController.clear();
+                        setState(() => _sureArama = '');
+                      },
+                    )
+                  : null,
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surface,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 8,
+                horizontal: 10,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderSide: BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderSide: BorderSide(color: AppColors.border),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 16),
+            itemExtent: 48.0,
+            itemCount: gorunenKayitlar.length,
+            itemBuilder: (context, index) {
+              final trAdi = gorunenKayitlar[index].key;
+              final sayfaNo = gorunenKayitlar[index].value;
+              final globalIndex = sorgu.isEmpty
+                  ? index
+                  : _sureKayitlari.indexWhere(
+                      (e) => e.key == trAdi,
+                    );
+              return _drawerSatiri(
+                baslik: QuranPage.sureAdiCevir(trAdi, dilKodu),
+                sayfa: sayfaNo,
+                secili: trAdi == aktifSureAdi,
+                onTap: () => _onSureSelected(
+                  sayfaNo,
+                  sureIndex: globalIndex >= 0 ? globalIndex : null,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cuzListesi(String dilKodu) {
+    final kayitlar = _cuzSayfalari.entries.toList();
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 16),
+      itemCount: kayitlar.length,
+      itemBuilder: (context, index) {
+        final cuz = kayitlar[index].key;
+        final sayfaNo = kayitlar[index].value;
+        final trSure = _cuzBaslangicSureleri[cuz] ?? '';
+        final yerellesmisSure =
+            trSure.isEmpty ? null : QuranPage.sureAdiCevir(trSure, dilKodu);
+        final secili = _cuzBulundu(_currentPage) == cuz;
+        return _drawerSatiri(
+          baslik: '${ceviri('cuz')} $cuz',
+          altBaslik: yerellesmisSure,
+          sayfa: sayfaNo,
+          secili: secili,
+          onTap: () => _onSureSelected(sayfaNo),
+        );
+      },
+    );
+  }
+
+  int _cuzBulundu(int sayfa) =>
+      QuranPage.cuzBulForSayfa(sayfa, surum: widget.surum);
+
+  Widget _yerImiListesi() {
+    final sayfalar =
+        QuranPage.gecerliYerImleri(_yerImleri, _totalPages).toList()..sort();
+    if (sayfalar.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.bookmark_border_rounded,
+                size: 34,
+                color: AppColors.textMuted,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                ceviri('yer_imi_yok'),
+                textAlign: TextAlign.center,
+                textDirection: metinYonu,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          // PDF Görüntüleyici (tek sayfa modu - kasma yok)
-          Expanded(
-            child: SfPdfViewer.asset(
-              widget.pdfAsset,
-              controller: _pdfController,
-              initialPageNumber: 65,
-              pageLayoutMode: PdfPageLayoutMode.single,
-              canShowScrollHead: false,
-              enableDocumentLinkAnnotation: false,
-              onDocumentLoaded: (PdfDocumentLoadedDetails details) {
-                setState(() {
-                  _totalPages = details.document.pages.count;
-                  _pageInputController.text = '$_currentPage';
-                });
-              },
-              onPageChanged: (PdfPageChangedDetails details) {
-                setState(() {
-                  _currentPage = details.newPageNumber;
-                  _pageInputController.text = '$_currentPage';
-                });
-              },
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 16),
+      itemCount: sayfalar.length,
+      itemBuilder: (context, index) {
+        final sayfa = sayfalar[index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Material(
+            color: sayfa == _currentPage
+                ? AppColors.gold.withAlpha(14)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: InkWell(
+              onTap: () => _onSureSelected(sayfa),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              splashColor: AppColors.gold.withAlpha(14),
+              highlightColor: Colors.transparent,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 11,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.bookmark_rounded,
+                      size: 17,
+                      color: AppColors.gold,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${ceviri('sayfa')} $sayfa',
+                        textDirection: metinYonu,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: sayfa == _currentPage
+                              ? AppColors.gold
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () async {
+                        await _yerImiToggle(sayfa);
+                        if (!mounted) return;
+                        setState(() {
+                          _yerImleri = _yerImleriSync().toSet();
+                        });
+                      },
+                      visualDensity: VisualDensity.compact,
+                      tooltip: ceviri('sil'),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+        );
+      },
+    );
+  }
 
-          // ALT GEZİNTİ ÇUBUĞU
-          Container(
-            margin: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.black.withAlpha(204),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: const Color(0x80FFD600), width: 1),
+  Widget _drawerSatiri({
+    required String baslik,
+    String? altBaslik,
+    required int sayfa,
+    required bool secili,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: secili ? AppColors.gold.withAlpha(14) : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          splashColor: AppColors.gold.withAlpha(14),
+          highlightColor: Colors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back_ios, color: Colors.yellow),
-                  onPressed: () => _goToPage(_currentPage - 1),
-                ),
-                SizedBox(
-                  width: 80,
-                  height: 40,
-                  child: TextField(
-                    controller: _pageInputController,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      hintText: '$_currentPage',
-                      hintStyle: const TextStyle(color: Colors.grey),
-                      filled: true,
-                      fillColor: Colors.grey[850],
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(
-                            color: Colors.yellow, width: 1.5),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        baslik,
+                        textDirection: metinYonu,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color:
+                              secili ? AppColors.gold : AppColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight:
+                              secili ? FontWeight.w600 : FontWeight.w400,
+                        ),
                       ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(
-                            color: Colors.yellowAccent, width: 2),
-                      ),
-                      contentPadding: const EdgeInsets.only(bottom: 2),
-                    ),
-                    onSubmitted: _handlePageInput,
-                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                      if (altBaslik != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          altBaslik,
+                          textDirection: metinYonu,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.arrow_forward_ios,
-                      color: Colors.yellow),
-                  onPressed: () => _goToPage(_currentPage + 1),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(
+                      color: secili
+                          ? AppColors.gold.withAlpha(80)
+                          : AppColors.border,
+                    ),
+                  ),
+                  child: Text(
+                    '$sayfa',
+                    textDirection: TextDirection.ltr,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: secili ? AppColors.gold : AppColors.textMuted,
+                        ),
+                  ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

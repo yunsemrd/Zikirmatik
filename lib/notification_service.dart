@@ -1,155 +1,1089 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
-import 'main.dart';
+import 'hicri_takvim.dart';
 import 'languages.dart';
+import 'prayer_service.dart';
+import 'saat_format.dart';
+import 'storage_service.dart';
+import 'timezone_service.dart';
+import 'vakit_anahtarlari.dart';
+import 'vakit_bildirim_metni.dart';
+
+final FlutterLocalNotificationsPlugin _plugin =
+    FlutterLocalNotificationsPlugin();
+
+const int _hatirlatmaIdBaslangic = 20;
+
+const int _sahurId = 40;
+
+const int _gununDuasiId = 50;
+
+const int _cumaId = 60;
+
+const int _ogleHaftalikIdBaslangic = 70;
+
+@pragma('vm:entry-point')
+void bildirimAksiyonu(NotificationResponse response) {
+  if (response.actionId != 'sessize_al') return;
+  final parca = (response.payload ?? '').split(':');
+  final index = int.tryParse(parca.isEmpty ? '' : parca.last);
+  if (index == null || index < 0 || index >= 6) return;
+  unawaited(_arkaPlanSessizeAl(index));
+}
+
+@visibleForTesting
+String arkaPlanDiliSec({
+  String? kayitliDil,
+  Locale? sistemLocale,
+  Iterable<Locale>? sistemLokalleri,
+}) {
+  return LanguageManager.baslangicDiliBelirle(
+    kayitliDil: kayitliDil,
+    sistemLocale: sistemLocale,
+    sistemLokalleri: sistemLokalleri,
+  );
+}
+
+@visibleForTesting
+Future<Map<String, dynamic>?> arkaPlanVakitleriniOku() async {
+  final kayitliSehir =
+      (StorageService.loadAllSync()['city'] as String?)?.trim() ?? '';
+  if (kayitliSehir.isEmpty ||
+      kayitliSehir == StorageService.varsayilanSehir) {
+    return null;
+  }
+  final vakitler = await PrayerService.cachedPrayerTimes(
+    kayitliSehir,
+    anyDate: true,
+  );
+  if (vakitler == null || vakitler.isEmpty) return null;
+  return vakitler;
+}
+
+Future<void> _arkaPlanSessizeAl(int index) async {
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    await StorageService.init();
+    await StorageService.reload();
+    final dispatcher = PlatformDispatcher.instance;
+    final dil = arkaPlanDiliSec(
+      kayitliDil: StorageService.loadAllSync()['language'] as String?,
+      sistemLocale: dispatcher.locale,
+      sistemLokalleri: dispatcher.locales,
+    );
+    LanguageManager.init(dil);
+    await NotificationService.init();
+    await StorageService.vakitSessizeAl(index);
+    await NotificationService.cancelVakitNotification(index);
+
+    final vakitler = await arkaPlanVakitleriniOku();
+    if (vakitler != null) {
+      await NotificationService.schedulePrayerNotifications(
+        vakitler,
+        force: true,
+      );
+    }
+  } catch (e) {
+    debugPrint('Arka plan sessize alma hatası: $e');
+  }
+}
+
+enum IzinDurumu { tamam, bildirimYok, tamAlarmYok }
 
 class NotificationService {
-  static const AndroidNotificationDetails _androidDetails =
-      AndroidNotificationDetails(
-    'ezan_vakitleri_kanal',
-    'Ezan Hatırlatıcı',
-    channelDescription: 'Ezan vakti hatırlatmaları ve zikir bildirimleri',
-    importance: Importance.max,
-    priority: Priority.high,
-    playSound: true,
-    enableVibration: true,
-  );
-
   static const DarwinNotificationDetails _iosDetails =
       DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-  );
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
 
-  static const NotificationDetails _platformDetails = NotificationDetails(
-    android: _androidDetails,
-    iOS: _iosDetails,
-  );
+  static String _kanalId() => 'ezan_vakitleri_kanal';
 
-  /// İzinleri iste (bildirim + tam alarm)
-  static Future<void> requestPermission() async {
-    final androidPlugin = flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
-    if (androidPlugin != null) {
-      await androidPlugin.requestNotificationsPermission();
-    }
+  static String _kanalAdi() => ceviri('kanal_ezan_adi');
 
-    final canSchedule = await androidPlugin?.canScheduleExactNotifications();
-    debugPrint('CAN SCHEDULE EXACT: $canSchedule');
-
-    if (await Permission.scheduleExactAlarm.isDenied) {
-      await Permission.scheduleExactAlarm.request();
-    }
-  }
-
-  /// Mevcut ezan bildirimlerini (0-5) iptal et
-  static Future<void> cancelPrayerNotifications() async {
-    for (int i = 0; i < 6; i++) {
-      await flutterLocalNotificationsPlugin.cancel(i);
-    }
-  }
-
-  /// Anlık test bildirimi
-  static Future<void> sendInstantNotification() async {
-    await flutterLocalNotificationsPlugin.show(
-      888,
-      ceviri('test_basarili'),
-      ceviri('anlik_test'),
-      _platformDetails,
+  static NotificationDetails _detaylar({bool aksiyonlar = false}) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _kanalId(),
+        _kanalAdi(),
+        channelDescription: ceviri('kanal_ezan_aciklama'),
+        icon: 'ic_notification',
+        color: const Color(0xFFD4A853),
+        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+        importance: Importance.max,
+        priority: Priority.high,
+        playSound: true,
+        enableVibration: true,
+        silent: false,
+        actions: aksiyonlar
+            ? [
+                AndroidNotificationAction(
+                  'sessize_al',
+                  ceviri('sessize_al'),
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                ),
+              ]
+            : null,
+      ),
+      iOS: _iosDetails,
     );
   }
 
-  /// 10 saniye sonra test bildirimi
-  static Future<void> scheduleTestNotification() async {
-    try {
-      final planlananVakit =
-          tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10));
+  @visibleForTesting
+  static NotificationDetails detaylar({bool aksiyonlar = false}) =>
+      _detaylar(aksiyonlar: aksiyonlar);
 
-      await flutterLocalNotificationsPlugin.zonedSchedule(
-        999,
-        ceviri('test_basarili'),
-        ceviri('test_alt'),
-        planlananVakit,
-        _platformDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-      );
+  static NotificationDetails _hatirlatmaDetaylari() =>
+      _detaylar(aksiyonlar: true);
+
+  static Future<void>? _initFuture;
+  static Future<void> _planlamaSirasi = Future<void>.value();
+
+  static DateTime? _sonAlarmDogrulama;
+  static const Duration _dogrulamaAraligi = Duration(minutes: 30);
+
+  static Future<void> init() {
+    return _initFuture ??= _initialize().catchError((Object e, StackTrace st) {
+      _initFuture = null;
+      Error.throwWithStackTrace(e, st);
+    });
+  }
+
+  static Future<void> _initialize() async {
+    await initLocalTimezone();
+
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: AndroidInitializationSettings('ic_notification'),
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
+        );
+
+    await _plugin.initialize(
+      settings: initializationSettings,
+      onDidReceiveNotificationResponse: bildirimAksiyonu,
+      onDidReceiveBackgroundNotificationResponse: bildirimAksiyonu,
+    );
+
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          AndroidNotificationChannel(
+            'ezan_vakitleri_kanal',
+            ceviri('kanal_ezan_adi'),
+            description: ceviri('kanal_ezan_kisa_aciklama'),
+            importance: Importance.max,
+            playSound: true,
+            enableVibration: true,
+          ),
+        );
+  }
+
+  static Future<void> requestPermissions() async {
+    await init();
+    await _requestPermission();
+  }
+
+  static Future<void> _requestPermission() async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) {
+        await Permission.notification.request();
+      }
     } catch (e) {
-      debugPrint('ZonedSchedule hatası: $e');
+      debugPrint('Bildirim izni alınamadı: $e');
     }
   }
 
-  /// Ezan vakitleri için bildirimleri kur (Eskileri temizleyip bugünün saatlerine göre kurar)
+  static Future<IzinDurumu> izinDurumu() async {
+    await init();
+    try {
+      final bildirim = await Permission.notification.status;
+      if (!bildirim.isGranted) return IzinDurumu.bildirimYok;
+
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final tamAlarm = await Permission.scheduleExactAlarm.status;
+        if (!tamAlarm.isGranted) return IzinDurumu.tamAlarmYok;
+      }
+      return IzinDurumu.tamam;
+    } catch (e) {
+      debugPrint('İzin durumu okunamadı: $e');
+      return IzinDurumu.tamam;
+    }
+  }
+
+  static Future<AndroidScheduleMode> _planlamaModu() async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return AndroidScheduleMode.exactAllowWhileIdle;
+    }
+    try {
+      final tamAlarmVar = await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.canScheduleExactNotifications();
+      return tamAlarmVar == true
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+    } catch (_) {
+      return AndroidScheduleMode.inexactAllowWhileIdle;
+    }
+  }
+
+  @visibleForTesting
+  static Future<AndroidScheduleMode> planlamaModu() => _planlamaModu();
+
+  static Future<AndroidScheduleMode?> _guvenliZonedSchedule({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+    required AndroidScheduleMode androidScheduleMode,
+    String? payload,
+    DateTimeComponents? matchDateTimeComponents,
+    Future<void> Function({
+      required int id,
+      required String title,
+      required String body,
+      required tz.TZDateTime scheduledDate,
+      required NotificationDetails notificationDetails,
+      required AndroidScheduleMode androidScheduleMode,
+      String? payload,
+      DateTimeComponents? matchDateTimeComponents,
+    })?
+    planlayici,
+  }) async {
+    Future<void> cagir(AndroidScheduleMode mod) {
+      if (planlayici != null) {
+        return planlayici(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: scheduledDate,
+          notificationDetails: notificationDetails,
+          androidScheduleMode: mod,
+          payload: payload,
+          matchDateTimeComponents: matchDateTimeComponents,
+        );
+      }
+      return _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: mod,
+        payload: payload,
+        matchDateTimeComponents: matchDateTimeComponents,
+      );
+    }
+
+    try {
+      await cagir(androidScheduleMode);
+      return androidScheduleMode;
+    } catch (e) {
+      if (androidScheduleMode == AndroidScheduleMode.exactAllowWhileIdle) {
+        debugPrint('Tam alarm ($id) kurulamadı, inexact kipine düşülüyor: $e');
+        try {
+          await cagir(AndroidScheduleMode.inexactAllowWhileIdle);
+          return AndroidScheduleMode.inexactAllowWhileIdle;
+        } catch (yedekHata) {
+          debugPrint('Yedek bildirim planlama hatası ($id): $yedekHata');
+          return null;
+        }
+      }
+      debugPrint('Bildirim planlama hatası ($id): $e');
+      return null;
+    }
+  }
+
+  @visibleForTesting
+  static Future<AndroidScheduleMode?> guvenliZonedSchedule({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+    required AndroidScheduleMode androidScheduleMode,
+    String? payload,
+    DateTimeComponents? matchDateTimeComponents,
+    Future<void> Function({
+      required int id,
+      required String title,
+      required String body,
+      required tz.TZDateTime scheduledDate,
+      required NotificationDetails notificationDetails,
+      required AndroidScheduleMode androidScheduleMode,
+      String? payload,
+      DateTimeComponents? matchDateTimeComponents,
+    })?
+    planlayici,
+  }) => _guvenliZonedSchedule(
+    id: id,
+    title: title,
+    body: body,
+    scheduledDate: scheduledDate,
+    notificationDetails: notificationDetails,
+    androidScheduleMode: androidScheduleMode,
+    payload: payload,
+    matchDateTimeComponents: matchDateTimeComponents,
+    planlayici: planlayici,
+  );
+
+  static Future<void> _siradaCalistir(Future<void> Function() islem) {
+    final istek = _planlamaSirasi.catchError((_) {}).then((_) => islem());
+    _planlamaSirasi = istek.catchError((_) {});
+    return istek;
+  }
+
+  static Future<void> _bildirimImzasiniTemizle() async {
+    _sonAlarmDogrulama = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('son_bildirim_imzasi');
+    } catch (_) {}
+  }
+
+  static Future<void> cancelSahurNotification() {
+    return _siradaCalistir(() async {
+      await init();
+      await _plugin.cancel(id: _sahurId);
+      await _bildirimImzasiniTemizle();
+    });
+  }
+
+  static Future<void> cancelVakitNotification(int index) {
+    return _siradaCalistir(() async {
+      await init();
+      await _plugin.cancel(id: index);
+      await _plugin.cancel(id: _hatirlatmaIdBaslangic + index);
+      if (index == 2) {
+        await _plugin.cancel(id: _cumaId);
+        for (int gun = 1; gun <= 7; gun++) {
+          await _plugin.cancel(id: _ogleHaftalikIdBaslangic + gun);
+        }
+      }
+      await _bildirimImzasiniTemizle();
+    });
+  }
+
+  static Future<void> cancelHatirlatmaNotifications() {
+    return _siradaCalistir(() async {
+      await init();
+      for (int i = 0; i < vakitAnahtarlari.length; i++) {
+        await _plugin.cancel(id: _hatirlatmaIdBaslangic + i);
+      }
+      await _bildirimImzasiniTemizle();
+    });
+  }
+
+  static Future<void> _cancelPrayerNotificationsInternal() async {
+    await init();
+    for (int i = 0; i < vakitAnahtarlari.length; i++) {
+      await _plugin.cancel(id: i);
+      await _plugin.cancel(id: _hatirlatmaIdBaslangic + i);
+    }
+    await _plugin.cancel(id: _sahurId);
+    await _plugin.cancel(id: _gununDuasiId);
+    await _plugin.cancel(id: _cumaId);
+    for (int gun = 1; gun <= 7; gun++) {
+      await _plugin.cancel(id: _ogleHaftalikIdBaslangic + gun);
+    }
+    await _bildirimImzasiniTemizle();
+  }
+
+  static Future<void> cancelPrayerNotifications() {
+    return _siradaCalistir(_cancelPrayerNotificationsInternal);
+  }
+
+  static Future<void> sendInstantNotification() async {
+    await init();
+    await _plugin.show(
+      id: 888,
+      title: ceviri('test_basarili'),
+      body: ceviri('anlik_test'),
+      notificationDetails: _detaylar(),
+    );
+  }
+
+  static tz.Location _vakitKonumu(Map<String, dynamic> vakitler) {
+    final zone = vakitler['_timezone']?.toString();
+    if (zone != null &&
+        zone.isNotEmpty &&
+        tz.timeZoneDatabase.locations.containsKey(zone)) {
+      return tz.getLocation(zone);
+    }
+    return tz.local;
+  }
+
+  static const List<String> _vakitAnahtarlari = vakitAnahtarlari;
+
+  static bool _sessizAralikta(DateTime zaman) {
+    if (!StorageService.sessizSaatlerAcik()) return false;
+    final bas = StorageService.sessizBaslangicDakika();
+    final bit = StorageService.sessizBitisDakika();
+    if (bas == bit) return false;
+    final dakika = zaman.hour * 60 + zaman.minute;
+    if (bas < bit) return dakika >= bas && dakika < bit;
+    return dakika >= bas || dakika < bit;
+  }
+
+  static Set<int> _kapaliVakitler() => StorageService.kapaliVakitlerSync();
+
+  static const Set<int> _yonetilenAlarmIdleri = {
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    _sahurId,
+    _gununDuasiId,
+    _cumaId,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+  };
+
+  static String _bildirimImzasi(
+    Map<String, dynamic> vakitler,
+    tz.TZDateTime gun, {
+    required AndroidScheduleMode planlamaModu,
+    tz.TZDateTime? sahurZamani,
+  }) {
+    final saatler = _vakitAnahtarlari
+        .map((k) => vakitler[k]?.toString() ?? '')
+        .join('|');
+    final bolge = vakitler['_timezone']?.toString() ?? '';
+    final yerelBolge = tz.local.name;
+    final tarih =
+        '${gun.year.toString().padLeft(4, '0')}-'
+        '${gun.month.toString().padLeft(2, '0')}-'
+        '${gun.day.toString().padLeft(2, '0')}';
+    final kapali = (_kapaliVakitler().toList()..sort()).join(',');
+    final sessiz = StorageService.sessizSaatlerAcik()
+        ? '${StorageService.sessizBaslangicDakika()}-'
+              '${StorageService.sessizBitisDakika()}'
+        : 'kapali';
+    final hatirlatma = StorageService.vakitHatirlatmaDakika();
+    final vakitHatirlatmalari =
+        (StorageService.vakitHatirlatmalariSync().entries.toList()
+              ..sort((a, b) => a.key.compareTo(b.key)))
+            .map((e) => '${e.key}=${e.value}')
+            .join(',');
+    final bugunSessiz = (StorageService.bugunSessizVakitler().toList()..sort())
+        .join(',');
+    final sahur = sahurZamani != null
+        ? 'sahur:${sahurZamani.year.toString().padLeft(4, '0')}-'
+              '${sahurZamani.month.toString().padLeft(2, '0')}-'
+              '${sahurZamani.day.toString().padLeft(2, '0')}'
+        : 'yok';
+    const ses = '0';
+    final cuma = StorageService.cumaBildirimi() ? 'cuma' : 'yok';
+    final modEtiketi = planlamaModu == AndroidScheduleMode.exactAllowWhileIdle
+        ? 'exact'
+        : 'inexact';
+    final dil = LanguageManager.current;
+    return '$tarih|$bolge|$yerelBolge|$saatler|$kapali|$sessiz|$hatirlatma|'
+        '$vakitHatirlatmalari|$bugunSessiz|$sahur|$ses|$cuma|'
+        '$dil|$modEtiketi';
+  }
+
+  @visibleForTesting
+  static String bildirimImzasi(
+    Map<String, dynamic> vakitler,
+    tz.TZDateTime gun, {
+    required AndroidScheduleMode planlamaModu,
+    tz.TZDateTime? sahurZamani,
+  }) => _bildirimImzasi(
+    vakitler,
+    gun,
+    planlamaModu: planlamaModu,
+    sahurZamani: sahurZamani,
+  );
+
+  static Future<bool> _planlarKuruluMu(Set<int> beklenenIdler) async {
+    try {
+      final bekleyen = await _plugin.pendingNotificationRequests();
+      final idler = bekleyen.map((e) => e.id).toSet();
+      return beklenenIdler.every(idler.contains) &&
+          idler
+              .where(_yonetilenAlarmIdleri.contains)
+              .every(beklenenIdler.contains);
+    } catch (e) {
+      debugPrint('Bekleyen bildirimler okunamadı: $e');
+      return false;
+    }
+  }
+
+  // Not: Vakit bildirimleri, vakit indeksine göre günlük tekrarlayan
+  // (matchDateTimeComponents.time/dayOfWeekAndTime) zamanlamalarla kurulur.
+  // Aylık listeden çok günlük ayrı planlama, aynı bildirim kimlikleriyle
+  // çakışacağı için mevcut davranış korunmuştur. Aylık önbellek sayesinde
+  // uygulama çevrimdışı açılsa bile o günün satırı bu planlamaya verilebilir.
   static Future<void> schedulePrayerNotifications(
-      Map<String, dynamic> vakitler) async {
-    // Önceki eski vakit bildirimlerini iptal et
-    await cancelPrayerNotifications();
+    Map<String, dynamic> vakitler, {
+    bool force = false,
+    bool tarihiKaydet = true,
+  }) {
+    if (vakitler.isEmpty) return Future<void>.value();
 
+    return _siradaCalistir(
+      () => _schedulePrayerNotificationsInternal(
+        vakitler,
+        force: force,
+        tarihiKaydet: tarihiKaydet,
+      ),
+    );
+  }
+
+  static Future<void> _schedulePrayerNotificationsInternal(
+    Map<String, dynamic> vakitler, {
+    bool force = false,
+    bool tarihiKaydet = true,
+  }) async {
+    await init();
+
+    final konum = _vakitKonumu(vakitler);
+    final konumSimdi = tz.TZDateTime.now(konum);
     final simdi = tz.TZDateTime.now(tz.local);
-    final anahtarlar = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-    final vakitIsimleri = [
-      ceviri('v_imsak'),
-      ceviri('v_gunes'),
-      ceviri('v_ogle'),
-      ceviri('v_ikindi'),
-      ceviri('v_aksam'),
-      ceviri('v_yatsi')
-    ];
+    final kapali = _kapaliVakitler();
+    final bugunSessiz = StorageService.bugunSessizVakitler();
 
-    for (int i = 0; i < anahtarlar.length; i++) {
-      String? vakitStr = vakitler[anahtarlar[i]];
-      if (vakitStr == null) continue;
+    final bildirimPlani = bildirimPlaniniHesapla(
+      vakitler,
+      konum: konum,
+      konumSimdi: konumSimdi,
+      simdi: simdi,
+      kapali: kapali,
+      bugunSessiz: bugunSessiz,
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    var aktifMod = await _planlamaModu();
+    final imza = _bildirimImzasi(
+      vakitler,
+      konumSimdi,
+      planlamaModu: aktifMod,
+      sahurZamani: bildirimPlani.sahurZamani,
+    );
+    if (!force && prefs.getString('son_bildirim_imzasi') == imza) {
+      final simdiKontrol = DateTime.now();
+      final son = _sonAlarmDogrulama;
+      final yeniDogrulandi =
+          son != null && simdiKontrol.difference(son) < _dogrulamaAraligi;
+      if (yeniDogrulandi ||
+          await _planlarKuruluMu(bildirimPlani.beklenenIdler)) {
+        if (!yeniDogrulandi) {
+          _sonAlarmDogrulama = simdiKontrol;
+        }
+        if (tarihiKaydet) {
+          try {
+            await prefs.setString(
+              'son_bildirim_tarihi',
+              DateTime.now().toIso8601String().substring(0, 10),
+            );
+          } catch (_) {}
+        }
+        return;
+      }
+      debugPrint('Vakit alarmları eksik, yeniden kuruluyor.');
+    }
+
+    await _cancelPrayerNotificationsInternal();
+
+    var hepsiBasarili = true;
+    Future<void> planla({
+      required int id,
+      required String title,
+      required String body,
+      required tz.TZDateTime scheduledDate,
+      required NotificationDetails notificationDetails,
+      String? payload,
+      DateTimeComponents? matchDateTimeComponents,
+    }) async {
+      final sonucMod = await _guvenliZonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: aktifMod,
+        payload: payload,
+        matchDateTimeComponents: matchDateTimeComponents,
+      );
+      if (sonucMod == null) {
+        hepsiBasarili = false;
+      } else if (sonucMod != aktifMod) {
+        aktifMod = sonucMod;
+      }
+    }
+
+    final cumaZamani = bildirimPlani.cumaZamani;
+    final tekSeferlik = bildirimPlani.tekSeferlikIdler;
+
+    for (final plan in bildirimPlani.vakitPlanlari) {
+      if (plan.index == 2 && cumaZamani != null) {
+        for (final entry in bildirimPlani.ogleHaftalikPlanlar.entries) {
+          await planla(
+            id: entry.key,
+            title: vakitBildirimBasligi(plan.index),
+            body: vakitBildirimGovdesi(plan.index, plan.saat),
+            scheduledDate: entry.value,
+            notificationDetails: _detaylar(),
+            matchDateTimeComponents: tekSeferlik.contains(entry.key)
+                ? null
+                : DateTimeComponents.dayOfWeekAndTime,
+          );
+        }
+      } else {
+        await planla(
+          id: plan.index,
+          title: vakitBildirimBasligi(plan.index),
+          body: vakitBildirimGovdesi(plan.index, plan.saat),
+          scheduledDate: plan.zaman,
+          notificationDetails: _detaylar(),
+          matchDateTimeComponents: tekSeferlik.contains(plan.index)
+              ? null
+              : DateTimeComponents.time,
+        );
+      }
+    }
+
+    for (final plan in bildirimPlani.vakitPlanlari) {
+      final hatirlatmaZamani = bildirimPlani.hatirlatmaZamanlari[plan.index];
+      if (hatirlatmaZamani == null) continue;
+      final hatirlatmaDk = bildirimPlani.hatirlatmalar[plan.index] ?? 0;
+      final hatirlatmaId = _hatirlatmaIdBaslangic + plan.index;
+      await planla(
+        id: hatirlatmaId,
+        title: vakitBildirimBasligi(plan.index),
+        body:
+            '$hatirlatmaDk ${ceviri('dk_once')} • '
+            '${saatGoster(plan.saat)}',
+        scheduledDate: hatirlatmaZamani,
+        notificationDetails: _hatirlatmaDetaylari(),
+        payload: 'vakit:${plan.index}',
+        matchDateTimeComponents: tekSeferlik.contains(hatirlatmaId)
+            ? null
+            : DateTimeComponents.time,
+      );
+    }
+
+    final sahurZamani = bildirimPlani.sahurZamani;
+    if (sahurZamani != null) {
+      await planla(
+        id: _sahurId,
+        title: ceviri('sahur'),
+        body: ceviri('sahur_hatirlatma'),
+        scheduledDate: sahurZamani,
+        notificationDetails: _detaylar(),
+        matchDateTimeComponents: null,
+      );
+    }
+
+    if (cumaZamani != null) {
+      await planla(
+        id: _cumaId,
+        title: ceviri('cuma_bildirim_baslik'),
+        body: ceviri('cuma_bildirim_metni'),
+        scheduledDate: cumaZamani,
+        notificationDetails: _detaylar(),
+        matchDateTimeComponents: tekSeferlik.contains(_cumaId)
+            ? null
+            : DateTimeComponents.dayOfWeekAndTime,
+      );
+    }
+
+    try {
+      if (hepsiBasarili) {
+        final kaydedilenImza = _bildirimImzasi(
+          vakitler,
+          konumSimdi,
+          planlamaModu: aktifMod,
+          sahurZamani: bildirimPlani.sahurZamani,
+        );
+        await prefs.setString('son_bildirim_imzasi', kaydedilenImza);
+        if (tarihiKaydet) {
+          await prefs.setString(
+            'son_bildirim_tarihi',
+            DateTime.now().toIso8601String().substring(0, 10),
+          );
+        }
+        _sonAlarmDogrulama = DateTime.now();
+      } else {
+        await prefs.remove('son_bildirim_imzasi');
+      }
+    } catch (_) {}
+  }
+
+  @visibleForTesting
+  static BildirimPlani bildirimPlaniniHesapla(
+    Map<String, dynamic> vakitler, {
+    required tz.Location konum,
+    required tz.TZDateTime konumSimdi,
+    required tz.TZDateTime simdi,
+    Set<int>? kapali,
+    Set<int>? bugunSessiz,
+  }) {
+    final kapaliVakitler = kapali ?? _kapaliVakitler();
+    final sessizVakitler = bugunSessiz ?? StorageService.bugunSessizVakitler();
+
+    final planlar = vakitPlanlariniHesapla(
+      vakitler,
+      konum: konum,
+      konumSimdi: konumSimdi,
+      simdi: simdi,
+      bugunSessiz: sessizVakitler,
+    );
+
+    final hatirlatmalar = {
+      for (final plan in planlar)
+        plan.index: StorageService.vakitHatirlatmaDakikaFor(plan.index),
+    };
+    final kurulacaklar = planlar
+        .where(
+          (p) => !kapaliVakitler.contains(p.index) && !_sessizAralikta(p.zaman),
+        )
+        .toList(growable: false);
+
+    tz.TZDateTime? sahurZamani;
+    if (StorageService.sahurAlarmi()) {
+      final imsakSaat =
+          _saatDakikaCoz(vakitler['Fajr']) ?? _saatDakikaCoz(vakitler['imsak']);
+      if (imsakSaat != null) {
+        try {
+          final saat = imsakSaat.saat;
+          final dakika = imsakSaat.dakika;
+          var kaynakImsak = tz.TZDateTime(
+            konum,
+            konumSimdi.year,
+            konumSimdi.month,
+            konumSimdi.day,
+            saat,
+            dakika,
+          );
+          var kaynak = kaynakImsak.subtract(const Duration(minutes: 30));
+          var zaman = tz.TZDateTime.from(kaynak, tz.local);
+          if (zaman.isBefore(simdi)) {
+            kaynakImsak = tz.TZDateTime(
+              konum,
+              konumSimdi.year,
+              konumSimdi.month,
+              konumSimdi.day + 1,
+              saat,
+              dakika,
+            );
+            kaynak = kaynakImsak.subtract(const Duration(minutes: 30));
+            zaman = tz.TZDateTime.from(kaynak, tz.local);
+          }
+          final ramazanMi =
+              kaydirmaliHicriTariheCevir(
+                DateTime(kaynakImsak.year, kaynakImsak.month, kaynakImsak.day),
+              ).ay ==
+              9;
+          if (ramazanMi && !_sessizAralikta(zaman)) {
+            sahurZamani = zaman;
+          }
+        } catch (e) {
+          debugPrint('Sahur alarmı hesaplanamadı: $e');
+        }
+      }
+    }
+
+    tz.TZDateTime? cumaZamani;
+    if (StorageService.cumaBildirimi() && !kapaliVakitler.contains(2)) {
+      final ogle = planlar.where((p) => p.index == 2).toList();
+      if (ogle.isNotEmpty) {
+        final aday = cumaBildirimZamaniHesapla(
+          konum: konum,
+          konumSimdi: konumSimdi,
+          simdi: simdi,
+          kaynakSaat: ogle.first.kaynakSaat,
+          kaynakDakika: ogle.first.kaynakDakika,
+          bugunOgleSessiz: sessizVakitler.contains(2),
+        );
+        if (aday != null && !_sessizAralikta(aday)) {
+          cumaZamani = aday;
+        }
+      }
+    }
+
+    final vakitPlanlari = <VakitPlani>[];
+    final hatirlatmaZamanlari = <int, tz.TZDateTime>{};
+    for (final plan in kurulacaklar) {
+      final planKaynak = tz.TZDateTime.from(plan.zaman, konum);
+      var planaEklendi = false;
+      if (plan.index == 2 &&
+          cumaZamani != null &&
+          plan.zaman.isAtSameMomentAs(cumaZamani)) {
+        final ertesiKaynak = tz.TZDateTime(
+          konum,
+          planKaynak.year,
+          planKaynak.month,
+          planKaynak.day + 1,
+          plan.kaynakSaat,
+          plan.kaynakDakika,
+        );
+        final ertesiYerel = tz.TZDateTime.from(ertesiKaynak, tz.local);
+        if (!_sessizAralikta(ertesiYerel)) {
+          vakitPlanlari.add(
+            VakitPlani(
+              index: plan.index,
+              saat: plan.saat,
+              zaman: ertesiYerel,
+              kaynakSaat: plan.kaynakSaat,
+              kaynakDakika: plan.kaynakDakika,
+            ),
+          );
+          planaEklendi = true;
+        }
+      } else {
+        vakitPlanlari.add(plan);
+        planaEklendi = true;
+      }
+
+      if (!planaEklendi) continue;
+
+      final hatirlatmaDk = hatirlatmalar[plan.index] ?? 0;
+      if (hatirlatmaDk > 0) {
+        var hatirlatmaKaynak = tz.TZDateTime(
+          konum,
+          planKaynak.year,
+          planKaynak.month,
+          planKaynak.day,
+          plan.kaynakSaat,
+          plan.kaynakDakika,
+        ).subtract(Duration(minutes: hatirlatmaDk));
+        var hatirlatmaZamani = tz.TZDateTime.from(hatirlatmaKaynak, tz.local);
+        if (hatirlatmaZamani.isBefore(simdi)) {
+          hatirlatmaKaynak = tz.TZDateTime(
+            konum,
+            planKaynak.year,
+            planKaynak.month,
+            planKaynak.day + 1,
+            plan.kaynakSaat,
+            plan.kaynakDakika,
+          ).subtract(Duration(minutes: hatirlatmaDk));
+          hatirlatmaZamani = tz.TZDateTime.from(hatirlatmaKaynak, tz.local);
+        }
+        if (!_sessizAralikta(hatirlatmaZamani)) {
+          hatirlatmaZamanlari[plan.index] = hatirlatmaZamani;
+        }
+      }
+    }
+
+    final tekSeferlikIdler = <int>{};
+    for (final plan in vakitPlanlari) {
+      if (!sessizVakitler.contains(plan.index)) continue;
+      if (!(plan.index == 2 && cumaZamani != null)) {
+        tekSeferlikIdler.add(plan.index);
+      }
+      if (hatirlatmaZamanlari.containsKey(plan.index)) {
+        tekSeferlikIdler.add(_hatirlatmaIdBaslangic + plan.index);
+      }
+    }
+    if (cumaZamani != null &&
+        sessizVakitler.contains(2) &&
+        konumSimdi.weekday == DateTime.friday) {
+      tekSeferlikIdler.add(_cumaId);
+    }
+
+    final ogleHaftalikPlanlar = <int, tz.TZDateTime>{};
+    if (cumaZamani != null) {
+      final oglePlanlari = vakitPlanlari.where((p) => p.index == 2);
+      if (oglePlanlari.isNotEmpty) {
+        final oglePlani = oglePlanlari.first;
+        final ogleKaynak = tz.TZDateTime.from(oglePlani.zaman, konum);
+        for (var gunFarki = 0; gunFarki < 7; gunFarki++) {
+          final hedefKaynak = tz.TZDateTime(
+            konum,
+            ogleKaynak.year,
+            ogleKaynak.month,
+            ogleKaynak.day + gunFarki,
+            oglePlani.kaynakSaat,
+            oglePlani.kaynakDakika,
+          );
+          if (hedefKaynak.weekday == DateTime.friday) continue;
+          final hedefYerel = tz.TZDateTime.from(hedefKaynak, tz.local);
+          if (_sessizAralikta(hedefYerel)) continue;
+          final hedefId = gunFarki == 0
+              ? oglePlani.index
+              : _ogleHaftalikIdBaslangic + hedefYerel.weekday;
+          ogleHaftalikPlanlar[hedefId] = hedefYerel;
+          if (sessizVakitler.contains(2) &&
+              hedefKaynak.weekday == konumSimdi.weekday) {
+            tekSeferlikIdler.add(hedefId);
+          }
+        }
+      }
+    }
+
+    final beklenenIdler = <int>{
+      for (final plan in vakitPlanlari)
+        if (!(plan.index == 2 && cumaZamani != null)) plan.index,
+      ...ogleHaftalikPlanlar.keys,
+      ...hatirlatmaZamanlari.keys.map((i) => _hatirlatmaIdBaslangic + i),
+      if (sahurZamani != null) _sahurId,
+      if (cumaZamani != null) _cumaId,
+    };
+
+    return BildirimPlani(
+      vakitPlanlari: vakitPlanlari,
+      hatirlatmalar: hatirlatmalar,
+      hatirlatmaZamanlari: hatirlatmaZamanlari,
+      sahurZamani: sahurZamani,
+      cumaZamani: cumaZamani,
+      beklenenIdler: beklenenIdler,
+      ogleHaftalikPlanlar: ogleHaftalikPlanlar,
+      tekSeferlikIdler: tekSeferlikIdler,
+    );
+  }
+
+  static final RegExp _saatRegex = RegExp(
+    r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)',
+  );
+
+  static ({int saat, int dakika})? _saatDakikaCoz(dynamic ham) {
+    if (ham == null) return null;
+    final eslesme = _saatRegex.firstMatch(ham.toString().trim());
+    if (eslesme == null) return null;
+    final saat = int.tryParse(eslesme.group(1)!);
+    final dakika = int.tryParse(eslesme.group(2)!);
+    if (saat == null || dakika == null) return null;
+    if (saat < 0 || saat > 23 || dakika < 0 || dakika > 59) return null;
+    return (saat: saat, dakika: dakika);
+  }
+
+  @visibleForTesting
+  static List<VakitPlani> vakitPlanlariniHesapla(
+    Map<String, dynamic> vakitler, {
+    required tz.Location konum,
+    required tz.TZDateTime konumSimdi,
+    required tz.TZDateTime simdi,
+    Set<int> bugunSessiz = const {},
+  }) {
+    final planlar = <VakitPlani>[];
+    for (var i = 0; i < _vakitAnahtarlari.length; i++) {
+      final birincil = vakitler[_vakitAnahtarlari[i]];
+      final yedek = vakitler[vakitYedekAnahtarlari[i]];
+      final cozulmusBirincil = _saatDakikaCoz(birincil);
+      final cozulmus = cozulmusBirincil ?? _saatDakikaCoz(yedek);
+      if (cozulmus == null) continue;
+      final saatMetni = (cozulmusBirincil != null ? birincil : yedek)
+          .toString();
+
       try {
-        final saatDakika = vakitStr.split(':');
-        final saat = int.parse(saatDakika[0].trim());
-        final dakika = int.parse(saatDakika[1].trim());
+        final saat = cozulmus.saat;
+        final dakika = cozulmus.dakika;
 
-        var planlananVakit = tz.TZDateTime(
-          tz.local,
-          simdi.year,
-          simdi.month,
-          simdi.day,
+        final kaynakZaman = tz.TZDateTime(
+          konum,
+          konumSimdi.year,
+          konumSimdi.month,
+          konumSimdi.day,
           saat,
           dakika,
         );
+        var planlananVakit = tz.TZDateTime.from(kaynakZaman, tz.local);
 
-        // Eğer vakit geçmişse yarına kur
-        if (planlananVakit.isBefore(simdi)) {
-          planlananVakit = planlananVakit.add(const Duration(days: 1));
+        if (planlananVakit.isBefore(simdi) || bugunSessiz.contains(i)) {
+          final yarinKaynak = tz.TZDateTime(
+            konum,
+            konumSimdi.year,
+            konumSimdi.month,
+            konumSimdi.day + 1,
+            saat,
+            dakika,
+          );
+          planlananVakit = tz.TZDateTime.from(yarinKaynak, tz.local);
         }
 
-        await flutterLocalNotificationsPlugin.zonedSchedule(
-          i,
-          '${vakitIsimleri[i]} ${ceviri('v_geldi')}',
-          '${vakitIsimleri[i]} vakti girdi.',
-          planlananVakit,
-          _platformDetails,
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          // Kullanıcı uzun süre uygulamayı açmazsa en azından aynı saatte devam etsin
-          matchDateTimeComponents: DateTimeComponents.time,
+        planlar.add(
+          VakitPlani(
+            index: i,
+            saat: saatMetni,
+            zaman: planlananVakit,
+            kaynakSaat: saat,
+            kaynakDakika: dakika,
+          ),
         );
       } catch (e) {
         debugPrint("Bildirim planlama hatası ($i): $e");
       }
     }
-
-    // Bugünün tarihiyle kaydedildiğini işaretle
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-          'son_bildirim_tarihi', DateTime.now().toIso8601String().substring(0, 10));
-    } catch (_) {}
+    return planlar;
   }
 
-  /// Bildirimlerin güncellenmesi gerekiyor mu kontrolü (Günde en az 1 kez)
+  @visibleForTesting
+  static tz.TZDateTime? cumaBildirimZamaniHesapla({
+    required tz.Location konum,
+    required tz.TZDateTime konumSimdi,
+    required tz.TZDateTime simdi,
+    required int kaynakSaat,
+    required int kaynakDakika,
+    bool bugunOgleSessiz = false,
+  }) {
+    try {
+      var kaynak = tz.TZDateTime(
+        konum,
+        konumSimdi.year,
+        konumSimdi.month,
+        konumSimdi.day,
+        kaynakSaat,
+        kaynakDakika,
+      );
+      var zaman = tz.TZDateTime.from(kaynak, tz.local);
+      var deneme = 0;
+      while ((kaynak.weekday != DateTime.friday ||
+              zaman.isBefore(simdi) ||
+              (bugunOgleSessiz &&
+                  kaynak.year == konumSimdi.year &&
+                  kaynak.month == konumSimdi.month &&
+                  kaynak.day == konumSimdi.day)) &&
+          deneme < 8) {
+        kaynak = tz.TZDateTime(
+          konum,
+          kaynak.year,
+          kaynak.month,
+          kaynak.day + 1,
+          kaynakSaat,
+          kaynakDakika,
+        );
+        zaman = tz.TZDateTime.from(kaynak, tz.local);
+        deneme++;
+      }
+      return zaman;
+    } catch (e) {
+      debugPrint('Cuma bildirimi hesaplanamadı: $e');
+      return null;
+    }
+  }
+
   static Future<bool> shouldRefreshNotifications() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -160,24 +1094,44 @@ class NotificationService {
       return true;
     }
   }
+}
 
-  /// Test amaçlı ezan bildirimi
-  static Future<void> testPrayerNotifications() async {
-    final now = tz.TZDateTime.now(tz.local);
-    String fmt(Duration d) {
-      final t = now.add(d);
-      return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-    }
+@visibleForTesting
+class VakitPlani {
+  final int index;
+  final String saat;
+  final tz.TZDateTime zaman;
+  final int kaynakSaat;
+  final int kaynakDakika;
 
-    final fakeVakitler = {
-      'Fajr': fmt(const Duration(minutes: 1)),
-      'Sunrise': fmt(const Duration(minutes: 2)),
-      'Dhuhr': fmt(const Duration(minutes: 3)),
-      'Asr': fmt(const Duration(minutes: 4)),
-      'Maghrib': fmt(const Duration(minutes: 5)),
-      'Isha': fmt(const Duration(minutes: 6)),
-    };
+  const VakitPlani({
+    required this.index,
+    required this.saat,
+    required this.zaman,
+    required this.kaynakSaat,
+    required this.kaynakDakika,
+  });
+}
 
-    await schedulePrayerNotifications(fakeVakitler);
-  }
+@visibleForTesting
+class BildirimPlani {
+  final List<VakitPlani> vakitPlanlari;
+  final Map<int, int> hatirlatmalar;
+  final Map<int, tz.TZDateTime> hatirlatmaZamanlari;
+  final tz.TZDateTime? sahurZamani;
+  final tz.TZDateTime? cumaZamani;
+  final Set<int> beklenenIdler;
+  final Map<int, tz.TZDateTime> ogleHaftalikPlanlar;
+  final Set<int> tekSeferlikIdler;
+
+  const BildirimPlani({
+    required this.vakitPlanlari,
+    required this.hatirlatmalar,
+    required this.hatirlatmaZamanlari,
+    required this.sahurZamani,
+    required this.cumaZamani,
+    required this.beklenenIdler,
+    this.ogleHaftalikPlanlar = const {},
+    this.tekSeferlikIdler = const {},
+  });
 }

@@ -1,82 +1,84 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest_all.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
+import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'app.dart';
+import 'languages.dart';
 import 'notification_service.dart';
+import 'storage_service.dart';
 
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-    FlutterLocalNotificationsPlugin();
-
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Timezone başlatma (cihazın yerel saat dilimine göre)
-  tz.initializeTimeZones();
-  _initLocalTimezone();
 
-  // Android ve iOS başlatma ayarları
-  const AndroidInitializationSettings initializationSettingsAndroid =
-      AndroidInitializationSettings('@mipmap/launcher_icon');
+  LicenseRegistry.addLicense(() async* {
+    const lisanslar = [
+      ('Lora', 'assets/fonts/OFL-Lora.txt'),
+      ('Inter', 'assets/fonts/OFL-Inter.txt'),
+      ('Amiri', 'assets/fonts/OFL-Amiri.txt'),
+    ];
+    for (final (ad, yol) in lisanslar) {
+      try {
+        final metin = await rootBundle.loadString(yol);
+        yield LicenseEntryWithLineBreaks([ad], metin);
+      } catch (_) {}
+    }
+  });
 
-  const DarwinInitializationSettings initializationSettingsDarwin =
-      DarwinInitializationSettings(
-    requestAlertPermission: false,
-    requestBadgePermission: false,
-    requestSoundPermission: false,
+  await StorageService.init();
+
+  final data = StorageService.loadAllSync();
+  final kaydedilenDil = data['language'] as String?;
+  final dispatcher = WidgetsBinding.instance.platformDispatcher;
+  final dil = LanguageManager.baslangicDiliBelirle(
+    kayitliDil: kaydedilenDil,
+    sistemLocale: dispatcher.locale,
+    sistemLokalleri: dispatcher.locales,
   );
-
-  const InitializationSettings initializationSettings = InitializationSettings(
-    android: initializationSettingsAndroid,
-    iOS: initializationSettingsDarwin,
-  );
-
-  await flutterLocalNotificationsPlugin.initialize(
-    initializationSettings,
-    onDidReceiveNotificationResponse: (details) {
-      // Bildirime tıklandığında yapılacak işlemler
-    },
-  );
-
-  // Android bildirim kanalı oluştur
-  await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.createNotificationChannel(
-        const AndroidNotificationChannel(
-          'ezan_vakitleri_kanal',
-          'Ezan Hatırlatıcı',
-          description: 'Ezan vakti ve zikir bildirimleri',
-          importance: Importance.max,
-          playSound: true,
-          enableVibration: true,
-        ),
-      );
-
-  // Bildirim ve alarm izinlerini iste
-  await NotificationService.requestPermission();
+  LanguageManager.init(dil);
 
   runApp(const MyApp());
-}
 
-/// Cihazın yerel saat dilimini dinamik olarak ayarlar (Hardcoded değil)
-void _initLocalTimezone() {
-  try {
-    final now = DateTime.now();
-    final offsetMs = now.timeZoneOffset.inMilliseconds;
-    final name = now.timeZoneName;
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    try {
+      await NotificationService.init();
 
-    if (tz.timeZoneDatabase.locations.containsKey(name)) {
-      tz.setLocalLocation(tz.getLocation(name));
-    } else {
-      // Cihazın UTC ofsetine uyan ilk konumu eşleştir
-      final matchingLocation = tz.timeZoneDatabase.locations.values.firstWhere(
-        (loc) => loc.currentTimeZone.offset == offsetMs,
-        orElse: () => tz.getLocation('Europe/Istanbul'),
+      if (!StorageService.flag('izin_istendi')) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        await NotificationService.requestPermissions();
+        await StorageService.setFlag('izin_istendi', true);
+      }
+
+      if (StorageService.flag('izin_uyarisi_gosterildi')) return;
+      final durum = await NotificationService.izinDurumu();
+      if (durum == IzinDurumu.tamam) return;
+
+      final messenger = appMessengerKey.currentState;
+      if (messenger == null) return;
+      await StorageService.setFlag('izin_uyarisi_gosterildi', true);
+      if (!messenger.mounted) return;
+
+      final controller = messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            ceviri(durum == IzinDurumu.bildirimYok
+                ? 'bildirim_izni_yok'
+                : 'tam_alarm_izni_yok'),
+            textDirection: metinYonu,
+          ),
+          duration: const Duration(seconds: 10),
+          action: SnackBarAction(
+            label: ceviri('ayarlar'),
+            onPressed: () => openAppSettings(),
+          ),
+        ),
       );
-      tz.setLocalLocation(matchingLocation);
+      Future<void>.delayed(const Duration(seconds: 10), () {
+        try {
+          controller.close();
+        } catch (_) {}
+      });
+    } catch (e) {
+      debugPrint('Başlangıç bildirim hazırlığı hatası: $e');
     }
-  } catch (e) {
-    debugPrint("Timezone ayarlama hatası: $e");
-  }
+  });
 }

@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-test:
+    name: Analiz ve testler
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Bağımlılıkları indir
+        run: flutter pub get
+
+      - name: Statik analiz
+        run: flutter analyze
+
+      - name: Testler
+        run: flutter test
+
+  build-android:
+    name: Android derleme kontrolü
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle önbelleğini hazırla
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Bağımlılıkları indir
+        run: flutter pub get
+
+      - name: Debug APK derle
+        run: flutter build apk --debug
+
+  release-check:
+    name: Release derleme ve kaynak kontrolü
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle önbelleğini hazırla
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Bağımlılıkları indir
+        run: flutter pub get
+
+      - name: Release APK derle
+        run: flutter build apk --release --target-platform android-arm64 -PallowDebugSigning=true
+
+      - name: Bildirim ikonu APK içinde var mı
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "Android SDK dizini bulunamadı (ANDROID_HOME / ANDROID_SDK_ROOT)." >&2
+            exit 1
+          fi
+          AAPT=$(find "$SDK_ROOT/build-tools" -name aapt -type f | sort -V | tail -1)
+          echo "aapt: $AAPT"
+          RESOURCES=$("$AAPT" dump resources "$APK")
+          grep -Eq 'drawable/ic_notification([^_a-zA-Z0-9]|$)' <<< "$RESOURCES"
+          grep -Eq 'drawable/ic_notification_large([^_a-zA-Z0-9]|$)' <<< "$RESOURCES"
+          echo "ic_notification ve ic_notification_large kaynakları APK içinde bulundu."

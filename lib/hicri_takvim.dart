@@ -1,0 +1,99 @@
+library;
+
+import 'languages.dart';
+import 'storage_service.dart';
+
+class HicriTarih {
+  final int gun;
+  final int ay;
+  final int yil;
+
+  const HicriTarih({required this.gun, required this.ay, required this.yil});
+
+  String get ayAdi => ceviri('hicri_ay_$ay');
+
+  String get metin => '$gun $ayAdi $yil';
+
+  String get kisaMetin => '$gun.${ay.toString().padLeft(2, '0')}.$yil';
+
+  @override
+  String toString() => metin;
+}
+
+HicriTarih hicriTariheCevir(DateTime miladi) {
+  final jdn = _gregoryenJdn(miladi.year, miladi.month, miladi.day);
+
+  final l0 = jdn - 1948440 + 10632;
+  final n = (l0 - 1) ~/ 10631;
+  var l = l0 - 10631 * n + 354;
+
+  final j = ((10985 - l) ~/ 5316) * ((50 * l) ~/ 17719) +
+      (l ~/ 5670) * ((43 * l) ~/ 15238);
+
+  l = l -
+      ((30 - j) ~/ 15) * ((17719 * j) ~/ 50) -
+      (j ~/ 16) * ((15238 * j) ~/ 43) +
+      29;
+
+  final ay = (24 * l) ~/ 709;
+  final gun = l - (709 * ay) ~/ 24;
+  final yil = 30 * n + j - 30;
+
+  return HicriTarih(gun: gun, ay: ay, yil: yil);
+}
+
+DateTime miladiTariheCevir(HicriTarih hicri) {
+  final jdn = (11 * hicri.yil + 3) ~/ 30 +
+      354 * hicri.yil +
+      30 * hicri.ay -
+      (hicri.ay - 1) ~/ 2 +
+      hicri.gun +
+      1948440 -
+      385;
+
+  final int b;
+  final int c;
+  if (jdn > 2299160) {
+    final a = jdn + 32044;
+    b = (4 * a + 3) ~/ 146097;
+    c = a - (146097 * b) ~/ 4;
+  } else {
+    b = 0;
+    c = jdn + 32044;
+  }
+  final d = (4 * c + 3) ~/ 1461;
+  final e = c - (1461 * d) ~/ 4;
+  final m = (5 * e + 2) ~/ 153;
+
+  final gun = e - (153 * m + 2) ~/ 5 + 1;
+  final ay = m + 3 - 12 * (m ~/ 10);
+  final yil = 100 * b + d - 4800 + (m ~/ 10);
+  return DateTime(yil, ay, gun);
+}
+
+HicriTarih kaydirmaliHicriTariheCevir(DateTime miladi) {
+  final kaydirma = StorageService.hicriKaydirma();
+  final tarih = DateTime(miladi.year, miladi.month, miladi.day + kaydirma);
+  return hicriTariheCevir(tarih);
+}
+
+DateTime kaydirmaliMiladiTariheCevir(HicriTarih hicri) {
+  final kaydirma = StorageService.hicriKaydirma();
+  final baz = miladiTariheCevir(hicri);
+  return DateTime(baz.year, baz.month, baz.day - kaydirma);
+}
+
+HicriTarih bugunHicri() => kaydirmaliHicriTariheCevir(DateTime.now());
+
+int _gregoryenJdn(int yil, int ay, int gun) {
+  final a = (14 - ay) ~/ 12;
+  final y = yil + 4800 - a;
+  final m = ay + 12 * a - 3;
+  return gun +
+      (153 * m + 2) ~/ 5 +
+      365 * y +
+      y ~/ 4 -
+      y ~/ 100 +
+      y ~/ 400 -
+      32045;
+}

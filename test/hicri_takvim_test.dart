@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zikirmatik/hicri_takvim.dart';
+import 'package:zikirmatik/languages.dart';
+import 'package:zikirmatik/storage_service.dart';
+
+void main() {
+  tearDown(() => LanguageManager.init('tr'));
+
+  test('Bilinen bir tarih doğru hicri yıla düşer', () {
+    final hicri = hicriTariheCevir(DateTime(2026, 11, 12));
+    expect(hicri.yil, 1448);
+    expect(hicri.ay, inInclusiveRange(1, 12));
+    expect(hicri.gun, inInclusiveRange(1, 30));
+  });
+
+  test('Ay ve gün her zaman geçerli aralıkta', () {
+    for (var ay = 1; ay <= 12; ay++) {
+      final hicri = hicriTariheCevir(DateTime(2026, ay, 15));
+      expect(hicri.ay, inInclusiveRange(1, 12));
+      expect(hicri.gun, inInclusiveRange(1, 30));
+      expect(hicri.yil, greaterThan(1430));
+      expect(hicri.ayAdi, isNotEmpty);
+      expect(hicri.metin, contains('${hicri.yil}'));
+    }
+  });
+
+  test('Hicri yıl miladi yıldan ileridir ve zamanla artar', () {
+    final ilk = hicriTariheCevir(DateTime(2026, 1, 1));
+    final son = hicriTariheCevir(DateTime(2026, 12, 31));
+    expect(ilk.yil, greaterThanOrEqualTo(1447));
+    expect(son.yil, greaterThanOrEqualTo(ilk.yil));
+  });
+
+  test('Sayısal kısa metin iki haneli ay içerir', () {
+    final hicri = hicriTariheCevir(DateTime(2026, 11, 12));
+    final parcalar = hicri.kisaMetin.split('.');
+    expect(parcalar.length, 3);
+    expect(parcalar[1].length, 2);
+  });
+
+  test('Hicri ay adı seçili dilde gösterilir', () {
+    const ramazan = HicriTarih(gun: 1, ay: 9, yil: 1448);
+
+    LanguageManager.init('tr');
+    expect(ramazan.ayAdi, 'Ramazan');
+    expect(ramazan.metin, '1 Ramazan 1448');
+
+    LanguageManager.init('en');
+    expect(ramazan.ayAdi, 'Ramadan');
+
+    LanguageManager.init('ar');
+    expect(ramazan.ayAdi, 'رمضان');
+  });
+
+  test('Kaydırmalı hicri ve miladi dönüşüm birbiriyle tutarlıdır', () async {
+    for (final kaydirma in const [-2, -1, 0, 1, 2]) {
+      StorageService.debugReset();
+      SharedPreferences.setMockInitialValues({});
+      await StorageService.init();
+      await StorageService.saveHicriKaydirma(kaydirma);
+
+      const hedefHicri = HicriTarih(gun: 1, ay: 9, yil: 1448);
+      final miladi = kaydirmaliMiladiTariheCevir(hedefHicri);
+      final geriHicri = kaydirmaliHicriTariheCevir(miladi);
+
+      expect(geriHicri.gun, hedefHicri.gun);
+      expect(geriHicri.ay, hedefHicri.ay);
+      expect(geriHicri.yil, hedefHicri.yil);
+    }
+  });
+}

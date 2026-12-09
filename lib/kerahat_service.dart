@@ -17,60 +17,61 @@ class KerahatVakitleri {
     );
   }
 
+  bool get bosMu =>
+      sabahBitis == "--:--" &&
+      ogleBaslangic == "--:--" &&
+      aksamBaslangic == "--:--";
+
   factory KerahatVakitleri.hesapla(Map<String, dynamic> vakitler) {
     try {
-      final now = DateTime.now();
+      final gunesStr = _ilkDolu(vakitler['Sunrise'], vakitler['gunes']);
+      final ogleStr = _ilkDolu(vakitler['Dhuhr'], vakitler['ogle']);
+      final aksamStr = _ilkDolu(vakitler['Maghrib'], vakitler['aksam']);
 
-      final gunesStr = vakitler['Sunrise']?.toString() ?? vakitler['gunes']?.toString() ?? '06:00';
-      final ogleStr = vakitler['Dhuhr']?.toString() ?? vakitler['ogle']?.toString() ?? '13:00';
-      final aksamStr = vakitler['Maghrib']?.toString() ?? vakitler['aksam']?.toString() ?? '19:00';
-
-      // Sabah Kerahati Bitişi: Güneş doğuşu + 45 dakika
-      final gunesParts = gunesStr.split(':');
-      final gunesBit = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(gunesParts[0].trim()),
-        int.parse(gunesParts[1].trim()),
-      ).add(const Duration(minutes: 45));
-
-      final sabahBitisStr =
-          '${gunesBit.hour.toString().padLeft(2, '0')}:${gunesBit.minute.toString().padLeft(2, '0')}';
-
-      // Öğle Kerahati Başlangıcı: Öğle ezanı - 45 dakika
-      final ogleParts = ogleStr.split(':');
-      final ogleBas = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(ogleParts[0].trim()),
-        int.parse(ogleParts[1].trim()),
-      ).subtract(const Duration(minutes: 45));
-
-      final ogleBaslangicStr =
-          '${ogleBas.hour.toString().padLeft(2, '0')}:${ogleBas.minute.toString().padLeft(2, '0')}';
-
-      // Akşam Kerahati Başlangıcı: Akşam ezanı - 45 dakika
-      final aksamParts = aksamStr.split(':');
-      final aksamBas = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(aksamParts[0].trim()),
-        int.parse(aksamParts[1].trim()),
-      ).subtract(const Duration(minutes: 45));
-
-      final aksamBaslangicStr =
-          '${aksamBas.hour.toString().padLeft(2, '0')}:${aksamBas.minute.toString().padLeft(2, '0')}';
+      if (gunesStr == null || ogleStr == null || aksamStr == null) {
+        return KerahatVakitleri.bos();
+      }
 
       return KerahatVakitleri(
-        sabahBitis: sabahBitisStr,
-        ogleBaslangic: ogleBaslangicStr,
-        aksamBaslangic: aksamBaslangicStr,
+        sabahBitis: saatEkle(gunesStr, 45),
+        ogleBaslangic: saatEkle(ogleStr, -45),
+        aksamBaslangic: saatEkle(aksamStr, -45),
       );
     } catch (_) {
       return KerahatVakitleri.bos();
     }
+  }
+
+  static String? _ilkDolu(dynamic birincil, dynamic yedek) {
+    final a = birincil?.toString().trim() ?? '';
+    if (a.isNotEmpty) return a;
+    final b = yedek?.toString().trim() ?? '';
+    return b.isNotEmpty ? b : null;
+  }
+
+  static final RegExp _saatRegex =
+      RegExp(r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)');
+
+  static String saatEkle(String saat, int dakika) {
+    final eslesme = _saatRegex.firstMatch(saat.trim());
+    if (eslesme == null) {
+      throw const FormatException('Geçersiz saat biçimi');
+    }
+    final saatDegeri = int.parse(eslesme.group(1)!);
+    final dakikaDegeri = int.parse(eslesme.group(2)!);
+    if (saatDegeri < 0 ||
+        saatDegeri > 23 ||
+        dakikaDegeri < 0 ||
+        dakikaDegeri > 59) {
+      throw const FormatException('Geçersiz saat aralığı');
+    }
+
+    var toplamDakika =
+        (saatDegeri * 60 + dakikaDegeri + dakika) % (24 * 60);
+    if (toplamDakika < 0) toplamDakika += 24 * 60;
+
+    final yeniSaat = (toplamDakika ~/ 60).toString().padLeft(2, '0');
+    final yeniDakika = (toplamDakika % 60).toString().padLeft(2, '0');
+    return '$yeniSaat:$yeniDakika';
   }
 }

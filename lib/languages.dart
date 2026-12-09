@@ -1,418 +1,123 @@
+import 'dart:ui' show Locale, TextDirection;
+
 import 'package:flutter/foundation.dart';
 import 'storage_service.dart';
+import 'translations.dart';
+
+export 'translations.dart';
 
 class LanguageManager {
   static final ValueNotifier<String> activeLanguage =
       ValueNotifier<String>("tr");
+
+  static const String varsayilanSistemDili = 'en';
+
+  static const Map<String, String> _eskiIsoDilKodlari = {
+    'in': 'id',
+  };
 
   static String get current => activeLanguage.value;
 
   static Future<void> setLanguage(String langCode) async {
     if (activeLanguage.value != langCode) {
       activeLanguage.value = langCode;
-      await StorageService.saveLanguage(langCode);
     }
+    await StorageService.saveLanguage(langCode);
   }
 
   static void init(String langCode) {
     activeLanguage.value = langCode;
   }
+
+  static String baslangicDiliBelirle({
+    String? kayitliDil,
+    Locale? sistemLocale,
+    Iterable<Locale>? sistemLokalleri,
+  }) {
+    final temizKayitli = _dilKoduNormallestir(kayitliDil);
+    if (temizKayitli != null && dunyaDilleriMap.containsKey(temizKayitli)) {
+      return temizKayitli;
+    }
+
+    return sistemDiliCoz(
+      sistemLocale: sistemLocale,
+      sistemLokalleri: sistemLokalleri,
+    );
+  }
+
+  static String sistemDiliCoz({
+    Locale? sistemLocale,
+    Iterable<Locale>? sistemLokalleri,
+  }) {
+    final birincil = _localeEslesmesi(sistemLocale);
+    if (birincil != null) return birincil;
+
+    if (sistemLokalleri != null) {
+      for (final locale in sistemLokalleri) {
+        final eslesen = _localeEslesmesi(locale);
+        if (eslesen != null) return eslesen;
+      }
+    }
+
+    return varsayilanSistemDili;
+  }
+
+  static bool sistemDiliniEsitle({
+    String? kayitliDil,
+    Locale? sistemLocale,
+    Iterable<Locale>? sistemLokalleri,
+  }) {
+    final hedef = baslangicDiliBelirle(
+      kayitliDil: kayitliDil,
+      sistemLocale: sistemLocale,
+      sistemLokalleri: sistemLokalleri,
+    );
+    if (activeLanguage.value == hedef) return false;
+    activeLanguage.value = hedef;
+    return true;
+  }
+
+  static String? _dilKoduNormallestir(String? kod) {
+    if (kod == null) return null;
+    final temiz = kod.trim().toLowerCase();
+    if (temiz.isEmpty) return null;
+    final ana = temiz.split(RegExp(r'[-_]')).first;
+    if (ana.isEmpty || ana == 'und') return null;
+    return _eskiIsoDilKodlari[ana] ?? ana;
+  }
+
+  static String? _localeEslesmesi(Locale? locale) {
+    if (locale == null) return null;
+    final norm = _dilKoduNormallestir(locale.languageCode);
+    if (norm != null && dunyaDilleriMap.containsKey(norm)) {
+      return norm;
+    }
+    return null;
+  }
 }
 
-// Geriye dönük uyumluluk (Eski kodların kırılmaması için getter/setter)
 String get aktifDil => LanguageManager.current;
 set aktifDil(String val) => LanguageManager.activeLanguage.value = val;
 
 final Map<String, String> dunyaDilleriMap = {
   'tr': 'Türkçe',
-  'en': 'English (İngilizce)',
-  'ar': 'العربية (Arapça)',
-  'de': 'Deutsch (Almanca)',
-  'fr': 'Français (Fransızca)',
-  'ru': 'Русский (Rusça)',
-  'az': 'Azərbaycanca (Azerice)',
-  'uz': 'Oʻzbekcha (Özbekçe)',
-  'kk': 'Қазақ тілі (Kazakça)',
-  'fa': 'فارسی (Farsça)',
-  'ur': 'اردو (Urduca)',
-  'id': 'Bahasa Indonesia (Endonezyaca)',
-  'ms': 'Bahasa Melayu (Malezyaca)',
-  'es': 'Español (İspanyolca)',
-  'it': 'Italiano (İtalyanca)',
-  'nl': 'Nederlands (Felemenkçe)',
-  'bs': 'Bosanski (Boşnakça)',
-  'sq': 'Shqip (Arnavutça)',
-};
-
-final Map<String, Map<String, String>> dilSozlugu = {
-  'tr': {
-    'menu': 'Menü',
-    'sifirla': 'Zikir Sıfırlama',
-    'degistir': 'Zikri Değiştir',
-    'vakitler': 'Ezan Vakitleri',
-    'sehir': 'Şehir Değiştir',
-    'suan': 'Şu an',
-    'kible': 'Kıble Yönü',
-    'kible_alt': "Kabe'nin Yönünü Bul",
-    'dil': 'Dil Değiştir',
-    'dil_alt': 'Uygulama dilini ayarla',
-    'bildirim': 'Bildirim Gönder',
-    'bildirim_alt': 'Seçenekler için basılı tutun',
-    'yapimci': 'Yapımcı',
-    'uyari_basili_tut': 'Seçenekleri görmek için bu butona BASILI TUTUN!',
-    'secenekler': 'Bildirim Gönderme Seçenekleri',
-    'simdi_at': 'Şimdi bildirim at',
-    'gecikmeli_at': '10 saniye sonra bildirim at',
-    'alarm_kuruldu':
-        'Sistem alarmı kuruldu! Uygulamayı kapatıp test edebilirsin (10 sn)...',
-    'test_basarili': 'Zikirmatik Test Başarılı! 📿',
-    'test_alt': 'Uygulama kapalıyken gelen test bildirimidir.',
-    'anlik_test': 'Bu Bir Test Bildirimidir',
-    'sehir_sec': 'Şehir Seçin',
-    'ara': 'Şehir adı ara...',
-    'yukleniyor': 'Yükleniyor...',
-    'hata_vakit': 'Vakitler yüklenemedi',
-    'hata_baglanti': 'Bağlantı hatası',
-    'kapat': 'Kapat',
-    'kible_tam': 'TAM KIBLE YÖNÜNDESİNİZ',
-    'kible_dondur': 'Telefonu Döndürerek Oku Hizalayın',
-    'pusula_hata': 'Pusula sensörü okunurken hata oluştu.',
-    'sensor_yok': 'Cihazınızda pusula sensörü bulunamadı.',
-    'gps_ac': 'Lütfen telefonunuzun GPS/Konum servisini açın.',
-    'izin_ver': 'Kıbleyi bulmak için konum izni vermelisiniz.',
-    'izin_kalici': 'Konum izni kalıcı olarak reddedildi. Ayarlardan açmalısınız.',
-    'v_imsak': 'İmsak',
-    'v_gunes': 'Güneş',
-    'v_ogle': 'Öğle',
-    'v_ikindi': 'İkindi',
-    'v_aksam': 'Akşam',
-    'v_yatsi': 'Yatsı',
-    'v_cuma': 'Cuma',
-    'v_geldi': 'namazı vakti geldi. 📿',
-    'kuran': 'Kur\'an-ı Kerim',
-    'kuran_alt': 'Offline Kur\'an oku',
-    'sayfa': 'Sayfa',
-    'kerahat_baslik': 'Kerahat Vakitleri',
-    'kerahat_sabah': 'Sabah Kerahati',
-    'kerahat_ogle': 'Öğle Kerahati',
-    'kerahat_aksam': 'Akşam Kerahati',
-    'gunun_duasi': 'Günün Duası',
-    'ayeti_kerime': 'Günün Ayeti',
-    'secili_sehir': 'Seçili Şehir',
-    'hata': 'Hata',
-    'tekrar_dene': 'Tekrar Dene',
-    'pusula': 'Pusula',
-    'kalibrasyon_ipucu':
-        'Doğru sonuç için telefonu düz tutun veya havada 8 hareketi çizerek kalibre edin.',
-    'gps_ile_bul': 'Konumumu GPS ile Bul',
-    'ozel_sehir': 'Özel Şehir Ekle',
-  },
-  'en': {
-    'menu': 'Menu',
-    'sifirla': 'Reset Dhikr',
-    'degistir': 'Change Dhikr',
-    'vakitler': 'Prayer Times',
-    'sehir': 'Change City',
-    'suan': 'Current',
-    'kible': 'Qibla Direction',
-    'kible_alt': 'Find the direction of Kaaba',
-    'dil': 'Change Language',
-    'dil_alt': 'Set application language',
-    'bildirim': 'Send Notification',
-    'bildirim_alt': 'Hold down for options',
-    'yapimci': 'Developer',
-    'uyari_basili_tut': 'HOLD DOWN this button to see options!',
-    'secenekler': 'Notification Sending Options',
-    'simdi_at': 'Send notification now',
-    'gecikmeli_at': 'Send notification after 10 seconds',
-    'alarm_kuruldu':
-        'System alarm set! You can close the app and test (10s)...',
-    'test_basarili': 'Dhikrmatik Test Successful! 📿',
-    'test_alt': 'This notification arrives even when the app is closed.',
-    'anlik_test': 'This is an Instant Test Notification',
-    'sehir_sec': 'Select City',
-    'ara': 'Search city name...',
-    'yukleniyor': 'Loading...',
-    'hata_vakit': 'Failed to load times',
-    'hata_baglanti': 'Connection error',
-    'kapat': 'Close',
-    'kible_tam': 'YOU ARE DIRECTLY FACING QIBLA',
-    'kible_dondur': 'Rotate the phone to align the arrow',
-    'pusula_hata': 'Error reading compass sensor.',
-    'sensor_yok': 'No compass sensor found on your device.',
-    'gps_ac': 'Please turn on your phone\'s GPS/Location service.',
-    'izin_ver': 'You must grant location permission to find Qibla.',
-    'izin_kalici': 'Location permission permanently denied. Open from settings.',
-    'v_imsak': 'Fajr',
-    'v_gunes': 'Sunrise',
-    'v_ogle': 'Dhuhr',
-    'v_ikindi': 'Asr',
-    'v_aksam': 'Maghrib',
-    'v_yatsi': 'Isha',
-    'v_cuma': 'Friday',
-    'v_geldi': 'prayer time has come. 📿',
-    'kuran': 'Holy Quran',
-    'kuran_alt': 'Read Quran offline',
-    'sayfa': 'Page',
-    'kerahat_baslik': 'Prohibited Prayer Times (Karahah)',
-    'kerahat_sabah': 'Morning Karahah',
-    'kerahat_ogle': 'Midday Karahah',
-    'kerahat_aksam': 'Evening Karahah',
-    'gunun_duasi': 'Daily Supplication',
-    'ayeti_kerime': 'Daily Ayah',
-    'secili_sehir': 'Selected City',
-    'hata': 'Error',
-    'tekrar_dene': 'Try Again',
-    'pusula': 'Compass',
-    'kalibrasyon_ipucu':
-        'For accurate results, keep the phone flat or calibrate by waving in figure-8.',
-    'gps_ile_bul': 'Find Location via GPS',
-    'ozel_sehir': 'Add Custom City',
-  },
-  'ar': {
-    'menu': 'القائمة',
-    'sifirla': 'إعادة ضبط الذكر',
-    'degistir': 'تغيير الذكر',
-    'vakitler': 'أوقات الصلاة',
-    'sehir': 'تغيير المدينة',
-    'suan': 'الآن',
-    'kible': 'اتجاه القبلة',
-    'kible_alt': 'ابحث عن اتجاه الكعبة',
-    'dil': 'تغيير اللغة',
-    'dil_alt': 'ضبط لغة التطبيق',
-    'bildirim': 'إرسال إشعار',
-    'bildirim_alt': 'اضغط مطولاً للخيارات',
-    'yapimci': 'المطور',
-    'uyari_basili_tut': 'اضغط مطولاً على هذا الزر لرؤية الخيارات!',
-    'secenekler': 'خيارات إرسال الإشعارات',
-    'simdi_at': 'إرسال إشعار الآن',
-    'gecikmeli_at': 'إرسال إشعار بعد 10 ثوانٍ',
-    'alarm_kuruldu': 'تم ضبط المنبه! يمكنك إغلاق التطبيق والاختبار (10 ثوانٍ)...',
-    'test_basarili': 'نجح اختبار المسبحة! 📿',
-    'test_alt': 'هذا إشعار اختباري يصل حتى عند إغلاق التطبيق.',
-    'anlik_test': 'هذا إشعار تجريبي فوري',
-    'sehir_sec': 'اختر المدينة',
-    'ara': 'البحث عن اسم المدينة...',
-    'yukleniyor': 'جاري التحميل...',
-    'hata_vakit': 'فشل تحميل أوقات الصلاة',
-    'hata_baglanti': 'خطأ في الاتصال',
-    'kapat': 'إغلاق',
-    'kible_tam': 'أنت في اتجاه القبلة تماماً',
-    'kible_dondur': 'قم بتدوير الهاتف لمحاذاة السهم',
-    'pusula_hata': 'خطأ في قراءة مستشعر البوصلة.',
-    'sensor_yok': 'لم يتم العثور على مستشعر البوصلة في جهازك.',
-    'gps_ac': 'يرجى تشغيل خدمة GPS / الموقع في هاتفك.',
-    'izin_ver': 'يجب منح إذن الموقع للعثور على القبلة.',
-    'izin_kalici': 'تم رفض إذن الموقع بشكل دائم. افتحه من الإعدادات.',
-    'v_imsak': 'الفجر',
-    'v_gunes': 'الشروق',
-    'v_ogle': 'الظهر',
-    'v_ikindi': 'العصر',
-    'v_aksam': 'المغرب',
-    'v_yatsi': 'العشاء',
-    'v_cuma': 'الجمعة',
-    'v_geldi': 'حان وقت صلاة 📿',
-    'kuran': 'القرآن الكريم',
-    'kuran_alt': 'قراءة القرآن بدون إنترنت',
-    'sayfa': 'الصفحة',
-    'kerahat_baslik': 'أوقات الكراهة',
-    'kerahat_sabah': 'كراهة الصباح',
-    'kerahat_ogle': 'كراهة الظهر',
-    'kerahat_aksam': 'كراهة المساء',
-    'gunun_duasi': 'دعاء اليوم',
-    'ayeti_kerime': 'آية اليوم',
-    'secili_sehir': 'المدينة المختارة',
-    'hata': 'خطأ',
-    'tekrar_dene': 'إعادة المحاولة',
-    'pusula': 'البوصلة',
-    'kalibrasyon_ipucu':
-        'للحصول على نتائج دقيقة، ضع الهاتف مستوياً أو قم بمعايرته بحركة شكل 8 في الهواء.',
-    'gps_ile_bul': 'تحديد موقعي عبر GPS',
-    'ozel_sehir': 'إضافة مدينة مخصصة',
-  },
-  'de': {
-    'menu': 'Menü',
-    'sifirla': 'Dhikr zurücksetzen',
-    'degistir': 'Dhikr ändern',
-    'vakitler': 'Gebetszeiten',
-    'sehir': 'Stadt ändern',
-    'suan': 'Aktuell',
-    'kible': 'Qibla-Richtung',
-    'kible_alt': 'Richtung der Kaaba finden',
-    'dil': 'Sprache ändern',
-    'dil_alt': 'App-Sprache einstellen',
-    'bildirim': 'Benachrichtigung senden',
-    'bildirim_alt': 'Für Optionen gedrückt halten',
-    'yapimci': 'Entwickler',
-    'uyari_basili_tut': 'Halten Sie diese Taste gedrückt, um Optionen anzuzeigen!',
-    'secenekler': 'Benachrichtigungsoptionen',
-    'simdi_at': 'Jetzt senden',
-    'gecikmeli_at': 'Nach 10 Sekunden senden',
-    'alarm_kuruldu': 'Alarm eingestellt! (10 Sek)...',
-    'test_basarili': 'Test erfolgreich! 📿',
-    'test_alt': 'Testbenachrichtigung bei geschlossener App.',
-    'anlik_test': 'Sofortige Testbenachrichtigung',
-    'sehir_sec': 'Stadt auswählen',
-    'ara': 'Stadt suchen...',
-    'yukleniyor': 'Wird geladen...',
-    'hata_vakit': 'Zeiten konnten nicht geladen werden',
-    'hata_baglanti': 'Verbindungsfehler',
-    'kapat': 'Schließen',
-    'kible_tam': 'SIE ZEIGEN DIREKT AUF DIE QIBLA',
-    'kible_dondur': 'Drehen Sie das Telefon, um den Pfeil auszurichten',
-    'pusula_hata': 'Fehler beim Lesen des Kompasssensors.',
-    'sensor_yok': 'Kein Kompasssensor gefunden.',
-    'gps_ac': 'Bitte schalten Sie GPS/Standort ein.',
-    'izin_ver': 'Standortberechtigung erforderlich.',
-    'izin_kalici': 'Berechtigung dauerhaft verweigert.',
-    'v_imsak': 'Fadschr',
-    'v_gunes': 'Sonnenaufgang',
-    'v_ogle': 'Dhuhr',
-    'v_ikindi': 'Asr',
-    'v_aksam': 'Maghrib',
-    'v_yatsi': 'Isha',
-    'v_cuma': 'Freitag',
-    'v_geldi': 'Gebetszeit ist da. 📿',
-    'kuran': 'Heiliger Koran',
-    'kuran_alt': 'Koran offline lesen',
-    'sayfa': 'Seite',
-    'kerahat_baslik': 'Karahah-Zeiten',
-    'kerahat_sabah': 'Morgen-Karahah',
-    'kerahat_ogle': 'Mittags-Karahah',
-    'kerahat_aksam': 'Abend-Karahah',
-    'gunun_duasi': 'Dua des Tages',
-    'ayeti_kerime': 'Vers des Tages',
-    'secili_sehir': 'Ausgewählte Stadt',
-    'hata': 'Fehler',
-    'tekrar_dene': 'Erneut versuchen',
-    'pusula': 'Kompass',
-    'kalibrasyon_ipucu':
-        'Halten Sie das Telefon flach oder kalibrieren Sie es in einer 8-Bewegung.',
-    'gps_ile_bul': 'Standort über GPS finden',
-    'ozel_sehir': 'Benutzerdefinierte Stadt',
-  },
-  'fr': {
-    'menu': 'Menu',
-    'sifirla': 'Réinitialiser le Dhikr',
-    'degistir': 'Changer de Dhikr',
-    'vakitler': 'Heures de prière',
-    'sehir': 'Changer de ville',
-    'suan': 'Actuel',
-    'kible': 'Direction de la Qibla',
-    'kible_alt': 'Trouver la direction de la Kaaba',
-    'dil': 'Changer de langue',
-    'dil_alt': 'Définir la langue',
-    'bildirim': 'Envoyer une notification',
-    'bildirim_alt': 'Maintenir enfoncé pour les options',
-    'yapimci': 'Développeur',
-    'uyari_basili_tut': 'Maintenez ce bouton enfoncé pour voir les options !',
-    'secenekler': 'Options de notification',
-    'simdi_at': 'Envoyer maintenant',
-    'gecikmeli_at': 'Envoyer après 10 secondes',
-    'alarm_kuruldu': 'Alarme réglée ! (10s)...',
-    'test_basarili': 'Test réussi ! 📿',
-    'test_alt': 'Notification de test reçue hors application.',
-    'anlik_test': 'Notification de test instantanée',
-    'sehir_sec': 'Sélectionner une ville',
-    'ara': 'Rechercher une ville...',
-    'yukleniyor': 'Chargement...',
-    'hata_vakit': 'Impossible de charger les horaires',
-    'hata_baglanti': 'Erreur de connexion',
-    'kapat': 'Fermer',
-    'kible_tam': 'VOUS ÊTES EXACTEMENT EN FACE DE LA QIBLA',
-    'kible_dondur': 'Tournez le téléphone pour aligner la flèche',
-    'pusula_hata': 'Erreur de lecture du capteur de boussole.',
-    'sensor_yok': 'Aucun capteur de boussole trouvé.',
-    'gps_ac': 'Veuillez activer le GPS.',
-    'izin_ver': 'Autorisation de localisation requise.',
-    'izin_kalici': 'Autorisation refusée définitivement.',
-    'v_imsak': 'Fajr',
-    'v_gunes': 'Lever du soleil',
-    'v_ogle': 'Dhuhr',
-    'v_ikindi': 'Asr',
-    'v_aksam': 'Maghrib',
-    'v_yatsi': 'Isha',
-    'v_cuma': 'Vendredi',
-    'v_geldi': 'l\'heure de la prière est arrivée. 📿',
-    'kuran': 'Saint Coran',
-    'kuran_alt': 'Lire le Coran hors ligne',
-    'sayfa': 'Page',
-    'kerahat_baslik': 'Heures de Karahah',
-    'kerahat_sabah': 'Karahah du matin',
-    'kerahat_ogle': 'Karahah de midi',
-    'kerahat_aksam': 'Karahah du soir',
-    'gunun_duasi': 'Invocation du jour',
-    'ayeti_kerime': 'Verset du jour',
-    'secili_sehir': 'Ville sélectionnée',
-    'hata': 'Erreur',
-    'tekrar_dene': 'Réessayer',
-    'pusula': 'Boussole',
-    'kalibrasyon_ipucu':
-        'Tenez le téléphone à plat ou calibrez en faisant un 8 dans l\'air.',
-    'gps_ile_bul': 'Trouver la position par GPS',
-    'ozel_sehir': 'Ajouter une ville personnalisée',
-  },
-  'ru': {
-    'menu': 'Меню',
-    'sifirla': 'Сброс зикра',
-    'degistir': 'Изменить зикр',
-    'vakitler': 'Время намаза',
-    'sehir': 'Изменить город',
-    'suan': 'Сейчас',
-    'kible': 'Направление Киблы',
-    'kible_alt': 'Найти направление к Каабе',
-    'dil': 'Сменить язык',
-    'dil_alt': 'Настройки языка приложения',
-    'bildirim': 'Отправить уведомление',
-    'bildirim_alt': 'Удерживайте для выбора вариантов',
-    'yapimci': 'Разработчик',
-    'uyari_basili_tut': 'Удерживайте эту кнопку, чтобы увидеть параметры!',
-    'secenekler': 'Параметры уведомлений',
-    'simdi_at': 'Отправить сейчас',
-    'gecikmeli_at': 'Отправить через 10 секунд',
-    'alarm_kuruldu': 'Будильник установлен! (10 сек)...',
-    'test_basarili': 'Тест успешен! 📿',
-    'test_alt': 'Тестовое уведомление при закрытом приложении.',
-    'anlik_test': 'Мгновенное тестовое уведомление',
-    'sehir_sec': 'Выберите город',
-    'ara': 'Поиск города...',
-    'yukleniyor': 'Загрузка...',
-    'hata_vakit': 'Не удалось загрузить время намаза',
-    'hata_baglanti': 'Ошибка подключения',
-    'kapat': 'Закрыть',
-    'kible_tam': 'ВЫ НАПРАВЛЕНЫ ТОЧНО НА КИБЛУ',
-    'kible_dondur': 'Поверните телефон, чтобы совместить стрелку',
-    'pusula_hata': 'Ошибка датчика компаса.',
-    'sensor_yok': 'Датчик компаса не найден.',
-    'gps_ac': 'Включите GPS / службу геолокации.',
-    'izin_ver': 'Необходимо разрешение на геолокацию.',
-    'izin_kalici': 'Доступ к геолокации заблокирован.',
-    'v_imsak': 'Фаджр',
-    'v_gunes': 'Восход',
-    'v_ogle': 'Зухр',
-    'v_ikindi': 'Аср',
-    'v_aksam': 'Магриб',
-    'v_yatsi': 'Иша',
-    'v_cuma': 'Пятница',
-    'v_geldi': 'настало время намаза. 📿',
-    'kuran': 'Священный Коран',
-    'kuran_alt': 'Читать Коран оффлайн',
-    'sayfa': 'Страница',
-    'kerahat_baslik': 'Время карахат',
-    'kerahat_sabah': 'Утренний карахат',
-    'kerahat_ogle': 'Полуденный карахат',
-    'kerahat_aksam': 'Вечерний карахат',
-    'gunun_duasi': 'Дуа дня',
-    'ayeti_kerime': 'Аят дня',
-    'secili_sehir': 'Выбранный город',
-    'hata': 'Ошибка',
-    'tekrar_dene': 'Повторить',
-    'pusula': 'Компас',
-    'kalibrasyon_ipucu':
-        'Держите телефон ровно или откалибруйте, нарисовав восьмёрку в воздухе.',
-    'gps_ile_bul': 'Определить местоположение по GPS',
-    'ozel_sehir': 'Добавить свой город',
-  }
+  'en': 'English',
+  'ar': 'العربية',
+  'de': 'Deutsch',
+  'fr': 'Français',
+  'ru': 'Русский',
+  'az': 'Azərbaycanca',
+  'uz': 'Oʻzbekcha',
+  'kk': 'Қазақ тілі',
+  'fa': 'فارسی',
+  'ur': 'اردو',
+  'id': 'Bahasa Indonesia',
+  'ms': 'Bahasa Melayu',
+  'es': 'Español',
+  'it': 'Italiano',
+  'nl': 'Nederlands',
+  'bs': 'Bosanski',
+  'sq': 'Shqip',
 };
 
 String ceviri(String anahtar) {
@@ -420,4 +125,48 @@ String ceviri(String anahtar) {
       dilSozlugu['en']?[anahtar] ??
       dilSozlugu['tr']?[anahtar] ??
       anahtar;
+}
+
+bool get aktifDilSagdanSola =>
+    const {'ar', 'fa', 'ur'}.contains(LanguageManager.current);
+
+TextDirection get metinYonu =>
+    aktifDilSagdanSola ? TextDirection.rtl : TextDirection.ltr;
+
+String batiRakamlari(String metin) {
+  var donusumGerekli = false;
+  final len = metin.length;
+  for (var i = 0; i < len; i++) {
+    final c = metin.codeUnitAt(i);
+    if ((c >= 0x0660 && c <= 0x0669) || (c >= 0x06F0 && c <= 0x06F9)) {
+      donusumGerekli = true;
+      break;
+    }
+  }
+  if (!donusumGerekli) return metin;
+
+  final buffer = StringBuffer();
+  for (final code in metin.runes) {
+    if (code >= 0x0660 && code <= 0x0669) {
+      buffer.writeCharCode(0x30 + (code - 0x0660));
+    } else if (code >= 0x06F0 && code <= 0x06F9) {
+      buffer.writeCharCode(0x30 + (code - 0x06F0));
+    } else {
+      buffer.writeCharCode(code);
+    }
+  }
+  return buffer.toString();
+}
+
+const Map<String, String> _zikirCeviriAnahtarlari = {
+  'subhanallah': 'zikir_subhanallah',
+  'elhamdulillah': 'zikir_elhamdulillah',
+  'allahu ekber': 'zikir_allahu_ekber',
+  'la ilahe illallah': 'zikir_la_ilahe_illallah',
+};
+
+String zikirAdiCevir(String ham) {
+  final anahtar = _zikirCeviriAnahtarlari[ham.toLowerCase()];
+  if (anahtar != null) return ceviri(anahtar);
+  return ham.isEmpty ? ham : ham[0].toUpperCase() + ham.substring(1);
 }

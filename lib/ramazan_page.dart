@@ -1,0 +1,1260 @@
+import 'package:flutter/material.dart';
+
+import 'cities.dart';
+import 'clock_service.dart';
+import 'hicri_takvim.dart';
+import 'languages.dart';
+import 'notification_service.dart';
+import 'prayer_service.dart';
+import 'saat_format.dart';
+import 'sonraki_vakit.dart';
+import 'storage_service.dart';
+import 'theme/app_theme.dart';
+import 'vakit_anahtarlari.dart';
+import 'widgets/common/app_background.dart';
+import 'widgets/common/app_card.dart';
+
+@visibleForTesting
+({
+  int yil,
+  bool ramazanAyinda,
+  DateTime baslangic,
+  DateTime bayram,
+  int gunSayisi,
+}) ramazanDonemiHesapla(HicriTarih hicri) {
+  final ramazanAyinda = hicri.ay == 9;
+  final ramazanYili = hicri.ay > 9 ? hicri.yil + 1 : hicri.yil;
+  final baslangic =
+      kaydirmaliMiladiTariheCevir(HicriTarih(gun: 1, ay: 9, yil: ramazanYili));
+  final bayram =
+      kaydirmaliMiladiTariheCevir(HicriTarih(gun: 1, ay: 10, yil: ramazanYili));
+  final gunSayisi = DateTime.utc(bayram.year, bayram.month, bayram.day)
+      .difference(DateTime.utc(baslangic.year, baslangic.month, baslangic.day))
+      .inDays;
+  return (
+    yil: ramazanYili,
+    ramazanAyinda: ramazanAyinda,
+    baslangic: baslangic,
+    bayram: bayram,
+    gunSayisi: gunSayisi,
+  );
+}
+
+class RamazanPage extends StatefulWidget {
+  final Map<String, dynamic> vakitler;
+  final String sehir;
+  final Future<List<Map<String, String>>> Function(String sehir)?
+      veriYukleyici;
+  final int baslangicSekme;
+
+  const RamazanPage({
+    super.key,
+    this.vakitler = const {},
+    required this.sehir,
+    this.veriYukleyici,
+    this.baslangicSekme = 0,
+  });
+
+  @override
+  State<RamazanPage> createState() => _RamazanPageState();
+}
+
+class _RamazanPageState extends State<RamazanPage> {
+  final ScrollController _imsakiyeScrollController = ScrollController();
+
+  late int _aktifSekme;
+  late bool _sahurAlarmi;
+  late Set<String> _orucGunleri;
+
+  List<Map<String, String>> _gunler = const [];
+  bool _imsakiyeYukleniyor = false;
+  String? _imsakiyeHata;
+  int _istekId = 0;
+  bool _imsakiyeBaslatildi = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _aktifSekme = widget.baslangicSekme.clamp(0, 1);
+    _sahurAlarmi = StorageService.sahurAlarmi();
+    _orucGunleri = StorageService.orucGunleriSync();
+    if (_aktifSekme == 1) {
+      _imsakiyeBaslatildi = true;
+      _imsakiyeYukle();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant RamazanPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.sehir != widget.sehir ||
+        oldWidget.veriYukleyici != widget.veriYukleyici) {
+      if (_imsakiyeBaslatildi) {
+        _imsakiyeYukle();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _imsakiyeScrollController.dispose();
+    super.dispose();
+  }
+
+  bool get _sehirSecilmedi =>
+      widget.veriYukleyici == null &&
+      (widget.sehir.trim().isEmpty ||
+          widget.sehir == StorageService.varsayilanSehir);
+
+  void _sekmeSec(int sekme) {
+    if (_aktifSekme == sekme) return;
+    setState(() => _aktifSekme = sekme);
+    if (sekme == 1 && !_imsakiyeBaslatildi) {
+      _imsakiyeBaslatildi = true;
+      _imsakiyeYukle();
+    } else if (sekme == 1 && _gunler.isNotEmpty) {
+      _buguneKaydir();
+    }
+  }
+
+  Future<void> _imsakiyeYukle({bool force = false}) async {
+    final gecerliIstek = ++_istekId;
+    if (_sehirSecilmedi) {
+      if (!mounted) return;
+      setState(() {
+        _gunler = const [];
+        _imsakiyeYukleniyor = false;
+        _imsakiyeHata = null;
+      });
+      return;
+    }
+    setState(() {
+      _imsakiyeYukleniyor = true;
+      _imsakiyeHata = null;
+    });
+
+    try {
+      final veri = widget.veriYukleyici != null
+          ? await widget.veriYukleyici!(widget.sehir)
+          : await PrayerService.fetchMonthlyPrayerTimes(
+              widget.sehir,
+              force: force,
+            );
+      if (!mounted || gecerliIstek != _istekId) return;
+      setState(() {
+        _gunler = veri;
+        _imsakiyeYukleniyor = false;
+      });
+      _buguneKaydir();
+    } catch (e) {
+      if (!mounted || gecerliIstek != _istekId) return;
+      setState(() {
+        _imsakiyeHata = ceviri('hata_vakit');
+        _imsakiyeYukleniyor = false;
+      });
+    }
+  }
+
+  void _buguneKaydir() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_imsakiyeScrollController.hasClients ||
+          _gunler.isEmpty) {
+        return;
+      }
+      final bugun = _bugunAnahtarlari();
+      final bugunIndex =
+          _gunler.indexWhere((gun) => _bugunSatiriMi(gun, bugun));
+      if (bugunIndex > 2) {
+        final maxExtent = _imsakiyeScrollController.position.maxScrollExtent;
+        final hedefOffset =
+            ((bugunIndex - 1) * 44.0).clamp(0.0, maxExtent).toDouble();
+        _imsakiyeScrollController.jumpTo(hedefOffset);
+      }
+    });
+  }
+
+  String _sayfaBasligi() {
+    return switch (LanguageManager.current) {
+      'tr' => 'Ramazan & İmsakiye',
+      'ar' => 'رمضان والإمساكية',
+      'de' => 'Ramadan & Gebetsplan',
+      'fr' => 'Ramadan & Calendrier',
+      'ru' => 'Рамадан и расписание',
+      'az' => 'Ramazan & İmsakiyə',
+      'uz' => 'Ramazon & Taqvim',
+      'kk' => 'Рамазан & Кесте',
+      'fa' => 'رمضان و اوقات شرعی',
+      'ur' => 'رمضان اور اوقاتِ نماز',
+      'id' => 'Ramadan & Jadwal Salat',
+      'ms' => 'Ramadan & Jadual Solat',
+      'es' => 'Ramadán y horario',
+      'it' => 'Ramadan e orari',
+      'nl' => 'Ramadan & Gebedsrooster',
+      'bs' => 'Ramazan i vaktija',
+      'sq' => 'Ramazani & Kalendari',
+      'en' || _ => 'Ramadan & Timetable',
+    };
+  }
+
+  String _imsakiyeBaslikMetni() {
+    return switch (LanguageManager.current) {
+      'tr' => 'Aylık İmsakiye',
+      'ar' => 'إمساكية الشهر',
+      'de' => 'Monatlicher Gebetsplan',
+      'fr' => 'Calendrier mensuel des prières',
+      'ru' => 'Расписание намаза на месяц',
+      'az' => 'Aylıq İmsakiyə',
+      'uz' => 'Oylik namoz taqvimi',
+      'kk' => 'Айлық намаз кестесі',
+      'fa' => 'تقویم ماهانه اوقات شرعی',
+      'ur' => 'ماہانہ اوقاتِ نماز',
+      'id' => 'Jadwal Sholat Bulanan',
+      'ms' => 'Jadual Solat Bulanan',
+      'es' => 'Horario mensual de oración',
+      'it' => 'Orari mensili delle preghiere',
+      'nl' => 'Maandelijks gebedsrooster',
+      'bs' => 'Mjesečna vaktija',
+      'sq' => 'Kalendari mujor i namazit',
+      'en' || _ => 'Monthly Prayer Timetable',
+    };
+  }
+
+  String _tarihBaslikMetni() {
+    return switch (LanguageManager.current) {
+      'tr' => 'Tarih',
+      'ar' => 'التاريخ',
+      'de' => 'Datum',
+      'fr' => 'Date',
+      'ru' => 'Дата',
+      'az' => 'Tarix',
+      'uz' => 'Sana',
+      'kk' => 'Күні',
+      'fa' => 'تاریخ',
+      'ur' => 'تاریخ',
+      'id' => 'Tanggal',
+      'ms' => 'Tarikh',
+      'es' => 'Fecha',
+      'it' => 'Data',
+      'nl' => 'Datum',
+      'bs' => 'Datum',
+      'sq' => 'Data',
+      'en' || _ => 'Date',
+    };
+  }
+
+  ({String iso, String tarih}) _bugunAnahtarlari() {
+    final timezone = widget.vakitler['_timezone']?.toString().trim();
+    final DateTime now;
+    if (timezone != null && timezone.isNotEmpty) {
+      now = sehirDuvarSaati(widget.vakitler);
+    } else {
+      final sehirAnahtari = aramaAnahtari(widget.sehir);
+      final turkiyeSehriMi =
+          turkiyeSehirleri.any((s) => aramaAnahtari(s) == sehirAnahtari);
+      now = turkiyeSehriMi ? PrayerService.turkiyeSimdi() : DateTime.now();
+    }
+    final gun = now.day.toString().padLeft(2, '0');
+    final ay = now.month.toString().padLeft(2, '0');
+    final yil = now.year.toString().padLeft(4, '0');
+    return (iso: '$yil-$ay-$gun', tarih: '$gun.$ay.$yil');
+  }
+
+  bool _bugunSatiriMi(
+    Map<String, String> gun,
+    ({String iso, String tarih}) bugun,
+  ) {
+    return (gun['iso'] ?? '') == bugun.iso ||
+        (gun['tarih'] ?? '') == bugun.tarih;
+  }
+
+  String _saatMetni(String anahtar, String yedek) {
+    final ham = widget.vakitler[anahtar]?.toString().trim();
+    final secilen = (ham == null || ham.isEmpty) ? yedek : ham;
+    return secilen.trim().split(' ').first;
+  }
+
+  Future<void> _sahurDegistir(bool acik) async {
+    setState(() => _sahurAlarmi = acik);
+    await StorageService.saveSahurAlarmi(acik);
+    if (!acik) {
+      await NotificationService.cancelSahurNotification();
+    }
+    if (widget.vakitler.isNotEmpty) {
+      await NotificationService.schedulePrayerNotifications(
+        Map<String, dynamic>.from(widget.vakitler),
+        force: true,
+      );
+    }
+  }
+
+  Future<void> _orucDegistir(DateTime gun) async {
+    await StorageService.orucDurumuDegistir(gun);
+    if (!mounted) return;
+    setState(() => _orucGunleri = StorageService.orucGunleriSync());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: LanguageManager.activeLanguage,
+      builder: (context, _, _) {
+        final sehirEtiketi =
+            widget.sehir.isNotEmpty ? sehirAdiGoster(widget.sehir) : '';
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                _sayfaBasligi(),
+                textDirection: metinYonu,
+                maxLines: 1,
+              ),
+            ),
+            actions: [
+              if (sehirEtiketi.isNotEmpty)
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 112),
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        end: _aktifSekme == 1 ? AppSpacing.xs : AppSpacing.lg,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 13,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              sehirEtiketi,
+                              textDirection: metinYonu,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              if (_aktifSekme == 1)
+                IconButton(
+                  key: const Key('imsakiye_yenile_buton'),
+                  onPressed: (_imsakiyeYukleniyor || _sehirSecilmedi)
+                      ? null
+                      : () => _imsakiyeYukle(force: true),
+                  tooltip: ceviri('tekrar_dene'),
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+            ],
+          ),
+          body: AppBackground(
+            showKaaba: false,
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      _RamazanSekme(
+                        key: const Key('ramazan_sekme_ramazan'),
+                        etiket: ceviri('ramazan'),
+                        secili: _aktifSekme == 0,
+                        onTap: () => _sekmeSec(0),
+                      ),
+                      _RamazanSekme(
+                        key: const Key('ramazan_sekme_imsakiye'),
+                        etiket: _imsakiyeBaslikMetni(),
+                        secili: _aktifSekme == 1,
+                        onTap: () => _sekmeSec(1),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: _aktifSekme == 0
+                        ? _ramazanGovdesi(context)
+                        : _imsakiyeGovdesi(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _ramazanGovdesi(BuildContext context) {
+    final imsak = _saatMetni('Fajr', _saatMetni('imsak', '--:--'));
+    final iftar = _saatMetni('Maghrib', _saatMetni('aksam', '--:--'));
+    final bugun = DateTime.now();
+    final hicri = bugunHicri();
+    final donem = ramazanDonemiHesapla(hicri);
+    final ramazanAyinda = donem.ramazanAyinda;
+    final ramazanBaslangic = donem.baslangic;
+    final bayram = donem.bayram;
+    final orucGunSayisi = donem.gunSayisi;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      children: [
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _GeriSayimBolumu(
+                  ikon: Icons.wb_twilight_rounded,
+                  baslik: ceviri('sahur'),
+                  saat: saatGoster(imsak),
+                  vakit: imsak,
+                  vakitler: widget.vakitler,
+                  altBaslik: ceviri('imsak_geri_sayim'),
+                ),
+              ),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                  child: _GeriSayimBolumu(
+                    ikon: Icons.nights_stay_outlined,
+                    baslik: ceviri('iftar'),
+                    saat: saatGoster(iftar),
+                    vakit: iftar,
+                    vakitler: widget.vakitler,
+                    altBaslik: ceviri('iftar_geri_sayim'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Column(
+            children: [
+              SwitchListTile.adaptive(
+                value: _sahurAlarmi,
+                onChanged: _sahurDegistir,
+                activeTrackColor: AppColors.gold.withAlpha(110),
+                activeThumbColor: AppColors.gold,
+                secondary: const Icon(
+                  Icons.alarm_outlined,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
+                title: Text(
+                  ceviri('sahur_alarmi'),
+                  textDirection: metinYonu,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
+                subtitle: Text(
+                  ceviri('sahur_alarmi_alt'),
+                  textDirection: metinYonu,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: AppColors.textMuted),
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile.adaptive(
+                value: StorageService.ramazanModu(),
+                onChanged: (acik) async {
+                  await StorageService.saveRamazanModu(acik);
+                  if (mounted) setState(() {});
+                },
+                activeTrackColor: AppColors.gold.withAlpha(110),
+                activeThumbColor: AppColors.gold,
+                secondary: const Icon(
+                  Icons.dark_mode_outlined,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
+                title: Text(
+                  ceviri('ramazan_modu'),
+                  textDirection: metinYonu,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
+                subtitle: Text(
+                  ceviri('ramazan_modu_alt'),
+                  textDirection: metinYonu,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: AppColors.textMuted),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (ramazanAyinda) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xs,
+              0,
+              AppSpacing.xs,
+              AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    ceviri('oruc_takibi'),
+                    textDirection: metinYonu,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelMedium
+                        ?.copyWith(color: AppColors.textMuted),
+                  ),
+                ),
+                Text(
+                  '${hicri.yil}',
+                  textDirection: TextDirection.ltr,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: AppColors.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              children: [
+                LayoutBuilder(
+                  builder: (context, kisit) {
+                    const sutun = 7;
+                    const aralik = 6.0;
+                    final hucre =
+                        (kisit.maxWidth - aralik * (sutun - 1)) / sutun;
+                    final satir = (orucGunSayisi + sutun - 1) ~/ sutun;
+                    return SizedBox(
+                      height: satir * hucre + aralik * (satir - 1),
+                      child: GridView.builder(
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: orucGunSayisi,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: sutun,
+                          mainAxisSpacing: aralik,
+                          crossAxisSpacing: aralik,
+                          childAspectRatio: 1,
+                        ),
+                        itemBuilder: (context, index) {
+                          final gun = index + 1;
+                          final tarih = kaydirmaliMiladiTariheCevir(
+                            HicriTarih(gun: gun, ay: 9, yil: hicri.yil),
+                          );
+                          final anahtar = StorageService.gunAnahtari(tarih);
+                          final tutuldu = _orucGunleri.contains(anahtar);
+                          final bugunMu = tarih.year == bugun.year &&
+                              tarih.month == bugun.month &&
+                              tarih.day == bugun.day;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            onTap: () => _orucDegistir(tarih),
+                            child: Ink(
+                              decoration: BoxDecoration(
+                                color: tutuldu
+                                    ? AppColors.gold.withAlpha(22)
+                                    : AppColors.surfaceElevated,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.sm),
+                                border: Border.all(
+                                  color: bugunMu
+                                      ? AppColors.gold
+                                      : AppColors.border,
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        '$gun',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: tutuldu
+                                              ? AppColors.gold
+                                              : AppColors.textPrimary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                      if (tutuldu)
+                                        Icon(
+                                          Icons.check_rounded,
+                                          size: 12,
+                                          color: AppColors.gold,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      final simdi = DateTime.now();
+                      final anahtar = StorageService.gunAnahtari(simdi);
+                      if (simdi.isBefore(ramazanBaslangic) ||
+                          !simdi.isBefore(bayram)) {
+                        return;
+                      }
+                      await _orucDegistir(simdi);
+                      if (!context.mounted) return;
+                      if (_orucGunleri.contains(anahtar)) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              ceviri('oruc_tutuldu'),
+                              textDirection: metinYonu,
+                            ),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      ceviri('bugun_oruc'),
+                      textDirection: metinYonu,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.nights_stay_outlined,
+                  color: AppColors.textSecondary,
+                  size: 24,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  ceviri('ramazan_degil'),
+                  textDirection: metinYonu,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.55,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  '${ramazanBaslangic.day.toString().padLeft(2, '0')}.'
+                  '${ramazanBaslangic.month.toString().padLeft(2, '0')}.'
+                  '${ramazanBaslangic.year}',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.gold,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _imsakiyeGovdesi() {
+    final bugun = _bugunAnahtarlari();
+    return Directionality(
+      textDirection: metinYonu,
+      child: Column(
+        children: [
+          _TabloBaslikSeridi(tarihBasligi: _tarihBaslikMetni()),
+          Expanded(
+            child: _imsakiyeListesi(bugun),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _imsakiyeListesi(({String iso, String tarih}) bugun) {
+    if (_sehirSecilmedi) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: AppCard(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_city_outlined,
+                  size: 28,
+                  color: AppColors.textMuted,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  ceviri('vakitler_icin_sehir_sec'),
+                  textAlign: TextAlign.center,
+                  textDirection: metinYonu,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                        height: 1.55,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_imsakiyeYukleniyor && _gunler.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(strokeWidth: 2.2),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              ceviri('yukleniyor'),
+              textDirection: metinYonu,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_imsakiyeHata != null && _gunler.isEmpty) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: AppCard(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(
+                  child: Icon(
+                    Icons.cloud_off_outlined,
+                    size: 28,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  ceviri('hata_vakit'),
+                  textAlign: TextAlign.center,
+                  textDirection: metinYonu,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                        height: 1.55,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton.icon(
+                  onPressed: () => _imsakiyeYukle(force: true),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(
+                    ceviri('tekrar_dene'),
+                    textDirection: metinYonu,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_gunler.isEmpty) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: AppCard(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 26,
+                  color: AppColors.textMuted,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  ceviri('hata_vakit'),
+                  textAlign: TextAlign.center,
+                  textDirection: metinYonu,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      controller: _imsakiyeScrollController,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.xl,
+      ),
+      itemCount: _gunler.length,
+      itemBuilder: (context, index) {
+        final gun = _gunler[index];
+        final bugunMu = _bugunSatiriMi(gun, bugun);
+        return RepaintBoundary(
+          child: _ImsakiyeSatiri(
+            key: bugunMu ? const Key('imsakiye_bugun_satiri') : null,
+            gun: gun,
+            bugunMu: bugunMu,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RamazanSekme extends StatelessWidget {
+  final String etiket;
+  final bool secili;
+  final VoidCallback onTap;
+
+  const _RamazanSekme({
+    super.key,
+    required this.etiket,
+    required this.secili,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        splashColor: AppColors.gold.withAlpha(12),
+        highlightColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: secili ? AppColors.gold : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Text(
+            etiket,
+            textDirection: metinYonu,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
+              color: secili ? AppColors.gold : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabloBaslikSeridi extends StatelessWidget {
+  final String tarihBasligi;
+
+  const _TabloBaslikSeridi({required this.tarihBasligi});
+
+  @override
+  Widget build(BuildContext context) {
+    final baslikStili = Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: AppColors.textMuted,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md + AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.md + AppSpacing.sm,
+        10,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.backgroundSoft,
+        border: Border(
+          bottom: BorderSide(color: AppColors.border),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 17,
+            child: Align(
+              alignment: aktifDilSagdanSola
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  tarihBasligi,
+                  maxLines: 1,
+                  style: baslikStili,
+                ),
+              ),
+            ),
+          ),
+          for (final anahtar in vakitCeviriAnahtarlari)
+            Expanded(
+              flex: 11,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      ceviri(anahtar),
+                      maxLines: 1,
+                      style: baslikStili,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImsakiyeSatiri extends StatelessWidget {
+  final Map<String, String> gun;
+  final bool bugunMu;
+
+  const _ImsakiyeSatiri({
+    super.key,
+    required this.gun,
+    required this.bugunMu,
+  });
+
+  static const _vakitAlanlari = [
+    'imsak',
+    'gunes',
+    'ogle',
+    'ikindi',
+    'aksam',
+    'yatsi',
+  ];
+
+  static const TextStyle _saatNormalStil = TextStyle(
+    fontSize: 11.5,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+  static const TextStyle _saatBugunStil = TextStyle(
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  Widget _vakitHucresi(String saatMetni) {
+    return Expanded(
+      flex: 11,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              saatMetni,
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+              softWrap: false,
+              style: bugunMu ? _saatBugunStil : _saatNormalStil,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tarihMetni = (gun['tarih'] ?? '').isNotEmpty
+        ? gun['tarih']!
+        : (gun['iso'] ?? '');
+
+    return Container(
+      margin: bugunMu ? const EdgeInsets.symmetric(vertical: 2) : EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 10,
+      ),
+      decoration: bugunMu
+          ? BoxDecoration(
+              color: AppColors.gold.withAlpha(24),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: AppColors.gold, width: 1.0),
+            )
+          : const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: AppColors.border),
+              ),
+            ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 17,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    tarihMetni,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: bugunMu ? FontWeight.w600 : FontWeight.w500,
+                      color: AppColors.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                if (bugunMu) ...[
+                  const SizedBox(height: 1),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      ceviri('bugun'),
+                      textDirection: metinYonu,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.gold,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          for (final alan in _vakitAlanlari)
+            _vakitHucresi(saatGoster(gun[alan] ?? '--:--')),
+        ],
+      ),
+    );
+  }
+}
+
+class _GeriSayimBolumu extends StatelessWidget {
+  final IconData ikon;
+  final String baslik;
+  final String saat;
+  final String vakit;
+  final Map<String, dynamic> vakitler;
+  final String altBaslik;
+
+  const _GeriSayimBolumu({
+    required this.ikon,
+    required this.baslik,
+    required this.saat,
+    required this.vakit,
+    required this.vakitler,
+    required this.altBaslik,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(ikon, size: 15, color: AppColors.textSecondary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  baslik,
+                  textDirection: metinYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              saat,
+              textDirection: TextDirection.ltr,
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontSize: 22,
+                color: AppColors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _GeriSayim(vakit: vakit, vakitler: vakitler),
+          const SizedBox(height: 2),
+          Text(
+            altBaslik,
+            textDirection: metinYonu,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textMuted,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GeriSayim extends StatelessWidget {
+  final String vakit;
+  final Map<String, dynamic> vakitler;
+
+  const _GeriSayim({
+    required this.vakit,
+    required this.vakitler,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<DateTime>(
+      valueListenable: ClockService.instance.simdi,
+      builder: (context, simdi, _) {
+        final referans = sehirDuvarSaati(vakitler, simdi: simdi);
+        final kalan = _kalanMetni(_vakitZamani(vakit, referans), referans);
+        return Semantics(
+          label: ceviri('kalan_sure'),
+          value: kalan,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              kalan,
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+DateTime? _vakitZamani(String ham, DateTime simdi) {
+  final parca = ham.split(':');
+  if (parca.length < 2) return null;
+  final saat = int.tryParse(parca[0].trim());
+  final dakika = int.tryParse(parca[1].trim().split(' ').first);
+  if (saat == null || dakika == null) return null;
+  var zaman = DateTime(simdi.year, simdi.month, simdi.day, saat, dakika);
+  if (zaman.isBefore(simdi)) {
+    zaman = DateTime(simdi.year, simdi.month, simdi.day + 1, saat, dakika);
+  }
+  return zaman;
+}
+
+String _kalanMetni(DateTime? hedef, DateTime simdi) {
+  if (hedef == null) return '--:--';
+  var kalan = hedef.difference(simdi);
+  if (kalan.isNegative) kalan = Duration.zero;
+  final saat = kalan.inHours.toString().padLeft(2, '0');
+  final dakika = (kalan.inMinutes % 60).toString().padLeft(2, '0');
+  final saniye = (kalan.inSeconds % 60).toString().padLeft(2, '0');
+  return '$saat:$dakika:$saniye';
+}
