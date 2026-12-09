@@ -109,6 +109,15 @@ class KaynaklarPage extends StatelessWidget {
                   ),
                   _bolumBasligi(metin.bolumVakitler),
                   _KaynakKarti(
+                    key: const Key('kaynaklar_vakit_paketi_kart'),
+                    baslik: metin.vakitPaketBaslik,
+                    aciklama: metin.vakitPaketAciklama,
+                    urlEtiketi: 'github.com/yunsemrd/Zikirmatik',
+                    onTap: () => _urlAc(
+                      'https://github.com/yunsemrd/Zikirmatik/releases/tag/vakit-data',
+                    ),
+                  ),
+                  _KaynakKarti(
                     key: const Key('kaynaklar_imsakiyem_kart'),
                     baslik: metin.vakitImsakiyemBaslik,
                     aciklama: metin.vakitImsakiyemAciklama,

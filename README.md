@@ -12,10 +12,13 @@ odaklı bir Flutter uygulaması.
   çalışır.
 - **Zikir sayacı**: Büyük dairesel halkaya dokunarak zikir çekme, titreşimli
   geri bildirim, sıfırlama onayı ve 400 ms gecikmeli güvenli kayıt.
-- **Namaz vakitleri**: Türkiye şehirleri için öncelikli olarak
-  `ezanvakti.imsakiyem.com` üzerinden yıllık Diyanet uyumlu vakitler (yedek
-  olarak `ezanvakti.emushaf.net` ve `namazvakti.mtopal.dev`); dünya şehirleri,
-  özel şehirler, GPS koordinatları ve genel yedek hesaplamalar için
+- **Namaz vakitleri**: Türkiye'deki 81 il merkezi için öncelikli olarak
+  GitHub Releases (`vakit-data`, `tr_{yil}.json.gz`) üzerinden yıllık
+  Diyanet / İmsakiyem uyumlu toplu paket anonim olarak indirilir ve
+  `Isolate.run` ile doğrulandıktan sonra cihazda çevrimdışı saklanır (yedek
+  zinciri: `ezanvakti.imsakiyem.com` → `ezanvakti.emushaf.net` →
+  `namazvakti.mtopal.dev` → `api.aladhan.com`); dünya şehirleri, özel
+  şehirler, GPS koordinatları ve genel yedek hesaplamalar için
   `api.aladhan.com` desteği. Çekilen vakitler yıllık olarak cihazda çevrimdışı
   önbelleklenir.
 - **Sonraki vakit geri sayımı & kerahat vakitleri**: Ana ekranda bir sonraki
@@ -89,6 +92,9 @@ flutter build apk --release --target-platform android-arm64
 ## Proje yapısı
 
 ```text
+.github/
+  scripts/vakit_uret.py       81 il yıllık tr_{yil}.json.gz üreticisi
+  workflows/                  CI ve yıllık vakit verisi güncelleme iş akışları
 lib/
   app.dart                    MaterialApp, tema, yerelleştirme
   main.dart                   Açılış, dil ve bildirim izinleri
@@ -143,9 +149,11 @@ aşağıdaki kaynaklardan alınmıştır:
 - **İngilizce Çeviri:** Marmaduke Pickthall, *The Meaning of the Glorious
   Qur'an* (1930, public domain),
   `assets/Kuran_Ingilizce_Duzeltilmis_Final.pdf`.
-- **Namaz Vakitleri:** Türkiye yıllık birincil Diyanet uyumlu API olarak
-  [İmsakiyem API](https://ezanvakti.imsakiyem.com) (`ezanvakti.imsakiyem.com`,
-  GPL-3.0 açık kaynaklı API projesi); Türkiye yedek kaynakları olarak
+- **Namaz Vakitleri:** Türkiye'deki 81 il için yıllık toplu vakit paketi
+  (`tr_{yil}.json.gz`, GitHub Releases `vakit-data` üzerinden anonim dağıtım;
+  kaynak: GPL-3.0 açık kaynaklı [İmsakiyem API](https://ezanvakti.imsakiyem.com)
+  / Diyanet uyumlu veriler); Türkiye canlı yedek kaynakları olarak
+  `ezanvakti.imsakiyem.com`,
   [ezanvakti.emushaf.net](https://ezanvakti.emushaf.net) ve
   [namazvakti.mtopal.dev](https://namazvakti.mtopal.dev); dünya şehirleri,
   GPS koordinatları ve yedek hesaplamalar için

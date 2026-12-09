@@ -12,6 +12,8 @@ class KaynaklarMetin {
   final String kuranTrAciklama;
   final String kuranEnBaslik;
   final String kuranEnAciklama;
+  final String vakitPaketBaslik;
+  final String vakitPaketAciklama;
   final String vakitImsakiyemBaslik;
   final String vakitImsakiyemAciklama;
   final String vakitDiyanetBaslik;
@@ -35,6 +37,8 @@ class KaynaklarMetin {
     required this.kuranTrAciklama,
     required this.kuranEnBaslik,
     required this.kuranEnAciklama,
+    required this.vakitPaketBaslik,
+    required this.vakitPaketAciklama,
     required this.vakitImsakiyemBaslik,
     required this.vakitImsakiyemAciklama,
     required this.vakitDiyanetBaslik,
@@ -73,12 +77,19 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'FSEK m. 27) ve Vikikaynak düzenlemesi (CC BY-SA 4.0) esas alınmıştır.',
     kuranEnBaslik: 'İngilizce Çeviri — Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, kamu malı).',
+    vakitPaketBaslik:
+        'Türkiye 81 İl Yıllık Vakit Paketi — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Türkiye\'deki 81 ilin Diyanet / İmsakiyem kaynaklı yıllık vakit '
+        'paketi (tr_{yıl}.json.gz) GitHub Releases üzerinden anonim olarak '
+        'indirilir ve cihazda çevrimdışı saklanır.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Türkiye Yıllık Vakitleri (Diyanet uyumlu)',
     vakitImsakiyemAciklama:
         'Türkiye şehirleri için yıllık Diyanet uyumlu namaz vakitleri '
-        'öncelikli olarak GPL-3.0 açık kaynaklı İmsakiyem API projesi '
-        '(ezanvakti.imsakiyem.com) üzerinden alınır.',
+        'GPL-3.0 açık kaynaklı İmsakiyem API projesinden '
+        '(ezanvakti.imsakiyem.com) derlenir ve yedek kaynak olarak da '
+        'kullanılır.',
     vakitDiyanetBaslik: 'Türkiye Vakitleri (Diyanet uyumlu)',
     vakitDiyanetAciklama:
         'Türkiye şehirleri için ezanvakti.emushaf.net ve '
@@ -117,12 +128,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'English Translation — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, public domain).',
+    vakitPaketBaslik:
+        'Turkey 81-Province Yearly Package — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'The yearly prayer times package for all 81 provinces in Turkey '
+        '(tr_{year}.json.gz, sourced from Diyanet / İmsakiyem) is downloaded '
+        'anonymously from GitHub Releases and stored offline on your device.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Turkey Yearly Prayer Times (Diyanet compatible)',
     vakitImsakiyemAciklama:
         'Yearly Diyanet-compatible prayer times for cities in Turkey are '
-        'fetched primarily from the GPL-3.0 open-source İmsakiyem API project '
-        '(ezanvakti.imsakiyem.com).',
+        'sourced from the GPL-3.0 open-source İmsakiyem API project '
+        '(ezanvakti.imsakiyem.com) and also used as a live fallback.',
     vakitDiyanetBaslik: 'Turkey Prayer Times (Diyanet compatible)',
     vakitDiyanetAciklama:
         'For cities in Turkey, ezanvakti.emushaf.net and namazvakti.mtopal.dev '
@@ -159,12 +176,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'التركية (CC BY-SA 4.0).',
     kuranEnBaslik: 'الترجمة الإنجليزية — مارمادوك بيكثال',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930، ملكية عامة).',
+    vakitPaketBaslik:
+        'حزمة المواقيت السنوية لـ 81 ولاية تركية — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'تُحمَّل الحزمة السنوية لمواقيت الصلاة لـ 81 ولاية في تركيا '
+        '(tr_{year}.json.gz، من مصدر ديانت / İmsakiyem) بشكل مجهول عبر '
+        'GitHub Releases وتُحفظ محليًا للعمل دون إنترنت.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — مواقيت تركيا السنوية (متوافقة مع ديانت)',
     vakitImsakiyemAciklama:
-        'يتم جلب مواقيت الصلاة السنوية المتوافقة مع رئاسة الشؤون الدينية '
-        'لمدن تركيا بشكل أساسي من مشروع İmsakiyem API مفتوح المصدر بترخيص '
-        'GPL-3.0 عبر ezanvakti.imsakiyem.com.',
+        'تُستمد مواقيت الصلاة السنوية المتوافقة مع رئاسة الشؤون الدينية '
+        'لمدن تركيا من مشروع İmsakiyem API مفتوح المصدر بترخيص GPL-3.0 '
+        'عبر ezanvakti.imsakiyem.com ويُستخدم أيضًا كمصدر احتياطي مباشر.',
     vakitDiyanetBaslik: 'مواقيت تركيا (متوافقة مع رئاسة الشؤون الدينية)',
     vakitDiyanetAciklama:
         'تُستخدم خدمتا ezanvakti.emushaf.net وnamazvakti.mtopal.dev كمصادر '
@@ -201,12 +224,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'und der türkischen Wikisource-Ausgabe (CC BY-SA 4.0).',
     kuranEnBaslik: 'Englische Übersetzung — Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, gemeinfrei).',
+    vakitPaketBaslik:
+        'Türkei-Jahrespaket (81 Provinzen) — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Das jährliche Gebetszeiten-Paket für alle 81 Provinzen der Türkei '
+        '(tr_{year}.json.gz, Quelle: Diyanet / İmsakiyem) wird anonym über '
+        'GitHub Releases geladen und offline auf dem Gerät gespeichert.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Jährliche Gebetszeiten Türkei (Diyanet-kompatibel)',
     vakitImsakiyemAciklama:
         'Jährliche Diyanet-kompatible Gebetszeiten für Städte in der Türkei '
-        'werden vorrangig über das Open-Source-Projekt İmsakiyem API '
-        '(GPL-3.0, ezanvakti.imsakiyem.com) abgerufen.',
+        'stammen aus dem Open-Source-Projekt İmsakiyem API (GPL-3.0, '
+        'ezanvakti.imsakiyem.com) und dienen auch als direkter Ersatzdienst.',
     vakitDiyanetBaslik: 'Gebetszeiten Türkei (Diyanet-kompatibel)',
     vakitDiyanetAciklama:
         'Für Städte in der Türkei dienen ezanvakti.emushaf.net und '
@@ -245,12 +274,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Traduction anglaise — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domaine public).',
+    vakitPaketBaslik:
+        'Pack annuel 81 provinces de Turquie — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Le pack annuel des horaires de prière pour les 81 provinces de '
+        'Turquie (tr_{year}.json.gz, source Diyanet / İmsakiyem) est téléchargé '
+        'de manière anonyme depuis GitHub Releases et stocké hors ligne sur '
+        'votre appareil.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Horaires annuels en Turquie (compatibles Diyanet)',
     vakitImsakiyemAciklama:
-        'Les horaires annuels de prière compatibles Diyanet pour les villes '
-        'de Turquie sont récupérés en priorité via le projet open source '
-        'İmsakiyem API sous licence GPL-3.0 (ezanvakti.imsakiyem.com).',
+        'Les horaires annuels compatibles Diyanet pour les villes de Turquie '
+        'proviennent du projet open source İmsakiyem API sous licence GPL-3.0 '
+        '(ezanvakti.imsakiyem.com), qui sert également de source de secours '
+        'en direct.',
     vakitDiyanetBaslik: 'Horaires en Turquie (compatibles Diyanet)',
     vakitDiyanetAciklama:
         'Pour les villes de Turquie, ezanvakti.emushaf.net et '
@@ -290,12 +327,19 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Английский перевод — Мармадьюк Пиктхолл',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, общественное достояние).',
+    vakitPaketBaslik:
+        'Годовой пакет для 81 провинции Турции — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Годовой пакет расписания намаза для всех 81 провинций Турции '
+        '(tr_{year}.json.gz, источник Diyanet / İmsakiyem) анонимно '
+        'загружается с GitHub Releases и хранится на устройстве офлайн.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Годовое расписание для Турции (Diyanet)',
     vakitImsakiyemAciklama:
         'Годовое расписание намаза, совместимое с Diyanet, для городов '
-        'Турции в первую очередь загружается через открытый проект '
-        'İmsakiyem API (лицензия GPL-3.0, ezanvakti.imsakiyem.com).',
+        'Турции берётся из открытого проекта İmsakiyem API (лицензия '
+        'GPL-3.0, ezanvakti.imsakiyem.com), который также служит прямым '
+        'резервным источником.',
     vakitDiyanetBaslik: 'Время намаза в Турции (данные Diyanet)',
     vakitDiyanetAciklama:
         'Для городов Турции сервисы ezanvakti.emushaf.net и '
@@ -335,12 +379,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'İngiliscə Tərcümə — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, ictimai mülkiyyət).',
+    vakitPaketBaslik:
+        'Türkiyə 81 Vilayət İllik Vaxt Paketi — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Türkiyənin 81 vilayəti üçün Diyanet / İmsakiyem mənbəli illik '
+        'namaz vaxtı paketi (tr_{year}.json.gz) GitHub Releases üzərindən '
+        'anonim yüklənir və cihazda oflayn saxlanılır.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Türkiyə İllik Vaxtları (Diyanet uyğun)',
     vakitImsakiyemAciklama:
-        'Türkiyə şəhərləri üçün illik Diyanet uyğun namaz vaxtları ilk '
-        'növbədə GPL-3.0 açıq mənbəli İmsakiyem API layihəsi '
-        '(ezanvakti.imsakiyem.com) üzərindən alınır.',
+        'Türkiyə şəhərləri üçün illik Diyanet uyğun namaz vaxtları GPL-3.0 '
+        'açıq mənbəli İmsakiyem API layihəsindən (ezanvakti.imsakiyem.com) '
+        'hazırlanır və birbaşa ehtiyat mənbə kimi də istifadə olunur.',
     vakitDiyanetBaslik: 'Türkiyə Vaxtları (Diyanet uyğun)',
     vakitDiyanetAciklama:
         'Türkiyə şəhərləri üçün ezanvakti.emushaf.net və '
@@ -380,12 +430,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Inglizcha tarjima — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, jamoat mulki).',
+    vakitPaketBaslik:
+        'Turkiya 81 viloyat yillik vaqt paketi — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Turkiyaning 81 viloyati uchun Diyanet / İmsakiyem manbali yillik '
+        'namoz vaqti paketi (tr_{year}.json.gz) GitHub Releases orqali '
+        'anonim yuklab olinadi va qurilmada oflayn saqlanadi.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Turkiya yillik vaqtlari (Diyanet mos)',
     vakitImsakiyemAciklama:
-        'Turkiya shaharlari uchun yillik Diyanetga mos namoz vaqtlari birinchi '
-        'navbatda GPL-3.0 ochiq kodli İmsakiyem API loyihasi '
-        '(ezanvakti.imsakiyem.com) orqali olinadi.',
+        'Turkiya shaharlari uchun yillik Diyanetga mos namoz vaqtlari GPL-3.0 '
+        'ochiq kodli İmsakiyem API loyihasidan (ezanvakti.imsakiyem.com) '
+        'olinadi va zaxira manba sifatida ham ishlatiladi.',
     vakitDiyanetBaslik: 'Turkiya vaqtlari (Diyanet mos)',
     vakitDiyanetAciklama:
         'Turkiya shaharlari uchun ezanvakti.emushaf.net va '
@@ -425,12 +481,19 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Ағылшынша аударма — Мармадьюк Пиктхолл',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, қоғамдық игілік).',
+    vakitPaketBaslik:
+        'Түркияның 81 өңірінің жылдық пакеті — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Түркияның 81 өңірі үшін Diyanet / İmsakiyem дереккөзінен алынған '
+        'жылдық намаз уақыты пакеті (tr_{year}.json.gz) GitHub Releases '
+        'арқылы анонимді жүктеліп, құрылғыда офлайн сақталады.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Түркияның жылдық уақыттары (Diyanet деректері)',
     vakitImsakiyemAciklama:
         'Түркия қалалары үшін жылдық Diyanet-ке сәйкес намаз уақыттары '
-        'бірінші кезекте GPL-3.0 ашық бастапқы коды бар İmsakiyem API жобасы '
-        '(ezanvakti.imsakiyem.com) арқылы алынады.',
+        'GPL-3.0 ашық бастапқы коды бар İmsakiyem API жобасынан '
+        '(ezanvakti.imsakiyem.com) алынады және тікелей қосалқы дереккөз '
+        'ретінде де қолданылады.',
     vakitDiyanetBaslik: 'Түркия уақыттары (Diyanet деректері)',
     vakitDiyanetAciklama:
         'Түркия қалалары үшін ezanvakti.emushaf.net және '
@@ -470,12 +533,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'ترجمه انگلیسی — مارمادوک پیکتال',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (۱۹۳۰، مالکیت عمومی).',
+    vakitPaketBaslik:
+        'بسته سالانه ۸۱ استان ترکیه — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'بسته سالانه اوقات شرعی برای ۸۱ استان ترکیه (tr_{year}.json.gz، '
+        'با منبع دیانت / İmsakiyem) به‌صورت ناشناس از GitHub Releases '
+        'دریافت و به‌طور آفلاین در دستگاه ذخیره می‌شود.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — اوقات شرعی سالانه ترکیه (سازگار با دیانت)',
     vakitImsakiyemAciklama:
-        'اوقات شرعی سالانه و سازگار با دیانت برای شهرهای ترکیه در اولویت '
-        'از پروژه متن‌باز İmsakiyem API با مجوز GPL-3.0 '
-        '(ezanvakti.imsakiyem.com) دریافت می‌شود.',
+        'اوقات شرعی سالانه و سازگار با دیانت برای شهرهای ترکیه از پروژه '
+        'متن‌باز İmsakiyem API با مجوز GPL-3.0 (ezanvakti.imsakiyem.com) '
+        'تهیه شده و به‌عنوان پشتیبان مستقیم نیز استفاده می‌شود.',
     vakitDiyanetBaslik: 'اوقات شرعی ترکیه (سازگار با دیانت)',
     vakitDiyanetAciklama:
         'برای شهرهای ترکیه، سرویس‌های ezanvakti.emushaf.net و '
@@ -513,12 +582,19 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         '(CC BY-SA 4.0) پر مبنی۔',
     kuranEnBaslik: 'انگریزی ترجمہ — مارماڈیوک پکتھال',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930، عوامی ملکیت)۔',
+    vakitPaketBaslik:
+        'ترکی کے 81 صوبوں کا سالانہ پیکج — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'ترکی کے 81 صوبوں کے لیے دیانت / İmsakiyem سے حاصل کردہ سالانہ '
+        'اوقاتِ نماز کا پیکج (tr_{year}.json.gz) GitHub Releases سے گمنام '
+        'طور پر ڈاؤن لوڈ ہو کر آلے پر آف لائن محفوظ رہتا ہے۔',
     vakitImsakiyemBaslik:
         'İmsakiyem API — ترکی کے سالانہ اوقاتِ نماز (دیانت سے ہم آہنگ)',
     vakitImsakiyemAciklama:
-        'ترکی کے شہروں کے لیے سالانہ دیانت سے ہم آہنگ اوقاتِ نماز بنیادی '
-        'طور پر GPL-3.0 اوپن سورس İmsakiyem API منصوبے '
-        '(ezanvakti.imsakiyem.com) سے حاصل کیے جاتے ہیں۔',
+        'ترکی کے شہروں کے لیے سالانہ دیانت سے ہم آہنگ اوقاتِ نماز '
+        'GPL-3.0 اوپن سورس İmsakiyem API منصوبے (ezanvakti.imsakiyem.com) '
+        'سے حاصل کیے جاتے ہیں اور براہِ راست متبادل کے طور پر بھی استعمال '
+        'ہوتے ہیں۔',
     vakitDiyanetBaslik: 'ترکی کے اوقاتِ نماز (دیانت سے ہم آہنگ)',
     vakitDiyanetAciklama:
         'ترکی کے شہروں کے لیے ezanvakti.emushaf.net اور '
@@ -557,12 +633,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Terjemahan Inggris — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domain publik).',
+    vakitPaketBaslik:
+        'Paket Tahunan 81 Provinsi Turki — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Paket waktu salat tahunan untuk 81 provinsi di Turki '
+        '(tr_{year}.json.gz, bersumber dari Diyanet / İmsakiyem) diunduh '
+        'secara anonim melalui GitHub Releases dan disimpan luring di '
+        'perangkat Anda.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Waktu Salat Tahunan Turki (kompatibel Diyanet)',
     vakitImsakiyemAciklama:
         'Waktu salat tahunan yang kompatibel dengan Diyanet untuk kota-kota '
-        'di Turki diambil secara utama dari proyek API sumber terbuka GPL-3.0 '
-        'İmsakiyem API (ezanvakti.imsakiyem.com).',
+        'di Turki bersumber dari proyek API sumber terbuka GPL-3.0 İmsakiyem '
+        'API (ezanvakti.imsakiyem.com) dan juga dipakai sebagai cadangan '
+        'langsung.',
     vakitDiyanetBaslik: 'Waktu Salat Turki (kompatibel Diyanet)',
     vakitDiyanetAciklama:
         'Untuk kota-kota di Turki, ezanvakti.emushaf.net dan '
@@ -601,12 +685,19 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'dan edisi Wikisource bahasa Turki (CC BY-SA 4.0).',
     kuranEnBaslik: 'Terjemahan Inggeris — Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, domain awam).',
+    vakitPaketBaslik:
+        'Pakej Tahunan 81 Wilayah Turki — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Pakej waktu solat tahunan bagi 81 wilayah di Turki (tr_{year}.json.gz, '
+        'sumber Diyanet / İmsakiyem) dimuat turun secara tanpa nama daripada '
+        'GitHub Releases dan disimpan secara luar talian pada peranti anda.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Waktu Solat Tahunan Turki (serasi Diyanet)',
     vakitImsakiyemAciklama:
         'Waktu solat tahunan yang serasi dengan Diyanet bagi bandar di Turki '
-        'diperoleh secara utama daripada projek API sumber terbuka GPL-3.0 '
-        'İmsakiyem API (ezanvakti.imsakiyem.com).',
+        'diperoleh daripada projek API sumber terbuka GPL-3.0 İmsakiyem API '
+        '(ezanvakti.imsakiyem.com) dan turut digunakan sebagai sandaran '
+        'terus.',
     vakitDiyanetBaslik: 'Waktu Solat Turki (serasi Diyanet)',
     vakitDiyanetAciklama:
         'Bagi bandar di Turki, ezanvakti.emushaf.net dan '
@@ -646,12 +737,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Traducción al inglés — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, dominio público).',
+    vakitPaketBaslik:
+        'Paquete anual de 81 provincias de Turquía — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'El paquete anual de horarios de oración para las 81 provincias de '
+        'Turquía (tr_{year}.json.gz, fuente Diyanet / İmsakiyem) se descarga '
+        'de forma anónima desde GitHub Releases y se guarda sin conexión en tu '
+        'dispositivo.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Horarios anuales de Turquía (compatibles con Diyanet)',
     vakitImsakiyemAciklama:
-        'Los horarios anuales de oración compatibles con Diyanet para '
-        'ciudades de Turquía se obtienen principalmente del proyecto API de '
-        'código abierto GPL-3.0 İmsakiyem API (ezanvakti.imsakiyem.com).',
+        'Los horarios anuales compatibles con Diyanet para ciudades de '
+        'Turquía proceden del proyecto API de código abierto GPL-3.0 İmsakiyem '
+        'API (ezanvakti.imsakiyem.com) y también se usan como respaldo '
+        'directo.',
     vakitDiyanetBaslik: 'Horarios de Turquía (compatibles con Diyanet)',
     vakitDiyanetAciklama:
         'Para las ciudades de Turquía, ezanvakti.emushaf.net y '
@@ -691,12 +790,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Traduzione inglese — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, pubblico dominio).',
+    vakitPaketBaslik:
+        'Pacchetto annuale 81 province Turchia — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Il pacchetto annuale degli orari di preghiera per tutte le 81 '
+        'province della Turchia (tr_{year}.json.gz, fonte Diyanet / İmsakiyem) '
+        'viene scaricato in modo anonimo da GitHub Releases e salvato offline '
+        'sul dispositivo.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Orari annuali Turchia (compatibili Diyanet)',
     vakitImsakiyemAciklama:
-        'Gli orari annuali di preghiera compatibili con Diyanet per le città '
-        'della Turchia sono recuperati principalmente dal progetto API open '
-        'source GPL-3.0 İmsakiyem API (ezanvakti.imsakiyem.com).',
+        'Gli orari annuali compatibili con Diyanet per le città della Turchia '
+        'provengono dal progetto API open source GPL-3.0 İmsakiyem API '
+        '(ezanvakti.imsakiyem.com) e fungono anche da servizio di riserva '
+        'diretto.',
     vakitDiyanetBaslik: 'Orari Turchia (compatibili Diyanet)',
     vakitDiyanetAciklama:
         'Per le città della Turchia, ezanvakti.emushaf.net e '
@@ -736,12 +843,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Engelse vertaling — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, publiek domein).',
+    vakitPaketBaslik:
+        'Jaarpakket 81 Turkse provincies — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Het jaarlijkse gebedstijdenpakket voor alle 81 provincies in Turkije '
+        '(tr_{year}.json.gz, bron: Diyanet / İmsakiyem) wordt anoniem via '
+        'GitHub Releases gedownload en offline op uw apparaat opgeslagen.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Jaarlijkse gebedstijden Turkije (Diyanet-compatibel)',
     vakitImsakiyemAciklama:
-        'Jaarlijkse Diyanet-compatibele gebedstijden voor Turkse steden '
-        'worden primair opgehaald via het GPL-3.0 open-source İmsakiyem '
-        'API-project (ezanvakti.imsakiyem.com).',
+        'Jaarlijkse Diyanet-compatibele gebedstijden voor Turkse steden zijn '
+        'afkomstig van het GPL-3.0 open-source İmsakiyem API-project '
+        '(ezanvakti.imsakiyem.com) en dienen ook als directe back-up.',
     vakitDiyanetBaslik: 'Gebedstijden Turkije (Diyanet-compatibel)',
     vakitDiyanetAciklama:
         'Voor Turkse steden dienen ezanvakti.emushaf.net en '
@@ -779,12 +892,18 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
         'javno dobro) i turskom izdanju Wikisource (CC BY-SA 4.0).',
     kuranEnBaslik: 'Engleski prevod — Marmaduke Pickthall',
     kuranEnAciklama: 'The Meaning of the Glorious Qur\'an (1930, javno dobro).',
+    vakitPaketBaslik:
+        'Godišnji paket za 81 pokrajinu Turske — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Godišnji paket namaskih vremena za 81 pokrajinu Turske '
+        '(tr_{year}.json.gz, izvor Diyanet / İmsakiyem) preuzima se anonimno '
+        'putem GitHub Releases i čuva offline na vašem uređaju.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Godišnja vremena za Tursku (usklađeno s Diyanetom)',
     vakitImsakiyemAciklama:
         'Godišnja namaska vremena usklađena s Diyanetom za gradove u Turskoj '
-        'preuzimaju se prvenstveno putem GPL-3.0 open-source projekta '
-        'İmsakiyem API (ezanvakti.imsakiyem.com).',
+        'potiču iz GPL-3.0 open-source projekta İmsakiyem API '
+        '(ezanvakti.imsakiyem.com), koji služi i kao direktna rezerva.',
     vakitDiyanetBaslik: 'Vremena za Tursku (usklađeno s Diyanetom)',
     vakitDiyanetAciklama:
         'Za gradove u Turskoj, ezanvakti.emushaf.net i namazvakti.mtopal.dev '
@@ -824,12 +943,20 @@ const Map<String, KaynaklarMetin> kaynaklarMetinHaritasi = {
     kuranEnBaslik: 'Përkthimi anglisht — Marmaduke Pickthall',
     kuranEnAciklama:
         'The Meaning of the Glorious Qur\'an (1930, domen publik).',
+    vakitPaketBaslik:
+        'Paketa vjetore e 81 provincave të Turqisë — Zikirmatik (GitHub Releases)',
+    vakitPaketAciklama:
+        'Paketa vjetore e kohëve të namazit për 81 provincat e Turqisë '
+        '(tr_{year}.json.gz, burimi Diyanet / İmsakiyem) shkarkohet në '
+        'mënyrë anonime nga GitHub Releases dhe ruhet jashtë linje në '
+        'pajisjen tuaj.',
     vakitImsakiyemBaslik:
         'İmsakiyem API — Kohët vjetore për Turqinë (në përputhje me Diyanet)',
     vakitImsakiyemAciklama:
         'Kohët vjetore të namazit në përputhje me Diyanet për qytetet e '
-        'Turqisë merren kryesisht nga projekti API me burim të hapur GPL-3.0 '
-        'İmsakiyem API (ezanvakti.imsakiyem.com).',
+        'Turqisë vijnë nga projekti API me burim të hapur GPL-3.0 İmsakiyem '
+        'API (ezanvakti.imsakiyem.com) dhe përdoren edhe si burim rezervë i '
+        'drejtpërdrejtë.',
     vakitDiyanetBaslik: 'Kohët për Turqinë (në përputhje me Diyanet)',
     vakitDiyanetAciklama:
         'Për qytetet e Turqisë, ezanvakti.emushaf.net dhe '

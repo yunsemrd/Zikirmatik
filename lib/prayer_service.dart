@@ -1,11 +1,115 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'cities.dart';
 import 'storage_service.dart';
+
+final RegExp _paketYmdRegex = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+final RegExp _paketSaatRegex = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
+({String timezone, List<Map<String, String>>? gunler})
+_trVakitPaketiniCozVeFiltrele(
+  ({Uint8List bytes, int beklenenYil, String ilceIdStr, String bugunIso}) girdi,
+) {
+  final acilmis = gzip.decode(girdi.bytes);
+  final metin = utf8.decode(acilmis);
+  final decoded = json.decode(metin);
+  if (decoded is! Map) {
+    throw const FormatException('Geçersiz vakit paketi');
+  }
+
+  final yil = decoded['yil'];
+  if (yil is! int || yil != girdi.beklenenYil) {
+    throw const FormatException('Vakit paketi yılı uyumsuz');
+  }
+
+  final illerRaw = decoded['iller'];
+  if (illerRaw is! Map || illerRaw.isEmpty) {
+    throw const FormatException('Vakit paketi il listesi boş');
+  }
+
+  final tzHam = decoded['timezone']?.toString().trim() ?? '';
+  final timezone = tzHam.isNotEmpty ? tzHam : 'Europe/Istanbul';
+
+  if (!illerRaw.containsKey(girdi.ilceIdStr)) {
+    return (timezone: timezone, gunler: null);
+  }
+
+  final satirlarRaw = illerRaw[girdi.ilceIdStr];
+  if (satirlarRaw is! List || satirlarRaw.isEmpty) {
+    throw const FormatException('İlçe vakit listesi boş');
+  }
+
+  final gunHaritasi = <String, Map<String, String>>{};
+  var gecerliSatirSayisi = 0;
+
+  for (final row in satirlarRaw) {
+    if (row is! List || row.length < 7) {
+      throw const FormatException('Geçersiz vakit satırı');
+    }
+    final iso = row[0].toString().trim();
+    final m = _paketYmdRegex.firstMatch(iso);
+    if (m == null) {
+      throw const FormatException('Geçersiz vakit tarihi');
+    }
+    final y = int.parse(m.group(1)!);
+    final ayNum = int.parse(m.group(2)!);
+    final gunNum = int.parse(m.group(3)!);
+    if (y != girdi.beklenenYil ||
+        ayNum < 1 ||
+        ayNum > 12 ||
+        gunNum < 1 ||
+        gunNum > 31) {
+      throw const FormatException('Geçersiz tarih aralığı');
+    }
+
+    final imsak = row[1].toString().trim();
+    final gunes = row[2].toString().trim();
+    final ogle = row[3].toString().trim();
+    final ikindi = row[4].toString().trim();
+    final aksam = row[5].toString().trim();
+    final yatsi = row[6].toString().trim();
+
+    if (!_paketSaatRegex.hasMatch(imsak) ||
+        !_paketSaatRegex.hasMatch(gunes) ||
+        !_paketSaatRegex.hasMatch(ogle) ||
+        !_paketSaatRegex.hasMatch(ikindi) ||
+        !_paketSaatRegex.hasMatch(aksam) ||
+        !_paketSaatRegex.hasMatch(yatsi)) {
+      throw const FormatException('Geçersiz vakit saati');
+    }
+
+    gecerliSatirSayisi++;
+    if (girdi.bugunIso.isEmpty || iso.compareTo(girdi.bugunIso) >= 0) {
+      final ay = m.group(2)!;
+      final gun = m.group(3)!;
+      gunHaritasi[iso] = {
+        'tarih': '$gun.$ay.${m.group(1)!}',
+        'iso': iso,
+        'imsak': imsak,
+        'gunes': gunes,
+        'ogle': ogle,
+        'ikindi': ikindi,
+        'aksam': aksam,
+        'yatsi': yatsi,
+      };
+    }
+  }
+
+  if (gecerliSatirSayisi == 0) {
+    throw const FormatException('Vakit paketinde geçerli gün yok');
+  }
+
+  final sirali = gunHaritasi.values.toList()
+    ..sort((a, b) => (a['iso'] ?? '').compareTo(b['iso'] ?? ''));
+  return (timezone: timezone, gunler: sirali);
+}
 
 class PrayerService {
   static http.Client httpClient = http.Client();
@@ -32,10 +136,17 @@ class PrayerService {
 
   static final Map<String, DateTime> _saglayiciBekleme = {};
 
+  static final Map<int, Future<Uint8List>> _ucanPaketIndirmeleri = {};
+
+  static final Map<int, DateTime> _paketHataBekleme = {};
+
   static Future<void>? _sonAylikArkaPlanIslemi;
 
   @visibleForTesting
   static DateTime? debugSunniSimdi;
+
+  @visibleForTesting
+  static Future<Directory> Function()? debugPaketDiziniGetir;
 
   static final Set<String> _normalizeTurkiyeSehirleri = {
     for (final s in turkiyeSehirleri) _normalize(s),
@@ -53,8 +164,11 @@ class PrayerService {
     _aylikOnbellekZamani.clear();
     _sonAylikArkaPlanDenemeleri.clear();
     _saglayiciBekleme.clear();
+    _ucanPaketIndirmeleri.clear();
+    _paketHataBekleme.clear();
     _sonAylikArkaPlanIslemi = null;
     debugSunniSimdi = null;
+    debugPaketDiziniGetir = null;
   }
 
   @visibleForTesting
@@ -393,6 +507,7 @@ class PrayerService {
           final vakitler = await _fetchDiyanetPrayerTimes(
             diyanetIlceId,
             city: city,
+            force: force,
           );
           await _cacheLastPrayerTimes(city, vakitler);
           return vakitler;
@@ -799,7 +914,7 @@ class PrayerService {
 
     if (isTurkishCity && diyanetIlceId != null && _varsayilanDiyanetAyariMi()) {
       try {
-        final veri = await _fetchDiyanetVerisi(diyanetIlceId);
+        final veri = await _fetchDiyanetVerisi(diyanetIlceId, force: force);
         return _aylikVerisiniTamamla(
           city,
           veri.aylik,
@@ -929,8 +1044,9 @@ class PrayerService {
   static Future<Map<String, dynamic>> _fetchDiyanetPrayerTimes(
     int ilceId, {
     String? city,
+    bool force = false,
   }) async {
-    final veri = await _fetchDiyanetVerisi(ilceId);
+    final veri = await _fetchDiyanetVerisi(ilceId, force: force);
     if (city != null && veri.aylik.isNotEmpty) {
       await _cacheMonthlyPrayerTimes(
         city,
@@ -1133,8 +1249,292 @@ class PrayerService {
     return null;
   }
 
+  static final RegExp _paketDosyaAdiRegex = RegExp(
+    r'^tr_(\d{4})\.json\.gz(?:\.tmp)?$',
+  );
+  static const Duration _paketHataBeklemeSuresi = Duration(minutes: 10);
+
+  static String _vakitPaketiUrl(int yil) =>
+      'https://github.com/yunsemrd/Zikirmatik/releases/download/vakit-data/tr_$yil.json.gz';
+
+  static Future<Directory?> _paketDiziniGetir() async {
+    try {
+      return await (debugPaketDiziniGetir?.call() ??
+          getApplicationSupportDirectory());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _eskiYilPaketleriniTemizle(
+    Directory dir,
+    int aktifYil,
+  ) async {
+    try {
+      await for (final varlik in dir.list(followLinks: false)) {
+        if (varlik is! File) continue;
+        final ad = varlik.uri.pathSegments.isEmpty
+            ? ''
+            : varlik.uri.pathSegments.last;
+        final eslesme = _paketDosyaAdiRegex.firstMatch(ad);
+        if (eslesme == null) continue;
+        final dosyaYili = int.tryParse(eslesme.group(1)!);
+        if (dosyaYili != null && dosyaYili < aktifYil) {
+          try {
+            await varlik.delete();
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+  }
+
+  static Future<({bool bulundu, List<Map<String, String>>? gunler})>
+  _yerelPakettenOku(
+    int ilceId, {
+    required int yil,
+    required String bugunIso,
+    required bool eskiYillariTemizle,
+  }) async {
+    final dir = await _paketDiziniGetir();
+    if (dir == null) return (bulundu: false, gunler: null);
+    final dosya = File('${dir.path}${Platform.pathSeparator}tr_$yil.json.gz');
+    if (!dosya.existsSync()) return (bulundu: false, gunler: null);
+
+    try {
+      final bytes = await dosya.readAsBytes();
+      final sonuc = await Isolate.run(
+        () => _trVakitPaketiniCozVeFiltrele((
+          bytes: bytes,
+          beklenenYil: yil,
+          ilceIdStr: ilceId.toString(),
+          bugunIso: bugunIso,
+        )),
+      );
+      if (sonuc.gunler == null) {
+        return (bulundu: true, gunler: null);
+      }
+      if (eskiYillariTemizle) {
+        await _eskiYilPaketleriniTemizle(dir, yil);
+      }
+      return (bulundu: true, gunler: sonuc.gunler);
+    } catch (e) {
+      debugPrint('Bozuk yerel vakit paketi siliniyor (tr_$yil.json.gz): $e');
+      try {
+        await dosya.delete();
+      } catch (_) {}
+      return (bulundu: false, gunler: null);
+    }
+  }
+
+  static Future<Uint8List> _paketIndirVeKaydet(
+    int yil, {
+    required int dogrulamaIlceId,
+    required String bugunIso,
+    required bool eskiYillariTemizle,
+  }) async {
+    final response = await httpClient
+        .get(
+          Uri.parse(_vakitPaketiUrl(yil)),
+          headers: const {
+            'User-Agent': 'Zikirmatik/1.0',
+            'Accept': 'application/octet-stream',
+          },
+        )
+        .timeout(const Duration(seconds: 7));
+    if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+      throw Exception('Vakit paketi HTTP ${response.statusCode}');
+    }
+
+    final bytes = response.bodyBytes;
+    final dir = await _paketDiziniGetir();
+    if (dir == null) {
+      await Isolate.run(
+        () => _trVakitPaketiniCozVeFiltrele((
+          bytes: bytes,
+          beklenenYil: yil,
+          ilceIdStr: dogrulamaIlceId.toString(),
+          bugunIso: bugunIso,
+        )),
+      );
+      return bytes;
+    }
+
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    final hedef = File('${dir.path}${Platform.pathSeparator}tr_$yil.json.gz');
+    final gecici = File(
+      '${dir.path}${Platform.pathSeparator}tr_$yil.json.gz.tmp',
+    );
+
+    try {
+      await gecici.writeAsBytes(bytes, flush: true);
+      await Isolate.run(
+        () => _trVakitPaketiniCozVeFiltrele((
+          bytes: bytes,
+          beklenenYil: yil,
+          ilceIdStr: dogrulamaIlceId.toString(),
+          bugunIso: bugunIso,
+        )),
+      );
+      try {
+        await gecici.rename(hedef.path);
+      } on FileSystemException {
+        if (await hedef.exists()) {
+          await hedef.delete();
+        }
+        await gecici.rename(hedef.path);
+      }
+      if (eskiYillariTemizle) {
+        await _eskiYilPaketleriniTemizle(dir, yil);
+      }
+      return bytes;
+    } catch (e) {
+      try {
+        if (await gecici.exists()) await gecici.delete();
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  static Future<List<Map<String, String>>?> _githubPakettenOku(
+    int ilceId, {
+    required int yil,
+    required String bugunIso,
+    required bool force,
+    required bool eskiYillariTemizle,
+  }) async {
+    if (!force) {
+      final sonHata = _paketHataBekleme[yil];
+      if (sonHata != null) {
+        final gecen = DateTime.now().difference(sonHata);
+        if (gecen >= Duration.zero && gecen < _paketHataBeklemeSuresi) {
+          throw Exception('Vakit paketi bekleme süresinde');
+        }
+        _paketHataBekleme.remove(yil);
+      }
+    }
+
+    final mevcutIndirme = _ucanPaketIndirmeleri[yil];
+    final Uint8List bytes;
+    if (mevcutIndirme != null) {
+      bytes = await mevcutIndirme;
+    } else {
+      final istek = _paketIndirVeKaydet(
+        yil,
+        dogrulamaIlceId: ilceId,
+        bugunIso: bugunIso,
+        eskiYillariTemizle: eskiYillariTemizle,
+      );
+      _ucanPaketIndirmeleri[yil] = istek;
+      try {
+        bytes = await istek;
+        _paketHataBekleme.remove(yil);
+      } catch (_) {
+        _paketHataBekleme[yil] = DateTime.now();
+        rethrow;
+      } finally {
+        if (identical(_ucanPaketIndirmeleri[yil], istek)) {
+          _ucanPaketIndirmeleri.remove(yil);
+        }
+      }
+    }
+
+    final cozulmus = await Isolate.run(
+      () => _trVakitPaketiniCozVeFiltrele((
+        bytes: bytes,
+        beklenenYil: yil,
+        ilceIdStr: ilceId.toString(),
+        bugunIso: bugunIso,
+      )),
+    );
+    return cozulmus.gunler;
+  }
+
+  static Future<List<Map<String, String>>> _fetchTrVakitPaketi(
+    int ilceId, {
+    required int yil,
+    required String bugunIso,
+    required bool force,
+  }) async {
+    List<Map<String, String>>? aylik;
+
+    if (!force) {
+      final yerel = await _yerelPakettenOku(
+        ilceId,
+        yil: yil,
+        bugunIso: bugunIso,
+        eskiYillariTemizle: true,
+      );
+      if (yerel.bulundu) {
+        if (yerel.gunler == null || yerel.gunler!.isEmpty) {
+          throw Exception('İlçe $ilceId yerel vakit paketinde bulunamadı');
+        }
+        aylik = yerel.gunler;
+      }
+    }
+
+    aylik ??= await _githubPakettenOku(
+      ilceId,
+      yil: yil,
+      bugunIso: bugunIso,
+      force: force,
+      eskiYillariTemizle: true,
+    );
+
+    if (aylik == null || aylik.isEmpty) {
+      throw Exception('İlçe $ilceId GitHub vakit paketinde bulunamadı');
+    }
+
+    var sonucListe = aylik;
+    if (_kalanGunSayisi(sonucListe, bugunIso) < 7) {
+      List<Map<String, String>>? sonrakiYilListe;
+      final sonrakiYil = yil + 1;
+      try {
+        if (!force) {
+          final yerelSonraki = await _yerelPakettenOku(
+            ilceId,
+            yil: sonrakiYil,
+            bugunIso: bugunIso,
+            eskiYillariTemizle: false,
+          );
+          if (yerelSonraki.bulundu) {
+            sonrakiYilListe = yerelSonraki.gunler;
+          }
+        }
+        sonrakiYilListe ??= await _githubPakettenOku(
+          ilceId,
+          yil: sonrakiYil,
+          bugunIso: bugunIso,
+          force: force,
+          eskiYillariTemizle: false,
+        );
+      } catch (e) {
+        debugPrint('Sonraki yıl vakit paketi atlandı: $e');
+      }
+
+      if (sonrakiYilListe != null && sonrakiYilListe.isNotEmpty) {
+        sonucListe = _aylikListeleriBirlestir(sonucListe, sonrakiYilListe);
+      } else {
+        try {
+          final emushafListe = await _fetchEmushafVerisi(
+            ilceId,
+            bugunIso: bugunIso,
+          );
+          if (emushafListe.isNotEmpty) {
+            sonucListe = _aylikListeleriBirlestir(sonucListe, emushafListe);
+          }
+        } catch (e) {
+          debugPrint('Yıl sonu emushaf birleştirme atlandı: $e');
+        }
+      }
+    }
+
+    return sonucListe;
+  }
+
   static Future<({Map<String, dynamic> bugun, List<Map<String, String>> aylik})>
-  _fetchDiyanetVerisi(int ilceId) async {
+  _fetchDiyanetVerisi(int ilceId, {bool force = false}) async {
     final now = _sehirSimdi(turkiyeSaati: true);
     final gun = _ikiHane(now.day);
     final ay = _ikiHane(now.month);
@@ -1142,6 +1542,12 @@ class PrayerService {
     final bugunIsoStr = '${now.year}-$ay-$gun';
 
     final saglayicilar = <Future<List<Map<String, String>>> Function()>[
+      () => _fetchTrVakitPaketi(
+        ilceId,
+        yil: now.year,
+        bugunIso: bugunIsoStr,
+        force: force,
+      ),
       () async {
         var aylik = await _fetchImsakiyemVerisi(ilceId, bugunIso: bugunIsoStr);
         if (_kalanGunSayisi(aylik, bugunIsoStr) < 7) {

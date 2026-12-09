@@ -2,6 +2,32 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.46] - 2026-12-09
+
+### Eklendi
+
+- **81 il yıllık `tr_{yil}.json.gz` vakit paketi ve GitHub Actions otomasyonu**:
+  `.github/scripts/vakit_uret.py` ve `.github/workflows/vakit-veri-guncelle.yml`
+  ile Türkiye'deki 81 il merkezinin yıllık Diyanet / İmsakiyem uyumlu namaz
+  vakitleri tek bir `tr_{yil}.json.gz` dosyası olarak `vakit-data` GitHub
+  Release'inde yayınlanır.
+- **Çevrimdışı dosya önbelleği ve `Isolate.run` doğrulaması**: `PrayerService`
+  paketi uygulama destek dizininde atomik olarak saklar, `Isolate.run` içinde
+  açıp doğrular, yıl sonunda sonraki yıl paketini birleştirir ve eski yıl
+  paketini temizler; erişilemezse `imsakiyem → emushaf → mtopal → Aladhan`
+  zincirine düşer.
+- **Kaynaklar & Gizlilik güncellemeleri**: 18 dilde Kaynaklar ekranı,
+  Gizlilik ekranı, `PRIVACY_POLICY.md` ve `README.md` yıllık vakit paketini
+  yansıtacak şekilde güncellendi.
+
+## [1.3.45] - 2026-12-09
+
+### Eklendi
+
+- **GitHub Releases tabanlı uygulama içi güncelleme**: `AppDrawer` içinde yeni
+  sürüm bildirimi, 24 saatlik kontrol önbelleği, ilerleme göstergeli APK
+  indirme/kurulum akışı ve 18 dilde Gizlilik politikası güncellemesi eklendi.
+
 ## [1.3.44] - 2026-12-09
 
 ### Değiştirildi

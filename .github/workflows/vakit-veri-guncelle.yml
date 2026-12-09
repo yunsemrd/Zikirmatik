@@ -1,0 +1,114 @@
+name: Vakit Verisi Güncelle
+
+on:
+  schedule:
+    - cron: '0 3 25-31 12 *'
+    - cron: '0 3 1-15 1 *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Hedef yıl (boş bırakılırsa otomatik belirlenir)'
+        required: false
+        type: string
+        default: ''
+      force:
+        description: 'Mevcut yıl paketi varsa bile yeniden üret'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vakit-veri-guncelle
+  cancel-in-progress: false
+
+jobs:
+  vakit-paketi-yayinla:
+    name: 81 il yıllık vakit paketini üret ve yayınla
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Hedef yıl ve mevcut varlık kontrolü
+        id: kontrol
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_YEAR: ${{ github.event.inputs.year }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+          TR_YIL=$(TZ=Europe/Istanbul date +%Y)
+          TR_AY=$(TZ=Europe/Istanbul date +%m)
+          TR_GUN=$(TZ=Europe/Istanbul date +%d)
+
+          if [ -n "$INPUT_YEAR" ]; then
+            if ! [[ "$INPUT_YEAR" =~ ^[0-9]{4}$ ]]; then
+              echo "Geçersiz yıl girişi: $INPUT_YEAR" >&2
+              exit 1
+            fi
+            TARGET_YEAR="$INPUT_YEAR"
+          elif [ "$TR_AY" = "12" ] && [ "$((10#$TR_GUN))" -ge 25 ]; then
+            TARGET_YEAR="$((TR_YIL + 1))"
+          else
+            TARGET_YEAR="$TR_YIL"
+          fi
+
+          ASSET_NAME="tr_${TARGET_YEAR}.json.gz"
+          RELEASE_EXISTS=false
+          ASSET_EXISTS=false
+
+          if ASSETS=$(gh release view vakit-data --json assets --jq '.assets[].name' 2>/dev/null); then
+            RELEASE_EXISTS=true
+            if grep -qx "$ASSET_NAME" <<< "$ASSETS"; then
+              ASSET_EXISTS=true
+            fi
+          fi
+
+          SHOULD_RUN=true
+          if [ "$INPUT_FORCE" != "true" ] && [ "$ASSET_EXISTS" = "true" ]; then
+            SHOULD_RUN=false
+            echo "$ASSET_NAME zaten vakit-data release'inde mevcut; API çağrılmadan çıkılıyor."
+          fi
+
+          {
+            echo "target_year=$TARGET_YEAR"
+            echo "asset_name=$ASSET_NAME"
+            echo "release_exists=$RELEASE_EXISTS"
+            echo "should_run=$SHOULD_RUN"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Yıllık vakit paketini üret
+        if: steps.kontrol.outputs.should_run == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/vakit_uret.py \
+            --year "${{ steps.kontrol.outputs.target_year }}" \
+            --output "${{ steps.kontrol.outputs.asset_name }}"
+
+      - name: GitHub Release (vakit-data) yayınla
+        if: steps.kontrol.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_NAME: ${{ steps.kontrol.outputs.asset_name }}
+          RELEASE_EXISTS: ${{ steps.kontrol.outputs.release_exists }}
+        run: |
+          set -euo pipefail
+          if [ "$RELEASE_EXISTS" = "false" ]; then
+            gh release create vakit-data "$ASSET_NAME" \
+              --title "Türkiye Namaz Vakitleri Verisi" \
+              --notes "81 il merkezi için yıllık Diyanet uyumlu namaz vakitleri paketi (GitHub Actions tarafından otomatik üretilir)." \
+              --latest=false
+          else
+            gh release upload vakit-data "$ASSET_NAME" --clobber
+            gh release edit vakit-data --latest=false
+          fi

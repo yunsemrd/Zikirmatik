@@ -95,8 +95,8 @@ void main() {
       final sahte = _sahteImsakiyem30Gun(bugun);
 
       PrayerService.httpClient = MockClient((request) async {
-        istekSayisi++;
         if (request.url.host.contains('imsakiyem.com')) {
+          istekSayisi++;
           return http.Response(
             jsonEncode({
               'success': true,

@@ -138,7 +138,7 @@ void main() {
       tester,
     ) async {
       GuncellemeServisi.guncellemeNotifier.value = const GuncellemeBilgisi(
-        surum: '1.3.46',
+        surum: '9.9.9',
         apkUrl: 'https://example.com/Zikirmatik.apk',
       );
 
@@ -150,7 +150,7 @@ void main() {
         expect(satir, findsOneWidget, reason: '$dil güncelleme satırı yok');
 
         final beklenen =
-            '${GuncellemeMetinleri.ceviri(dil, 'guncelle')} • v1.3.46';
+            '${GuncellemeMetinleri.ceviri(dil, 'guncelle')} • v9.9.9';
         final etiket = find.text(beklenen);
         expect(etiket, findsOneWidget, reason: '$dil metni yanlış');
 

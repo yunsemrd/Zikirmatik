@@ -39,20 +39,24 @@ class PrivacyPage extends StatelessWidget {
             'Zikir sayısı, seçtiğiniz zikir, şehir ve dil tercihi, Kur\'an son '
             'okunan sayfalar ve yer imleri, Esmaül Hüsna favorileri, Ramazan '
             'oruç kaydı ile Kamu Spotu alışkanlık bırakma takip verileri '
-            'yalnızca cihazınızda (SharedPreferences) saklanır ve hiçbir '
-            'sunucuya gönderilmez. Android Auto Backup açıksa işletim sistemi '
-            'cihaz ayarlarınıza bağlı olarak bu verileri yedekleyebilir.',
+            'yalnızca cihazınızda (SharedPreferences) saklanır; Türkiye 81 il '
+            'yıllık namaz vakti paketi (tr_{yıl}.json.gz) ise uygulama destek '
+            'dizininde çevrimdışı tutulur ve hiçbir sunucuya gönderilmez. '
+            'Android Auto Backup açıksa işletim sistemi cihaz ayarlarınıza '
+            'bağlı olarak uygulama verilerini yedekleyebilir.',
       ),
       (
         baslik: 'İnternet Bağlantısı',
         aciklama:
-            'Namaz vakitleri için Türkiye şehirlerinde yalnızca Diyanet ilçe '
-            'kimliği ezanvakti.imsakiyem.com servisine (ve yedek servisler '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev\'e) iletilir; GPS '
-            'koordinatı gönderilmez. Dünya şehirleri, özel şehirler ve GPS '
-            'koordinatları için birincil servis, Türkiye için yedek servis '
-            'olarak api.aladhan.com kullanılır. Konumunuz hesap oluşturmak '
-            'için kullanılmaz ve tarafımızca saklanmaz.',
+            'Türkiye şehirleri için yıllık Diyanet / İmsakiyem uyumlu namaz '
+            'vakti paketi (tr_{yıl}.json.gz) öncelikle github.com/yunsemrd/'
+            'Zikirmatik (vakit-data) üzerinden anonim olarak indirilir; bu '
+            'istekte şehir/ilçe kimliği, GPS veya kişisel veri gönderilmez. '
+            'Pakete erişilemezse yedek olarak ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net ve namazvakti.mtopal.dev servislerine '
+            'yalnızca Diyanet ilçe kimliği iletilir (GPS gönderilmez). Dünya '
+            'şehirleri, özel şehirler, GPS koordinatları ve genel yedek için '
+            'api.aladhan.com kullanılır.',
       ),
       (
         baslik: 'Konum Kullanımı',
@@ -87,20 +91,23 @@ class PrivacyPage extends StatelessWidget {
             'Your dhikr count, selected dhikr, city and language preference, '
             'Quran last-read pages and bookmarks, Esmaül Hüsna favorites, '
             'Ramadan fasting log, and Kamu Spotu habit-cessation tracking data '
-            'are stored only on your device (SharedPreferences) and never sent '
-            'to a server. If Android Auto Backup is enabled, the operating '
-            'system may include this data in its backup depending on your '
-            'device settings.',
+            'are stored only on your device (SharedPreferences), and the '
+            'Turkey 81-province yearly prayer times package (tr_{year}.json.gz) '
+            'is stored offline in the app support directory; nothing is sent '
+            'to our servers. If Android Auto Backup is enabled, the operating '
+            'system may include app data depending on your device settings.',
       ),
       (
         baslik: 'Internet Connection',
         aciklama:
-            'For prayer times, cities in Turkey send only Diyanet district IDs '
-            'to ezanvakti.imsakiyem.com (and backup services '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); no GPS coordinates '
-            'are sent there. api.aladhan.com is used for worldwide cities, '
-            'custom cities, GPS coordinates, and fallback. Your location is '
-            'not used to create an account and is not stored by us.',
+            'For cities in Turkey, the yearly Diyanet / İmsakiyem prayer times '
+            'package (tr_{year}.json.gz) is downloaded anonymously from '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) without sending any '
+            'city/district ID, GPS, or personal data. If unavailable, '
+            'ezanvakti.imsakiyem.com, ezanvakti.emushaf.net, and '
+            'namazvakti.mtopal.dev receive Diyanet district IDs only (no GPS). '
+            'api.aladhan.com is used for worldwide cities, custom cities, GPS '
+            'coordinates, and fallback.',
       ),
       (
         baslik: 'Location Usage',
@@ -137,19 +144,21 @@ class PrivacyPage extends StatelessWidget {
             'يتم حفظ عدد الأذكار والذكر المختار والمدينة وتفضيل اللغة وآخر '
             'صفحات القرآن المقروءة والعلامات المرجعية ومفضلة أسماء الله الحسنى '
             'وسجل صيام رمضان وبيانات تتبع الإقلاع عن العادات (Kamu Spotu) على '
-            'جهازك فقط (SharedPreferences)، ولا تُرسل إلى أي خادم. إذا كان '
+            'جهازك فقط (SharedPreferences)، كما تُحفظ حزمة المواقيت السنوية '
+            'لـ 81 ولاية تركية (tr_{year}.json.gz) محليًا دون اتصال. إذا كان '
             'النسخ الاحتياطي التلقائي لنظام Android مفعّلًا، فقد يضمّن النظام '
-            'هذه البيانات وفق إعدادات جهازك.',
+            'بيانات التطبيق وفق إعدادات جهازك.',
       ),
       (
         baslik: 'الاتصال بالإنترنت',
         aciklama:
-            'لعرض مواقيت الصلاة، تُرسل لمدن تركيا معرّفات المناطق التابعة '
-            'للديانة فقط إلى ezanvakti.imsakiyem.com (والخدمتين الاحتياطيتين '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev)، ولا تُرسل إليها '
-            'إحداثيات GPS. وتُستخدم خدمة api.aladhan.com لمدن العالم والمدن '
-            'المخصصة وإحداثيات GPS وكخدمة احتياطية. لا يُستخدم موقعك لإنشاء '
-            'حساب ولا نحتفظ به.',
+            'لمدن تركيا، تُحمَّل حزمة المواقيت السنوية المتوافقة مع ديانت / '
+            'İmsakiyem (tr_{year}.json.gz) بشكل مجهول عبر github.com/yunsemrd/'
+            'Zikirmatik (vakit-data) دون إرسال معرّف المدينة أو GPS أو بيانات '
+            'شخصية. وعند التعذر، تُرسل معرّفات المناطق فقط إلى '
+            'ezanvakti.imsakiyem.com وezanvakti.emushaf.net '
+            'وnamazvakti.mtopal.dev (دون GPS). وتُستخدم api.aladhan.com لمدن '
+            'العالم وإحداثيات GPS وكخدمة احتياطية.',
       ),
       (
         baslik: 'استخدام الموقع',
@@ -182,21 +191,22 @@ class PrivacyPage extends StatelessWidget {
             'Ihr Dhikr-Zähler, der ausgewählte Dhikr, die Stadt- und '
             'Spracheinstellung, zuletzt gelesene Koran-Seiten und Lesezeichen, '
             'Esmaül-Hüsna-Favoriten, das Ramadan-Fastenprotokoll sowie Daten '
-            'zur Gewohnheitsaufgabe (Kamu Spotu) werden ausschließlich lokal '
-            'auf Ihrem Gerät (SharedPreferences) gespeichert und niemals an '
-            'einen Server gesendet. Ist Android Auto Backup aktiviert, kann '
-            'das Betriebssystem diese Daten je nach Geräteeinstellung sichern.',
+            'zur Gewohnheitsaufgabe (Kamu Spotu) werden lokal '
+            '(SharedPreferences) gespeichert; das Türkei-Jahrespaket für 81 '
+            'Provinzen (tr_{year}.json.gz) wird offline im App-Verzeichnis '
+            'abgelegt. Ist Android Auto Backup aktiviert, kann das System '
+            'App-Daten je nach Geräteeinstellung sichern.',
       ),
       (
         baslik: 'Internetverbindung',
         aciklama:
-            'Für Gebetszeiten in Städten der Türkei werden nur Diyanet-'
-            'Bezirks-IDs an ezanvakti.imsakiyem.com (sowie die Ersatzdienste '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) gesendet (keine '
-            'GPS-Koordinaten). api.aladhan.com wird für weltweite Städte, '
-            'benutzerdefinierte Städte, GPS-Koordinaten und als Ersatzdienst '
-            'verwendet. Ihr Standort wird nicht zur Kontoerstellung verwendet '
-            'und nicht von uns gespeichert.',
+            'Für Städte in der Türkei wird das jährliche Diyanet-/İmsakiyem-'
+            'Gebetszeitenpaket (tr_{year}.json.gz) anonym über '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) geladen, ohne Stadt-/'
+            'Bezirks-ID, GPS oder persönliche Daten zu senden. Als Ersatz '
+            'erhalten ezanvakti.imsakiyem.com, ezanvakti.emushaf.net und '
+            'namazvakti.mtopal.dev nur Diyanet-Bezirks-IDs (kein GPS). '
+            'api.aladhan.com dient für weltweite Städte, GPS und als Fallback.',
       ),
       (
         baslik: 'Standortnutzung',
@@ -234,22 +244,21 @@ class PrivacyPage extends StatelessWidget {
             'langue préférée, les dernières pages lues et signets du Coran, '
             'les favoris d\'Esmaül Hüsna, le journal de jeûne du Ramadan et '
             'les données de suivi d\'arrêt d\'habitudes (Kamu Spotu) sont '
-            'enregistrés uniquement sur votre appareil (SharedPreferences) et '
-            'ne sont jamais envoyés à un serveur. Si Android Auto Backup est '
-            'activé, le système peut inclure ces données dans sa sauvegarde '
-            'selon les réglages de votre appareil.',
+            'enregistrés localement (SharedPreferences), et le pack annuel des '
+            '81 provinces de Turquie (tr_{year}.json.gz) est conservé hors '
+            'ligne sur votre appareil. Si Android Auto Backup est activé, le '
+            'système peut sauvegarder les données selon vos réglages.',
       ),
       (
         baslik: 'Connexion Internet',
         aciklama:
-            'Pour les horaires de prière des villes de Turquie, seuls les '
-            'identifiants de district Diyanet sont envoyés à '
-            'ezanvakti.imsakiyem.com (ainsi qu\'aux services de secours '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) ; aucune '
-            'coordonnée GPS n\'y est transmise. api.aladhan.com est utilisé '
-            'pour les villes du monde, les villes personnalisées, les '
-            'coordonnées GPS et en secours. Votre position n\'est pas utilisée '
-            'pour créer un compte et n\'est pas conservée par nos soins.',
+            'Pour les villes de Turquie, le pack annuel d\'horaires Diyanet / '
+            'İmsakiyem (tr_{year}.json.gz) est téléchargé anonymement depuis '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) sans envoyer d\'ID de '
+            'ville, de GPS ni de données personnelles. En secours, '
+            'ezanvakti.imsakiyem.com, ezanvakti.emushaf.net et '
+            'namazvakti.mtopal.dev reçoivent uniquement l\'ID Diyanet (sans '
+            'GPS). api.aladhan.com sert pour le monde, le GPS et le secours.',
       ),
       (
         baslik: 'Utilisation de la localisation',
@@ -287,22 +296,21 @@ class PrivacyPage extends StatelessWidget {
             'Счётчик зикра, выбранный зикр, город и язык, последние '
             'прочитанные страницы и закладки Корана, избранные имена Асма '
             'уль-Хусна, журнал поста в Рамадан и данные трекера отказа от '
-            'привычек (Kamu Spotu) хранятся только на вашем устройстве '
-            '(SharedPreferences) и никогда не отправляются на сервер. Если '
-            'включён Android Auto Backup, система может включать эти данные в '
-            'резервную копию в зависимости от настроек устройства.',
+            'привычек (Kamu Spotu) хранятся локально (SharedPreferences), а '
+            'годовой пакет для 81 провинции Турции (tr_{year}.json.gz) '
+            'сохраняется офлайн на устройстве. При включённом Android Auto '
+            'Backup система может включать данные в резервную копию.',
       ),
       (
         baslik: 'Подключение к интернету',
         aciklama:
-            'Для расписания намаза в городах Турции на '
-            'ezanvakti.imsakiyem.com (и резервные сервисы '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) передаются только '
-            'идентификаторы районов Диянета (GPS-координаты туда не '
-            'отправляются). Сервис api.aladhan.com используется для городов '
-            'мира, пользовательских городов, GPS-координат и в качестве '
-            'резервного. Ваше местоположение не используется для создания '
-            'учётной записи и не сохраняется нами.',
+            'Для городов Турции годовой пакет намаза Diyanet / İmsakiyem '
+            '(tr_{year}.json.gz) анонимно загружается с github.com/yunsemrd/'
+            'Zikirmatik (vakit-data) без передачи ID города, GPS или личных '
+            'данных. В качестве резерва на ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net и namazvakti.mtopal.dev передаются только '
+            'ID районов Диянета (без GPS). api.aladhan.com используется для '
+            'городов мира, GPS и резервных расчётов.',
       ),
       (
         baslik: 'Использование геолокации',
@@ -339,21 +347,21 @@ class PrivacyPage extends StatelessWidget {
             'Zikr sayı, seçdiyiniz zikr, şəhər və dil seçimi, Quranın son '
             'oxunan səhifələri və əlfəcinlər, Əsmaül-Hüsna sevimliləri, '
             'Ramazan oruc qeydi və Kamu Spotu vərdiş tərgitmə izləmə '
-            'məlumatları yalnız cihazınızda (SharedPreferences) saxlanılır və '
-            'heç bir serverə göndərilmir. Android Auto Backup açıqdırsa, '
-            'əməliyyat sistemi cihaz ayarlarınızdan asılı olaraq bu '
-            'məlumatları ehtiyat nüsxəsinə daxil edə bilər.',
+            'məlumatları cihazınızda (SharedPreferences) saxlanılır; Türkiyə '
+            '81 vilayət illik vaxt paketi (tr_{year}.json.gz) isə oflayn '
+            'qovluqda saxlanılır və heç bir serverə göndərilmir. Android Auto '
+            'Backup açıqdırsa, sistem ayarlarınıza görə nüsxələyə bilər.',
       ),
       (
         baslik: 'İnternet Bağlantısı',
         aciklama:
-            'Namaz vaxtları üçün Türkiyə şəhərlərində yalnız Diyanət rayon '
-            'kimliyi ezanvakti.imsakiyem.com (və ehtiyat xidmətlər '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) xidmətinə '
-            'göndərilir (GPS koordinatı göndərilmir). Dünya şəhərləri, xüsusi '
-            'şəhərlər, GPS koordinatları və ehtiyat hesablama üçün '
-            'api.aladhan.com istifadə olunur. Məkanınız hesab yaratmaq üçün '
-            'istifadə edilmir və tərəfimizdən saxlanılmır.',
+            'Türkiyə şəhərləri üçün illik Diyanet / İmsakiyem vaxt paketi '
+            '(tr_{year}.json.gz) github.com/yunsemrd/Zikirmatik (vakit-data) '
+            'üzərindən anonim yüklənir; şəhər ID-si, GPS və ya şəxsi məlumat '
+            'göndərilmir. Ehtiyat olaraq ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net və namazvakti.mtopal.dev xidmətlərinə '
+            'yalnız Diyanət rayon ID-si göndərilir (GPS yoxdur). Dünya və GPS '
+            'üçün api.aladhan.com istifadə olunur.',
       ),
       (
         baslik: 'Məkan İstifadəsi',
@@ -388,22 +396,21 @@ class PrivacyPage extends StatelessWidget {
             'Zikrlar soni, tanlangan zikr, shahar va til sozlamalari, '
             'Qurʼonning oxirgi oʻqilgan sahifalari va xatchoʻplar, Asmoul '
             'Husno sevimlilari, Ramazon roʻzasi qaydnomasi hamda Kamu Spotu '
-            'odatlarni tashlash kuzatuv maʼlumotlari faqat qurilmangizda '
-            '(SharedPreferences) saqlanadi va hech qanday serverga '
-            'yuborilmaydi. Android Auto Backup yoqilgan boʻlsa, operatsion '
-            'tizim qurilma sozlamalariga koʻra bu maʼlumotlarni zaxiralashi '
-            'mumkin.',
+            'kuzatuv maʼlumotlari qurilmangizda (SharedPreferences) saqlanadi; '
+            'Turkiya 81 viloyat yillik vaqt paketi (tr_{year}.json.gz) esa '
+            'oflayn tarzda saqlanadi va serverga yuborilmaydi. Android Auto '
+            'Backup yoqilgan boʻlsa, tizim zaxiralashi mumkin.',
       ),
       (
         baslik: 'Internetga ulanish',
         aciklama:
-            'Namoz vaqtlari uchun Turkiya shaharlarida faqat Diyanet tuman '
-            'IDsi ezanvakti.imsakiyem.com (hamda zaxira xizmatlar '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) xizmatiga '
-            'yuboriladi (GPS koordinatalari yuborilmaydi). Dunyo shaharlari, '
-            'maxsus shaharlar, GPS koordinatalari va zaxira hisoblash uchun '
-            'api.aladhan.com ishlatiladi. Joylashuvingiz hisob yaratish uchun '
-            'ishlatilmaydi va biz tomonimizdan saqlanmaydi.',
+            'Turkiya shaharlari uchun yillik Diyanet / İmsakiyem paketi '
+            '(tr_{year}.json.gz) github.com/yunsemrd/Zikirmatik (vakit-data) '
+            'orqali anonim yuklanadi; shahar IDsi, GPS yoki shaxsiy maʼlumot '
+            'yuborilmaydi. Zaxira sifatida ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net va namazvakti.mtopal.dev xizmatlariga faqat '
+            'Diyanet tuman IDsi yuboriladi (GPS yuborilmaydi). Dunyo shaharlari '
+            'va GPS uchun api.aladhan.com ishlatiladi.',
       ),
       (
         baslik: 'Joylashuvdan foydalanish',
@@ -438,24 +445,25 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Деректерді жергілікті сақтау',
         aciklama:
-            'Зікір саны, таңдалған зікір, қала және тіл таңдауы, Құранның '
-            'соңғы оқылған беттері мен бетбелгілері, Асмаул Хусна таңдаулылары, '
-            'Рамазан оразасы жазбасы және Kamu Spotu әдеттерден арылу бақылау '
-            'деректері тек құрылғыңызда (SharedPreferences) сақталады және '
-            'ешбір серверге жіберілмейді. Android Auto Backup қосулы болса, '
-            'жүйе құрылғы баптауларына байланысты бұл деректерді сақтық '
+            'Зікір саны, таңдалған зікір, қала және тіл, Құран бетбелгілері, '
+            'Асмаул Хусна таңдаулылары, Рамазан оразасы жазбасы және Kamu '
+            'Spotu бақылау деректері тек құрылғыңызда (SharedPreferences) '
+            'сақталады; Түркияның 81 өңірінің жылдық уақыт пакеті '
+            '(tr_{year}.json.gz) офлайн сақталады және ешбір серверге '
+            'жіберілмейді. Android Auto Backup қосулы болса, жүйе сақтық '
             'көшірмеге қосуы мүмкін.',
       ),
       (
         baslik: 'Интернет байланысы',
         aciklama:
-            'Намаз уақыттары үшін Түркия қалаларында тек Диянет аудан '
-            'идентификаторы ezanvakti.imsakiyem.com (және қосалқы қызметтер '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) қызметіне '
-            'жіберіледі (GPS координаттары жіберілмейді). Әлем қалалары, '
-            'қосылған қалалар, GPS координаттары және қосалқы есептеулер '
-            'үшін api.aladhan.com пайдаланылады. Орналасқан жеріңіз тіркелгі '
-            'жасау үшін пайдаланылмайды және біз тарапымыздан сақталмайды.',
+            'Түркия қалалары үшін жылдық Diyanet / İmsakiyem намаз уақыты '
+            'пакеті (tr_{year}.json.gz) github.com/yunsemrd/Zikirmatik '
+            '(vakit-data) арқылы анонимді жүктеледі; қала ID-сі, GPS немесе '
+            'жеке деректер жіберілмейді. Қосалқы ретінде '
+            'ezanvakti.imsakiyem.com, ezanvakti.emushaf.net және '
+            'namazvakti.mtopal.dev қызметтеріне тек Диянет аудан ID-сі '
+            'жіберіледі (GPS жоқ). Әлем қалалары мен GPS үшін api.aladhan.com '
+            'пайдаланылады.',
       ),
       (
         baslik: 'Орынды пайдалану',
@@ -489,23 +497,24 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'ذخیره‌سازی محلی داده‌ها',
         aciklama:
-            'تعداد ذکر، ذکر انتخابی، شهر و تنظیمات زبان، آخرین صفحات خوانده‌شده '
-            'و نشانک‌های قرآن، موارد برگزیده اسماء الحسنی، گزارش روزه رمضان و '
-            'داده‌های پیگیری ترک عادت (Kamu Spotu) فقط در دستگاه شما '
-            '(SharedPreferences) ذخیره می‌شود و به هیچ سروری ارسال نمی‌گردد. '
-            'اگر Android Auto Backup فعال باشد، سیستم‌عامل ممکن است بسته به '
-            'تنظیمات دستگاه این داده‌ها را پشتیبان‌گیری کند.',
+            'تعداد ذکر، ذکر انتخابی، شهر و زبان، آخرین صفحات خوانده‌شده و '
+            'نشانک‌های قرآن، برگزیده‌های اسماء الحسنی، گزارش روزه رمضان و '
+            'داده‌های ترک عادت (Kamu Spotu) تنها در دستگاه شما '
+            '(SharedPreferences) و بسته سالانه ۸۱ استان ترکیه '
+            '(tr_{year}.json.gz) به‌صورت آفلاین ذخیره می‌شوند و به هیچ '
+            'سروری ارسال نمی‌گردند. در صورت فعال بودن Android Auto Backup، '
+            'ممکن است سیستم‌عامل پشتیبان تهیه کند.',
       ),
       (
         baslik: 'اتصال به اینترنت',
         aciklama:
-            'برای اوقات شرعی شهرهای ترکیه تنها شناسه منطقه دیانت به '
-            'ezanvakti.imsakiyem.com (و سرویس‌های پشتیبان '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) ارسال می‌شود و '
-            'مختصات GPS به آنجا ارسال نمی‌گردد. سرویس api.aladhan.com برای '
-            'شهرهای جهان، شهرهای دلخواه، مختصات GPS و به‌عنوان پشتیبان '
-            'استفاده می‌شود. موقعیت شما برای ساخت حساب استفاده نمی‌شود و '
-            'توسط ما ذخیره نمی‌گردد.',
+            'برای شهرهای ترکیه، بسته سالانه اوقات شرعی دیانت / İmsakiyem '
+            '(tr_{year}.json.gz) به‌صورت ناشناس از github.com/yunsemrd/'
+            'Zikirmatik (vakit-data) دریافت می‌شود؛ هیچ شناسه شهر، GPS یا '
+            'داده شخصی ارسال نمی‌شود. در صورت نیاز به پشتیبان، تنها شناسه '
+            'منطقه دیانت به ezanvakti.imsakiyem.com، ezanvakti.emushaf.net و '
+            'namazvakti.mtopal.dev فرستاده می‌شود (بدون GPS). برای شهرهای '
+            'جهان و GPS از api.aladhan.com استفاده می‌شود.',
       ),
       (
         baslik: 'استفاده از موقعیت مکانی',
@@ -538,24 +547,23 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'مقامی ڈیٹا اسٹوریج',
         aciklama:
-            'آپ کی تسبیح کی تعداد، منتخب ذکر، شہر اور زبان کی ترجیح، قرآن کے '
-            'آخری پڑھے گئے صفحات اور بک مارکس، اسماء الحسنیٰ کے پسندیدہ نام، '
-            'رمضان کے روزوں کا ریکارڈ اور عادات ترک کرنے کی ٹریکنگ کا ڈیٹا '
-            '(Kamu Spotu) صرف آپ کے آلے (SharedPreferences) میں محفوظ ہوتا '
-            'ہے اور کسی سرور کو نہیں بھیجا جاتا۔ اگر Android Auto Backup فعال '
-            'ہو تو آپ کے آلے کی ترتیبات کے مطابق آپریٹنگ سسٹم اسے بیک اپ میں '
-            'شامل کر سکتا ہے۔',
+            'تسبیح کی تعداد، منتخب ذکر، شہر اور زبان، قرآن کے صفحات و بک '
+            'مارکس، اسماء الحسنیٰ کے پسندیدہ نام، رمضان روزہ ریکارڈ اور عادات '
+            'ترک کرنے کا ڈیٹا (Kamu Spotu) صرف آپ کے آلے (SharedPreferences) '
+            'میں اور ترکی کے 81 صوبوں کا سالانہ پیکج (tr_{year}.json.gz) آف '
+            'لائن محفوظ رہتا ہے۔ اگر Android Auto Backup فعال ہو تو سسٹم '
+            'ترتیبات کے مطابق بیک اپ لے سکتا ہے۔',
       ),
       (
         baslik: 'انٹرنیٹ کنکشن',
         aciklama:
-            'نماز کے اوقات کے لیے ترکی کے شہروں کا صرف دیانت ضلع آئی ڈی '
-            'ezanvakti.imsakiyem.com (اور متبادل سروسز '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) کو بھیجا جاتا ہے '
-            '(وہاں GPS کوآرڈینیٹس نہیں بھیجے جاتے)۔ دنیا کے شہروں، حسبِ '
-            'منشا شہروں، GPS کوآرڈینیٹس اور متبادل حساب کے لیے '
-            'api.aladhan.com استعمال ہوتا ہے۔ آپ کا مقام اکاؤنٹ بنانے کے لیے '
-            'استعمال نہیں ہوتا اور ہم اسے محفوظ نہیں کرتے۔',
+            'ترکی کے شہروں کے لیے سالانہ دیانت / İmsakiyem اوقاتِ نماز پیکج '
+            '(tr_{year}.json.gz) github.com/yunsemrd/Zikirmatik (vakit-data) '
+            'سے گمنام طور پر ڈاؤن لوڈ ہوتا ہے؛ اس میں شہر کا ID، GPS یا ذاتی '
+            'ڈیٹا نہیں بھیجا جاتا۔ متبادل کی صورت میں ezanvakti.imsakiyem.com، '
+            'ezanvakti.emushaf.net اور namazvakti.mtopal.dev کو صرف دیانت ضلع '
+            'ID بھیجی جاتی ہے (GPS نہیں)۔ عالمی شہروں اور GPS کے لیے '
+            'api.aladhan.com استعمال ہوتا ہے۔',
       ),
       (
         baslik: 'مقام کا استعمال',
@@ -588,23 +596,24 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Penyimpanan Data Lokal',
         aciklama:
-            'Jumlah zikir, zikir pilihan, kota dan preferensi bahasa, halaman '
-            'terakhir dibaca dan penanda Al-Qur\'an, favorit Asmaul Husna, '
-            'catatan puasa Ramadan, serta data pelacakan berhenti kebiasaan '
-            '(Kamu Spotu) hanya disimpan di perangkat Anda (SharedPreferences) '
-            'dan tidak pernah dikirim ke server. Jika Android Auto Backup '
-            'aktif, sistem operasi dapat menyertakan data ini dalam cadangan '
-            'sesuai pengaturan perangkat Anda.',
+            'Jumlah zikir, zikir pilihan, kota dan bahasa, halaman terakhir '
+            'dan penanda Al-Qur\'an, favorit Asmaul Husna, catatan puasa '
+            'Ramadan, serta data pelacakan Kamu Spotu disimpan secara lokal '
+            '(SharedPreferences); paket tahunan 81 provinsi Turki '
+            '(tr_{year}.json.gz) juga disimpan luring di perangkat Anda dan '
+            'tidak dikirim ke server mana pun. Jika Android Auto Backup aktif, '
+            'sistem dapat mencadangkan data sesuai pengaturan perangkat.',
       ),
       (
         baslik: 'Koneksi Internet',
         aciklama:
-            'Untuk waktu salat kota di Turki, hanya ID distrik Diyanet yang '
-            'dikirim ke ezanvakti.imsakiyem.com (serta layanan cadangan '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); koordinat GPS '
-            'tidak dikirim ke sana. api.aladhan.com digunakan untuk kota '
-            'dunia, kota khusus, koordinat GPS, dan cadangan. Lokasi Anda '
-            'tidak digunakan untuk membuat akun dan tidak kami simpan.',
+            'Untuk kota di Turki, paket waktu salat tahunan Diyanet / '
+            'İmsakiyem (tr_{year}.json.gz) diunduh secara anonim dari '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) tanpa mengirim ID '
+            'kota, GPS, atau data pribadi. Sebagai cadangan, hanya ID distrik '
+            'Diyanet yang dikirim ke ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net, dan namazvakti.mtopal.dev (tanpa GPS). '
+            'api.aladhan.com dipakai untuk kota dunia, GPS, dan cadangan.',
       ),
       (
         baslik: 'Penggunaan Lokasi',
@@ -637,24 +646,24 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Storan Data Setempat',
         aciklama:
-            'Bilangan zikir, zikir pilihan, bandar dan pilihan bahasa, halaman '
-            'terakhir dibaca dan penanda buku Al-Quran, kegemaran Asmaul '
-            'Husna, log puasa Ramadan serta data penjejakan berhenti tabiat '
-            '(Kamu Spotu) hanya disimpan pada peranti anda (SharedPreferences) '
-            'dan tidak pernah dihantar ke pelayan. Jika Android Auto Backup '
-            'diaktifkan, sistem pengendalian mungkin menyertakan data ini '
-            'dalam sandaran bergantung pada tetapan peranti anda.',
+            'Bilangan zikir, zikir pilihan, bandar dan bahasa, halaman '
+            'terakhir dan penanda Al-Quran, kegemaran Asmaul Husna, log puasa '
+            'Ramadan serta data penjejakan Kamu Spotu disimpan secara setempat '
+            '(SharedPreferences); pakej tahunan 81 wilayah Turki '
+            '(tr_{year}.json.gz) turut disimpan luar talian pada peranti anda. '
+            'Jika Android Auto Backup diaktifkan, sistem mungkin menyertakan '
+            'data dalam sandaran mengikut tetapan peranti.',
       ),
       (
         baslik: 'Sambungan Internet',
         aciklama:
-            'Untuk waktu solat bandar di Turki, hanya ID daerah Diyanet '
-            'dihantar ke ezanvakti.imsakiyem.com (serta perkhidmatan sandaran '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); koordinat GPS '
-            'tidak dihantar ke sana. api.aladhan.com digunakan bagi bandar '
-            'seluruh dunia, bandar tersuai, koordinat GPS dan sandaran. '
-            'Lokasi anda tidak digunakan untuk mencipta akaun dan tidak '
-            'disimpan oleh kami.',
+            'Bagi bandar di Turki, pakej waktu solat tahunan Diyanet / '
+            'İmsakiyem (tr_{year}.json.gz) dimuat turun secara tanpa nama '
+            'daripada github.com/yunsemrd/Zikirmatik (vakit-data) tanpa '
+            'menghantar ID bandar, GPS atau data peribadi. Sebagai sandaran, '
+            'hanya ID daerah Diyanet dihantar ke ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net dan namazvakti.mtopal.dev (tiada GPS). '
+            'api.aladhan.com digunakan untuk bandar dunia, GPS dan sandaran.',
       ),
       (
         baslik: 'Penggunaan Lokasi',
@@ -688,25 +697,23 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Almacenamiento local de datos',
         aciklama:
             'Tu contador de dhikr, el dhikr seleccionado, la ciudad y el '
-            'idioma, las últimas páginas leídas y marcadores del Corán, los '
-            'favoritos de Esmaül Hüsna, el registro de ayuno de Ramadán y los '
-            'datos de seguimiento para dejar hábitos (Kamu Spotu) se guardan '
-            'únicamente en tu dispositivo (SharedPreferences) y nunca se '
-            'envían a ningún servidor. Si Android Auto Backup está activado, '
-            'el sistema operativo puede incluir estos datos en su copia de '
-            'seguridad según la configuración del dispositivo.',
+            'idioma, las últimas páginas y marcadores del Corán, favoritos de '
+            'Esmaül Hüsna, registro de ayuno y datos de Kamu Spotu se guardan '
+            'localmente (SharedPreferences); el paquete anual de 81 provincias '
+            'de Turquía (tr_{year}.json.gz) se almacena sin conexión en tu '
+            'dispositivo. Si Android Auto Backup está activo, el sistema puede '
+            'incluir estos datos según tu configuración.',
       ),
       (
         baslik: 'Conexión a Internet',
         aciklama:
-            'Para los horarios de oración en ciudades de Turquía, solo se '
-            'envían los identificadores de distrito de Diyanet a '
-            'ezanvakti.imsakiyem.com (y a los servicios de respaldo '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev); no reciben '
-            'coordenadas GPS. api.aladhan.com se utiliza para ciudades del '
-            'mundo, ciudades personalizadas, coordenadas GPS y respaldo. Tu '
-            'ubicación no se utiliza para crear cuentas ni la almacenamos '
-            'nosotros.',
+            'Para ciudades de Turquía, el paquete anual Diyanet / İmsakiyem '
+            '(tr_{year}.json.gz) se descarga de forma anónima desde '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) sin enviar ID de '
+            'ciudad, GPS ni datos personales. Como respaldo, solo se envían '
+            'ID de distrito Diyanet a ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net y namazvakti.mtopal.dev (sin GPS). '
+            'api.aladhan.com se usa para ciudades del mundo, GPS y respaldo.',
       ),
       (
         baslik: 'Uso de la ubicación',
@@ -740,25 +747,24 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Archiviazione locale dei dati',
         aciklama:
-            'Il conteggio del dhikr, il dhikr selezionato, la città e la '
-            'lingua, le ultime pagine lette e i segnalibri del Corano, i '
-            'preferiti di Esmaül Hüsna, il registro del digiuno del Ramadan e '
-            'i dati di monitoraggio per smettere con le abitudini (Kamu Spotu) '
-            'sono salvati solo sul dispositivo (SharedPreferences) e non '
-            'vengono mai inviati a server. Se Android Auto Backup è attivo, il '
-            'sistema operativo può includere questi dati nel backup in base '
-            'alle impostazioni del dispositivo.',
+            'Il conteggio del dhikr, il dhikr selezionato, città e lingua, le '
+            'ultime pagine e i segnalibri del Corano, i preferiti di Esmaül '
+            'Hüsna, il registro del Ramadan e i dati di Kamu Spotu sono '
+            'salvati localmente (SharedPreferences); il pacchetto annuale '
+            'delle 81 province turche (tr_{year}.json.gz) è salvato offline '
+            'sul dispositivo. Se Android Auto Backup è attivo, il sistema può '
+            'includere questi dati nel backup.',
       ),
       (
         baslik: 'Connessione Internet',
         aciklama:
-            'Per gli orari di preghiera delle città in Turchia vengono inviati '
-            'solo gli ID di distretto Diyanet a ezanvakti.imsakiyem.com (e ai '
-            'servizi di riserva ezanvakti.emushaf.net / '
-            'namazvakti.mtopal.dev); non ricevono coordinate GPS. '
-            'api.aladhan.com è utilizzato per le città del mondo, le città '
-            'personalizzate, le coordinate GPS e come riserva. La tua posizione '
-            'non viene usata per creare account e non viene memorizzata da noi.',
+            'Per le città in Turchia, il pacchetto annuale Diyanet / İmsakiyem '
+            '(tr_{year}.json.gz) viene scaricato in modo anonimo da '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) senza inviare ID '
+            'città, GPS o dati personali. Come riserva, solo gli ID Diyanet '
+            'sono inviati a ezanvakti.imsakiyem.com, ezanvakti.emushaf.net e '
+            'namazvakti.mtopal.dev (niente GPS). api.aladhan.com è usato per '
+            'il resto del mondo, il GPS e come riserva.',
       ),
       (
         baslik: 'Utilizzo della posizione',
@@ -792,25 +798,24 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Lokale gegevensopslag',
         aciklama:
-            'Uw dhikr-teller, geselecteerde dhikr, stad en taalvoorkeur, '
-            'laatst gelezen Koran-pagina\'s en bladwijzers, Esmaül '
-            'Hüsna-favorieten, het Ramadan-vastenlogboek en gegevens voor het '
-            'stoppen met gewoonten (Kamu Spotu) worden uitsluitend op uw '
-            'apparaat opgeslagen (SharedPreferences) en nooit naar een server '
-            'verzonden. Als Android Auto Backup is ingeschakeld, kan het '
-            'besturingssysteem deze gegevens afhankelijk van uw '
-            'apparaatinstellingen opnemen in de back-up.',
+            'Uw dhikr-teller, geselecteerde dhikr, stad en taal, laatst '
+            'gelezen Koran-pagina\'s en bladwijzers, Esmaül Hüsna-favorieten, '
+            'Ramadan-logboek en Kamu Spotu-gegevens worden lokaal opgeslagen '
+            '(SharedPreferences); het jaarlijkse pakket voor 81 Turkse '
+            'provincies (tr_{year}.json.gz) wordt offline op uw apparaat '
+            'bewaard. Als Android Auto Backup is ingeschakeld, kan het systeem '
+            'app-gegevens meenemen in de back-up.',
       ),
       (
         baslik: 'Internetverbinding',
         aciklama:
-            'Voor gebedstijden in Turkse steden worden alleen Diyanet-'
-            'district-ID\'s verzonden naar ezanvakti.imsakiyem.com (en de '
-            'reservediensten ezanvakti.emushaf.net / namazvakti.mtopal.dev); '
-            'deze ontvangen geen GPS-coördinaten. api.aladhan.com wordt '
-            'gebruikt voor wereldsteden, aangepaste steden, GPS-coördinaten '
-            'en als reservedienst. Uw locatie wordt niet gebruikt om een '
-            'account aan te maken en wordt niet door ons opgeslagen.',
+            'Voor Turkse steden wordt het jaarlijkse Diyanet-/İmsakiyem-'
+            'pakket (tr_{year}.json.gz) anoniem gedownload via '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) zonder stads-ID, GPS '
+            'of persoonsgegevens te verzenden. Als back-up ontvangen '
+            'ezanvakti.imsakiyem.com, ezanvakti.emushaf.net en '
+            'namazvakti.mtopal.dev alleen Diyanet-district-ID\'s (geen GPS). '
+            'api.aladhan.com wordt gebruikt voor wereldsteden, GPS en back-up.',
       ),
       (
         baslik: 'Locatiegebruik',
@@ -844,24 +849,23 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Lokalno čuvanje podataka',
         aciklama:
-            'Broj zikra, odabrani zikr, grad i jezik, posljednje pročitane '
-            'stranice i oznake Kur\'ana, favoriti Esmaul Husna, evidencija '
-            'ramazanskog posta i podaci o praćenju odvikavanja od navika '
-            '(Kamu Spotu) čuvaju se isključivo na vašem uređaju '
-            '(SharedPreferences) i nikada se ne šalju na server. Ako je '
-            'uključen Android Auto Backup, operativni sistem može uključiti '
-            'ove podatke u sigurnosnu kopiju ovisno o postavkama uređaja.',
+            'Broj zikra, odabrani zikr, grad i jezik, posljednje stranice i '
+            'oznake Kur\'ana, favoriti Esmaul Husna, evidencija posta i podaci '
+            'Kamu Spotu čuvaju se lokalno (SharedPreferences), dok se godišnji '
+            'paket za 81 pokrajinu Turske (tr_{year}.json.gz) čuva offline na '
+            'uređaju i ne šalje se na servere. Ako je uključen Android Auto '
+            'Backup, sistem može uključiti podatke u sigurnosnu kopiju.',
       ),
       (
         baslik: 'Internet veza',
         aciklama:
-            'Za namaska vremena u gradovima Turske servisu '
-            'ezanvakti.imsakiyem.com (te rezervnim servisima '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) šalju se samo '
-            'Diyanet ID-ovi okruga (GPS koordinate se tamo ne šalju). '
-            'api.aladhan.com se koristi za svjetske gradove, prilagođene '
-            'gradove, GPS koordinate i kao rezervni servis. Vaša lokacija se '
-            'ne koristi za kreiranje računa i mi je ne pohranjujemo.',
+            'Za gradove Turske godišnji Diyanet / İmsakiyem paket vremena '
+            '(tr_{year}.json.gz) preuzima se anonimno s github.com/yunsemrd/'
+            'Zikirmatik (vakit-data) bez slanja ID-a grada, GPS-a ili ličnih '
+            'podataka. Kao rezerva, samo Diyanet ID-ovi šalju se na '
+            'ezanvakti.imsakiyem.com, ezanvakti.emushaf.net i '
+            'namazvakti.mtopal.dev (bez GPS-a). api.aladhan.com koristi se za '
+            'svjetske gradove, GPS i rezervu.',
       ),
       (
         baslik: 'Korištenje lokacije',
@@ -893,26 +897,24 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'Ruajtja lokale e të dhënave',
         aciklama:
-            'Numri i dhikrit, dhikri i zgjedhur, qyteti dhe gjuha e preferuar, '
-            'faqet e fundit të lexuara dhe shënuesit e Kuranit, të preferuarat '
-            'e Esmaul Husna, regjistri i agjërimit të Ramazanit dhe të dhënat '
-            'e ndjekjes së lënies së zakoneve (Kamu Spotu) ruhen vetëm në '
-            'pajisjen tuaj (SharedPreferences) dhe nuk dërgohen kurrë në '
-            'server. Nëse Android Auto Backup është aktiv, sistemi operativ '
-            'mund t\'i përfshijë këto të dhëna në kopjen rezervë sipas '
-            'cilësimeve të pajisjes.',
+            'Numri i dhikrit, dhikri i zgjedhur, qyteti dhe gjuha, faqet dhe '
+            'shënuesit e Kuranit, të preferuarat e Esmaul Husna, regjistri i '
+            'agjërimit dhe të dhënat e Kamu Spotu ruhen lokalisht '
+            '(SharedPreferences); paketa vjetore e 81 provincave të Turqisë '
+            '(tr_{year}.json.gz) ruhet jashtë linje në pajisjen tuaj. Nëse '
+            'Android Auto Backup është aktiv, sistemi mund t\'i përfshijë të '
+            'dhënat në kopjen rezervë.',
       ),
       (
         baslik: 'Lidhja me internetin',
         aciklama:
-            'Për kohët e namazit në qytetet e Turqisë, te '
-            'ezanvakti.imsakiyem.com (dhe shërbimet rezervë '
-            'ezanvakti.emushaf.net / namazvakti.mtopal.dev) dërgohen vetëm '
-            'ID-të e rretheve të Diyanetit (nuk dërgohen koordinata GPS). '
-            'api.aladhan.com përdoret për qytetet e botës, qytetet e '
-            'personalizuara, koordinatat GPS dhe si shërbim rezervë. '
-            'Vendndodhja juaj nuk përdoret për të krijuar llogari dhe nuk '
-            'ruhet nga ne.',
+            'Për qytetet e Turqisë, paketa vjetore Diyanet / İmsakiyem '
+            '(tr_{year}.json.gz) shkarkohet në mënyrë anonime nga '
+            'github.com/yunsemrd/Zikirmatik (vakit-data) pa dërguar ID '
+            'qyteti, GPS ose të dhëna personale. Si rezervë, vetëm ID-të e '
+            'Diyanetit dërgohen te ezanvakti.imsakiyem.com, '
+            'ezanvakti.emushaf.net dhe namazvakti.mtopal.dev (pa GPS). '
+            'api.aladhan.com përdoret për qytetet e botës, GPS dhe rezervë.',
       ),
       (
         baslik: 'Përdorimi i vendndodhjes',

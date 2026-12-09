@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -151,27 +152,26 @@ void main() {
     final gunler = List.generate(10, (i) {
       final gun = now.add(Duration(days: i));
       final iso = '${gun.year}-${p(gun.month)}-${p(gun.day)}';
-      return {
-        'date': '${iso}T00:00:00.000Z',
-        'times': {
-          'imsak': '06:00',
-          'gunes': '07:27',
-          'ogle': '12:44',
-          'ikindi': '15:26',
-          'aksam': '17:51',
-          'yatsi': '19:13',
-        },
-      };
+      return [iso, '06:00', '07:27', '12:44', '15:26', '17:51', '19:13'];
     });
+    final paketBytes = gzip.encode(
+      utf8.encode(
+        jsonEncode({
+          'yil': now.year,
+          'timezone': 'Europe/Istanbul',
+          'kaynak': 'Diyanet',
+          'iller': {'9335': gunler},
+        }),
+      ),
+    );
 
     PrayerService.httpClient = MockClient((request) async {
       istekSayisi++;
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      return http.Response(
-        jsonEncode({'success': true, 'code': 200, 'data': gunler}),
-        200,
-        headers: {'content-type': 'application/json'},
-      );
+      if (request.url.host.contains('github.com')) {
+        return http.Response.bytes(paketBytes, 200);
+      }
+      return http.Response('unexpected', 404);
     });
 
     final sonuclar = await Future.wait([

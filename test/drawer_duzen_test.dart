@@ -1,10 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zikirmatik/esmaul_husna_page.dart';
 import 'package:zikirmatik/home_screen.dart';
 import 'package:zikirmatik/kamu_spotu_page.dart';
 import 'package:zikirmatik/languages.dart';
+import 'package:zikirmatik/prayer_service.dart';
 import 'package:zikirmatik/quran_page.dart';
 import 'package:zikirmatik/ramazan_page.dart';
 import 'package:zikirmatik/storage_service.dart';
@@ -82,14 +87,25 @@ Future<void> _drawerKaydirVeBul(WidgetTester tester, Finder hedef) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Directory geciciPaketDizini;
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     StorageService.debugReset();
+    PrayerService.debugResetCaches();
+    geciciPaketDizini = Directory.systemTemp.createTempSync('drawer_test_');
+    PrayerService.debugPaketDiziniGetir = () async => geciciPaketDizini;
+    PrayerService.httpClient = MockClient((_) async => http.Response('offline', 404));
     await StorageService.init();
     LanguageManager.init('tr');
   });
 
   tearDown(() {
+    PrayerService.httpClient = http.Client();
+    PrayerService.debugResetCaches();
+    if (geciciPaketDizini.existsSync()) {
+      geciciPaketDizini.deleteSync(recursive: true);
+    }
     LanguageManager.init('tr');
   });
 
@@ -159,7 +175,7 @@ void main() {
     );
 
     testWidgets(
-      'Sabit alt barda drawer_ayarlar_buton, drawer_github_buton ve v1.3.45 kaydırmadan görünür; Ayarlar tıklanınca onAyarlar çağrılır',
+      'Sabit alt barda drawer_ayarlar_buton, drawer_github_buton ve v1.3.46 kaydırmadan görünür; Ayarlar tıklanınca onAyarlar çağrılır',
       (tester) async {
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -176,7 +192,7 @@ void main() {
 
         final ayarlarButon = find.byKey(const Key('drawer_ayarlar_buton'));
         final githubButon = find.byKey(const Key('drawer_github_buton'));
-        final surumRozeti = find.text('v1.3.45');
+        final surumRozeti = find.text('v1.3.46');
 
         expect(ayarlarButon, findsOneWidget);
         expect(githubButon, findsOneWidget);

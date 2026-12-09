@@ -283,8 +283,8 @@ void main() {
 
     final yeniListe = _imsakiyemListe(bugun, 15);
     PrayerService.httpClient = MockClient((request) async {
-      istekSayisi++;
       if (request.url.host.contains('imsakiyem.com')) {
+        istekSayisi++;
         return http.Response(
           jsonEncode({'success': true, 'code': 200, 'data': yeniListe}),
           200,
@@ -427,6 +427,7 @@ void main() {
       final ilk = await PrayerService.fetchMonthlyPrayerTimes('İSTANBUL');
       expect(ilk.length, 30);
       expect(cagrilanHostlar, [
+        'github.com',
         'ezanvakti.imsakiyem.com',
         'ezanvakti.emushaf.net',
       ]);
@@ -473,6 +474,7 @@ void main() {
       final liste = await PrayerService.fetchMonthlyPrayerTimes('İSTANBUL');
       expect(liste.length, 30);
       expect(cagrilanHostlar, [
+        'github.com',
         'ezanvakti.imsakiyem.com',
         'ezanvakti.emushaf.net',
         'namazvakti.mtopal.dev',

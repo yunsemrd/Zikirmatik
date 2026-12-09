@@ -58,6 +58,8 @@ void main() {
           metin.kuranTrAciklama,
           metin.kuranEnBaslik,
           metin.kuranEnAciklama,
+          metin.vakitPaketBaslik,
+          metin.vakitPaketAciklama,
           metin.vakitImsakiyemBaslik,
           metin.vakitImsakiyemAciklama,
           metin.vakitDiyanetBaslik,
@@ -124,6 +126,7 @@ void main() {
             'tanzil.net',
             'api.alquran.cloud/v1/quran/',
             'tr.wikisource.org',
+            'github.com/yunsemrd/Zikirmatik',
             'ezanvakti.imsakiyem.com',
             'namazvakti.mtopal.dev',
             'api.aladhan.com',
@@ -186,6 +189,8 @@ void main() {
           'kaynaklar_tanzil_kart': 'https://tanzil.net',
           'kaynaklar_alquran_kart': 'https://alquran.cloud',
           'kaynaklar_turkce_meal_kart': 'https://tr.wikisource.org',
+          'kaynaklar_vakit_paketi_kart':
+              'https://github.com/yunsemrd/Zikirmatik/releases/tag/vakit-data',
           'kaynaklar_imsakiyem_kart': 'https://ezanvakti.imsakiyem.com',
           'kaynaklar_diyanet_kart': 'https://namazvakti.mtopal.dev',
           'kaynaklar_aladhan_kart': 'https://aladhan.com',
@@ -222,7 +227,7 @@ void main() {
     );
 
     testWidgets(
-      'AppDrawer içinden KaynaklarPage v1.3.45 ile açılır ve geri butonuyla kapanır',
+      'AppDrawer içinden KaynaklarPage v1.3.46 ile açılır ve geri butonuyla kapanır',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -247,7 +252,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final sayfa = tester.widget<KaynaklarPage>(find.byType(KaynaklarPage));
-        expect(sayfa.uygulamaSurum, '1.3.45');
+        expect(sayfa.uygulamaSurum, '1.3.46');
 
         await tester.tap(find.byKey(const Key('kaynaklar_geri_buton')));
         await tester.pumpAndSettle();
