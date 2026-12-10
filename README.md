@@ -4,6 +4,13 @@ Zikir sayacı, namaz vakitleri, kıble pusulası, 3 dilli Kur'an-ı Kerim okuyuc
 Esmaül Hüsna, namaz tesbihatı ve Ramazan imsakiyesi sunan, reklamsız ve gizlilik
 odaklı bir Flutter uygulaması.
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="23%" alt="Ana Ekran" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="23%" alt="Kıble" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="23%" alt="Kur'an" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="23%" alt="Tesbihat" />
+</p>
+
 ## Özellikler
 
 - **Gece & Altın arayüz**: Koyu yeşil/siyah zemin, sıcak altın vurgular,
