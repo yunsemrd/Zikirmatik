@@ -2,6 +2,25 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.48] - 2026-12-10
+
+### Düzeltildi
+
+- **Kur'an sayfası desteklenmeyen platformlarda hata**: `pdfx` paketi PDF
+  motoru desteklenmeyen platformlarda (ör. Linux masaüstü) `openAsset` içinde
+  yakalanamayan bir `PlatformNotSupportedException` fırlatıyordu. PDF desteği
+  artık önceden kontrol ediliyor; destek yoksa sayfa yakalanmamış hata yerine
+  "Kur'an dosyası açılamadı" görünümünü gösteriyor.
+- **CI testleri**: Linux'ta çalışan GitHub Actions testlerinde QuranPage açan
+  testler bu hata yüzünden düşüyordu; makine saat dilimi UTC olduğunda Düzce
+  vakit testi de yanlış güne baktığı için başarısız oluyordu. Vakit testi artık
+  Türkiye saatine (UTC+3) göre tarih üretiyor.
+
+### Eklendi
+
+- **Regresyon testi**: PDF desteklenmeyen platform davranışını doğrulayan test
+  (`QuranPage.debugPdfDestekKontrolu` kancasıyla).
+
 ## [1.3.47] - 2026-12-09
 
 ### Eklendi

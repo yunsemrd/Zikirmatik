@@ -12,7 +12,11 @@ MockClient _mockClient() {
     final host = request.url.host;
 
     if (host.contains('mtopal.dev')) {
-      final now = DateTime.now();
+      // DÜZCE için servis Türkiye saatini (UTC+3) kullanır. CI UTC'de
+      // çalıştığı için makine saatinden üretilen tarih akşam saatlerinde bir
+      // gün geride kalıp "geçerli vakit yok" hatasına yol açıyordu; bu yüzden
+      // tarih her zaman Türkiye saatine göre üretilir.
+      final now = DateTime.now().toUtc().add(const Duration(hours: 3));
       String p(int v) => v.toString().padLeft(2, '0');
       final bugun = '${p(now.day)}.${p(now.month)}.${now.year}';
       return http.Response(

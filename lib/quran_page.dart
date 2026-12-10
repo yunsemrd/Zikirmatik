@@ -51,6 +51,9 @@ class QuranPage extends StatefulWidget {
 
   static const int baslangicSayfasi = 1;
 
+  /// Testlerde platform desteğini taklit edebilmek için kullanılır.
+  static Future<bool> Function() debugPdfDestekKontrolu = hasPdfSupport;
+
   static const Map<int, int> cuzBaslangicSayfalari = {
     1: 1,
     2: 21,
@@ -478,6 +481,14 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   double? _suruklenenSayfa;
   bool _pdfYukleniyor = true;
   bool _pdfHatasi = false;
+
+  /// pdfx, desteklenmeyen platformlarda (ör. Linux masaüstü) `openAsset`
+  /// içindeki `assertHasPdfSupport()` future'ını await etmeden fırlattığı
+  /// için hata yakalanamıyor. Desteği önceden kontrol edip PDF motoruna hiç
+  /// girmiyoruz; böylece sayfa yakalanmamış hata yerine hata görünümü
+  /// gösterir.
+  bool _pdfDesteklenmiyor = false;
+  Future<bool>? _pdfDestekFuture;
   bool _okumaModu = false;
   bool _kaldiginYerUyarisiBekliyor = false;
   int? _kullaniciSeciliSureIndex;
@@ -591,8 +602,30 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _yerImleri = _yerImleriSync().toSet();
-    _sonSayfadanAc();
+    unawaited(_pdfDesteginiHazirla());
   }
+
+  Future<void> _pdfDesteginiHazirla() async {
+    var destekli = false;
+    try {
+      destekli = await _pdfDestekVarMi();
+    } catch (e) {
+      debugPrint('PDF desteği kontrol edilemedi: $e');
+    }
+    if (!mounted) return;
+    if (!destekli) {
+      setState(() {
+        _pdfDesteklenmiyor = true;
+        _pdfHatasi = true;
+        _pdfYukleniyor = false;
+      });
+      return;
+    }
+    await _sonSayfadanAc();
+  }
+
+  Future<bool> _pdfDestekVarMi() =>
+      _pdfDestekFuture ??= QuranPage.debugPdfDestekKontrolu();
 
   @override
   void didUpdateWidget(covariant QuranPage oldWidget) {
@@ -681,6 +714,11 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   void _pdfYukle(int sayfa) {
+    if (_pdfDesteklenmiyor) {
+      _pdfHatasi = true;
+      _pdfYukleniyor = false;
+      return;
+    }
     _aktifDokumaniKapat();
     final eskiController = _pdfController;
     _pdfController = PdfController(

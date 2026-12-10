@@ -175,7 +175,7 @@ void main() {
     );
 
     testWidgets(
-      'Sabit alt barda drawer_ayarlar_buton, drawer_github_buton ve v1.3.47 kaydırmadan görünür; Ayarlar tıklanınca onAyarlar çağrılır',
+      'Sabit alt barda drawer_ayarlar_buton, drawer_github_buton ve v${AppDrawer.mevcutSurum} kaydırmadan görünür; Ayarlar tıklanınca onAyarlar çağrılır',
       (tester) async {
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -192,7 +192,7 @@ void main() {
 
         final ayarlarButon = find.byKey(const Key('drawer_ayarlar_buton'));
         final githubButon = find.byKey(const Key('drawer_github_buton'));
-        final surumRozeti = find.text('v1.3.47');
+        final surumRozeti = find.text('v${AppDrawer.mevcutSurum}');
 
         expect(ayarlarButon, findsOneWidget);
         expect(githubButon, findsOneWidget);

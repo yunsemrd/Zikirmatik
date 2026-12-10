@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_10y.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -180,6 +181,32 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'PDF desteklenmeyen platformda (ör. Linux) hata görünümü gösterir ve hata fırlatmaz',
+      (tester) async {
+        QuranPage.debugPdfDestekKontrolu = () async => false;
+        addTearDown(() => QuranPage.debugPdfDestekKontrolu = hasPdfSupport);
+
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: QuranPage(
+              pdfAsset: 'assets/turkcequran.pdf',
+              baslik: 'Kuran',
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(PdfView), findsNothing);
+        expect(find.text(ceviri('kuran_yuklenemedi')), findsAtLeastNWidgets(1));
+
+        await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('Bug 3 & 4 & 9: NotificationService dil imzası ve Cuma-Öğle planı', () {

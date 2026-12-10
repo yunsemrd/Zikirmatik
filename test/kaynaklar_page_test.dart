@@ -256,7 +256,7 @@ void main() {
     );
 
     testWidgets(
-      'AppDrawer içinden KaynaklarPage v1.3.47 ile açılır ve geri butonuyla kapanır',
+      'AppDrawer içinden KaynaklarPage v${AppDrawer.mevcutSurum} ile açılır ve geri butonuyla kapanır',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -281,7 +281,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final sayfa = tester.widget<KaynaklarPage>(find.byType(KaynaklarPage));
-        expect(sayfa.uygulamaSurum, '1.3.47');
+        expect(sayfa.uygulamaSurum, AppDrawer.mevcutSurum);
 
         await tester.tap(find.byKey(const Key('kaynaklar_geri_buton')));
         await tester.pumpAndSettle();
