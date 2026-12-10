@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'build_config.dart';
 
-/// `major.minor.patch` biçimindeki bir uygulama sürümü.
 class Surum implements Comparable<Surum> {
   const Surum(this.major, this.minor, this.patch);
 
@@ -16,7 +15,6 @@ class Surum implements Comparable<Surum> {
   final int minor;
   final int patch;
 
-  /// `v1.2.3`, `1.2.3+45` ve `1.2.3-beta` gibi etiketleri ayrıştırır.
   static Surum? ayristir(String? ham) {
     if (ham == null) return null;
 
@@ -65,8 +63,6 @@ class Surum implements Comparable<Surum> {
   String toString() => '$major.$minor.$patch';
 }
 
-/// `a` sürümü `b` sürümünden yeni ise pozitif, eşitse 0, eskiyse negatif
-/// döner. Ayrıştırılamayan sürümlerde 0 döner.
 int surumKarsilastir(String a, String b) {
   final sol = Surum.ayristir(a);
   final sag = Surum.ayristir(b);
@@ -74,11 +70,9 @@ int surumKarsilastir(String a, String b) {
   return sol.karsilastir(sag);
 }
 
-/// [yeni] sürümü [mevcut] sürümünden büyükse `true` döner.
 bool dahaYeniSurumMu(String mevcut, String yeni) =>
     surumKarsilastir(yeni, mevcut) > 0;
 
-/// GitHub Releases üzerinden bulunan bir güncelleme.
 class GuncellemeBilgisi {
   const GuncellemeBilgisi({required this.surum, required this.apkUrl});
 
@@ -98,8 +92,6 @@ class GuncellemeBilgisi {
   String toString() => 'GuncellemeBilgisi($surum, $apkUrl)';
 }
 
-/// GitHub Releases API'sinden en son sürümü okuyan ve indirme akışını yöneten
-/// servis. 24 saatte en fazla bir ağ kontrolü yapılır.
 class GuncellemeServisi {
   GuncellemeServisi({http.Client? client, DateTime Function()? saat})
     : _client = client ?? http.Client(),
@@ -124,8 +116,6 @@ class GuncellemeServisi {
   final http.Client _client;
   final DateTime Function() _saat;
 
-  /// Önbellek tazeyse ağa çıkmadan sonucu döner. Hata veya internet yoksa
-  /// istisna fırlatmaz, sessizce `null` döner.
   Future<GuncellemeBilgisi?> kontrolEt({
     required String mevcutSurum,
     bool zorla = false,
@@ -146,8 +136,6 @@ class GuncellemeServisi {
       );
     }
 
-    // Başarısız denemelerde de zaman damgasını yaz; böylece 24 saat içinde
-    // tekrar tekrar ağa çıkılmaz.
     await prefs.setInt(_kSonKontrol, simdi);
 
     try {
@@ -180,7 +168,6 @@ class GuncellemeServisi {
       await prefs.setString(_kSonApk, apkUrl);
       return _degerlendir(etiket, apkUrl, mevcutSurum);
     } catch (_) {
-      // İnternet yok / zaman aşımı / geçersiz JSON: sessizce geç.
       return null;
     }
   }
@@ -200,7 +187,6 @@ class GuncellemeServisi {
     return GuncellemeBilgisi(surum: yeni.toString(), apkUrl: apkUrl);
   }
 
-  /// `assets` listesindeki ilk `.apk` dosyasının indirme adresini döner.
   static String? apkUrlSec(Object? assets) {
     if (assets is! List) return null;
 
@@ -220,14 +206,11 @@ class GuncellemeServisi {
     return null;
   }
 
-  /// Uygulama açılışında çağrılır; sonucu [guncellemeNotifier] üzerinden
-  /// Drawer'a bildirir. Aynı anda yalnızca bir arka plan kontrolü çalışır.
   static Future<GuncellemeBilgisi?> arkaPlandaKontrolEt({
     required String mevcutSurum,
     GuncellemeServisi? servis,
     bool zorla = false,
   }) async {
-    // F-Droid sürümünde güncellemeler F-Droid tarafından dağıtılır.
     if (fdroidDerlemesi) return null;
     if (_arkaPlanKontrolSuruyor) return null;
     _arkaPlanKontrolSuruyor = true;
@@ -265,7 +248,6 @@ class GuncellemeServisi {
   }
 }
 
-/// İndirme iptal edildiğinde fırlatılır.
 class GuncellemeIptal implements Exception {
   const GuncellemeIptal();
 
@@ -273,15 +255,12 @@ class GuncellemeIptal implements Exception {
   String toString() => 'GuncellemeIptal';
 }
 
-/// Diyalogdan bağımsız, test edilebilir indirme sözleşmesi.
 abstract interface class IndirmeGorevi {
   Future<void> basla({required void Function(double ilerleme) ilerleme});
 
   Future<void> iptalEt();
 }
 
-/// `.apk` dosyasını HTTP akışıyla hedef dosyaya indirir. [iptalEt] çağrılınca
-/// akış durdurulur ve yarım kalan dosya silinir.
 class GuncellemeIndirme implements IndirmeGorevi {
   GuncellemeIndirme({
     required this.url,

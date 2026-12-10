@@ -27,7 +27,6 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        // Google Play Services gerektirmeyen konum kanalı (GPS + ağ).
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             konumKanali,
@@ -40,7 +39,6 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        // F-Droid derlemesinde uygulama içi güncelleyici hiç kaydedilmez.
         if (BuildConfig.FLAVOR != "fdroid") {
             MethodChannel(
                 flutterEngine.dartExecutor.binaryMessenger,
@@ -136,11 +134,9 @@ class MainActivity : FlutterActivity() {
                 saglayicilar.add(LocationManager.NETWORK_PROVIDER)
             }
         } catch (_: Exception) {
-            // Sağlayıcı sorgulanamıyorsa aşağıdaki boş liste kontrolü devreye girer.
         }
 
         if (saglayicilar.isEmpty()) {
-            // Sağlayıcılar kapalıysa son bilinen konum varsa onu kullan.
             result.success(sonBilinenKonum())
             return
         }
@@ -193,7 +189,6 @@ class MainActivity : FlutterActivity() {
             if (bitti) return@postDelayed
             bitti = true
             yonetici.removeUpdates(dinleyici)
-            // 12 saniyede taze ölçüm gelmediyse son bilinen konuma düş.
             result.success(sonBilinenKonum())
         }, KONUM_ZAMAN_ASIMI_MS)
     }

@@ -5,10 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-/// Kullanıcının konum izni durumu.
 enum KonumIzni { izinli, reddedildi, kaliciRed }
 
-/// Cihazdan alınan bir konum ölçümü.
 class KonumBilgisi {
   const KonumBilgisi({
     required this.lat,
@@ -21,17 +19,13 @@ class KonumBilgisi {
   final double lat;
   final double lon;
 
-  /// Metre cinsinden yatay doğruluk; bilinmiyorsa `null`.
   final double? dogruluk;
 
-  /// Ölçümün alındığı zaman.
   final DateTime zaman;
 
-  /// Ölçümü üreten Android sağlayıcısı (`gps`, `network`, `passive`).
   final String saglayici;
 }
 
-/// Konum servisi kapalıyken veya platform desteklenmiyorken fırlatılır.
 class KonumServisiKapali implements Exception {
   const KonumServisiKapali();
 
@@ -39,7 +33,6 @@ class KonumServisiKapali implements Exception {
   String toString() => 'KonumServisiKapali';
 }
 
-/// Konum izni verilmediğinde fırlatılır.
 class KonumIzniYok implements Exception {
   const KonumIzniYok();
 
@@ -47,23 +40,15 @@ class KonumIzniYok implements Exception {
   String toString() => 'KonumIzniYok';
 }
 
-/// Google Play Services gerektirmeyen, cihaz üzerindeki Android
-/// `LocationManager` sağlayıcılarını (GPS + ağ) kullanan konum servisi.
-///
-/// Kıble yönü ve şehir bulma için yalnızca koordinat gerekir; bu yüzden
-/// özel bir Kotlin kanalı (`zikirmatik/konum`) üzerinden çalışır.
 class KonumServisi {
   KonumServisi._();
 
   static const MethodChannel _kanal = MethodChannel('zikirmatik/konum');
 
-  /// Kotlin tarafı 12 saniye sonra son bilinen konumu döner. Kanal yanıt
-  /// vermezse uygulamanın kilitlenmemesi için ek güvenlik payı bırakılır.
   static const Duration kanalZamanAsimi = Duration(seconds: 14);
 
   static bool get _androidMi => !kIsWeb && Platform.isAndroid;
 
-  /// Cihazda GPS veya ağ konum sağlayıcısı açık mı?
   static Future<bool> servisEtkinMi() async {
     if (!_androidMi) return false;
     try {
@@ -76,13 +61,11 @@ class KonumServisi {
     }
   }
 
-  /// Mevcut konum iznini döner; kullanıcıya pencere göstermez.
   static Future<KonumIzni> izinDurumu() async {
     final durum = await Permission.location.status;
     return _izneCevir(durum);
   }
 
-  /// Gerekirse konum izni ister.
   static Future<KonumIzni> izinIste() async {
     final durum = await Permission.location.request();
     return _izneCevir(durum);
@@ -96,7 +79,6 @@ class KonumServisi {
     return KonumIzni.reddedildi;
   }
 
-  /// Cihazda önbellekte tutulan son konumu döner (yoksa `null`).
   static Future<KonumBilgisi?> sonBilinenKonum() async {
     if (!_androidMi) return null;
     try {
@@ -109,11 +91,6 @@ class KonumServisi {
     }
   }
 
-  /// GPS ve ağ sağlayıcılarını yarıştırıp ilk gelen konumu döner.
-  ///
-  /// Kotlin tarafı 12 saniye içinde sonuç bulamazsa son bilinen konuma düşer,
-  /// o da yoksa `null` döner. İzin yoksa [KonumIzniYok], kanal kullanılamıyorsa
-  /// [KonumServisiKapali] fırlatılır.
   static Future<KonumBilgisi?> guncelKonum() async {
     if (!_androidMi) throw const KonumServisiKapali();
     try {

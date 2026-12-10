@@ -77,10 +77,6 @@ HicriTarih kaydirmaliHicriTariheCevir(DateTime miladi) {
   return hicriTariheCevir(tarih);
 }
 
-/// Bugün için Diyanet kaynaklı resmi hicri tarih varsa onu döner.
-///
-/// Resmi tarih yoksa (ör. yıllık çevrimdışı vakit paketi kullanılıyorsa)
-/// matematiksel hesaplama ve kullanıcının gün düzeltmesi uygulanır.
 HicriTarih bugunHicri() {
   final bugun = DateTime.now();
   final resmi = StorageService.resmiHicri();

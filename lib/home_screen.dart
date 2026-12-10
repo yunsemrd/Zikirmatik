@@ -405,7 +405,6 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         _kerahat = KerahatVakitleri.hesapla(vakitler);
         _yukleniyor = false;
         _hataMesaji = "";
-        // Diyanet yanıtı resmi hicri tarih içeriyorsa gösterim onu kullanır.
         _hicriMetin = bugunHicri().metin;
       });
 

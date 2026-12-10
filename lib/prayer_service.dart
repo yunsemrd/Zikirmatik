@@ -1025,8 +1025,6 @@ class PrayerService {
     };
   }
 
-  /// Diyanet kaynaklı yanıtlardaki resmi hicri tarihi `gun.ay.yil` biçiminde
-  /// döner; alan yoksa veya çözülemezse boş metin döner.
   static String _diyanetHicriTarihi(Map<String, dynamic> item) {
     final kisa = (item['HicriTarihKisa'] ?? '').toString().trim();
     final kisaEslesme = RegExp(
@@ -1056,7 +1054,6 @@ class PrayerService {
     return '';
   }
 
-  /// imsakiyem API'sindeki `hijri_date` alanını `gun.ay.yil` biçimine çevirir.
   static String _imsakiyemHicriTarihi(Map<String, dynamic> item) {
     final ham = item['hijri_date'];
     if (ham is Map) {
@@ -1081,7 +1078,6 @@ class PrayerService {
     return '$gun.$ay.$yil';
   }
 
-  /// Bugüne ait resmi hicri tarihi kalıcı olarak saklar ve veriyi döner.
   static Future<Map<String, dynamic>> _resmiHicriyiKaydetVeDondur(
     Map<String, dynamic> vakitler,
   ) async {

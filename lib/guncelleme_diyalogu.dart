@@ -10,7 +10,6 @@ import 'guncelleme_servisi.dart';
 import 'languages.dart';
 import 'theme/app_theme.dart';
 
-/// Güncelleme satırına dokunulduğunda açılan küçük indirme diyaloğu.
 class GuncellemeDiyalogu extends StatefulWidget {
   const GuncellemeDiyalogu({
     super.key,
@@ -84,7 +83,7 @@ class _GuncellemeDiyaloguState extends State<GuncellemeDiyalogu> {
       if (navigator.canPop()) navigator.pop();
       await (widget.kurucu ?? ApkKurucu.kur)(dosya);
     } on GuncellemeIptal {
-      // Kullanıcı iptal etti; dosya zaten silindi.
+      return;
     } catch (_) {
       if (!mounted || _kapandi) return;
       _kapandi = true;

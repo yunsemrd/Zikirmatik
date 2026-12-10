@@ -581,11 +581,6 @@ class NotificationService {
     }
   }
 
-  // Not: Vakit bildirimleri, vakit indeksine göre günlük tekrarlayan
-  // (matchDateTimeComponents.time/dayOfWeekAndTime) zamanlamalarla kurulur.
-  // Aylık listeden çok günlük ayrı planlama, aynı bildirim kimlikleriyle
-  // çakışacağı için mevcut davranış korunmuştur. Aylık önbellek sayesinde
-  // uygulama çevrimdışı açılsa bile o günün satırı bu planlamaya verilebilir.
   static Future<void> schedulePrayerNotifications(
     Map<String, dynamic> vakitler, {
     bool force = false,

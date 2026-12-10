@@ -3,10 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// İndirilen APK'yı Android paket kurucusuna devreder.
-///
-/// Android tarafında `MainActivity.kt` içindeki MethodChannel, bilinmeyen
-/// kaynaklardan kurulum izni yoksa önce ilgili ayar ekranını açar.
 class ApkKurucu {
   ApkKurucu._();
 

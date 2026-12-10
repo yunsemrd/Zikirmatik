@@ -453,11 +453,8 @@ class StorageService {
     await prefs.setInt(_kHicriKaydirma, gun.clamp(-2, 2));
   }
 
-  /// Diyanet kaynaklı resmi hicri tarihin saklandığı anahtar.
-  /// Biçim: `yyyy-MM-dd|gun|ay|yil`; ilk parça tarihin ait olduğu gündür.
   static const String _kResmiHicri = 'resmi_hicri_tarih';
 
-  /// Resmi (Diyanet) hicri tarihi döner; kayıt yoksa veya bozuksa `null`.
   static ({String iso, int gun, int ay, int yil})? resmiHicri() {
     final ham = _prefs?.getString(_kResmiHicri);
     if (ham == null || ham.isEmpty) return null;
@@ -470,7 +467,6 @@ class StorageService {
     return (iso: parca[0], gun: gun!, ay: ay!, yil: yil!);
   }
 
-  /// Diyanet verisinden gelen resmi hicri tarihi saklar.
   static Future<void> saveResmiHicri({
     required String iso,
     required int gun,
@@ -512,8 +508,6 @@ class StorageService {
     await prefs.setInt(_kHesaplamaYontemi, yontem);
   }
 
-  /// Varsayılan mezhep Hanefi'dir (1); Türkiye/Diyanet ikindi vakti bu
-  /// hesapla üretilir. 0 = Şafi.
   static int mezhep() => _prefs?.getInt(_kMezhep) ?? 1;
 
   static Future<void> saveMezhep(int mezhep) async {

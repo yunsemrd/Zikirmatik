@@ -1,9 +1,5 @@
 import 'languages.dart';
 
-/// Uygulama içi güncelleme satırı ve indirme diyaloğu metinleri.
-///
-/// Drawer ve diyalog aynı metinleri kullandığı için 18 dildeki karşılıklar
-/// tek yerde tutulur.
 class GuncellemeMetinleri {
   GuncellemeMetinleri._();
 

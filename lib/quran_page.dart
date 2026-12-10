@@ -51,7 +51,6 @@ class QuranPage extends StatefulWidget {
 
   static const int baslangicSayfasi = 1;
 
-  /// Testlerde platform desteğini taklit edebilmek için kullanılır.
   static Future<bool> Function() debugPdfDestekKontrolu = hasPdfSupport;
 
   static const Map<int, int> cuzBaslangicSayfalari = {
@@ -417,48 +416,48 @@ class QuranPage extends StatefulWidget {
         continue;
       }
       switch (rune) {
-        case 0x0622: // آ
-        case 0x0623: // أ
-        case 0x0625: // إ
-        case 0x0671: // ٱ
+        case 0x0622:
+        case 0x0623:
+        case 0x0625:
+        case 0x0671:
           buffer.write('ا');
-        case 0x0629: // ة
+        case 0x0629:
           buffer.write('ه');
-        case 0x0649: // ى
+        case 0x0649:
           buffer.write('ي');
-        case 0x0130: // İ
-        case 0x0049: // I
-        case 0x0131: // ı
-        case 0x00CE: // Î
-        case 0x00EE: // î
-        case 0x0069: // i
+        case 0x0130:
+        case 0x0049:
+        case 0x0131:
+        case 0x00CE:
+        case 0x00EE:
+        case 0x0069:
           buffer.write('i');
-        case 0x00C2: // Â
-        case 0x00E2: // â
-        case 0x00C1: // Á
-        case 0x00E1: // á
-        case 0x00C0: // À
-        case 0x00E0: // à
+        case 0x00C2:
+        case 0x00E2:
+        case 0x00C1:
+        case 0x00E1:
+        case 0x00C0:
+        case 0x00E0:
           buffer.write('a');
-        case 0x00DB: // Û
-        case 0x00FB: // û
-        case 0x00DC: // Ü
-        case 0x00FC: // ü
+        case 0x00DB:
+        case 0x00FB:
+        case 0x00DC:
+        case 0x00FC:
           buffer.write('u');
-        case 0x00D6: // Ö
-        case 0x00F6: // ö
+        case 0x00D6:
+        case 0x00F6:
           buffer.write('o');
-        case 0x011E: // Ğ
-        case 0x011F: // ğ
+        case 0x011E:
+        case 0x011F:
           buffer.write('g');
-        case 0x015E: // Ş
-        case 0x015F: // ş
+        case 0x015E:
+        case 0x015F:
           buffer.write('s');
-        case 0x00C7: // Ç
-        case 0x00E7: // ç
+        case 0x00C7:
+        case 0x00E7:
           buffer.write('c');
-        case 0x0027: // '
-        case 0x2019: // ’
+        case 0x0027:
+        case 0x2019:
           break;
         default:
           buffer.write(String.fromCharCode(rune).toLowerCase());
@@ -482,11 +481,6 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   bool _pdfYukleniyor = true;
   bool _pdfHatasi = false;
 
-  /// pdfx, desteklenmeyen platformlarda (ör. Linux masaüstü) `openAsset`
-  /// içindeki `assertHasPdfSupport()` future'ını await etmeden fırlattığı
-  /// için hata yakalanamıyor. Desteği önceden kontrol edip PDF motoruna hiç
-  /// girmiyoruz; böylece sayfa yakalanmamış hata yerine hata görünümü
-  /// gösterir.
   bool _pdfDesteklenmiyor = false;
   Future<bool>? _pdfDestekFuture;
   bool _okumaModu = false;
