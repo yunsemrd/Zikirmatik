@@ -59,7 +59,7 @@ privacy-focused.
 - **Notifications & Privacy**: prayer notifications and the sahur alarm are
   scheduled locally on the device; the app informs the user if permission is
   missing. There are no ads, analytics or tracking SDKs. Details:
-  [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md).
+  [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md)
 
 ## Requirements
 
