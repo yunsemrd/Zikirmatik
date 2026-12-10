@@ -1,9 +1,14 @@
 name: Vakit Verisi Güncelle
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/vakit-veri-guncelle.yml'
+      - '.github/scripts/vakit_uret.py'
   schedule:
-    - cron: '0 3 25-31 12 *'
-    - cron: '0 3 1-15 1 *'
+    - cron: '17 3 25-31 12 *'
+    - cron: '17 3 1-15 1 *'
   workflow_dispatch:
     inputs:
       year:
@@ -42,8 +47,8 @@ jobs:
         id: kontrol
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_YEAR: ${{ github.event.inputs.year }}
-          INPUT_FORCE: ${{ github.event.inputs.force }}
+          INPUT_YEAR: ${{ inputs.year }}
+          INPUT_FORCE: ${{ inputs.force }}
         run: |
           set -euo pipefail
           TR_YIL=$(TZ=Europe/Istanbul date +%Y)
