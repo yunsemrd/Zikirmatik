@@ -25,17 +25,17 @@ void main() {
       expect(StorageService.sifirlamaOnayi(), isTrue);
       expect(StorageService.ramazanModu(), isFalse);
       expect(StorageService.vakitHatirlatmaDakika(), 10);
-      expect(StorageService.mezhep(), 0);
+      expect(StorageService.mezhep(), 1);
 
       await StorageService.saveSifirlamaOnayi(false);
       await StorageService.saveRamazanModu(true);
       await StorageService.saveVakitHatirlatmaDakika(20);
-      await StorageService.saveMezhep(1);
+      await StorageService.saveMezhep(0);
 
       expect(StorageService.sifirlamaOnayi(), isFalse);
       expect(StorageService.ramazanModu(), isTrue);
       expect(StorageService.vakitHatirlatmaDakika(), 20);
-      expect(StorageService.mezhep(), 1);
+      expect(StorageService.mezhep(), 0);
     });
   });
 
@@ -108,7 +108,14 @@ void main() {
       expect(find.text('Ezan bildirim sesi'), findsNothing);
       expect(find.text(ceviri('ramazan_modu')), findsNothing);
       expect(find.text(ceviri('kuran_devam')), findsNothing);
-      expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
+
+      final hicriSatiri = find.text(ceviri('hicri_kaydirma'));
+      await tester.scrollUntilVisible(
+        hicriSatiri,
+        300,
+        scrollable: listScrollable,
+      );
+      expect(hicriSatiri, findsOneWidget);
 
       await tester.tap(bildirimSatiri);
       await tester.pumpAndSettle();

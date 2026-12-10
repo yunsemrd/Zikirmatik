@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -553,7 +553,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'secili sehir': 'İSTANBUL',
       'cache_vakitler_sehir': 'ISTANBUL',
-      'cache_vakitler_ayar': '13-0-0',
+      'cache_vakitler_ayar': '13-1-0',
       'cache_vakitler_tarih': '2026-01-01',
       'cache_vakitler_json': jsonEncode({
         'Fajr': '04:00',
@@ -565,7 +565,7 @@ void main() {
         '_timezone': 'Europe/Istanbul',
       }),
       'cache_aylik_vakitler_sehir': 'ISTANBUL',
-      'cache_aylik_vakitler_ayar': '13-0-0',
+      'cache_aylik_vakitler_ayar': '13-1-0',
       'cache_aylik_vakitler_timezone': 'Europe/Istanbul',
       'cache_aylik_vakitler_json': jsonEncode([
         {
@@ -594,7 +594,7 @@ void main() {
     PrayerService.debugResetCaches();
     SharedPreferences.setMockInitialValues({
       'cache_vakitler_sehir': 'ANKARA',
-      'cache_vakitler_ayar': '13-0-0',
+      'cache_vakitler_ayar': '13-1-0',
       'cache_vakitler_tarih': '2026-01-01',
       'cache_vakitler_json': jsonEncode({'Fajr': '05:00'}),
     });

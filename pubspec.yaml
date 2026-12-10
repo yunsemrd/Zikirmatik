@@ -2,7 +2,7 @@ name: zikirmatik
 description: "Zikir çekme ve ezan vakitleri uygulaması"
 publish_to: 'none'
 
-version: 1.3.49+55
+version: 1.3.50+56
 
 environment:
   sdk: "^3.11.0"

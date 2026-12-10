@@ -69,4 +69,52 @@ void main() {
       expect(geriHicri.yil, hedefHicri.yil);
     }
   });
+
+  test('Bugün için resmi hicri tarih varsa doğrudan o kullanılır', () async {
+    StorageService.debugReset();
+    SharedPreferences.setMockInitialValues({});
+    await StorageService.init();
+    await StorageService.saveHicriKaydirma(1);
+
+    final bugun = StorageService.gunAnahtari(DateTime.now());
+    await StorageService.saveResmiHicri(
+      iso: bugun,
+      gun: 3,
+      ay: 9,
+      yil: 1448,
+    );
+
+    final hicri = bugunHicri();
+    expect(hicri.gun, 3);
+    expect(hicri.ay, 9);
+    expect(hicri.yil, 1448);
+    expect(hicri.metin, '3 Ramazan 1448');
+  });
+
+  test('Resmi hicri tarih bugüne ait değilse matematiksel hesap kullanılır',
+      () async {
+    StorageService.debugReset();
+    SharedPreferences.setMockInitialValues({});
+    await StorageService.init();
+
+    final dun = StorageService.gunAnahtari(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    await StorageService.saveResmiHicri(iso: dun, gun: 3, ay: 9, yil: 1448);
+
+    expect(bugunHicri().metin, kaydirmaliHicriTariheCevir(DateTime.now()).metin);
+  });
+
+  test('Hicri gün düzeltmesi matematiksel hesaba uygulanır', () async {
+    StorageService.debugReset();
+    SharedPreferences.setMockInitialValues({});
+    await StorageService.init();
+
+    await StorageService.saveHicriKaydirma(1);
+    final yarin = DateTime.now().add(const Duration(days: 1));
+    expect(
+      kaydirmaliHicriTariheCevir(DateTime.now()).kisaMetin,
+      hicriTariheCevir(yarin).kisaMetin,
+    );
+  });
 }

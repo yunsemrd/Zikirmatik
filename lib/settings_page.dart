@@ -29,11 +29,13 @@ class _SettingsPageState extends State<SettingsPage>
     with WidgetsBindingObserver {
   static const List<int> _yontemler = [13, 3, 4, 5, 1, 2];
   static const List<int> _mezhepler = [0, 1];
+  static const List<int> _hicriDuzeltmeleri = [-1, 0, 1];
 
   late bool _titrexim;
   late bool _sifirlamaOnayi;
   late int _yontem;
   late int _mezhep;
+  late int _hicriKaydirma;
   late String _temaRengi;
 
   bool? _sonIsCurrent;
@@ -67,6 +69,7 @@ class _SettingsPageState extends State<SettingsPage>
     _sifirlamaOnayi = StorageService.sifirlamaOnayi();
     _yontem = StorageService.hesaplamaYontemi();
     _mezhep = StorageService.mezhep();
+    _hicriKaydirma = StorageService.hicriKaydirma();
     _temaRengi = StorageService.temaRengi();
   }
 
@@ -130,6 +133,12 @@ class _SettingsPageState extends State<SettingsPage>
     widget.onVakitAyarlariDegisti();
   }
 
+  Future<void> _hicriKaydirmaDegistir(int deger) async {
+    setState(() => _hicriKaydirma = deger);
+    await StorageService.saveHicriKaydirma(deger);
+    widget.onVakitAyarlariDegisti();
+  }
+
   String _temaRengiEtiketi(String deger) => switch (deger) {
         'zumrut' => ceviri('tema_zumrut'),
         'safir' => ceviri('tema_safir'),
@@ -148,6 +157,12 @@ class _SettingsPageState extends State<SettingsPage>
 
   String _mezhepEtiketi(int deger) =>
       deger == 0 ? ceviri('safi') : ceviri('hanefi');
+
+  String _hicriDuzeltmeEtiketi(int deger) => switch (deger) {
+        -1 => '-1',
+        0 => '0',
+        _ => '+1',
+      };
 
   Widget _bolum({
     required String baslik,
@@ -263,6 +278,15 @@ class _SettingsPageState extends State<SettingsPage>
                 deger: _mezhep,
                 etiket: _mezhepEtiketi,
                 onChanged: _mezhepDegistir,
+              ),
+              _SecimSatiri<int>(
+                icon: Icons.event_repeat_rounded,
+                baslik: ceviri('hicri_kaydirma'),
+                altBaslik: ceviri('hicri_kaydirma_alt'),
+                secenekler: _hicriDuzeltmeleri,
+                deger: _hicriKaydirma,
+                etiket: _hicriDuzeltmeEtiketi,
+                onChanged: _hicriKaydirmaDegistir,
               ),
             ],
           ),

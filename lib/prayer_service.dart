@@ -398,7 +398,10 @@ class PrayerService {
       }
     }
 
-    final istek = _fetchPrayerTimesInternal(city, force: force);
+    final istek = _fetchPrayerTimesInternal(
+      city,
+      force: force,
+    ).then(_resmiHicriyiKaydetVeDondur);
     _ucanIstekler[anahtar] = istek;
     istek
         .then(
@@ -553,7 +556,7 @@ class PrayerService {
 
   static bool _varsayilanDiyanetAyariMi() =>
       StorageService.hesaplamaYontemi() == 13 &&
-      StorageService.mezhep() == 0 &&
+      StorageService.mezhep() == 1 &&
       StorageService.yuksekEnlem() == 0;
 
   static String _aylikOnbellekAnahtari(String city) =>
@@ -970,6 +973,7 @@ class PrayerService {
         {
           'tarih': _isoToTarih(bugunIso),
           'iso': bugunIso,
+          'hicri': (tekGun['hicri'] ?? '').toString(),
           'imsak': _temizSaat(tekGun['imsak'] ?? tekGun['Fajr']),
           'gunes': _temizSaat(tekGun['gunes'] ?? tekGun['Sunrise']),
           'ogle': _temizSaat(tekGun['ogle'] ?? tekGun['Dhuhr']),
@@ -1017,7 +1021,86 @@ class PrayerService {
       'ikindi': _temizSaat(item['Ikindi']),
       'aksam': _temizSaat(item['Aksam']),
       'yatsi': _temizSaat(item['Yatsi']),
+      'hicri': _diyanetHicriTarihi(item),
     };
+  }
+
+  /// Diyanet kaynaklı yanıtlardaki resmi hicri tarihi `gun.ay.yil` biçiminde
+  /// döner; alan yoksa veya çözülemezse boş metin döner.
+  static String _diyanetHicriTarihi(Map<String, dynamic> item) {
+    final kisa = (item['HicriTarihKisa'] ?? '').toString().trim();
+    final kisaEslesme = RegExp(
+      r'^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$',
+    ).firstMatch(kisa);
+    if (kisaEslesme != null) {
+      return _hicriMetni(
+        int.tryParse(kisaEslesme.group(1)!),
+        int.tryParse(kisaEslesme.group(2)!),
+        int.tryParse(kisaEslesme.group(3)!),
+      );
+    }
+
+    for (final anahtar in ['HicriTarihKisaIso8601', 'HicriTarihUzunIso8601']) {
+      final iso = (item[anahtar] ?? '').toString().trim();
+      final isoEslesme = RegExp(
+        r'^(\d{4})-(\d{1,2})-(\d{1,2})',
+      ).firstMatch(iso);
+      if (isoEslesme != null) {
+        return _hicriMetni(
+          int.tryParse(isoEslesme.group(3)!),
+          int.tryParse(isoEslesme.group(2)!),
+          int.tryParse(isoEslesme.group(1)!),
+        );
+      }
+    }
+    return '';
+  }
+
+  /// imsakiyem API'sindeki `hijri_date` alanını `gun.ay.yil` biçimine çevirir.
+  static String _imsakiyemHicriTarihi(Map<String, dynamic> item) {
+    final ham = item['hijri_date'];
+    if (ham is Map) {
+      return _hicriMetni(
+        _sayiCoz(ham['day']),
+        _sayiCoz(ham['month']),
+        _sayiCoz(ham['year']),
+      );
+    }
+    return '';
+  }
+
+  static int? _sayiCoz(dynamic deger) {
+    if (deger is num) return deger.toInt();
+    return int.tryParse(deger?.toString().trim() ?? '');
+  }
+
+  static String _hicriMetni(int? gun, int? ay, int? yil) {
+    if (gun == null || ay == null || yil == null) return '';
+    if (gun < 1 || gun > 30 || ay < 1 || ay > 12) return '';
+    if (yil < 1300 || yil > 1600) return '';
+    return '$gun.$ay.$yil';
+  }
+
+  /// Bugüne ait resmi hicri tarihi kalıcı olarak saklar ve veriyi döner.
+  static Future<Map<String, dynamic>> _resmiHicriyiKaydetVeDondur(
+    Map<String, dynamic> vakitler,
+  ) async {
+    try {
+      final hicri = (vakitler['hicri'] ?? '').toString().trim();
+      final iso = (vakitler['iso'] ?? '').toString().trim();
+      if (hicri.isNotEmpty && iso.length == 10) {
+        final parca = hicri.split('.');
+        if (parca.length == 3) {
+          await StorageService.saveResmiHicri(
+            iso: iso,
+            gun: int.tryParse(parca[0]) ?? 0,
+            ay: int.tryParse(parca[1]) ?? 0,
+            yil: int.tryParse(parca[2]) ?? 0,
+          );
+        }
+      }
+    } catch (_) {}
+    return vakitler;
   }
 
   static Map<String, dynamic> _aylikOgedenGunlukHarita(
@@ -1025,6 +1108,9 @@ class PrayerService {
     String? timezone,
   }) {
     return {
+      'tarih': gun['tarih'] ?? '',
+      'iso': gun['iso'] ?? '',
+      'hicri': gun['hicri'] ?? '',
       'Fajr': gun['imsak'] ?? '',
       'Sunrise': gun['gunes'] ?? '',
       'Dhuhr': gun['ogle'] ?? '',
@@ -1192,6 +1278,7 @@ class PrayerService {
         'ikindi': _temizSaat(times['ikindi']),
         'aksam': _temizSaat(times['aksam']),
         'yatsi': _temizSaat(times['yatsi']),
+        'hicri': _imsakiyemHicriTarihi(item),
       };
       if (!_tumVakitlerGecerliMi(gunHaritasi)) continue;
       aylik.add(gunHaritasi);

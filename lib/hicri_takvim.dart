@@ -77,13 +77,24 @@ HicriTarih kaydirmaliHicriTariheCevir(DateTime miladi) {
   return hicriTariheCevir(tarih);
 }
 
+/// Bugün için Diyanet kaynaklı resmi hicri tarih varsa onu döner.
+///
+/// Resmi tarih yoksa (ör. yıllık çevrimdışı vakit paketi kullanılıyorsa)
+/// matematiksel hesaplama ve kullanıcının gün düzeltmesi uygulanır.
+HicriTarih bugunHicri() {
+  final bugun = DateTime.now();
+  final resmi = StorageService.resmiHicri();
+  if (resmi != null && resmi.iso == StorageService.gunAnahtari(bugun)) {
+    return HicriTarih(gun: resmi.gun, ay: resmi.ay, yil: resmi.yil);
+  }
+  return kaydirmaliHicriTariheCevir(bugun);
+}
+
 DateTime kaydirmaliMiladiTariheCevir(HicriTarih hicri) {
   final kaydirma = StorageService.hicriKaydirma();
   final baz = miladiTariheCevir(hicri);
   return DateTime(baz.year, baz.month, baz.day - kaydirma);
 }
-
-HicriTarih bugunHicri() => kaydirmaliHicriTariheCevir(DateTime.now());
 
 int _gregoryenJdn(int yil, int ay, int gun) {
   final a = (14 - ay) ~/ 12;

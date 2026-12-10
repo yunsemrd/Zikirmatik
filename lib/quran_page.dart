@@ -1031,7 +1031,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
         ? ceviri('yukleniyor')
         : !_belgeHazir
             ? ceviri('kuran_yuklenemedi')
-            : '${ceviri('sayfa')}: $_currentPage / $_totalPages • $aktifSureAdi • ${ceviri('cuz')} ${_cuzBulundu(_currentPage)}';
+            : '$_currentPage / $_totalPages • $aktifSureAdi • ${ceviri('cuz')} ${_cuzBulundu(_currentPage)}';
 
     return AppBar(
       titleSpacing: 4,
@@ -1323,7 +1323,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                           _pdfYukleniyor
                               ? ceviri('yukleniyor')
                               : _belgeHazir
-                                  ? '${ceviri('sayfa')}: $_currentPage / $_totalPages • ${ceviri('cuz')} ${_cuzBulundu(_currentPage)}'
+                                  ? '$_currentPage / $_totalPages • ${ceviri('cuz')} ${_cuzBulundu(_currentPage)}'
                                   : '',
                           textDirection: metinYonu,
                           maxLines: 1,

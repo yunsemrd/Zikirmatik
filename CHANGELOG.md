@@ -2,6 +2,26 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.50] - 2026-12-10
+
+### Eklendi
+
+- **Hicri gün düzeltmesi**: Ayarlar'a `-1 / 0 / +1` günlük basit düzeltme
+  seçeneği eklendi. Diyanet kaynaklı vakit verisinde resmi Hicri tarih
+  geliyorsa doğrudan o kullanılır; gelmiyorsa matematiksel hesaba bu düzeltme
+  uygulanır.
+
+### Düzeltildi
+
+- **Kur'an üst barı**: "Sayfa: 1 / 664 • Fatiha • Cüz 1" biçimindeki başlıkta
+  gereksiz "Sayfa:" ön eki kaldırıldı; Cüz bilgisi artık kesilmeden sığıyor.
+
+### Değiştirildi
+
+- **Varsayılan mezhep**: İkindi vakti hesabı için varsayılan mezhep Hanefi
+  yapıldı (Türkiye/Diyanet varsayılanı). Daha önce Şafi seçmiş kullanıcıların
+  tercihi korunur.
+
 ## [1.3.49] - 2026-12-10
 
 ### Eklendi

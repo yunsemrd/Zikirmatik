@@ -453,6 +453,45 @@ class StorageService {
     await prefs.setInt(_kHicriKaydirma, gun.clamp(-2, 2));
   }
 
+  /// Diyanet kaynaklı resmi hicri tarihin saklandığı anahtar.
+  /// Biçim: `yyyy-MM-dd|gun|ay|yil`; ilk parça tarihin ait olduğu gündür.
+  static const String _kResmiHicri = 'resmi_hicri_tarih';
+
+  /// Resmi (Diyanet) hicri tarihi döner; kayıt yoksa veya bozuksa `null`.
+  static ({String iso, int gun, int ay, int yil})? resmiHicri() {
+    final ham = _prefs?.getString(_kResmiHicri);
+    if (ham == null || ham.isEmpty) return null;
+    final parca = ham.split('|');
+    if (parca.length != 4 || parca[0].length != 10) return null;
+    final gun = int.tryParse(parca[1]);
+    final ay = int.tryParse(parca[2]);
+    final yil = int.tryParse(parca[3]);
+    if (!_gecerliHicriParcasi(gun, ay, yil)) return null;
+    return (iso: parca[0], gun: gun!, ay: ay!, yil: yil!);
+  }
+
+  /// Diyanet verisinden gelen resmi hicri tarihi saklar.
+  static Future<void> saveResmiHicri({
+    required String iso,
+    required int gun,
+    required int ay,
+    required int yil,
+  }) async {
+    if (iso.length != 10 || !_gecerliHicriParcasi(gun, ay, yil)) return;
+    final prefs = await _getPrefs();
+    await prefs.setString(_kResmiHicri, '$iso|$gun|$ay|$yil');
+  }
+
+  static bool _gecerliHicriParcasi(int? gun, int? ay, int? yil) {
+    if (gun == null || ay == null || yil == null) return false;
+    return gun >= 1 &&
+        gun <= 30 &&
+        ay >= 1 &&
+        ay <= 12 &&
+        yil >= 1300 &&
+        yil <= 1600;
+  }
+
   static const String _kVakitHatirlatma = 'vakit_hatirlatma_dk';
   static const String _kHesaplamaYontemi = 'hesaplama_yontemi';
   static const String _kMezhep = 'hesaplama_mezhep';
@@ -473,7 +512,9 @@ class StorageService {
     await prefs.setInt(_kHesaplamaYontemi, yontem);
   }
 
-  static int mezhep() => _prefs?.getInt(_kMezhep) ?? 0;
+  /// Varsayılan mezhep Hanefi'dir (1); Türkiye/Diyanet ikindi vakti bu
+  /// hesapla üretilir. 0 = Şafi.
+  static int mezhep() => _prefs?.getInt(_kMezhep) ?? 1;
 
   static Future<void> saveMezhep(int mezhep) async {
     final prefs = await _getPrefs();

@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -121,7 +121,7 @@ Map<String, dynamic> _aladhanTekGun({String fajr = '04:00'}) {
 Map<String, Object> _aylikOnbellekDegeri({
   required String sehir,
   required List<Map<String, String>> liste,
-  String ayar = '13-0-0',
+  String ayar = '13-1-0',
   DateTime? zaman,
   String? ay,
   String timezone = 'Europe/Istanbul',
