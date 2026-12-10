@@ -1,201 +1,218 @@
-# Zikirmatik & Ezan Vakitleri
+[Türkçe](README.tr.md) | **English**
 
-Zikir sayacı, namaz vakitleri, kıble pusulası, 3 dilli Kur'an-ı Kerim okuyucu,
-Esmaül Hüsna, namaz tesbihatı ve Ramazan imsakiyesi sunan, reklamsız ve gizlilik
-odaklı bir Flutter uygulaması.
+# Zikirmatik & Prayer Times
+
+A Flutter app offering a dhikr counter, prayer times, a qibla compass, a
+trilingual Quran reader, the 99 Names of Allah (Asma ul-Husna), prayer
+tesbihat guidance and a Ramadan imsakiye calendar — ad-free and
+privacy-focused.
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="23%" alt="Ana Ekran" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="23%" alt="Kıble" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="23%" alt="Kur'an" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="23%" alt="Home" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="23%" alt="Qibla" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="23%" alt="Quran" />
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="23%" alt="Tesbihat" />
 </p>
 
-## Özellikler
+## Download
 
-- **Gece & Altın arayüz**: Koyu yeşil/siyah zemin, sıcak altın vurgular,
-  seçilebilir tema renkleri ve çok soluk Kâbe dokusuyla tasarlanmış ekranlar;
-  18 dilde, RTL düzenlerde ve cihazın sistem diliyle otomatik açılış desteğiyle
-  çalışır.
-- **Zikir sayacı**: Büyük dairesel halkaya dokunarak zikir çekme, titreşimli
-  geri bildirim, sıfırlama onayı ve 400 ms gecikmeli güvenli kayıt.
-- **Namaz vakitleri**: Türkiye'deki 81 il merkezi için öncelikli olarak
-  GitHub Releases (`vakit-data`, `tr_{yil}.json.gz`) üzerinden yıllık
-  Diyanet / İmsakiyem uyumlu toplu paket anonim olarak indirilir ve
-  `Isolate.run` ile doğrulandıktan sonra cihazda çevrimdışı saklanır (yedek
-  zinciri: `ezanvakti.imsakiyem.com` → `ezanvakti.emushaf.net` →
-  `namazvakti.mtopal.dev` → `api.aladhan.com`); dünya şehirleri, özel
-  şehirler, GPS koordinatları ve genel yedek hesaplamalar için
-  `api.aladhan.com` desteği. Çekilen vakitler yıllık olarak cihazda çevrimdışı
-  önbelleklenir.
-- **Sonraki vakit geri sayımı & kerahat vakitleri**: Ana ekranda bir sonraki
-  vakte kalan süre (seçili şehir farklı saat dilimindeyse şehrin duvar saatine
-  göre hesaplanır) ile sabah, öğle ve akşam kerahat aralıkları.
-- **Kıble pusulası**: Cihaz sensörleriyle, konum tamamen cihaz üzerinde
-  hesaplanır.
-- **3 dilli Kur'an-ı Kerim okuyucu**: Türkçe, İngilizce ve Arapça PDF Kur'an-ı
-  Kerim; sure ve 30 cüz listesi, çoklu yer imleri, tam ekran okuma modu,
-  sayfaya gitme ve "kaldığın yerden devam" özelliği.
-- **Esmaül Hüsna**: Allah'ın 99 ismi, anlamları, favoriler ve seçilen ismi
-  doğrudan zikir sayacına aktarma.
-- **Namaz Tesbihatı**: 7 adımlı rehberli namaz tesbihatı.
-- **Birleşik Ramazan & Aylık İmsakiye**: Sahur ve iftar geri sayımı, sahur
-  alarmı, aylık imsakiye görünümü ve oruç takibi.
-- **Kamu Spotu & bırakma takibi**: Toplumsal farkındalık içerikleri ve
-  alışkanlık bırakma takip aracı.
-- **Kaynaklar & Lisanslar**: Kur'an metinleri, namaz vakti servisleri, yazı
-  tipleri ve açık kaynak paket lisanslarını 18 dilde sunan bilgi ekranı.
-- **18 dil**: Türkçe, İngilizce, Arapça, Almanca, Fransızca, Rusça, Azerice,
-  Özbekçe, Kazakça, Farsça, Urduca, Endonezce, Malayca, İspanyolca, İtalyanca,
-  Hollandaca, Boşnakça ve Arnavutça.
-- **Bildirimler & Gizlilik**: Vakit bildirimleri ve sahur alarmı cihazda yerel
-  olarak planlanır; izin yoksa uygulama kullanıcıyı bilgilendirir. Reklam,
-  analitik ve izleme SDK'sı yoktur. Ayrıntılar:
+- **Latest version (arm64 APK):** [GitHub Releases — latest](https://github.com/yunsemrd/Zikirmatik/releases/latest)
+- **All versions:** [GitHub Releases](https://github.com/yunsemrd/Zikirmatik/releases)
+
+## Features
+
+- **Night & Gold interface**: screens designed with a dark green/black
+  background, warm gold accents, selectable theme colors and a very faint Kaaba
+  texture; works in 18 languages, with RTL layouts and automatic startup in the
+  device's system language.
+- **Dhikr counter**: count by tapping the large circular ring, with haptic
+  feedback, reset confirmation and a safe 400 ms delayed save.
+- **Prayer times**: for the 81 provincial centers in Türkiye, an annual
+  Diyanet / Imsakiyem-compatible bulk package is downloaded anonymously,
+  primarily from GitHub Releases (`vakit-data`, `tr_{year}.json.gz`), and
+  stored offline on the device after verification with `Isolate.run` (fallback
+  chain: `ezanvakti.imsakiyem.com` → `ezanvakti.emushaf.net` →
+  `namazvakti.mtopal.dev` → `api.aladhan.com`); `api.aladhan.com` support for
+  world cities, custom cities, GPS coordinates and general fallback
+  calculations. Fetched times are cached offline on the device for a year.
+- **Next prayer countdown & kerahat times**: the time remaining until the next
+  prayer on the home screen (calculated by the selected city's wall clock if it
+  is in a different time zone), plus the morning, noon and evening kerahat
+  intervals.
+- **Qibla compass**: uses device sensors; the location is computed entirely on
+  the device.
+- **Trilingual Quran reader**: Turkish, English and Arabic PDF Qurans; surah
+  and 30 juz lists, multiple bookmarks, full-screen reading mode, go to page and
+  "continue where you left off".
+- **Asma ul-Husna**: the 99 names of Allah, their meanings, favorites, and
+  sending the selected name directly to the dhikr counter.
+- **Prayer Tesbihat**: a 7-step guided prayer tesbihat.
+- **Unified Ramadan & Monthly Imsakiye**: sahur and iftar countdown, sahur
+  alarm, monthly imsakiye view and fasting tracking.
+- **Public Service Ads & quitting tracker**: social awareness content and a
+  habit-quitting tracker.
+- **Sources & Licenses**: an info screen presenting Quran texts, prayer time
+  services, fonts and open-source package licenses in 18 languages.
+- **18 languages**: Turkish, English, Arabic, German, French, Russian,
+  Azerbaijani, Uzbek, Kazakh, Persian, Urdu, Indonesian, Malay, Spanish,
+  Italian, Dutch, Bosnian and Albanian.
+- **Notifications & Privacy**: prayer notifications and the sahur alarm are
+  scheduled locally on the device; the app informs the user if permission is
+  missing. There are no ads, analytics or tracking SDKs. Details:
   [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md).
 
-## Gereksinimler
+## Requirements
 
 - Flutter 3.41+ (Dart 3)
 - Android: `compileSdk` / `targetSdk` 36, Java 17
 
-## Kurulum
+## Installation
 
 ```bash
 flutter pub get
 flutter run --flavor play
 ```
 
-## Doğrulama
+## Verification
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-Testler; çeviri bütünlüğünü, bildirim metinlerini, kerahat hesabını, namaz
-vakti servisini, geri sayım hesabını ve sayaç davranışını kapsar.
+The tests cover translation completeness, notification texts, kerahat
+calculation, the prayer time service, the countdown calculation and counter
+behavior.
 
-## Yayın
+## Release
 
-Release imzası `android/key.properties` üzerinden yapılandırılır. Dosya yoksa
-release APK imzasız üretilir (F-Droid APK'yı kendi imzalar); yalnızca yerel test
-için `-PallowDebugSigning=true` parametresiyle debug imzası kullanılabilir.
+Release signing is configured via `android/key.properties`. If the file is
+missing, the release APK is produced unsigned (F-Droid signs the APK itself);
+for local testing only, the debug signature can be used with the
+`-PallowDebugSigning=true` parameter.
 
-İki dağıtım kanalı (Gradle flavor) vardır:
+There are two distribution channels (Gradle flavors):
 
-- `play`: GitHub / Google Play dağıtımı; uygulama içi güncelleyici etkin.
-- `fdroid`: F-Droid derlemesi; Google Play Services yok, uygulama içi
-  güncelleyici kapalı ve `REQUEST_INSTALL_PACKAGES` izni kaldırılmış.
-  `--dart-define=FDROID=true` ile derlenir.
+- `play`: GitHub / Google Play distribution; the in-app updater is enabled.
+- `fdroid`: F-Droid build; no Google Play Services, in-app updater disabled and
+  the `REQUEST_INSTALL_PACKAGES` permission removed. Built with
+  `--dart-define=FDROID=true`.
 
 ```bash
 flutter build appbundle --release --flavor play
 ```
 
-Telefona doğrudan kurmak için tek arm64 APK (`build/app/outputs/flutter-apk/app-play-release.apk`):
+To install directly on a phone, a single arm64 APK
+(`build/app/outputs/flutter-apk/app-play-release.apk`):
 
 ```bash
 flutter build apk --release --flavor play --target-platform android-arm64
 ```
 
-F-Droid derlemesini yerel olarak doğrulamak için:
+To verify the F-Droid build locally:
 
 ```bash
 flutter build apk --release --flavor fdroid --dart-define=FDROID=true
 ```
 
-> Split APK (`--split-per-abi`) kullanılmıyor; güncel telefonlar için tek arm64 dosyası yeterli.
+> Split APKs (`--split-per-abi`) are not used; a single arm64 file is enough for
+> current phones.
 
-> **Kurulum notu:** GitHub Releases üzerinden indirilen APK dosyaları Google Play dışından kurulduğu için Android "Bilinmeyen kaynaklar" veya "Google Play Protect" uyarısı gösterebilir. Bu uyarı, uygulamanın açık kaynak olarak doğrudan derlenip dağıtılmasından kaynaklanır; kaynak kodun tamamı bu depoda incelenebilir.
+> **Installation note:** APK files downloaded from GitHub Releases are installed
+> outside Google Play, so Android may show an "Unknown sources" or "Google Play
+> Protect" warning. This warning stems from the app being compiled and
+> distributed directly as open source; the entire source code can be inspected
+> in this repository.
 
-> `android/key.properties` ve `*.jks` dosyaları **asla** commit edilmemelidir.
-> Keystore kaybolursa uygulama güncellenemez; mutlaka yedekleyin.
+> `android/key.properties` and `*.jks` files must **never** be committed.
+> If the keystore is lost, the app can no longer be updated; always back it up.
 
-## Proje yapısı
+## Project structure
 
 ```text
 .github/
-  scripts/vakit_uret.py       81 il yıllık tr_{yil}.json.gz üreticisi
-  workflows/                  CI ve yıllık vakit verisi güncelleme iş akışları
+  scripts/vakit_uret.py       Annual tr_{year}.json.gz generator for 81 provinces
+  workflows/                  CI and annual prayer time data update workflows
 lib/
-  app.dart                    MaterialApp, tema, yerelleştirme
-  main.dart                   Açılış, dil ve bildirim izinleri
-  home_screen.dart            Zikir halkası ve ana ekran
-  prayer_service.dart         Namaz vakitleri (Diyanet + Aladhan)
-  notification_service.dart   Yerel vakit ve sahur bildirimleri
-  kerahat_service.dart        Kerahat vakitleri hesabı
-  sonraki_vakit.dart          Geri sayım hesabı
-  cities.dart                 Türkiye ve dünya şehir listesi
-  quran_page.dart             3 dilli PDF Kur'an-ı Kerim okuyucu
-  quran_sureler.dart          Sure ve cüz verileri
-  esmaul_husna_page.dart      Esmaül Hüsna (99 isim, favoriler, zikre aktarma)
-  tesbihat_page.dart          7 adımlı Namaz Tesbihatı
-  ramazan_page.dart           Birleşik Ramazan & Aylık İmsakiye
-  qibla_page.dart             Kıble pusulası
-  kamu_spotu_page.dart        Kamu Spotu ve bırakma takibi
-  kamu_spotu/                 Kamu Spotu içerik ve takip servisleri
-  kaynaklar_page.dart         Kaynaklar & Lisanslar ekranı
-  kaynaklar_icerik.dart       18 dilde kaynak ve lisans metinleri
-  settings_page.dart          Ayarlar ekranı
-  privacy_page.dart           Uygulama içi gizlilik ekranı
-  storage_service.dart        SharedPreferences depolama
-  translations.dart           18 dilde uygulama metinleri
-  languages.dart              Dil yönetimi ve RTL yardımcıları
-  theme/                      Renk, boşluk ve tema sistemi
-  widgets/                    Tekleşmiş çekmece, dialoglar, common/ ve home/
-test/                         Birim ve widget testleri
+  app.dart                    MaterialApp, theme, localization
+  main.dart                   Startup, language and notification permissions
+  home_screen.dart            Dhikr ring and home screen
+  prayer_service.dart         Prayer times (Diyanet + Aladhan)
+  notification_service.dart   Local prayer and sahur notifications
+  kerahat_service.dart        Kerahat times calculation
+  sonraki_vakit.dart          Countdown calculation
+  cities.dart                 Türkiye and world city list
+  quran_page.dart             Trilingual PDF Quran reader
+  quran_sureler.dart          Surah and juz data
+  esmaul_husna_page.dart      Asma ul-Husna (99 names, favorites, send to dhikr)
+  tesbihat_page.dart          7-step Prayer Tesbihat
+  ramazan_page.dart           Unified Ramadan & Monthly Imsakiye
+  qibla_page.dart             Qibla compass
+  kamu_spotu_page.dart        Public Service Ads and quitting tracker
+  kamu_spotu/                 Public Service Ads content and tracking services
+  kaynaklar_page.dart         Sources & Licenses screen
+  kaynaklar_icerik.dart       Source and license texts in 18 languages
+  settings_page.dart          Settings screen
+  privacy_page.dart           In-app privacy screen
+  storage_service.dart        SharedPreferences storage
+  translations.dart           App strings in 18 languages
+  languages.dart              Language management and RTL helpers
+  theme/                      Color, spacing and theme system
+  widgets/                    Shared drawer, dialogs, common/ and home/
+test/                         Unit and widget tests
 ```
 
-## Veri ve gizlilik
+## Data and privacy
 
-- Zikir sayısı, dil, şehir ve son Kur'an sayfası yalnızca cihazda saklanır.
-- Namaz vakitleri için seçilen şehir/koordinat ilgili vakit servisine
-  gönderilir; kıble hesabı tamamen cihazda yapılır.
-- Ayrıntılı metin: [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md).
+- The dhikr count, language, city and last Quran page are stored only on the
+  device.
+- For prayer times, the selected city/coordinates are sent to the relevant
+  prayer time service; the qibla calculation is done entirely on the device.
+- Full text: [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md).
 
-## Kaynaklar ve Lisanslar
+## Sources and Licenses
 
-Bu uygulama tamamen ücretsiz ve reklamsız olarak, ticari olmayan amaçla
-geliştirilmiştir. İçeriklerde kullanılan metinler, servisler ve yazı tipleri
-aşağıdaki kaynaklardan alınmıştır:
+This app is developed completely free and ad-free for non-commercial purposes.
+The texts, services and fonts used in its content come from the following
+sources:
 
-- **Arapça Kur'ân-ı Kerîm:** [Tanzil Project](https://tanzil.net) —
-  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), metin üzerinde
-  değişiklik yapılmadan (verbatim) kullanılmıştır (`Tanzil Quran Text Copyright
-  © Tanzil Project`); veri API'si: [Al Quran Cloud](https://alquran.cloud)
-  (`api.alquran.cloud/v1/quran/`), `assets/Kuran_Arapca.pdf`.
-- **Türkçe Meâl:** Elmalılı Muhammed Hamdi Yazır'ın 1935 orijinal meâli
-  (*Hak Dini Kur'an Dili*, kamu malı — 5846 sayılı FSEK m. 27) ve Vikikaynak
-  düzenlemesi ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+- **Arabic Quran:** [Tanzil Project](https://tanzil.net) —
+  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), used verbatim
+  without modification (`Tanzil Quran Text Copyright © Tanzil Project`); data
+  API: [Al Quran Cloud](https://alquran.cloud) (`api.alquran.cloud/v1/quran/`),
+  `assets/Kuran_Arapca.pdf`.
+- **Turkish Translation (Meâl):** Elmalılı Muhammed Hamdi Yazır's original 1935
+  translation (*Hak Dini Kur'an Dili*, public domain — Turkish Copyright Act No.
+  5846, art. 27) and the Wikisource edition
+  ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
   [tr.wikisource.org](https://tr.wikisource.org)), `assets/turkcequran.pdf`.
-- **İngilizce Çeviri:** Marmaduke Pickthall, *The Meaning of the Glorious
+- **English Translation:** Marmaduke Pickthall, *The Meaning of the Glorious
   Qur'an* (1930, public domain),
   `assets/Kuran_Ingilizce_Duzeltilmis_Final.pdf`.
-- **Namaz Vakitleri:** Türkiye'deki 81 il için yıllık toplu vakit paketi
-  (`tr_{yil}.json.gz`, GitHub Releases `vakit-data` üzerinden anonim dağıtım;
-  kaynak: GPL-3.0 açık kaynaklı [İmsakiyem API](https://ezanvakti.imsakiyem.com)
-  / Diyanet uyumlu veriler); Türkiye canlı yedek kaynakları olarak
-  `ezanvakti.imsakiyem.com`,
-  [ezanvakti.emushaf.net](https://ezanvakti.emushaf.net) ve
-  [namazvakti.mtopal.dev](https://namazvakti.mtopal.dev); dünya şehirleri,
-  GPS koordinatları ve yedek hesaplamalar için
+- **Prayer Times:** annual bulk prayer time package for the 81 provinces in
+  Türkiye (`tr_{year}.json.gz`, distributed anonymously via GitHub Releases
+  `vakit-data`; source: GPL-3.0 open-source
+  [Imsakiyem API](https://ezanvakti.imsakiyem.com) / Diyanet-compatible data);
+  live Turkish fallback sources include `ezanvakti.imsakiyem.com`,
+  [ezanvakti.emushaf.net](https://ezanvakti.emushaf.net) and
+  [namazvakti.mtopal.dev](https://namazvakti.mtopal.dev); for world cities, GPS
+  coordinates and fallback calculations,
   [Aladhan Prayer Times API](https://aladhan.com) (`api.aladhan.com`).
-- **Yazı Tipleri:** Lora, Inter ve Amiri —
+- **Fonts:** Lora, Inter and Amiri —
   [SIL Open Font License 1.1 (SIL OFL 1.1)](https://scripts.sil.org/OFL).
-  Lisans metinleri depoda `assets/fonts/OFL-*.txt` olarak yer alır.
-- **Kâbe Görseli (`assets/kabe.jpg` ve uygulama ikonu):** Fotoğraf:
+  License texts are included in the repository as `assets/fonts/OFL-*.txt`.
+- **Kaaba Image (`assets/kabe.jpg` and the app icon):** Photo:
   [Ishan (@seefromthesky)](https://unsplash.com/photos/kaaba-in-mecca-with-crowd-66Tu10CxYY0),
   [Unsplash](https://unsplash.com) —
-  [Unsplash Lisansı](https://unsplash.com/license).
+  [Unsplash License](https://unsplash.com/license).
 
-> Telif, gizlilik veya içerik bildirimi için
-> [github.com/yunsemrd](https://github.com/yunsemrd) üzerinden ulaşabilirsiniz;
-> hak sahibi talebi hâlinde ilgili metin veya görsel derhal kaldırılır ya da
-> güncellenir.
+> For copyright, privacy or content notices, you can reach out via
+> [github.com/yunsemrd](https://github.com/yunsemrd); at a rights holder's
+> request, the relevant text or image will be removed or updated immediately.
 
-## Lisans
+## License
 
-Bu depodaki uygulama kaynak kodu [MIT Lisansı](LICENSE) ile lisanslanmıştır.
-`assets/` dizinindeki üçüncü taraf içerikler (Kur'an PDF'leri, yazı tipleri ve
-Kâbe fotoğrafı) MIT kapsamı dışındadır ve yukarıda belirtilen kendi
-lisanslarına tabidir.
+The application source code in this repository is licensed under the
+[MIT License](LICENSE). Third-party content in the `assets/` directory (Quran
+PDFs, fonts and the Kaaba photo) is outside the scope of MIT and is subject to
+its own licenses stated above.
