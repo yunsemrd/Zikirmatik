@@ -19,11 +19,13 @@ val allowDebugSigning =
 val isReleaseTask = gradle.startParameter.taskNames.any {
     it.contains("Release", ignoreCase = true)
 }
-if (isReleaseTask) {
-    require(keystorePropertiesFile.exists() || allowDebugSigning) {
-        "android/key.properties bulunamadı. Yayın derlemesi için keystore tanımlayın " +
-            "veya yalnızca yerel test için -PallowDebugSigning=true verin."
-    }
+if (isReleaseTask && !keystorePropertiesFile.exists() && !allowDebugSigning) {
+    // F-Droid ve imzasız derlemelerde keystore bulunmaz; APK'yı dağıtıcı
+    // (F-Droid) kendisi imzalar. Bu yüzden derlemeyi durdurmuyoruz.
+    logger.warn(
+        "android/key.properties bulunamadı: release APK imzasız üretilecek. " +
+            "Yerel dağıtım için keystore tanımlayın veya -PallowDebugSigning=true verin."
+    )
 }
 
 android {
@@ -45,6 +47,22 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // "play": normal dağıtım (GitHub / Play). "fdroid": F-Droid derlemesi;
+    // uygulama içi güncelleyici ve REQUEST_INSTALL_PACKAGES izni kapalıdır.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+        }
+        create("fdroid") {
+            dimension = "distribution"
+        }
+    }
+
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
             create("release") {
@@ -64,10 +82,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            signingConfig = when {
+                keystorePropertiesFile.exists() ->
+                    signingConfigs.getByName("release")
+                allowDebugSigning -> signingConfigs.getByName("debug")
+                else -> null
             }
         }
     }

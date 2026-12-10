@@ -62,7 +62,7 @@ odaklı bir Flutter uygulaması.
 
 ```bash
 flutter pub get
-flutter run
+flutter run --flavor play
 ```
 
 ## Doğrulama
@@ -78,17 +78,30 @@ vakti servisini, geri sayım hesabını ve sayaç davranışını kapsar.
 ## Yayın
 
 Release imzası `android/key.properties` üzerinden yapılandırılır. Dosya yoksa
-release derlemesi güvenlik gereği durur; yalnızca yerel test için
-`-PallowDebugSigning=true` parametresiyle debug imzası kullanılabilir.
+release APK imzasız üretilir (F-Droid APK'yı kendi imzalar); yalnızca yerel test
+için `-PallowDebugSigning=true` parametresiyle debug imzası kullanılabilir.
+
+İki dağıtım kanalı (Gradle flavor) vardır:
+
+- `play`: GitHub / Google Play dağıtımı; uygulama içi güncelleyici etkin.
+- `fdroid`: F-Droid derlemesi; Google Play Services yok, uygulama içi
+  güncelleyici kapalı ve `REQUEST_INSTALL_PACKAGES` izni kaldırılmış.
+  `--dart-define=FDROID=true` ile derlenir.
 
 ```bash
-flutter build appbundle --release
+flutter build appbundle --release --flavor play
 ```
 
-Telefona doğrudan kurmak için tek arm64 APK (`build/app/outputs/flutter-apk/app-release.apk`):
+Telefona doğrudan kurmak için tek arm64 APK (`build/app/outputs/flutter-apk/app-play-release.apk`):
 
 ```bash
-flutter build apk --release --target-platform android-arm64
+flutter build apk --release --flavor play --target-platform android-arm64
+```
+
+F-Droid derlemesini yerel olarak doğrulamak için:
+
+```bash
+flutter build apk --release --flavor fdroid --dart-define=FDROID=true
 ```
 
 > Split APK (`--split-per-abi`) kullanılmıyor; güncel telefonlar için tek arm64 dosyası yeterli.

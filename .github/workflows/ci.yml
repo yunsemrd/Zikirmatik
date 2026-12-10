@@ -65,7 +65,7 @@ jobs:
         run: flutter pub get
 
       - name: Debug APK derle
-        run: flutter build apk --debug
+        run: flutter build apk --debug --flavor play
 
   release-check:
     name: Release derleme ve kaynak kontrolü
@@ -95,12 +95,12 @@ jobs:
         run: flutter pub get
 
       - name: Release APK derle
-        run: flutter build apk --release --target-platform android-arm64 -PallowDebugSigning=true
+        run: flutter build apk --release --flavor play --target-platform android-arm64 -PallowDebugSigning=true
 
       - name: Bildirim ikonu APK içinde var mı
         run: |
           set -euo pipefail
-          APK=build/app/outputs/flutter-apk/app-release.apk
+          APK=build/app/outputs/flutter-apk/app-play-release.apk
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           if [ -z "$SDK_ROOT" ]; then
             echo "Android SDK dizini bulunamadı (ANDROID_HOME / ANDROID_SDK_ROOT)." >&2

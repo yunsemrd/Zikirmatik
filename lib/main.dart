@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'app.dart';
+import 'build_config.dart';
 import 'guncelleme_servisi.dart';
 import 'languages.dart';
 import 'notification_service.dart';
@@ -43,9 +44,13 @@ Future<void> main() async {
   runApp(const MyApp());
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
-    unawaited(
-      GuncellemeServisi.arkaPlandaKontrolEt(mevcutSurum: AppDrawer.mevcutSurum),
-    );
+    if (!fdroidDerlemesi) {
+      unawaited(
+        GuncellemeServisi.arkaPlandaKontrolEt(
+          mevcutSurum: AppDrawer.mevcutSurum,
+        ),
+      );
+    }
 
     try {
       await NotificationService.init();

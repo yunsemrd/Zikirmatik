@@ -1,0 +1,36 @@
+Zikirmatik is an ad-free, privacy-friendly app that combines a digital dhikr counter with prayer times, a qibla compass and a Quran reader. It is designed to work offline and to keep your data on your device.
+
+FEATURES
+
+Dhikr counter
+Tap the large ring to count your dhikr. Choose from classic dhikr presets, adjust the target, and your progress is saved automatically. Optional vibration feedback confirms each tap.
+
+Prayer times
+Yearly prayer time packages for all 81 provinces of Türkiye are downloaded once and cached on the device for offline use. Cities worldwide, custom locations and GPS-based calculation are supported. The home screen shows a countdown to the next prayer and the kerahat (disliked) time intervals.
+
+Qibla compass
+The qibla direction is calculated entirely on the device using the location and compass sensors. Your coordinates are never sent to a server. Location permission is optional; you can also pick a city manually.
+
+Quran reader
+Turkish, English and Arabic PDF editions with surah and juz lists, multiple bookmarks, full-screen reading, page jump and "continue where you left off".
+
+Esmaül Hüsna
+The 99 names of Allah with meanings, favourites and one-tap transfer to the dhikr counter.
+
+Namaz tesbihatı
+A seven-step guided post-prayer dhikr flow.
+
+Ramadan
+Sahur and iftar countdowns, a sahur alarm, a monthly imsakiye view and a fasting tracker.
+
+Languages
+Available in 18 languages including Turkish, English, Arabic, German, French, Russian, Azerbaijani, Uzbek, Kazakh, Persian, Urdu, Indonesian, Malay, Spanish, Italian, Dutch, Bosnian and Albanian, with full right-to-left layout support.
+
+PRIVACY
+No ads, no analytics, no tracking SDKs and no account. Dhikr counts, bookmarks, favourites and settings are stored only on your device. Location is used on the device; only an explicitly requested GPS lookup sends coordinates to api.aladhan.com to calculate prayer times. See the in-app privacy policy for details.
+
+OPEN SOURCE
+Zikirmatik is free software, released under the MIT licence. Source code is available on GitHub. This F-Droid build contains no Google Play Services libraries and no in-app updater; updates are delivered by F-Droid.
+
+SOURCES AND LICENCES
+Prayer time data: Diyanet / imsakiyem, aladhan.com and the project's own yearly data releases. Quran text: tanzil.net, alquran.cloud and Turkish Wikisource. Fonts: Lora, Inter and Amiri, licensed under the SIL Open Font License. Full credits are available in the app under "Sources and Licences".

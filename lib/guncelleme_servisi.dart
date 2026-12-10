@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'build_config.dart';
+
 /// `major.minor.patch` biçimindeki bir uygulama sürümü.
 class Surum implements Comparable<Surum> {
   const Surum(this.major, this.minor, this.patch);
@@ -225,6 +227,8 @@ class GuncellemeServisi {
     GuncellemeServisi? servis,
     bool zorla = false,
   }) async {
+    // F-Droid sürümünde güncellemeler F-Droid tarafından dağıtılır.
+    if (fdroidDerlemesi) return null;
     if (_arkaPlanKontrolSuruyor) return null;
     _arkaPlanKontrolSuruyor = true;
 

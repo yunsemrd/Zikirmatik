@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../cities.dart';
 import '../kerahat_service.dart';
 import '../languages.dart';
+import '../location_service.dart';
 import '../notification_service.dart';
 import '../saat_format.dart';
 import '../sonraki_vakit.dart';
@@ -266,42 +266,44 @@ class AppDialogs {
                 konumHata = null;
               });
               try {
-                final servisAcik = await Geolocator.isLocationServiceEnabled();
+                final servisAcik = await KonumServisi.servisEtkinMi();
                 if (!sheetContext.mounted) return;
                 if (!servisAcik) {
                   setSheetState(() => konumHata = ceviri('izin_ver'));
                   return;
                 }
-                LocationPermission permission =
-                    await Geolocator.checkPermission();
+                KonumIzni izin = await KonumServisi.izinDurumu();
                 if (!sheetContext.mounted) return;
-                if (permission == LocationPermission.denied) {
-                  permission = await Geolocator.requestPermission();
+                if (izin == KonumIzni.reddedildi) {
+                  izin = await KonumServisi.izinIste();
                   if (!sheetContext.mounted) return;
                 }
-                if (permission == LocationPermission.whileInUse ||
-                    permission == LocationPermission.always) {
-                  final pos = await Geolocator.getCurrentPosition(
-                    locationSettings: const LocationSettings(
-                      accuracy: LocationAccuracy.medium,
-                    ),
-                  ).timeout(const Duration(seconds: 5));
+                if (izin == KonumIzni.izinli) {
+                  final KonumBilgisi? pos = await KonumServisi.guncelKonum();
                   if (!sheetContext.mounted) return;
-                  onSehirSecildi(
-                    '${pos.latitude.toStringAsFixed(2)}, '
-                    '${pos.longitude.toStringAsFixed(2)}',
-                  );
-                  Navigator.of(sheetContext).pop();
+                  if (pos != null) {
+                    onSehirSecildi(
+                      '${pos.lat.toStringAsFixed(2)}, '
+                      '${pos.lon.toStringAsFixed(2)}',
+                    );
+                    Navigator.of(sheetContext).pop();
+                    return;
+                  }
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
                 } else {
                   if (sheetContext.mounted) {
                     setSheetState(() => konumHata = ceviri('izin_ver'));
                   }
                 }
-              } on LocationServiceDisabledException {
+              } on TimeoutException {
                 if (sheetContext.mounted) {
                   setSheetState(() => konumHata = ceviri('izin_ver'));
                 }
-              } on PermissionDeniedException {
+              } on KonumServisiKapali {
+                if (sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                }
+              } on KonumIzniYok {
                 if (sheetContext.mounted) {
                   setSheetState(() => konumHata = ceviri('izin_ver'));
                 }

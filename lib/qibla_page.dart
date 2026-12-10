@@ -5,12 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:geomag/geomag.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import 'cities.dart';
 import 'languages.dart';
+import 'location_service.dart';
 import 'prayer_service.dart';
 import 'storage_service.dart';
 import 'theme/app_theme.dart';
@@ -669,41 +669,41 @@ class _QiblaPageState extends State<QiblaPage>
     }
 
     try {
-      bool servisEtkin = await Geolocator.isLocationServiceEnabled();
+      final bool servisEtkin = await KonumServisi.servisEtkinMi();
       if (!servisEtkin) {
         await _sehirYedegindenYukle();
         return;
       }
 
-      LocationPermission izin = await Geolocator.checkPermission();
-      if (izin == LocationPermission.denied) {
-        izin = await Geolocator.requestPermission();
-        if (izin == LocationPermission.denied) {
+      KonumIzni izin = await KonumServisi.izinDurumu();
+      if (izin == KonumIzni.reddedildi) {
+        izin = await KonumServisi.izinIste();
+        if (izin == KonumIzni.reddedildi) {
           await _sehirYedegindenYukle();
           return;
         }
       }
-      if (izin == LocationPermission.deniedForever) {
+      if (izin == KonumIzni.kaliciRed) {
         await _sehirYedegindenYukle();
         return;
       }
 
-      Position? position = await _getSmartPosition();
-      if (position == null) {
+      final KonumBilgisi? bilgi = await _getSmartPosition();
+      if (bilgi == null) {
         await _sehirYedegindenYukle();
         return;
       }
 
       _uygulaKonum(
-        lat: position.latitude,
-        lon: position.longitude,
+        lat: bilgi.lat,
+        lon: bilgi.lon,
         sehirYedegi: false,
       );
-    } on LocationServiceDisabledException {
-      await _sehirYedegindenYukle();
-    } on PermissionDeniedException {
-      await _sehirYedegindenYukle();
     } on TimeoutException {
+      await _sehirYedegindenYukle();
+    } on KonumServisiKapali {
+      await _sehirYedegindenYukle();
+    } on KonumIzniYok {
       await _sehirYedegindenYukle();
     } catch (e) {
       debugPrint("Kıble genel hata: $e");
@@ -711,32 +711,20 @@ class _QiblaPageState extends State<QiblaPage>
     }
   }
 
-  Future<Position?> _getSmartPosition() async {
-    final Position? sonKonum = await Geolocator.getLastKnownPosition();
-    final bool sonKonumTaze = sonKonum != null &&
-        DateTime.now().difference(sonKonum.timestamp).inMinutes <= 10;
+  Future<KonumBilgisi?> _getSmartPosition() async {
+    final KonumBilgisi? sonKonum = await KonumServisi.sonBilinenKonum();
+    final bool sonKonumTaze =
+        sonKonum != null &&
+        DateTime.now().difference(sonKonum.zaman).inMinutes <= 10;
     if (sonKonumTaze) return sonKonum;
 
     try {
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 10,
-        ),
-      ).timeout(const Duration(seconds: 4));
-    } catch (_) {
-      try {
-        return await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.low,
-            distanceFilter: 100,
-          ),
-        ).timeout(const Duration(seconds: 8));
-      } catch (e) {
-        debugPrint("Konum alınamadı: $e");
-        return sonKonum;
-      }
+      final KonumBilgisi? anlik = await KonumServisi.guncelKonum();
+      if (anlik != null) return anlik;
+    } catch (e) {
+      debugPrint("Konum alınamadı: $e");
     }
+    return sonKonum;
   }
 
   void _hataGoster(String mesaj) {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../build_config.dart';
 import '../cities.dart';
 import '../esmaul_husna_page.dart';
 import '../guncelleme_diyalogu.dart';
@@ -61,7 +62,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.48';
+  static const String _surum = '1.3.49';
 
   /// Arka plan güncelleme kontrolünde karşılaştırılacak geçerli sürüm.
   static String get mevcutSurum => _surum;
@@ -517,15 +518,16 @@ class AppDrawer extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ValueListenableBuilder<GuncellemeBilgisi?>(
-              valueListenable: GuncellemeServisi.guncellemeNotifier,
-              builder: (context, bilgi, _) {
-                if (bilgi == null || !dahaYeniSurumMu(_surum, bilgi.surum)) {
-                  return const SizedBox.shrink();
-                }
-                return _guncellemeSatiri(context, bilgi);
-              },
-            ),
+            if (!fdroidDerlemesi)
+              ValueListenableBuilder<GuncellemeBilgisi?>(
+                valueListenable: GuncellemeServisi.guncellemeNotifier,
+                builder: (context, bilgi, _) {
+                  if (bilgi == null || !dahaYeniSurumMu(_surum, bilgi.surum)) {
+                    return const SizedBox.shrink();
+                  }
+                  return _guncellemeSatiri(context, bilgi);
+                },
+              ),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Material(

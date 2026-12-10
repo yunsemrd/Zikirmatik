@@ -2,6 +2,30 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.49] - 2026-12-10
+
+### Eklendi
+
+- **F-Droid hazırlığı**: `fastlane/metadata/android/en-US/` altına mağaza
+  başlığı, kısa/uzun açıklama, 512x512 ikon ve `versionCode` 55 değişiklik
+  notu eklendi. Uygulama MIT lisansıyla F-Droid'e başvuruya hazır.
+- **`fdroid` derleme kanalı**: `play` (GitHub / Play) ve `fdroid` Gradle
+  flavor'ları ayrıldı. F-Droid derlemesinde uygulama içi güncelleyici kapalı
+  ve `REQUEST_INSTALL_PACKAGES` izni kaldırılmış durumda.
+- **Google Play Services'siz konum**: Kıble pusulası ve GPS ile şehir bulma
+  artık cihazın yerleşik Android `LocationManager` sağlayıcılarını
+  (GPS + ağ) kullanan özel bir Kotlin kanalı üzerinden çalışıyor.
+
+### Değiştirildi
+
+- **`geolocator` bağımlılığı kaldırıldı**: `play-services-location` ve ilişkili
+  özel mülk Google kütüphaneleri APK'ya artık girmiyor. 12 saniyelik zaman
+  aşımında son bilinen konum yedeğine düşülüyor.
+- **Release imzası**: `key.properties` yoksa release derlemesi durmak yerine
+  imzasız APK üretiyor (F-Droid kendi imzalar).
+- **CI**: Derleme komutları `--flavor play` ve yeni APK çıktı yoluyla
+  güncellendi.
+
 ## [1.3.48] - 2026-12-10
 
 ### Düzeltildi

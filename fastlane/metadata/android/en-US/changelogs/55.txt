@@ -1,0 +1,1 @@
+F-Droid release. Removed all Google Play Services dependencies: the qibla compass and GPS city lookup now use the device's built-in location service, so the app works without GMS. The F-Droid build has no in-app updater and does not request the install-packages permission. English store listing, icon and changelog added.
