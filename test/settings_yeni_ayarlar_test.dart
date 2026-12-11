@@ -63,6 +63,7 @@ void main() {
       VoidCallback? onVakitAyarlariDegisti,
       VoidCallback? onGorunumDegisti,
       VoidCallback? onBildirim,
+      ValueChanged<int>? onVakitHatirlatmaDegisti,
     }) {
       return MaterialApp(
         theme: AppTheme.dark,
@@ -71,6 +72,7 @@ void main() {
           onBildirim: onBildirim ?? () {},
           onVakitAyarlariDegisti: onVakitAyarlariDegisti ?? () {},
           onGorunumDegisti: onGorunumDegisti ?? () {},
+          onVakitHatirlatmaDegisti: onVakitHatirlatmaDegisti,
         ),
       );
     }
@@ -105,6 +107,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(ceviri('vakitler_bildirimler')), findsOneWidget);
       expect(bildirimSatiri, findsOneWidget);
+      expect(find.text(ceviri('ana_ekran_ozellestir')), findsNothing);
+      expect(find.text(ceviri('vakit_hatirlatma')), findsOneWidget);
       expect(find.text('Ezan bildirim sesi'), findsNothing);
       expect(find.text(ceviri('ramazan_modu')), findsNothing);
       expect(find.text(ceviri('kuran_devam')), findsNothing);
@@ -131,6 +135,58 @@ void main() {
       expect(find.text('Ayarları varsayılana döndür'), findsNothing);
       expect(find.text('Tüm verileri sıfırla'), findsNothing);
     });
+
+    testWidgets(
+      'Vakit öncesi hatırlatma satırı bildirim satırının altında görünür ve seçim kaydedilir',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await StorageService.vakitHatirlatmalariniTemizle();
+        await StorageService.saveVakitHatirlatmaDakika(20);
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setStringList('vakit_hatirlatmalari', ['0:15']);
+
+        var hatirlatmaDegisti = -1;
+        await tester.pumpWidget(
+          buildSettings(
+            onVakitHatirlatmaDegisti: (deger) => hatirlatmaDegisti = deger,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final listScrollable = find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text(ceviri('vakit_hatirlatma')),
+          250,
+          scrollable: listScrollable,
+        );
+        await tester.pumpAndSettle();
+
+        final bildirimTop =
+            tester.getTopLeft(find.text(ceviri('bildirim_secenekleri'))).dy;
+        final hatirlatmaTop =
+            tester.getTopLeft(find.text(ceviri('vakit_hatirlatma'))).dy;
+        expect(hatirlatmaTop, greaterThan(bildirimTop));
+        expect(find.text('20 ${ceviri('dk_once')}'), findsOneWidget);
+
+        await tester.tap(find.text(ceviri('vakit_hatirlatma')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('5 ${ceviri('dk_once')}').last);
+        await tester.pumpAndSettle();
+
+        expect(StorageService.vakitHatirlatmaDakika(), 5);
+        expect(StorageService.vakitHatirlatmalariSync(), isEmpty);
+        expect(hatirlatmaDegisti, 5);
+        expect(find.text('5 ${ceviri('dk_once')}'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
       'Türkçe arayüzde hesaplama yöntemi ve mezhep satırları gizlenir',

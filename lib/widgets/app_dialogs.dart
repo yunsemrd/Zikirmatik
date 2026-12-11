@@ -627,13 +627,10 @@ class _BildirimSecenekleriIcerigi extends StatefulWidget {
 
 class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi>
     with WidgetsBindingObserver {
-  static const List<int> _hatirlatmaSecenekleri = [0, 5, 10, 15, 20, 30];
-
   late final Set<int> _kapali;
   late bool _sessiz;
   late int _sessizBaslangic;
   late int _sessizBitis;
-  late int _hatirlatma;
   IzinDurumu _izinDurumu = IzinDurumu.tamam;
 
   @override
@@ -644,10 +641,6 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
     _sessiz = StorageService.sessizSaatlerAcik();
     _sessizBaslangic = StorageService.sessizBaslangicDakika();
     _sessizBitis = StorageService.sessizBitisDakika();
-    final kayitliHatirlatma = StorageService.vakitHatirlatmaDakika();
-    _hatirlatma = _hatirlatmaSecenekleri.contains(kayitliHatirlatma)
-        ? kayitliHatirlatma
-        : (kayitliHatirlatma <= 0 ? 0 : 10);
     unawaited(_izinDurumunuYenile(yenidenPlanlaGerekirse: false));
   }
 
@@ -756,23 +749,8 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
           ],
         ),
         const SizedBox(height: 16),
-        _BolumEtiketi(ceviri('vakit_hatirlatma')),
         _GrupKarti(
           children: [
-            _HatirlatmaSeciciSatiri(
-              deger: _hatirlatma,
-              secenekler: _hatirlatmaSecenekleri,
-              onChanged: (yeni) async {
-                setState(() => _hatirlatma = yeni);
-                await StorageService.saveVakitHatirlatmaDakika(yeni);
-                await StorageService.vakitHatirlatmalariniTemizle();
-                if (yeni == 0 && !_vakitVarMi) {
-                  await NotificationService.cancelHatirlatmaNotifications();
-                } else {
-                  await _yenidenPlanla();
-                }
-              },
-            ),
             _AyarSatiri(
               icon: Icons.nightlight_round,
               baslik: ceviri('sessiz_saatler'),
@@ -1148,124 +1126,6 @@ class _DilSatiri extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HatirlatmaSeciciSatiri extends StatelessWidget {
-  final int deger;
-  final List<int> secenekler;
-  final ValueChanged<int> onChanged;
-
-  const _HatirlatmaSeciciSatiri({
-    required this.deger,
-    required this.secenekler,
-    required this.onChanged,
-  });
-
-  String _etiket(int dk) =>
-      dk == 0 ? ceviri('kapali') : '$dk ${ceviri('dk_once')}';
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final maxSecimGenisligi =
-                (constraints.maxWidth * 0.42).clamp(96.0, 156.0);
-            return Row(
-              children: [
-                Icon(
-                  Icons.notifications_active_outlined,
-                  size: 19,
-                  color: deger > 0 ? AppColors.gold : AppColors.textMuted,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    ceviri('vakit_hatirlatma'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: metinYonu,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      color: deger > 0
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<int>(
-                      value: deger,
-                      isExpanded: false,
-                      isDense: true,
-                      dropdownColor: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      icon: const Icon(
-                        Icons.expand_more_rounded,
-                        size: 18,
-                        color: AppColors.textMuted,
-                      ),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                      selectedItemBuilder: (context) => [
-                        for (final secenek in secenekler)
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: maxSecimGenisligi,
-                            ),
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              widthFactor: 1.0,
-                              child: Text(
-                                _etiket(secenek),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textDirection: metinYonu,
-                              ),
-                            ),
-                          ),
-                      ],
-                      items: [
-                        for (final secenek in secenekler)
-                          DropdownMenuItem<int>(
-                            value: secenek,
-                            child: Text(
-                              _etiket(secenek),
-                              textDirection: metinYonu,
-                            ),
-                          ),
-                      ],
-                      onChanged: (yeni) {
-                        if (yeni != null) onChanged(yeni);
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
         ),
       ),
     );

@@ -340,6 +340,21 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
             _gorunumYenile();
             unawaited(_fetchPrayerTimes(force: true));
           },
+          onVakitHatirlatmaDegisti: (dakika) {
+            if (dakika == 0 && _vakitler.isEmpty) {
+              unawaited(
+                NotificationService.cancelHatirlatmaNotifications()
+                    .catchError((_) {}),
+              );
+            } else if (_vakitler.isNotEmpty) {
+              unawaited(
+                NotificationService.schedulePrayerNotifications(
+                  Map<String, dynamic>.from(_vakitler),
+                  force: true,
+                ).catchError((_) {}),
+              );
+            }
+          },
           onGorunumDegisti: _gorunumYenile,
         ),
       ),

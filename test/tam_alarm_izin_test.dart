@@ -80,6 +80,7 @@ void main() {
         200,
         scrollable: sheetScrollable,
       );
+      await tester.pumpAndSettle();
       expect(tamAlarmSatiri, findsOneWidget);
       expect(find.text(ceviri('tam_alarm_izni')), findsOneWidget);
       expect(find.text(ceviri('tam_alarm_izni_yok')), findsOneWidget);

@@ -12,6 +12,7 @@ class SettingsPage extends StatefulWidget {
   final VoidCallback onBildirim;
   final VoidCallback onVakitAyarlariDegisti;
   final VoidCallback onGorunumDegisti;
+  final ValueChanged<int>? onVakitHatirlatmaDegisti;
 
   const SettingsPage({
     super.key,
@@ -19,6 +20,7 @@ class SettingsPage extends StatefulWidget {
     required this.onBildirim,
     required this.onVakitAyarlariDegisti,
     required this.onGorunumDegisti,
+    this.onVakitHatirlatmaDegisti,
   });
 
   @override
@@ -30,12 +32,14 @@ class _SettingsPageState extends State<SettingsPage>
   static const List<int> _yontemler = [13, 3, 4, 5, 1, 2];
   static const List<int> _mezhepler = [0, 1];
   static const List<int> _hicriDuzeltmeleri = [-1, 0, 1];
+  static const List<int> _hatirlatmaSecenekleri = [0, 5, 10, 15, 20, 30];
 
   late bool _titrexim;
   late bool _sifirlamaOnayi;
   late int _yontem;
   late int _mezhep;
   late int _hicriKaydirma;
+  late int _hatirlatma;
   late String _temaRengi;
 
   bool? _sonIsCurrent;
@@ -70,6 +74,7 @@ class _SettingsPageState extends State<SettingsPage>
     _yontem = StorageService.hesaplamaYontemi();
     _mezhep = StorageService.mezhep();
     _hicriKaydirma = StorageService.hicriKaydirma();
+    _hatirlatma = StorageService.vakitHatirlatmaDakika();
     _temaRengi = StorageService.temaRengi();
   }
 
@@ -93,22 +98,11 @@ class _SettingsPageState extends State<SettingsPage>
     widget.onGorunumDegisti();
   }
 
-  Future<void> _anaEkranOzellestir() async {
-    await showAppSheet<void>(
-      context: context,
-      title: ceviri('ana_ekran_ozellestir'),
-      subtitle: ceviri('ana_ekran_ozellestir_alt'),
-      heightFactor: 0.82,
-      builder: (sheetContext) => _AnaEkranSecici(
-        gizli: StorageService.gizliBolumler(),
-        sira: StorageService.bolumSirasi(),
-        onDegisti: (gizli, sira) async {
-          await StorageService.saveGizliBolumler(gizli);
-          await StorageService.saveBolumSirasi(sira);
-          widget.onGorunumDegisti();
-        },
-      ),
-    );
+  Future<void> _hatirlatmaDegistir(int deger) async {
+    setState(() => _hatirlatma = deger);
+    await StorageService.saveVakitHatirlatmaDakika(deger);
+    await StorageService.vakitHatirlatmalariniTemizle();
+    widget.onVakitHatirlatmaDegisti?.call(deger);
   }
 
   Future<void> _titreximDegistir(bool deger) => _anahtar(
@@ -163,6 +157,9 @@ class _SettingsPageState extends State<SettingsPage>
         0 => '0',
         _ => '+1',
       };
+
+  String _hatirlatmaEtiketi(int deger) =>
+      deger == 0 ? ceviri('kapali') : '$deger ${ceviri('dk_once')}';
 
   Widget _bolum({
     required String baslik,
@@ -227,12 +224,6 @@ class _SettingsPageState extends State<SettingsPage>
                 renkNoktasi: (anahtar) => AppColors.temaRenkleri[anahtar]!.vurgu,
                 onChanged: _temaRengiDegistir,
               ),
-              _Satir(
-                icon: Icons.dashboard_customize_outlined,
-                baslik: ceviri('ana_ekran_ozellestir'),
-                altBaslik: ceviri('ana_ekran_ozellestir_alt'),
-                onTap: _anaEkranOzellestir,
-              ),
             ],
           ),
           _bolum(
@@ -261,6 +252,14 @@ class _SettingsPageState extends State<SettingsPage>
                 baslik: ceviri('bildirim_secenekleri'),
                 altBaslik: ceviri('bildirim_secenekleri_alt'),
                 onTap: widget.onBildirim,
+              ),
+              _SecimSatiri<int>(
+                icon: Icons.notifications_active_outlined,
+                baslik: ceviri('vakit_hatirlatma'),
+                secenekler: _hatirlatmaSecenekleri,
+                deger: _hatirlatma,
+                etiket: _hatirlatmaEtiketi,
+                onChanged: _hatirlatmaDegistir,
               ),
               if (!turkceMi) ...[
                 _SecimSatiri<int>(
@@ -695,280 +694,6 @@ class _SecimSatiri<T> extends StatelessWidget {
               );
             },
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SiraliKartSatiri extends StatelessWidget {
-  final int index;
-  final int toplam;
-  final Widget child;
-
-  const _SiraliKartSatiri({
-    super.key,
-    required this.index,
-    required this.toplam,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ilk = index == 0;
-    final son = index == toplam - 1;
-    final radius = BorderRadius.vertical(
-      top: ilk ? const Radius.circular(AppRadius.md) : Radius.zero,
-      bottom: son ? const Radius.circular(AppRadius.md) : Radius.zero,
-    );
-    const kenar = BorderSide(color: AppColors.border);
-
-    final icerik = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 50),
-          child: child,
-        ),
-        if (!son)
-          const Divider(height: 1, indent: 46, color: AppColors.border),
-      ],
-    );
-
-    return Container(
-      clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: radius,
-        border: Border(
-          left: kenar,
-          right: kenar,
-          top: ilk ? kenar : BorderSide.none,
-          bottom: son ? kenar : BorderSide.none,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: icerik,
-      ),
-    );
-  }
-}
-
-Widget _suruklemeDekoru(Widget child, int index, Animation<double> animation) {
-  return Material(
-    color: AppColors.surfaceHigh,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    elevation: 4,
-    shadowColor: Colors.black54,
-    clipBehavior: Clip.hardEdge,
-    child: child,
-  );
-}
-
-class _AnaEkranSecici extends StatefulWidget {
-  final Set<String> gizli;
-  final List<String> sira;
-  final Future<void> Function(Set<String> gizli, List<String> sira) onDegisti;
-
-  const _AnaEkranSecici({
-    required this.gizli,
-    required this.sira,
-    required this.onDegisti,
-  });
-
-  @override
-  State<_AnaEkranSecici> createState() => _AnaEkranSeciciState();
-}
-
-class _AnaEkranSeciciState extends State<_AnaEkranSecici> {
-  static const Map<String, IconData> _ikonlar = {
-    'vakit_karti': Icons.mosque_outlined,
-    'vakit_seridi': Icons.access_time_rounded,
-    'kerahat_ozeti': Icons.timelapse_rounded,
-    'zikir_halkasi': Icons.radio_button_checked_rounded,
-  };
-
-  late final Set<String> _gizli = {...widget.gizli};
-  late final List<String> _sira = [...widget.sira];
-
-  Future<void> _degistir(String bolum, bool goster) async {
-    setState(() {
-      if (goster) {
-        _gizli.remove(bolum);
-      } else {
-        _gizli.add(bolum);
-      }
-    });
-    await widget.onDegisti({..._gizli}, [..._sira]);
-  }
-
-  Future<void> _siraDegisti(int eski, int yeni) async {
-    setState(() {
-      if (yeni > eski) yeni -= 1;
-      final oge = _sira.removeAt(eski);
-      _sira.insert(yeni, oge);
-    });
-    await widget.onDegisti({..._gizli}, [..._sira]);
-  }
-
-  Future<void> _varsayilanaSifirla() async {
-    setState(() {
-      _gizli.clear();
-      _sira
-        ..clear()
-        ..addAll(StorageService.varsayilanBolumSirasi);
-    });
-    await widget.onDegisti(<String>{}, [..._sira]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: ReorderableListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            buildDefaultDragHandles: false,
-            proxyDecorator: _suruklemeDekoru,
-            itemCount: _sira.length,
-            onReorder: _siraDegisti,
-            itemBuilder: (context, index) {
-              final bolum = _sira[index];
-              final zikirHalkasiMi =
-                  bolum == StorageService.zikirHalkasiBolumu;
-              return _satir(
-                key: ValueKey(bolum),
-                index: index,
-                toplam: _sira.length,
-                ikon: _ikonlar[bolum] ?? Icons.dashboard_customize_outlined,
-                baslik: ceviri('bolum_$bolum'),
-                acik: zikirHalkasiMi ? true : !_gizli.contains(bolum),
-                onChanged: zikirHalkasiMi
-                    ? null
-                    : (deger) => _degistir(bolum, deger),
-                not: zikirHalkasiMi ? ceviri('kapatilamaz') : null,
-              );
-            },
-          ),
-        ),
-        const Divider(height: 1, color: AppColors.border),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Row(
-            children: [
-              Flexible(
-                child: TextButton.icon(
-                  onPressed: _varsayilanaSifirla,
-                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                  label: Text(
-                    ceviri('varsayilana_sifirla'),
-                    textDirection: metinYonu,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.check_rounded, size: 18),
-                  label: Text(
-                    ceviri('kapat'),
-                    textDirection: metinYonu,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _satir({
-    required Key key,
-    required int index,
-    required int toplam,
-    required IconData ikon,
-    required String baslik,
-    required bool acik,
-    required ValueChanged<bool>? onChanged,
-    String? not,
-  }) {
-    return _SiraliKartSatiri(
-      key: key,
-      index: index,
-      toplam: toplam,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 10, 6),
-        child: Row(
-          children: [
-            Icon(
-              ikon,
-              size: 20,
-              color: acik ? AppColors.textSecondary : AppColors.textMuted,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                baslik,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.start,
-                textDirection: metinYonu,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: acik ? AppColors.textPrimary : AppColors.textMuted,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (onChanged == null)
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 108),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: Text(
-                    not ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    textDirection: metinYonu,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ),
-              )
-            else
-              Transform.scale(
-                scale: 0.9,
-                child: Switch.adaptive(
-                  value: acik,
-                  onChanged: onChanged,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  activeTrackColor: AppColors.gold.withAlpha(120),
-                  activeThumbColor: AppColors.gold,
-                ),
-              ),
-            ReorderableDragStartListener(
-              index: index,
-              child: const Padding(
-                padding: EdgeInsetsDirectional.only(start: 6),
-                child: Icon(
-                  Icons.drag_handle_rounded,
-                  size: 20,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

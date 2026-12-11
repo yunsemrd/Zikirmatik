@@ -2,6 +2,16 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.52] - 2026-12-11
+
+### Değiştirildi
+
+- **Vakit öncesi hatırlatma ayarı**: Bildirim sheeti yerine doğrudan Ayarlar
+  ekranına, "Bildirim & Vakit Seçenekleri" satırının altına taşındı. Seçim
+  yapıldığında vakit hatırlatmaları anında yeniden planlanır.
+- **Ana ekranı özelleştir kaldırıldı**: Ayarlar'daki "Ana ekranı özelleştir"
+  satırı ve ilgili bölüm paneli kaldırıldı; ana ekran varsayılan düzeni kullanır.
+
 ## [1.3.51] - 2026-12-11
 
 ### Değiştirildi

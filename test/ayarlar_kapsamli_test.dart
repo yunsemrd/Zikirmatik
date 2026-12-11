@@ -124,7 +124,7 @@ void main() {
         expect(find.text(ceviri('tema_rengi')), findsOneWidget);
         expect(find.text('Yazı boyutu'), findsNothing);
         expect(find.text('Saat formatı'), findsNothing);
-        expect(find.text(ceviri('ana_ekran_ozellestir')), findsOneWidget);
+        expect(find.text(ceviri('ana_ekran_ozellestir')), findsNothing);
 
         expect(find.text(ceviri('zikir_geri_bildirim')), findsOneWidget);
         expect(find.text(ceviri('titresim')), findsOneWidget);
