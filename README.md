@@ -35,6 +35,9 @@ privacy-focused.
   `namazvakti.mtopal.dev` → `api.aladhan.com`); `api.aladhan.com` support for
   world cities, custom cities, GPS coordinates and general fallback
   calculations. Fetched times are cached offline on the device for a year.
+  In the Turkish interface, since the Diyanet default is used, the calculation
+  method and madhab (Asr school) settings are hidden; in other languages they
+  can be selected by the user under Settings.
 - **Next prayer countdown & kerahat times**: the time remaining until the next
   prayer on the home screen (calculated by the selected city's wall clock if it
   is in a different time zone), plus the morning, noon and evening kerahat
@@ -213,6 +216,9 @@ sources:
 ## License
 
 The application source code in this repository is licensed under the
-[MIT License](LICENSE). Third-party content in the `assets/` directory (Quran
-PDFs, fonts and the Kaaba photo) is outside the scope of MIT and is subject to
-its own licenses stated above.
+[MIT License](LICENSE). The Turkish Elmalılı translation PDF
+(`assets/turkcequran.pdf`) is distributed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Other
+third-party content in the `assets/` directory (Quran PDFs, fonts and the Kaaba
+photo) is outside the scope of MIT and is subject to its own licenses stated
+above.

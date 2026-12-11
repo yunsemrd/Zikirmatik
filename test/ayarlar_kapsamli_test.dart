@@ -146,8 +146,8 @@ void main() {
         expect(find.text(ceviri('vakitler_bildirimler')), findsOneWidget);
         expect(find.text(ceviri('bildirim_secenekleri')), findsOneWidget);
         expect(find.text('Ezan bildirim sesi'), findsNothing);
-        expect(find.text(ceviri('hesaplama_yontemi')), findsOneWidget);
-        expect(find.text(ceviri('mezhep')), findsOneWidget);
+        expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
+        expect(find.text(ceviri('mezhep')), findsNothing);
 
         await tester.tap(find.text(ceviri('bildirim_secenekleri')));
         await tester.pumpAndSettle();

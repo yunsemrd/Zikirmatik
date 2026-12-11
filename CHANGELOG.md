@@ -2,6 +2,16 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.51] - 2026-12-11
+
+### Değiştirildi
+
+- **Türkçe arayüzde vakit ayarları**: Diyanet varsayılanı kullanıldığı için
+  "Hesaplama yöntemi" ve "Mezhep" satırları Türkçe'de gizlenir; diğer dillerde
+  görünmeye ve çalışmaya devam eder.
+- **Lisans bilgisi**: README dosyalarında kaynak kodun MIT, Türkçe Elmalılı
+  meal PDF'inin CC BY-SA 4.0 olduğu açıkça belirtildi.
+
 ## [1.3.50] - 2026-12-10
 
 ### Eklendi

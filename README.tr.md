@@ -34,7 +34,9 @@ odaklı bir Flutter uygulaması.
   `namazvakti.mtopal.dev` → `api.aladhan.com`); dünya şehirleri, özel
   şehirler, GPS koordinatları ve genel yedek hesaplamalar için
   `api.aladhan.com` desteği. Çekilen vakitler yıllık olarak cihazda çevrimdışı
-  önbelleklenir.
+  önbelleklenir. Türkçe arayüzde Diyanet varsayılanı kullanıldığı için hesaplama
+  yöntemi ve mezhep ayarları gizlenir; diğer dillerde kullanıcı tarafından
+  Ayarlar'dan seçilebilir.
 - **Sonraki vakit geri sayımı & kerahat vakitleri**: Ana ekranda bir sonraki
   vakte kalan süre (seçili şehir farklı saat dilimindeyse şehrin duvar saatine
   göre hesaplanır) ile sabah, öğle ve akşam kerahat aralıkları.
@@ -203,6 +205,8 @@ aşağıdaki kaynaklardan alınmıştır:
 ## Lisans
 
 Bu depodaki uygulama kaynak kodu [MIT Lisansı](LICENSE) ile lisanslanmıştır.
-`assets/` dizinindeki üçüncü taraf içerikler (Kur'an PDF'leri, yazı tipleri ve
-Kâbe fotoğrafı) MIT kapsamı dışındadır ve yukarıda belirtilen kendi
-lisanslarına tabidir.
+Türkçe Elmalılı meal PDF dosyası (`assets/turkcequran.pdf`)
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) lisansı ile
+dağıtılmaktadır. `assets/` dizinindeki diğer üçüncü taraf içerikler (Kur'an
+PDF'leri, yazı tipleri ve Kâbe fotoğrafı) MIT kapsamı dışındadır ve yukarıda
+belirtilen kendi lisanslarına tabidir.

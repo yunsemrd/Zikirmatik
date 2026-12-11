@@ -213,6 +213,7 @@ class _SettingsPageState extends State<SettingsPage>
     return ValueListenableBuilder<String>(
       valueListenable: LanguageManager.activeLanguage,
       builder: (context, _, _) {
+        final turkceMi = LanguageManager.current == 'tr';
         final bolumler = <Widget>[
           _bolum(
             baslik: ceviri('gorunum'),
@@ -261,24 +262,26 @@ class _SettingsPageState extends State<SettingsPage>
                 altBaslik: ceviri('bildirim_secenekleri_alt'),
                 onTap: widget.onBildirim,
               ),
-              _SecimSatiri<int>(
-                icon: Icons.calculate_outlined,
-                baslik: ceviri('hesaplama_yontemi'),
-                altBaslik: ceviri('hesaplama_yontemi_alt'),
-                secenekler: _yontemler,
-                deger: _yontem,
-                etiket: _yontemEtiketi,
-                onChanged: _yontemDegistir,
-              ),
-              _SecimSatiri<int>(
-                icon: Icons.compare_arrows_rounded,
-                baslik: ceviri('mezhep'),
-                altBaslik: ceviri('mezhep_alt'),
-                secenekler: _mezhepler,
-                deger: _mezhep,
-                etiket: _mezhepEtiketi,
-                onChanged: _mezhepDegistir,
-              ),
+              if (!turkceMi) ...[
+                _SecimSatiri<int>(
+                  icon: Icons.calculate_outlined,
+                  baslik: ceviri('hesaplama_yontemi'),
+                  altBaslik: ceviri('hesaplama_yontemi_alt'),
+                  secenekler: _yontemler,
+                  deger: _yontem,
+                  etiket: _yontemEtiketi,
+                  onChanged: _yontemDegistir,
+                ),
+                _SecimSatiri<int>(
+                  icon: Icons.compare_arrows_rounded,
+                  baslik: ceviri('mezhep'),
+                  altBaslik: ceviri('mezhep_alt'),
+                  secenekler: _mezhepler,
+                  deger: _mezhep,
+                  etiket: _mezhepEtiketi,
+                  onChanged: _mezhepDegistir,
+                ),
+              ],
               _SecimSatiri<int>(
                 icon: Icons.event_repeat_rounded,
                 baslik: ceviri('hicri_kaydirma'),

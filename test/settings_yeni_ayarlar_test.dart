@@ -133,8 +133,69 @@ void main() {
     });
 
     testWidgets(
+      'Türkçe arayüzde hesaplama yöntemi ve mezhep satırları gizlenir',
+      (tester) async {
+        await tester.pumpWidget(buildSettings());
+        await tester.pumpAndSettle();
+
+        final listScrollable = find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text(ceviri('hicri_kaydirma')),
+          250,
+          scrollable: listScrollable,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hesaplama yöntemi'), findsNothing);
+        expect(find.text('Mezhep'), findsNothing);
+        expect(StorageService.hesaplamaYontemi(), 13);
+        expect(StorageService.mezhep(), 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Türkçe dışındaki dillerde hesaplama yöntemi ve mezhep satırları görünür ve çalışır',
+      (tester) async {
+        LanguageManager.init('en');
+        var vakitAyarlariDegisti = 0;
+        await tester.pumpWidget(
+          buildSettings(onVakitAyarlariDegisti: () => vakitAyarlariDegisti++),
+        );
+        await tester.pumpAndSettle();
+
+        final listScrollable = find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text('Calculation method'),
+          250,
+          scrollable: listScrollable,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Calculation method'), findsOneWidget);
+        expect(find.text('School of thought'), findsOneWidget);
+
+        await tester.tap(find.text('Calculation method'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ceviri('yontem_mwl')).last);
+        await tester.pumpAndSettle();
+
+        expect(StorageService.hesaplamaYontemi(), 3);
+        expect(vakitAyarlariDegisti, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       '360x640 dar ekranda ve 1.3x ölçekte SettingsPage ile _SecimSatiri alt sheeti taşma yapmaz',
       (tester) async {
+        LanguageManager.init('en');
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
