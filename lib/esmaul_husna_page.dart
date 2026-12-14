@@ -1822,6 +1822,32 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
             ),
           ],
         ),
+        if (widget.onZikreBasla != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const Key('esma_mini_sayac_ac_buton'),
+            onPressed: () => setState(() => _miniSayacAcik = true),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              side: const BorderSide(color: AppColors.borderStrong),
+              minimumSize: const Size(double.infinity, 48),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+            icon: const Icon(Icons.touch_app_outlined, size: 18),
+            label: Text(
+              '${ceviri('esma_ebced')} (${widget.esma.ebced}) • ${ceviri('esma_saymak_icin_dokun')}',
+              textDirection: metinYonu,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ],
     );
   }

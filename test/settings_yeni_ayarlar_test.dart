@@ -292,6 +292,52 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'Türkçe arayüzde Diyanet/Hanefi dışı kayıtlı yöntem ve mezhep görünür ve varsayılana döndürülebilir',
+      (tester) async {
+        LanguageManager.init('tr');
+        await StorageService.saveHesaplamaYontemi(3);
+        await StorageService.saveMezhep(0);
+        var vakitAyarlariDegisti = 0;
+
+        await tester.pumpWidget(
+          buildSettings(onVakitAyarlariDegisti: () => vakitAyarlariDegisti++),
+        );
+        await tester.pumpAndSettle();
+
+        final listScrollable = find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text(ceviri('hesaplama_yontemi')),
+          250,
+          scrollable: listScrollable,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(ceviri('hesaplama_yontemi')), findsOneWidget);
+        expect(find.text(ceviri('mezhep')), findsOneWidget);
+
+        await tester.tap(find.text(ceviri('hesaplama_yontemi')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ceviri('yontem_diyanet')).last);
+        await tester.pumpAndSettle();
+
+        expect(StorageService.hesaplamaYontemi(), 13);
+        expect(vakitAyarlariDegisti, 1);
+
+        await tester.tap(find.text(ceviri('mezhep')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ceviri('hanefi')).last);
+        await tester.pumpAndSettle();
+
+        expect(StorageService.mezhep(), 1);
+        expect(vakitAyarlariDegisti, 2);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('HomeScreen yeni ayar entegrasyonları', () {

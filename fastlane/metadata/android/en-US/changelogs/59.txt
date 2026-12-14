@@ -1,0 +1,1 @@
+Updated the in-app privacy policy to clarify that Qibla calculation is strictly on-device and coordinates are only sent to api.aladhan.com on explicit GPS city lookup, and omitted the GitHub Releases version-check item in F-Droid builds. Refined F-Droid store metadata and changelogs.

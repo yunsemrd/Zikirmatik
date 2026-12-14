@@ -3,7 +3,7 @@ Zikirmatik is an ad-free, privacy-friendly app that combines a digital dhikr cou
 FEATURES
 
 Dhikr counter
-Tap the large ring to count your dhikr. Choose from classic dhikr presets, adjust the target, and your progress is saved automatically. Optional vibration feedback confirms each tap.
+Tap the large ring to count your dhikr. Choose from classic dhikr presets, and your progress is saved automatically. Optional vibration feedback confirms each tap.
 
 Prayer times
 Yearly prayer time packages for all 81 provinces of Türkiye are downloaded once and cached on the device for offline use. Cities worldwide, custom locations and GPS-based calculation are supported. The home screen shows a countdown to the next prayer and the kerahat (disliked) time intervals.

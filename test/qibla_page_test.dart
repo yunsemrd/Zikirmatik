@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -555,6 +556,63 @@ void main() {
         expect(identical(appBarIlk, appBarSonra), isTrue);
         expect(matrisSonra, isNot(equals(matrisIlk)));
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'konumSaglayici tamamlanmadan sayfa kapatılırsa dispose sonrası setState hatası vermez',
+      (tester) async {
+        for (final hataDurumu in [false, true]) {
+          final completer =
+              Completer<({double lat, double lon, bool sehirYedegi})>();
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.dark,
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => QiblaPage(
+                            sensorleriBaslat: false,
+                            konumSaglayici: () => completer.future,
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('git'),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          await tester.tap(find.text('git'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+
+          expect(find.byType(QiblaPage), findsOneWidget);
+
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+
+          expect(find.byType(QiblaPage), findsNothing);
+
+          if (hataDurumu) {
+            completer.completeError(Exception('GPS hatası'));
+          } else {
+            completer.complete((
+              lat: 41.0082,
+              lon: 28.9784,
+              sehirYedegi: false,
+            ));
+          }
+          await tester.pump();
+
+          expect(tester.takeException(), isNull);
+        }
       },
     );
   });

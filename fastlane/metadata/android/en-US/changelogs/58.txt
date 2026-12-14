@@ -1,0 +1,1 @@
+Moved the pre-prayer reminder offset setting from the notifications sheet directly into Settings under Notification & Prayer Options, re-scheduling reminders immediately on change. Removed the "Customize home screen" option and panel so the home screen uses the default layout.

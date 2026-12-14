@@ -97,6 +97,12 @@ void main() {
     test('Diskteki bozuk, tekrarli ve eksik bolum sirasi okurken temizlenir',
         () async {
       SharedPreferences.setMockInitialValues({
+        'ayar_sadelestirme_v1': true,
+        'ayar_sadelestirme_v2': true,
+        'ayar_sadelestirme_v3': true,
+        'ayar_sadelestirme_v4': true,
+        'ayar_sadelestirme_v5': true,
+        'ayar_sadelestirme_v6': true,
         'ana_ekran_bolum_sirasi': [
           'kerahat_ozeti',
           'gecersiz_anahtar',

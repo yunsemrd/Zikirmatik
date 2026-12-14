@@ -261,7 +261,7 @@ class _SettingsPageState extends State<SettingsPage>
                 etiket: _hatirlatmaEtiketi,
                 onChanged: _hatirlatmaDegistir,
               ),
-              if (!turkceMi) ...[
+              if (!turkceMi || _yontem != 13)
                 _SecimSatiri<int>(
                   icon: Icons.calculate_outlined,
                   baslik: ceviri('hesaplama_yontemi'),
@@ -271,6 +271,7 @@ class _SettingsPageState extends State<SettingsPage>
                   etiket: _yontemEtiketi,
                   onChanged: _yontemDegistir,
                 ),
+              if (!turkceMi || _mezhep != 1)
                 _SecimSatiri<int>(
                   icon: Icons.compare_arrows_rounded,
                   baslik: ceviri('mezhep'),
@@ -280,7 +281,6 @@ class _SettingsPageState extends State<SettingsPage>
                   etiket: _mezhepEtiketi,
                   onChanged: _mezhepDegistir,
                 ),
-              ],
               _SecimSatiri<int>(
                 icon: Icons.event_repeat_rounded,
                 baslik: ceviri('hicri_kaydirma'),

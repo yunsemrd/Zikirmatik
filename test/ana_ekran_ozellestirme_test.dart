@@ -53,20 +53,25 @@ void main() {
     expect(app.theme?.colorScheme.primary, AppColors.temaRenkleri['zumrut']!.vurgu);
   });
 
-  testWidgets('Ana ekran bölümleri kaydedilen sıraya göre konumlanır',
+  testWidgets(
+      'Eski özel sıra ve gizli bölüm olsa bile ana ekran varsayılan düzende açılır',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    SharedPreferences.setMockInitialValues({
+      'ana_ekran_bolum_sirasi': [
+        'zikir_halkasi',
+        'vakit_karti',
+        'vakit_seridi',
+        'kerahat_ozeti',
+      ],
+      'gizli_bolumler': ['vakit_karti'],
+    });
+    StorageService.debugReset();
     await StorageService.init();
-    await StorageService.saveBolumSirasi([
-      'zikir_halkasi',
-      'vakit_karti',
-      'vakit_seridi',
-      'kerahat_ozeti',
-    ]);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -76,8 +81,9 @@ void main() {
     );
     await tester.pump();
 
-    final halkaTop = tester.getTopLeft(find.byType(DhikrRing)).dy;
+    expect(find.byType(NextPrayerHero), findsOneWidget);
     final kartTop = tester.getTopLeft(find.byType(NextPrayerHero)).dy;
-    expect(halkaTop, lessThan(kartTop));
+    final halkaTop = tester.getTopLeft(find.byType(DhikrRing)).dy;
+    expect(kartTop, lessThan(halkaTop));
   });
 }

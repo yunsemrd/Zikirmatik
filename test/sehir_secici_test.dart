@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zikirmatik/languages.dart';
+import 'package:zikirmatik/location_service.dart';
 import 'package:zikirmatik/storage_service.dart';
 import 'package:zikirmatik/widgets/app_dialogs.dart';
 
@@ -114,5 +115,69 @@ void main() {
         tester.getTopLeft(find.byKey(const Key('sehir_sekme_turkiye')));
 
     expect(dunyaPos.dx, lessThan(turkiyePos.dx));
+  });
+
+  testWidgets(
+      'kalıcı konum izni reddinde 360x640 1.3x ölçekte taşmadan ayarlar butonu açılır',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    KonumServisi.debugServisEtkinMi = () async => true;
+    KonumServisi.debugIzinDurumu = () async => KonumIzni.kaliciRed;
+    addTearDown(KonumServisi.debugReset);
+
+    await StorageService.init();
+
+    bool ayarlarAcildi = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.3),
+          ),
+          child: child!,
+        ),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => AppDialogs.sehirSeciciAc(
+                  context: context,
+                  seciliSehir: 'DÜZCE',
+                  onSehirSecildi: (_) {},
+                  ayarlariAc: () async {
+                    ayarlarAcildi = true;
+                    return true;
+                  },
+                ),
+                child: const Text('aç'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('aç'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(ceviri('gps_ile_bul')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('sehir_secici_konum_hata')), findsOneWidget);
+    expect(find.byKey(const Key('sehir_secici_ayarlar_buton')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const Key('sehir_secici_ayarlar_buton')));
+    await tester.pump();
+
+    expect(ayarlarAcildi, isTrue);
+    expect(tester.takeException(), isNull);
   });
 }

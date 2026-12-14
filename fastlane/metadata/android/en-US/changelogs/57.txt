@@ -1,0 +1,1 @@
+Hid the calculation method and Asr school rows in Settings when using the Turkish interface, since Diyanet defaults are used automatically; both options remain available in all other languages. Clarified in the README files that the source code is licensed under MIT and the Turkish Elmalılı Quran translation PDF under CC BY-SA 4.0.

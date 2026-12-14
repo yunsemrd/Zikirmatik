@@ -293,4 +293,78 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+      'onZikirSecildi verilse de mini Esma sayacı açılabilir ve 360x640 1.3x ölçekte taşmaz',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    String? secilen;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        builder: (context, child) {
+          final data = MediaQuery.of(context);
+          return MediaQuery(
+            data: data.copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          );
+        },
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => EsmaulHusnaPage(
+                        onZikirSecildi: (deger) => secilen = deger,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Ac'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Ac'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Er-Rahmân'));
+    await tester.pumpAndSettle();
+
+    final miniSayacAcButonu =
+        find.byKey(const Key('esma_mini_sayac_ac_buton'));
+    await tester.scrollUntilVisible(
+      miniSayacAcButonu,
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(miniSayacAcButonu, findsOneWidget);
+
+    await tester.tap(miniSayacAcButonu);
+    await tester.pumpAndSettle();
+
+    final sayacButonu = find.byKey(const ValueKey('mini_esma_sayac_buton'));
+    expect(sayacButonu, findsOneWidget);
+
+    await tester.tap(sayacButonu);
+    await tester.pump();
+
+    expect(
+      find.descendant(of: sayacButonu, matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(secilen, isNull);
+    expect(find.byType(EsmaulHusnaPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

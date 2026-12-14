@@ -655,6 +655,7 @@ class _QiblaPageState extends State<QiblaPage>
     if (widget.konumSaglayici != null) {
       try {
         final konum = await widget.konumSaglayici!();
+        if (!mounted) return;
         _uygulaKonum(
           lat: konum.lat,
           lon: konum.lon,
@@ -662,6 +663,7 @@ class _QiblaPageState extends State<QiblaPage>
           sehirAdi: konum.sehirYedegi ? _kayitliSehirAdi() : null,
         );
       } catch (e) {
+        if (!mounted) return;
         debugPrint("Kıble sağlayıcı hatası: $e");
         _hataGoster(_konumHataMesaji());
       }
@@ -670,14 +672,17 @@ class _QiblaPageState extends State<QiblaPage>
 
     try {
       final bool servisEtkin = await KonumServisi.servisEtkinMi();
+      if (!mounted) return;
       if (!servisEtkin) {
         await _sehirYedegindenYukle();
         return;
       }
 
       KonumIzni izin = await KonumServisi.izinDurumu();
+      if (!mounted) return;
       if (izin == KonumIzni.reddedildi) {
         izin = await KonumServisi.izinIste();
+        if (!mounted) return;
         if (izin == KonumIzni.reddedildi) {
           await _sehirYedegindenYukle();
           return;
@@ -689,6 +694,7 @@ class _QiblaPageState extends State<QiblaPage>
       }
 
       final KonumBilgisi? bilgi = await _getSmartPosition();
+      if (!mounted) return;
       if (bilgi == null) {
         await _sehirYedegindenYukle();
         return;
@@ -700,12 +706,16 @@ class _QiblaPageState extends State<QiblaPage>
         sehirYedegi: false,
       );
     } on TimeoutException {
+      if (!mounted) return;
       await _sehirYedegindenYukle();
     } on KonumServisiKapali {
+      if (!mounted) return;
       await _sehirYedegindenYukle();
     } on KonumIzniYok {
+      if (!mounted) return;
       await _sehirYedegindenYukle();
     } catch (e) {
+      if (!mounted) return;
       debugPrint("Kıble genel hata: $e");
       _hataGoster(_konumHataMesaji());
     }

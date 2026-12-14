@@ -57,9 +57,6 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   KerahatVakitleri _kerahat = KerahatVakitleri.bos();
 
   String _hicriMetin = '';
-  List<String> _bolumSirasi = StorageService.varsayilanBolumSirasi;
-
-  Set<String> _gizliBolumler = const {};
 
   Timer? _geceYenilemeTimer;
 
@@ -134,11 +131,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   void _gorunumTercihleriniYenile() {
     _hicriMetin = bugunHicri().metin;
-    _gizliBolumler = StorageService.gizliBolumler();
-    _bolumSirasi = StorageService.bolumSirasi();
   }
-
-  bool _gizliMi(String bolum) => _gizliBolumler.contains(bolum);
 
   Future<void> _tumSayaclariKaydet() async {
     await Future.wait([
@@ -549,7 +542,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
                 );
                 final bolumler = <Widget>[
                   ustBaslik,
-                  for (final bolum in _bolumSirasi)
+                  for (final bolum in StorageService.varsayilanBolumSirasi)
                     ..._bolumOgeleri(bolum, kompakt: kompakt),
                   const SizedBox(height: 10),
                 ];
@@ -593,7 +586,6 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
     switch (bolum) {
       case 'vakit_karti':
-        if (_gizliMi(bolum)) return const [];
         return [
           Padding(
             padding: bolumBoslugu,
@@ -612,10 +604,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           ),
         ];
       case 'vakit_seridi':
-        if (_gizliMi(bolum) ||
-            _yukleniyor ||
-            _hataMesaji.isNotEmpty ||
-            _vakitler.isEmpty) {
+        if (_yukleniyor || _hataMesaji.isNotEmpty || _vakitler.isEmpty) {
           return const [];
         }
         return [
@@ -627,7 +616,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           ),
         ];
       case 'kerahat_ozeti':
-        if (_kerahat.bosMu || _gizliMi(bolum)) return const [];
+        if (_kerahat.bosMu) return const [];
         return [
           Padding(
             padding: const EdgeInsets.fromLTRB(

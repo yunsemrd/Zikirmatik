@@ -2,6 +2,38 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.53] - 2026-12-14
+
+### Düzeltildi
+
+- **Kamu Spotu detay sheet**: Maliyet giriş alanının yaşam döngüsü state içine
+  alınarak kapatma animasyonu sırasındaki `TextEditingController` dispose
+  hatası giderildi; çift alt boşluk kaldırıldı.
+- **Android 12+ yaklaşık konum**: Yalnızca yaklaşık konum izni verildiğinde
+  `GPS_PROVIDER` kaynaklı `SecurityException` yüzünden `NETWORK_PROVIDER`
+  kayıtlarının atlanması önlendi; `onDestroy` temizliği eklendi.
+- **Ana ekran & Türkçe vakit ayarları**: Kaldırılan ana ekran özelleştirme
+  anahtarları `v6` migrasyonu ile temizlendi; Türkçe arayüzde varsayılan
+  dışı hesaplama yöntemi veya mezhep kayıtlıysa geri alabilmek için ilgili
+  satırlar görünür kılındı; `hicri_kaydirma` gereksiz migrasyon listesinden
+  çıkarıldı.
+- **Ramazan & Hicri tarih uyumu**: Diyanet resmi Hicri tarihi ile matematiksel
+  hesap arasındaki 1 günlük kaymalarda oruç takvimi ve "Bugün Oruç Tuttum"
+  butonu senkronize edildi.
+- **Uygulama içi güncelleyici**: İptal sırasında tüm APK gövdesinin tüketilmesi
+  engellendi, akış hareketsizlik zaman aşımı eklendi, `MissingPluginException`
+  yakalandı ve kurulum hatalarının diyalog kapandıktan sonra kullanıcıya
+  bildirilmesi sağlandı.
+- **Esmaül Hüsna & Kıble & Şehir Seçici**: Esma detayında mini zikir
+  sayacına doğrudan erişim eklendi; `QiblaPage` konum akışına eksik `mounted`
+  kontrolleri eklendi; şehir seçicide kalıcı konum izni reddi için Ayarlar
+  butonu eklendi.
+- **Vakit paketi & Gizlilik & Mağaza metni**: `tr_{yıl}.json.gz` indirme
+  sonrası çift gzip+JSON ayrıştırması kaldırıldı; `PrivacyPage` konum maddesi
+  18 dilde `api.aladhan.com` istisnası ile hizalandı ve F-Droid derlemelerinde
+  sürüm kontrolü maddesi gizlendi; Fastlane açıklaması ve changelog dosyaları
+  güncellendi.
+
 ## [1.3.52] - 2026-12-11
 
 ### Değiştirildi

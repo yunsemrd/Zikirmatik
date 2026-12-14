@@ -278,5 +278,76 @@ void main() {
 
       expect(await dosya.exists(), isFalse);
     });
+
+    test(
+      'yanıt beklenirken iptal edilince açık akışı drain etmeden GuncellemeIptal fırlatır',
+      () async {
+        final klasor = await Directory.systemTemp.createTemp('zikirmatik_apk_');
+        addTearDown(() => klasor.delete(recursive: true));
+        final dosya = File('${klasor.path}/zikirmatik_update.apk');
+        var akisIptalEdildi = false;
+        final kontrol = StreamController<List<int>>(
+          onCancel: () {
+            akisIptalEdildi = true;
+          },
+        );
+        final yanitHazir = Completer<http.StreamedResponse>();
+
+        final client = MockClient.streaming((istek, govde) {
+          return yanitHazir.future;
+        });
+
+        final indirme = GuncellemeIndirme(
+          url: 'https://example.com/app.apk',
+          hedefDosya: dosya,
+          client: client,
+        );
+
+        final sonucFuture = expectLater(
+          indirme.basla(ilerleme: (_) {}),
+          throwsA(isA<GuncellemeIptal>()),
+        );
+
+        await Future<void>.delayed(Duration.zero);
+        await indirme.iptalEt();
+        yanitHazir.complete(
+          http.StreamedResponse(kontrol.stream, 200, contentLength: 100),
+        );
+
+        await sonucFuture;
+        expect(akisIptalEdildi, isTrue);
+        expect(await dosya.exists(), isFalse);
+      },
+    );
+
+    test(
+      'parça gelmeden duraksayan akış TimeoutException fırlatır ve dosyayı temizler',
+      () async {
+        final klasor = await Directory.systemTemp.createTemp('zikirmatik_apk_');
+        addTearDown(() => klasor.delete(recursive: true));
+        final dosya = File('${klasor.path}/zikirmatik_update.apk');
+        final kontrol = StreamController<List<int>>();
+        addTearDown(() async {
+          if (!kontrol.isClosed) await kontrol.close();
+        });
+
+        final client = MockClient.streaming((istek, govde) async {
+          return http.StreamedResponse(kontrol.stream, 200, contentLength: 100);
+        });
+
+        final indirme = GuncellemeIndirme(
+          url: 'https://example.com/app.apk',
+          hedefDosya: dosya,
+          client: client,
+          zamanAsimi: const Duration(milliseconds: 50),
+        );
+
+        await expectLater(
+          indirme.basla(ilerleme: (_) {}),
+          throwsA(isA<TimeoutException>()),
+        );
+        expect(await dosya.exists(), isFalse);
+      },
+    );
   });
 }

@@ -239,6 +239,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'Diyalog kapandıktan sonra kurucu hata fırlatırsa host Scaffold SnackBar gösterir',
+      (tester) async {
+        final sahte = _SahteIndirme();
+
+        await _diyalogAc(
+          tester,
+          diyalog: GuncellemeDiyalogu(
+            guncelleme: const GuncellemeBilgisi(
+              surum: '1.3.46',
+              apkUrl: 'https://example.com/Zikirmatik.apk',
+            ),
+            geciciKlasor: () async => Directory('C:/sahte_guncelleme'),
+            indirmeOlustur: (_) => sahte,
+            kurucu: (_) async => throw Exception('kurulum başarısız'),
+          ),
+        );
+
+        await _indirmeBaslayanaKadarPump(tester, sahte);
+        sahte.tamamla();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text(ceviri('hata')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('18 dilde başlık ve iptal metni boş değildir', (tester) async {
       for (final dil in dunyaDilleriMap.keys) {
         expect(

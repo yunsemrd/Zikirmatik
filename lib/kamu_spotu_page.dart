@@ -94,48 +94,6 @@ class _KamuSpotuPageState extends State<KamuSpotuPage> {
     });
   }
 
-  String _sayiMetniniNormalle(String ham) {
-    final buffer = StringBuffer();
-    for (final rune in ham.trim().runes) {
-      if (rune >= 0x0660 && rune <= 0x0669) {
-        buffer.writeCharCode(0x0030 + (rune - 0x0660));
-      } else if (rune >= 0x06F0 && rune <= 0x06F9) {
-        buffer.writeCharCode(0x0030 + (rune - 0x06F0));
-      } else if (rune == 0x066B || rune == 0x002C) {
-        buffer.write('.');
-      } else {
-        buffer.writeCharCode(rune);
-      }
-    }
-    return buffer.toString();
-  }
-
-  String _tasarrufMetni(double tutar) {
-    if (tutar >= 100) {
-      return tutar.toStringAsFixed(0);
-    }
-    return tutar.toStringAsFixed(2);
-  }
-
-  String _gunKisaltmasi(int gun, String dil) {
-    final ek = switch (dil) {
-      'tr' || 'az' => 'G',
-      'ar' => 'ي',
-      'de' => 'T',
-      'fr' => 'J',
-      'ru' => 'д',
-      'uz' => 'K',
-      'kk' => 'к',
-      'fa' => 'ر',
-      'ur' => 'دن',
-      'id' || 'ms' => 'H',
-      'it' => 'g',
-      'nl' || 'bs' || 'sq' || 'es' => 'd',
-      _ => 'd',
-    };
-    return '$gun$ek';
-  }
-
   Future<void> _paylasAc(
     BuildContext ctx,
     KamuSpotu spot,
@@ -151,530 +109,15 @@ class _KamuSpotuPageState extends State<KamuSpotuPage> {
   }
 
   Future<void> _detayAc(KamuSpotu spot, String dil) {
-    final adimlar = spot.adimlar(dil);
-    final destek = spot.destekHatti(dil).trim();
-    final maliyetController = TextEditingController();
-
     return showAppSheet<void>(
       context: context,
       title: spot.baslik(dil),
       subtitle: kamuSpotuKategoriEtiketi(spot.kategori, dil),
       heightFactor: 0.88,
-      builder: (sheetContext) {
-        final altBosluk = MediaQuery.viewPaddingOf(sheetContext).bottom;
-        return ValueListenableBuilder<int>(
-          valueListenable: KamuSpotuTakipServisi.degisimNotifier,
-          builder: (context, _, _) {
-            final kayitli = KamuSpotuTakipServisi.kayitliMi(spot.id);
-            final tamamlananlar =
-                KamuSpotuTakipServisi.tamamlananAdimlar(spot.id);
-
-            return Directionality(
-              textDirection: metinYonu,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          KamuSpotuDetayBaslik(spot: spot, dil: dil),
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton.icon(
-                              key: Key('kamu_spotu_detay_kaydet_${spot.id}'),
-                              onPressed: () =>
-                                  KamuSpotuTakipServisi.kayitDegistir(spot.id),
-                              style: TextButton.styleFrom(
-                                foregroundColor: kayitli
-                                    ? AppColors.gold
-                                    : AppColors.textSecondary,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 6,
-                                ),
-                                minimumSize: const Size(0, 34),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              icon: Icon(
-                                kayitli
-                                    ? Icons.bookmark_rounded
-                                    : Icons.bookmark_border_rounded,
-                                size: 17,
-                              ),
-                              label: Text(
-                                kamuSpotuUiMetni(
-                                  kayitli ? 'kaydedildi' : 'kaydet',
-                                  dil,
-                                ),
-                                textDirection: metinYonu,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (spot.birakilabilirMi) ...[
-                            const SizedBox(height: 10),
-                            _birakmaTakibiBlogu(
-                              spot: spot,
-                              dil: dil,
-                              maliyetController: maliyetController,
-                            ),
-                          ],
-                          const SizedBox(height: 18),
-                          _delilKutusu(spot, dil),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 20),
-                            child: Divider(height: 1, color: AppColors.border),
-                          ),
-                          _bolumBasligi(
-                            baslik: kamuSpotuUiMetni('neden_baslik', dil),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            spot.neden(dil),
-                            textDirection: metinYonu,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              height: 1.68,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 20),
-                            child: Divider(height: 1, color: AppColors.border),
-                          ),
-                          _bolumBasligi(
-                            baslik: kamuSpotuUiMetni('adimlar_baslik', dil),
-                            sagEtiket:
-                                '${tamamlananlar.length}/${adimlar.length}',
-                          ),
-                          const SizedBox(height: 8),
-                          for (var i = 0; i < adimlar.length; i++) ...[
-                            if (i > 0)
-                              const Divider(
-                                height: 1,
-                                color: AppColors.border,
-                              ),
-                            _adimSatiri(
-                              spotId: spot.id,
-                              indeks: i,
-                              adim: adimlar[i],
-                              tamamlandi: tamamlananlar.contains(i),
-                            ),
-                          ],
-                          if (destek.isNotEmpty) ...[
-                            const SizedBox(height: 18),
-                            const Divider(height: 1, color: AppColors.border),
-                            const SizedBox(height: 14),
-                            _destekSeridi(destek),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.fromLTRB(20, 12, 20, 14 + altBosluk),
-                    decoration: const BoxDecoration(
-                      color: AppColors.surface,
-                      border: Border(top: BorderSide(color: AppColors.border)),
-                    ),
-                    child: FilledButton.icon(
-                      key: Key('kamu_spotu_paylas_buton_${spot.id}'),
-                      onPressed: () => _paylasAc(sheetContext, spot, dil),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.gold,
-                        foregroundColor: AppColors.background,
-                        minimumSize: const Size(double.infinity, 48),
-                      ),
-                      icon: const Icon(Icons.share_rounded, size: 18),
-                      label: Text(
-                        kamuSpotuUiMetni('paylas_buton', dil),
-                        textDirection: metinYonu,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    ).whenComplete(maliyetController.dispose);
-  }
-
-  Widget _birakmaTakibiBlogu({
-    required KamuSpotu spot,
-    required String dil,
-    required TextEditingController maliyetController,
-  }) {
-    final takip = KamuSpotuTakipServisi.takipBul(spot.id);
-    final simdi = DateTime.now();
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: takip == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  kamuSpotuUiMetni('irade_sayaci', dil),
-                  textDirection: metinYonu,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  key: Key('kamu_spotu_maliyet_input_${spot.id}'),
-                  controller: maliyetController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    color: AppColors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    hintText: kamuSpotuUiMetni('gunluk_maliyet_ipucu', dil),
-                    hintStyle: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textMuted,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: BorderSide(color: AppColors.gold, width: 1.2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                FilledButton(
-                  key: Key('kamu_spotu_takip_baslat_${spot.id}'),
-                  onPressed: () {
-                    final ham = _sayiMetniniNormalle(maliyetController.text);
-                    final maliyet = double.tryParse(ham) ?? 0;
-                    KamuSpotuTakipServisi.takipBaslat(
-                      spot.id,
-                      gunlukMaliyet: maliyet < 0 ? 0 : maliyet,
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.gold,
-                    foregroundColor: AppColors.background,
-                    minimumSize: const Size(double.infinity, 40),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                  ),
-                  child: Text(
-                    kamuSpotuUiMetni('takip_baslat', dil),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      kamuSpotuUiMetni('irade_sayaci', dil),
-                      textDirection: metinYonu,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.3,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '${takip.gecenGun(simdi)} ${kamuSpotuUiMetni('temiz_gun', dil)}, ${takip.gecenSaat(simdi) % 24} ${kamuSpotuUiMetni('temiz_saat', dil)}',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gold,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-                if (takip.gunlukMaliyet > 0) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    '${kamuSpotuUiMetni('biriken_tasarruf', dil)}: ${_tasarrufMetni(takip.birikenTasarruf(simdi))}',
-                    textDirection: metinYonu,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 6,
-                  children: [
-                    for (final tas in BirakmaTakibi.kilometreTaslari)
-                      _kilometreTasiEtiketi(
-                        gun: tas,
-                        dil: dil,
-                        ulasildi: takip.gecenGun(simdi) >= tas,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Divider(height: 1, color: AppColors.border),
-                const SizedBox(height: 4),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      key: Key('kamu_spotu_takip_sifirla_${spot.id}'),
-                      onPressed: () =>
-                          KamuSpotuTakipServisi.takipSifirla(spot.id),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        kamuSpotuUiMetni('takip_sifirla', dil),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                    TextButton(
-                      key: Key('kamu_spotu_takip_bitir_${spot.id}'),
-                      onPressed: () =>
-                          KamuSpotuTakipServisi.takipKaldir(spot.id),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textMuted,
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        kamuSpotuUiMetni('takip_bitir', dil),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-    );
-  }
-
-  Widget _kilometreTasiEtiketi({
-    required int gun,
-    required String dil,
-    required bool ulasildi,
-  }) {
-    return Container(
-      padding: const EdgeInsets.only(bottom: 3),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: ulasildi ? AppColors.gold : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-      ),
-      child: Text(
-        _gunKisaltmasi(gun, dil),
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: ulasildi ? FontWeight.w600 : FontWeight.w500,
-          color: ulasildi ? AppColors.textPrimary : AppColors.textMuted,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-    );
-  }
-
-  Widget _bolumBasligi({
-    required String baslik,
-    String? sagEtiket,
-  }) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            baslik,
-            textDirection: metinYonu,
-            style: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-        if (sagEtiket != null)
-          Text(
-            sagEtiket,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _delilKutusu(KamuSpotu spot, String dil) {
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 0, 4),
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          start: BorderSide(color: AppColors.gold, width: 2),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            spot.delilTuru(dil),
-            textDirection: metinYonu,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.4,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            spot.delilMetni(dil),
-            textDirection: metinYonu,
-            style: const TextStyle(
-              fontSize: 15,
-              height: 1.65,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '— ${spot.delilKaynagi(dil)}',
-            textDirection: metinYonu,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _adimSatiri({
-    required String spotId,
-    required int indeks,
-    required String adim,
-    required bool tamamlandi,
-  }) {
-    return InkWell(
-      key: Key('kamu_spotu_adim_${spotId}_$indeks'),
-      onTap: () => KamuSpotuTakipServisi.adimDegistir(spotId, indeks),
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 24,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: tamamlandi
-                    ? Icon(
-                        Icons.check_rounded,
-                        size: 17,
-                        color: AppColors.gold,
-                      )
-                    : Text(
-                        '${indeks + 1}.',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textMuted,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                adim,
-                textDirection: metinYonu,
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.55,
-                  color: tamamlandi
-                      ? AppColors.textSecondary
-                      : AppColors.textPrimary,
-                  decoration: tamamlandi
-                      ? TextDecoration.lineThrough
-                      : TextDecoration.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _destekSeridi(String destek) {
-    return Text(
-      destek,
-      textDirection: metinYonu,
-      style: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        height: 1.5,
-        color: AppColors.textSecondary,
+      builder: (sheetContext) => _KamuSpotuDetaySheetIcerigi(
+        spot: spot,
+        dil: dil,
+        onPaylas: () => _paylasAc(sheetContext, spot, dil),
       ),
     );
   }
@@ -1185,6 +628,596 @@ class _KamuSpotuPageState extends State<KamuSpotuPage> {
           },
         );
       },
+    );
+  }
+}
+
+String _sayiMetniniNormalle(String ham) {
+  final buffer = StringBuffer();
+  for (final rune in ham.trim().runes) {
+    if (rune >= 0x0660 && rune <= 0x0669) {
+      buffer.writeCharCode(0x0030 + (rune - 0x0660));
+    } else if (rune >= 0x06F0 && rune <= 0x06F9) {
+      buffer.writeCharCode(0x0030 + (rune - 0x06F0));
+    } else if (rune == 0x066B || rune == 0x002C) {
+      buffer.write('.');
+    } else {
+      buffer.writeCharCode(rune);
+    }
+  }
+  return buffer.toString();
+}
+
+String _tasarrufMetni(double tutar) {
+  if (tutar >= 100) {
+    return tutar.toStringAsFixed(0);
+  }
+  return tutar.toStringAsFixed(2);
+}
+
+String _gunKisaltmasi(int gun, String dil) {
+  final ek = switch (dil) {
+    'tr' || 'az' => 'G',
+    'ar' => 'ي',
+    'de' => 'T',
+    'fr' => 'J',
+    'ru' => 'д',
+    'uz' => 'K',
+    'kk' => 'к',
+    'fa' => 'ر',
+    'ur' => 'دن',
+    'id' || 'ms' => 'H',
+    'it' => 'g',
+    'nl' || 'bs' || 'sq' || 'es' => 'd',
+    _ => 'd',
+  };
+  return '$gun$ek';
+}
+
+class _KamuSpotuDetaySheetIcerigi extends StatefulWidget {
+  final KamuSpotu spot;
+  final String dil;
+  final VoidCallback onPaylas;
+
+  const _KamuSpotuDetaySheetIcerigi({
+    required this.spot,
+    required this.dil,
+    required this.onPaylas,
+  });
+
+  @override
+  State<_KamuSpotuDetaySheetIcerigi> createState() =>
+      _KamuSpotuDetaySheetIcerigiState();
+}
+
+class _KamuSpotuDetaySheetIcerigiState
+    extends State<_KamuSpotuDetaySheetIcerigi> {
+  late final TextEditingController _maliyetController;
+
+  @override
+  void initState() {
+    super.initState();
+    _maliyetController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _maliyetController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spot = widget.spot;
+    final dil = widget.dil;
+    final adimlar = spot.adimlar(dil);
+    final destek = spot.destekHatti(dil).trim();
+
+    return ValueListenableBuilder<int>(
+      valueListenable: KamuSpotuTakipServisi.degisimNotifier,
+      builder: (context, _, _) {
+        final kayitli = KamuSpotuTakipServisi.kayitliMi(spot.id);
+        final tamamlananlar = KamuSpotuTakipServisi.tamamlananAdimlar(spot.id);
+
+        return Directionality(
+          textDirection: metinYonu,
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      KamuSpotuDetayBaslik(spot: spot, dil: dil),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          key: Key('kamu_spotu_detay_kaydet_${spot.id}'),
+                          onPressed: () =>
+                              KamuSpotuTakipServisi.kayitDegistir(spot.id),
+                          style: TextButton.styleFrom(
+                            foregroundColor: kayitli
+                                ? AppColors.gold
+                                : AppColors.textSecondary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: Icon(
+                            kayitli
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            size: 17,
+                          ),
+                          label: Text(
+                            kamuSpotuUiMetni(
+                              kayitli ? 'kaydedildi' : 'kaydet',
+                              dil,
+                            ),
+                            textDirection: metinYonu,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (spot.birakilabilirMi) ...[
+                        const SizedBox(height: 10),
+                        _birakmaTakibiBlogu(spot: spot, dil: dil),
+                      ],
+                      const SizedBox(height: 18),
+                      _delilKutusu(spot, dil),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20),
+                        child: Divider(height: 1, color: AppColors.border),
+                      ),
+                      _bolumBasligi(
+                        baslik: kamuSpotuUiMetni('neden_baslik', dil),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        spot.neden(dil),
+                        textDirection: metinYonu,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          height: 1.68,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20),
+                        child: Divider(height: 1, color: AppColors.border),
+                      ),
+                      _bolumBasligi(
+                        baslik: kamuSpotuUiMetni('adimlar_baslik', dil),
+                        sagEtiket: '${tamamlananlar.length}/${adimlar.length}',
+                      ),
+                      const SizedBox(height: 8),
+                      for (var i = 0; i < adimlar.length; i++) ...[
+                        if (i > 0)
+                          const Divider(
+                            height: 1,
+                            color: AppColors.border,
+                          ),
+                        _adimSatiri(
+                          spotId: spot.id,
+                          indeks: i,
+                          adim: adimlar[i],
+                          tamamlandi: tamamlananlar.contains(i),
+                        ),
+                      ],
+                      if (destek.isNotEmpty) ...[
+                        const SizedBox(height: 18),
+                        const Divider(height: 1, color: AppColors.border),
+                        const SizedBox(height: 14),
+                        _destekSeridi(destek),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(top: BorderSide(color: AppColors.border)),
+                ),
+                child: FilledButton.icon(
+                  key: Key('kamu_spotu_paylas_buton_${spot.id}'),
+                  onPressed: widget.onPaylas,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.gold,
+                    foregroundColor: AppColors.background,
+                    minimumSize: const Size(double.infinity, 48),
+                  ),
+                  icon: const Icon(Icons.share_rounded, size: 18),
+                  label: Text(
+                    kamuSpotuUiMetni('paylas_buton', dil),
+                    textDirection: metinYonu,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _birakmaTakibiBlogu({
+    required KamuSpotu spot,
+    required String dil,
+  }) {
+    final takip = KamuSpotuTakipServisi.takipBul(spot.id);
+    final simdi = DateTime.now();
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: takip == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  kamuSpotuUiMetni('irade_sayaci', dil),
+                  textDirection: metinYonu,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: Key('kamu_spotu_maliyet_input_${spot.id}'),
+                  controller: _maliyetController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    hintText: kamuSpotuUiMetni('gunluk_maliyet_ipucu', dil),
+                    hintStyle: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textMuted,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderSide: BorderSide(color: AppColors.gold, width: 1.2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton(
+                  key: Key('kamu_spotu_takip_baslat_${spot.id}'),
+                  onPressed: () {
+                    final ham = _sayiMetniniNormalle(_maliyetController.text);
+                    final maliyet = double.tryParse(ham) ?? 0;
+                    KamuSpotuTakipServisi.takipBaslat(
+                      spot.id,
+                      gunlukMaliyet: maliyet < 0 ? 0 : maliyet,
+                    );
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.gold,
+                    foregroundColor: AppColors.background,
+                    minimumSize: const Size(double.infinity, 40),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                  ),
+                  child: Text(
+                    kamuSpotuUiMetni('takip_baslat', dil),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      kamuSpotuUiMetni('irade_sayaci', dil),
+                      textDirection: metinYonu,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      '${takip.gecenGun(simdi)} ${kamuSpotuUiMetni('temiz_gun', dil)}, ${takip.gecenSaat(simdi) % 24} ${kamuSpotuUiMetni('temiz_saat', dil)}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.gold,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+                if (takip.gunlukMaliyet > 0) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '${kamuSpotuUiMetni('biriken_tasarruf', dil)}: ${_tasarrufMetni(takip.birikenTasarruf(simdi))}',
+                    textDirection: metinYonu,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textSecondary,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 6,
+                  children: [
+                    for (final tas in BirakmaTakibi.kilometreTaslari)
+                      _kilometreTasiEtiketi(
+                        gun: tas,
+                        dil: dil,
+                        ulasildi: takip.gecenGun(simdi) >= tas,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Divider(height: 1, color: AppColors.border),
+                const SizedBox(height: 4),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      key: Key('kamu_spotu_takip_sifirla_${spot.id}'),
+                      onPressed: () =>
+                          KamuSpotuTakipServisi.takipSifirla(spot.id),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textSecondary,
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        kamuSpotuUiMetni('takip_sifirla', dil),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    TextButton(
+                      key: Key('kamu_spotu_takip_bitir_${spot.id}'),
+                      onPressed: () =>
+                          KamuSpotuTakipServisi.takipKaldir(spot.id),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textMuted,
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        kamuSpotuUiMetni('takip_bitir', dil),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _kilometreTasiEtiketi({
+    required int gun,
+    required String dil,
+    required bool ulasildi,
+  }) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 3),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: ulasildi ? AppColors.gold : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+      ),
+      child: Text(
+        _gunKisaltmasi(gun, dil),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: ulasildi ? FontWeight.w600 : FontWeight.w500,
+          color: ulasildi ? AppColors.textPrimary : AppColors.textMuted,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+
+  Widget _bolumBasligi({
+    required String baslik,
+    String? sagEtiket,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            baslik,
+            textDirection: metinYonu,
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        if (sagEtiket != null)
+          Text(
+            sagEtiket,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _delilKutusu(KamuSpotu spot, String dil) {
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 0, 4),
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(color: AppColors.gold, width: 2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            spot.delilTuru(dil),
+            textDirection: metinYonu,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            spot.delilMetni(dil),
+            textDirection: metinYonu,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.65,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '— ${spot.delilKaynagi(dil)}',
+            textDirection: metinYonu,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _adimSatiri({
+    required String spotId,
+    required int indeks,
+    required String adim,
+    required bool tamamlandi,
+  }) {
+    return InkWell(
+      key: Key('kamu_spotu_adim_${spotId}_$indeks'),
+      onTap: () => KamuSpotuTakipServisi.adimDegistir(spotId, indeks),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 24,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: tamamlandi
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 17,
+                        color: AppColors.gold,
+                      )
+                    : Text(
+                        '${indeks + 1}.',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textMuted,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                adim,
+                textDirection: metinYonu,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.55,
+                  color: tamamlandi
+                      ? AppColors.textSecondary
+                      : AppColors.textPrimary,
+                  decoration: tamamlandi
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _destekSeridi(String destek) {
+    return Text(
+      destek,
+      textDirection: metinYonu,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        height: 1.5,
+        color: AppColors.textSecondary,
+      ),
     );
   }
 }

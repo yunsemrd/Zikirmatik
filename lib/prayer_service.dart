@@ -136,7 +136,18 @@ class PrayerService {
 
   static final Map<String, DateTime> _saglayiciBekleme = {};
 
-  static final Map<int, Future<Uint8List>> _ucanPaketIndirmeleri = {};
+  static final Map<
+    int,
+    Future<
+      ({
+        Uint8List bytes,
+        int dogrulamaIlceId,
+        String bugunIso,
+        List<Map<String, String>>? gunler,
+      })
+    >
+  >
+  _ucanPaketIndirmeleri = {};
 
   static final Map<int, DateTime> _paketHataBekleme = {};
 
@@ -1409,7 +1420,15 @@ class PrayerService {
     }
   }
 
-  static Future<Uint8List> _paketIndirVeKaydet(
+  static Future<
+    ({
+      Uint8List bytes,
+      int dogrulamaIlceId,
+      String bugunIso,
+      List<Map<String, String>>? gunler,
+    })
+  >
+  _paketIndirVeKaydet(
     int yil, {
     required int dogrulamaIlceId,
     required String bugunIso,
@@ -1431,7 +1450,7 @@ class PrayerService {
     final bytes = response.bodyBytes;
     final dir = await _paketDiziniGetir();
     if (dir == null) {
-      await Isolate.run(
+      final dogrulama = await Isolate.run(
         () => _trVakitPaketiniCozVeFiltrele((
           bytes: bytes,
           beklenenYil: yil,
@@ -1439,7 +1458,12 @@ class PrayerService {
           bugunIso: bugunIso,
         )),
       );
-      return bytes;
+      return (
+        bytes: bytes,
+        dogrulamaIlceId: dogrulamaIlceId,
+        bugunIso: bugunIso,
+        gunler: dogrulama.gunler,
+      );
     }
 
     if (!await dir.exists()) {
@@ -1452,7 +1476,7 @@ class PrayerService {
 
     try {
       await gecici.writeAsBytes(bytes, flush: true);
-      await Isolate.run(
+      final dogrulama = await Isolate.run(
         () => _trVakitPaketiniCozVeFiltrele((
           bytes: bytes,
           beklenenYil: yil,
@@ -1471,7 +1495,12 @@ class PrayerService {
       if (eskiYillariTemizle) {
         await _eskiYilPaketleriniTemizle(dir, yil);
       }
-      return bytes;
+      return (
+        bytes: bytes,
+        dogrulamaIlceId: dogrulamaIlceId,
+        bugunIso: bugunIso,
+        gunler: dogrulama.gunler,
+      );
     } catch (e) {
       try {
         if (await gecici.exists()) await gecici.delete();
@@ -1499,9 +1528,15 @@ class PrayerService {
     }
 
     final mevcutIndirme = _ucanPaketIndirmeleri[yil];
-    final Uint8List bytes;
+    final ({
+      Uint8List bytes,
+      int dogrulamaIlceId,
+      String bugunIso,
+      List<Map<String, String>>? gunler,
+    })
+    indirilen;
     if (mevcutIndirme != null) {
-      bytes = await mevcutIndirme;
+      indirilen = await mevcutIndirme;
     } else {
       final istek = _paketIndirVeKaydet(
         yil,
@@ -1511,7 +1546,7 @@ class PrayerService {
       );
       _ucanPaketIndirmeleri[yil] = istek;
       try {
-        bytes = await istek;
+        indirilen = await istek;
         _paketHataBekleme.remove(yil);
       } catch (_) {
         _paketHataBekleme[yil] = DateTime.now();
@@ -1523,9 +1558,14 @@ class PrayerService {
       }
     }
 
+    if (indirilen.dogrulamaIlceId == ilceId &&
+        indirilen.bugunIso == bugunIso) {
+      return indirilen.gunler;
+    }
+
     final cozulmus = await Isolate.run(
       () => _trVakitPaketiniCozVeFiltrele((
-        bytes: bytes,
+        bytes: indirilen.bytes,
         beklenenYil: yil,
         ilceIdStr: ilceId.toString(),
         bugunIso: bugunIso,

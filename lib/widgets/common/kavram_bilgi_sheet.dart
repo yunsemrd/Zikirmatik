@@ -52,11 +52,10 @@ class KavramBilgi {
       subtitle: veri.kategori,
       heightFactor: 0.68,
       builder: (sheetCtx) {
-        final altBosluk = MediaQuery.viewPaddingOf(sheetCtx).bottom;
         return Directionality(
           textDirection: metinYonu,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 24 + altBosluk),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

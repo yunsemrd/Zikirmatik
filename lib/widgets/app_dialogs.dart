@@ -228,10 +228,12 @@ class AppDialogs {
     required BuildContext context,
     required String seciliSehir,
     required Function(String) onSehirSecildi,
+    @visibleForTesting Future<bool> Function()? ayarlariAc,
   }) {
     String arama = '';
     bool konumAraniyor = false;
     String? konumHata;
+    bool konumKaliciRed = false;
 
     final sonUlke = StorageService.sehirSonUlke();
     String aktifSekme = turkiyeSehirleri.contains(seciliSehir) ? 'turkiye' : 'dunya';
@@ -264,6 +266,7 @@ class AppDialogs {
               setSheetState(() {
                 konumAraniyor = true;
                 konumHata = null;
+                konumKaliciRed = false;
               });
               try {
                 final servisAcik = await KonumServisi.servisEtkinMi();
@@ -292,7 +295,10 @@ class AppDialogs {
                   setSheetState(() => konumHata = ceviri('izin_ver'));
                 } else {
                   if (sheetContext.mounted) {
-                    setSheetState(() => konumHata = ceviri('izin_ver'));
+                    setSheetState(() {
+                      konumKaliciRed = izin == KonumIzni.kaliciRed;
+                      konumHata = ceviri('izin_ver');
+                    });
                   }
                 }
               } on TimeoutException {
@@ -407,6 +413,25 @@ class AppDialogs {
                               ),
                             ),
                           ),
+                          if (konumKaliciRed)
+                            TextButton(
+                              key: const Key('sehir_secici_ayarlar_buton'),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(0, 32),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () {
+                                (ayarlariAc ?? openAppSettings)();
+                              },
+                              child: Text(
+                                ceviri('ayarlar'),
+                                textDirection: metinYonu,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -418,6 +443,7 @@ class AppDialogs {
                     onChanged: (v) => setSheetState(() {
                       arama = v;
                       konumHata = null;
+                      konumKaliciRed = false;
                     }),
                   ),
                 ),

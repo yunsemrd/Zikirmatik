@@ -16,6 +16,7 @@ class StorageService {
   static const String _kAyarSadelestirmeMigrasyonV3 = 'ayar_sadelestirme_v3';
   static const String _kAyarSadelestirmeMigrasyonV4 = 'ayar_sadelestirme_v4';
   static const String _kAyarSadelestirmeMigrasyonV5 = 'ayar_sadelestirme_v5';
+  static const String _kAyarSadelestirmeMigrasyonV6 = 'ayar_sadelestirme_v6';
 
   static const List<String> _kaldirilanNisAnahtarlar = [
     _kYaziTipi,
@@ -27,7 +28,6 @@ class StorageService {
     'zikir_gunluk_hedef',
     'zikir_hedef_otomatik_sifirla',
     _kKuranDevam,
-    _kHicriKaydirma,
     _kYuksekEnlem,
     _kSehirTurkiyeKapali,
     _kSehirSonUlkeAcik,
@@ -46,6 +46,9 @@ class StorageService {
     'dua_favorileri',
     'dua_son_okunanlar',
     _kGununDuasiKart,
+    _kGizliBolumler,
+    _kKerahatGizle,
+    _kBolumSirasi,
   ];
 
   static const int varsayilanSessizBaslangic = 23 * 60;
@@ -79,6 +82,7 @@ class StorageService {
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV3, true);
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV4, true);
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV5, true);
+      await prefs.setBool(_kAyarSadelestirmeMigrasyonV6, true);
     }
     if (prefs.getBool(_kAyarSadelestirmeMigrasyonV2) != true) {
       await prefs.remove(_kSaat24);
@@ -113,6 +117,12 @@ class StorageService {
         await prefs.remove('son_bildirim_imzasi');
       }
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV5, true);
+    }
+    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV6) != true) {
+      await prefs.remove(_kGizliBolumler);
+      await prefs.remove(_kKerahatGizle);
+      await prefs.remove(_kBolumSirasi);
+      await prefs.setBool(_kAyarSadelestirmeMigrasyonV6, true);
     }
   }
 

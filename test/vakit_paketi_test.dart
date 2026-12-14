@@ -338,4 +338,43 @@ void main() {
       expect(cagrilanHostlar, ['ezanvakti.imsakiyem.com']);
     },
   );
+
+  test(
+    'Aynı yıl paketini eşzamanlı isteyen iki farklı ilçe tek indirmeyi paylaşır ve kendi vakitlerini alır',
+    () async {
+      final simdi = DateTime(2026, 6, 15, 12);
+      PrayerService.debugSunniSimdi = simdi;
+      addTearDown(() => PrayerService.debugSunniSimdi = null);
+
+      final paketBytes = _paketOlustur(
+        yil: 2026,
+        iller: {
+          '9541': _gunSatirlari(simdi, 10, imsakSaat: '04:12'),
+          '9206': _gunSatirlari(simdi, 10, imsakSaat: '04:05'),
+        },
+      );
+
+      var agIstegi = 0;
+      final indirmeKilidi = Completer<void>();
+      PrayerService.httpClient = MockClient((request) async {
+        agIstegi++;
+        if (request.url.host.contains('github.com') &&
+            request.url.path.endsWith('/tr_2026.json.gz')) {
+          await indirmeKilidi.future;
+          return http.Response.bytes(paketBytes, 200);
+        }
+        return http.Response('unexpected', 500);
+      });
+
+      final istanbulFuture = PrayerService.fetchPrayerTimes('İSTANBUL');
+      final ankaraFuture = PrayerService.fetchPrayerTimes('ANKARA');
+      await Future<void>.delayed(Duration.zero);
+      indirmeKilidi.complete();
+
+      final sonuclar = await Future.wait([istanbulFuture, ankaraFuture]);
+      expect(agIstegi, 1);
+      expect(sonuclar[0]['imsak'], '04:12');
+      expect(sonuclar[1]['imsak'], '04:05');
+    },
+  );
 }

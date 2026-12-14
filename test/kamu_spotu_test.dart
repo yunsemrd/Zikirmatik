@@ -490,4 +490,38 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'Detay sheet odaklanmış maliyet alanı ile kapatıldığında controller hatası oluşmaz',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: const KamuSpotuPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final sigaraKarti = find.byKey(const Key('kamu_spotu_karti_sigara'));
+      await _dikeyKaydirVeBul(tester, sigaraKarti);
+      await tester.tap(sigaraKarti);
+      await tester.pumpAndSettle();
+
+      final maliyetInput =
+          find.byKey(const Key('kamu_spotu_maliyet_input_sigara'));
+      expect(maliyetInput, findsOneWidget);
+      await tester.tap(maliyetInput);
+      await tester.enterText(maliyetInput, '100');
+      await tester.pump();
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+
+      expect(maliyetInput, findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

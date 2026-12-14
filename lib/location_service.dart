@@ -47,9 +47,30 @@ class KonumServisi {
 
   static const Duration kanalZamanAsimi = Duration(seconds: 14);
 
+  @visibleForTesting
+  static Future<bool> Function()? debugServisEtkinMi;
+
+  @visibleForTesting
+  static Future<KonumIzni> Function()? debugIzinDurumu;
+
+  @visibleForTesting
+  static Future<KonumIzni> Function()? debugIzinIste;
+
+  @visibleForTesting
+  static Future<KonumBilgisi?> Function()? debugGuncelKonum;
+
+  @visibleForTesting
+  static void debugReset() {
+    debugServisEtkinMi = null;
+    debugIzinDurumu = null;
+    debugIzinIste = null;
+    debugGuncelKonum = null;
+  }
+
   static bool get _androidMi => !kIsWeb && Platform.isAndroid;
 
   static Future<bool> servisEtkinMi() async {
+    if (debugServisEtkinMi != null) return debugServisEtkinMi!();
     if (!_androidMi) return false;
     try {
       final sonuc = await _kanal.invokeMethod<bool>('servisEtkin');
@@ -62,11 +83,13 @@ class KonumServisi {
   }
 
   static Future<KonumIzni> izinDurumu() async {
+    if (debugIzinDurumu != null) return debugIzinDurumu!();
     final durum = await Permission.location.status;
     return _izneCevir(durum);
   }
 
   static Future<KonumIzni> izinIste() async {
+    if (debugIzinIste != null) return debugIzinIste!();
     final durum = await Permission.location.request();
     return _izneCevir(durum);
   }
@@ -92,6 +115,7 @@ class KonumServisi {
   }
 
   static Future<KonumBilgisi?> guncelKonum() async {
+    if (debugGuncelKonum != null) return debugGuncelKonum!();
     if (!_androidMi) throw const KonumServisiKapali();
     try {
       final harita = await _kanal

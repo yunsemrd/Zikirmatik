@@ -64,6 +64,16 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private val aktifKonumTemizlikleri = mutableSetOf<() -> Unit>()
+
+    override fun onDestroy() {
+        for (temizlik in aktifKonumTemizlikleri.toList()) {
+            temizlik()
+        }
+        aktifKonumTemizlikleri.clear()
+        super.onDestroy()
+    }
+
     private val konumYoneticisi: LocationManager
         get() = getSystemService(LOCATION_SERVICE) as LocationManager
 
@@ -77,16 +87,18 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun konumIzniVarMi(): Boolean {
-        val ince = ContextCompat.checkSelfPermission(
+    private fun inceKonumIzniVarMi(): Boolean =
+        ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
+
+    private fun konumIzniVarMi(): Boolean {
         val kaba = ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.ACCESS_COARSE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
-        return ince || kaba
+        return inceKonumIzniVarMi() || kaba
     }
 
     @SuppressLint("MissingPermission")
@@ -126,10 +138,15 @@ class MainActivity : FlutterActivity() {
         val yonetici = konumYoneticisi
         val saglayicilar = mutableListOf<String>()
 
-        try {
-            if (yonetici.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                saglayicilar.add(LocationManager.GPS_PROVIDER)
+        if (inceKonumIzniVarMi()) {
+            try {
+                if (yonetici.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    saglayicilar.add(LocationManager.GPS_PROVIDER)
+                }
+            } catch (_: Exception) {
             }
+        }
+        try {
             if (yonetici.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                 saglayicilar.add(LocationManager.NETWORK_PROVIDER)
             }
@@ -144,12 +161,17 @@ class MainActivity : FlutterActivity() {
         val anaThread = Looper.getMainLooper()
         val handler = Handler(anaThread)
         var bitti = false
+        var temizlik: (() -> Unit)? = null
 
         val dinleyici = object : LocationListener {
             override fun onLocationChanged(konum: Location) {
                 if (bitti) return
                 bitti = true
-                yonetici.removeUpdates(this)
+                temizlik?.let { aktifKonumTemizlikleri.remove(it) }
+                try {
+                    yonetici.removeUpdates(this)
+                } catch (_: Exception) {
+                }
                 handler.removeCallbacksAndMessages(null)
                 result.success(konum.konumaCevir())
             }
@@ -166,8 +188,19 @@ class MainActivity : FlutterActivity() {
             ) {}
         }
 
-        try {
-            for (saglayici in saglayicilar) {
+        val iptalEt: () -> Unit = {
+            bitti = true
+            handler.removeCallbacksAndMessages(null)
+            try {
+                yonetici.removeUpdates(dinleyici)
+            } catch (_: Exception) {
+            }
+        }
+        temizlik = iptalEt
+
+        var kayitliSaglayiciVar = false
+        for (saglayici in saglayicilar) {
+            try {
                 yonetici.requestLocationUpdates(
                     saglayici,
                     0L,
@@ -175,20 +208,34 @@ class MainActivity : FlutterActivity() {
                     dinleyici,
                     anaThread,
                 )
+                kayitliSaglayiciVar = true
+            } catch (_: Exception) {
             }
-        } catch (_: Exception) {
+        }
+
+        if (!kayitliSaglayiciVar) {
             if (!bitti) {
                 bitti = true
-                yonetici.removeUpdates(dinleyici)
+                try {
+                    yonetici.removeUpdates(dinleyici)
+                } catch (_: Exception) {
+                }
                 result.success(sonBilinenKonum())
             }
             return
         }
 
+        if (bitti) return
+        aktifKonumTemizlikleri.add(iptalEt)
+
         handler.postDelayed({
             if (bitti) return@postDelayed
             bitti = true
-            yonetici.removeUpdates(dinleyici)
+            aktifKonumTemizlikleri.remove(iptalEt)
+            try {
+                yonetici.removeUpdates(dinleyici)
+            } catch (_: Exception) {
+            }
             result.success(sonBilinenKonum())
         }, KONUM_ZAMAN_ASIMI_MS)
     }

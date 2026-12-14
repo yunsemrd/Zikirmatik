@@ -27,6 +27,12 @@ void main() {
 
   test('Bilinmeyen bölüm anahtarları yok sayılır', () async {
     SharedPreferences.setMockInitialValues({
+      'ayar_sadelestirme_v1': true,
+      'ayar_sadelestirme_v2': true,
+      'ayar_sadelestirme_v3': true,
+      'ayar_sadelestirme_v4': true,
+      'ayar_sadelestirme_v5': true,
+      'ayar_sadelestirme_v6': true,
       'gizli_bolumler': ['kerahat_ozeti', 'olmayan_bolum'],
     });
     StorageService.debugReset();
@@ -38,6 +44,12 @@ void main() {
   test('Eski kerahat tercihi yeni anahtara devredilir',
       () async {
     SharedPreferences.setMockInitialValues({
+      'ayar_sadelestirme_v1': true,
+      'ayar_sadelestirme_v2': true,
+      'ayar_sadelestirme_v3': true,
+      'ayar_sadelestirme_v4': true,
+      'ayar_sadelestirme_v5': true,
+      'ayar_sadelestirme_v6': true,
       'gorunum_kerahat_gizle': true,
     });
     StorageService.debugReset();
@@ -47,6 +59,25 @@ void main() {
       StorageService.gizliBolumler(),
       {'kerahat_ozeti'},
     );
+  });
+
+  test('v6 migrasyonu olmadan baslayan init eski ozellestirme anahtarlarini temizler',
+      () async {
+    SharedPreferences.setMockInitialValues({
+      'gizli_bolumler': ['vakit_karti', 'kerahat_ozeti'],
+      'gorunum_kerahat_gizle': true,
+      'ana_ekran_bolum_sirasi': ['zikir_halkasi', 'vakit_karti'],
+    });
+    StorageService.debugReset();
+    await StorageService.init();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('ayar_sadelestirme_v6'), isTrue);
+    expect(prefs.containsKey('gizli_bolumler'), isFalse);
+    expect(prefs.containsKey('gorunum_kerahat_gizle'), isFalse);
+    expect(prefs.containsKey('ana_ekran_bolum_sirasi'), isFalse);
+    expect(StorageService.gizliBolumler(), isEmpty);
+    expect(StorageService.bolumSirasi(), StorageService.varsayilanBolumSirasi);
   });
 
   test('Yeni anahtar kaydedilince eski kerahat anahtarı da eşitlenir', () async {

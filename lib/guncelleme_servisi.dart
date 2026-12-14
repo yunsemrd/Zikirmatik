@@ -281,8 +281,33 @@ class GuncellemeIndirme implements IndirmeGorevi {
   StreamSubscription<List<int>>? _abonelik;
   IOSink? _sink;
   Completer<void>? _tamam;
+  Timer? _hareketsizlikTimer;
   bool _iptal = false;
   bool _baslatildi = false;
+  bool _clientKapatildi = false;
+
+  void _clientKapat() {
+    if (_kendiClient && !_clientKapatildi) {
+      _clientKapatildi = true;
+      _client.close();
+    }
+  }
+
+  void _hareketsizlikZamanlayicisiniSifirla(Completer<void> tamam) {
+    _hareketsizlikTimer?.cancel();
+    _hareketsizlikTimer = Timer(_zamanAsimi, () {
+      final abonelik = _abonelik;
+      _abonelik = null;
+      if (abonelik != null) {
+        unawaited(abonelik.cancel());
+      }
+      if (!tamam.isCompleted) {
+        tamam.completeError(
+          TimeoutException('İndirme zaman aşımına uğradı.', _zamanAsimi),
+        );
+      }
+    });
+  }
 
   @override
   Future<void> basla({required void Function(double ilerleme) ilerleme}) async {
@@ -295,12 +320,17 @@ class GuncellemeIndirme implements IndirmeGorevi {
     _tamam = tamam;
 
     try {
+      if (_iptal) {
+        throw const GuncellemeIptal();
+      }
+
       final yanit = await _client
           .send(http.Request('GET', Uri.parse(url)))
           .timeout(_zamanAsimi);
 
       if (_iptal) {
-        await yanit.stream.drain<void>();
+        final sub = yanit.stream.listen((_) {}, onError: (_) {});
+        await sub.cancel();
         throw const GuncellemeIptal();
       }
 
@@ -320,20 +350,26 @@ class GuncellemeIndirme implements IndirmeGorevi {
       _abonelik = yanit.stream.listen(
         (parca) {
           if (_iptal) return;
+          _hareketsizlikZamanlayicisiniSifirla(tamam);
           sink.add(parca);
           alinan += parca.length;
           final oran = toplam > 0 ? (alinan / toplam).clamp(0.0, 1.0) : 0.0;
           ilerleme(oran);
         },
         onDone: () {
+          _hareketsizlikTimer?.cancel();
+          _hareketsizlikTimer = null;
           if (!tamam.isCompleted) tamam.complete();
         },
         onError: (Object hata, StackTrace yigin) {
+          _hareketsizlikTimer?.cancel();
+          _hareketsizlikTimer = null;
           if (!tamam.isCompleted) tamam.completeError(hata, yigin);
         },
         cancelOnError: true,
       );
 
+      _hareketsizlikZamanlayicisiniSifirla(tamam);
       await tamam.future;
 
       if (_iptal) throw const GuncellemeIptal();
@@ -346,9 +382,11 @@ class GuncellemeIndirme implements IndirmeGorevi {
       await _temizleVeSil();
       rethrow;
     } finally {
+      _hareketsizlikTimer?.cancel();
+      _hareketsizlikTimer = null;
       await _abonelik?.cancel();
       _abonelik = null;
-      if (_kendiClient) _client.close();
+      _clientKapat();
     }
   }
 
@@ -357,10 +395,15 @@ class GuncellemeIndirme implements IndirmeGorevi {
     if (_iptal) return;
     _iptal = true;
 
+    _hareketsizlikTimer?.cancel();
+    _hareketsizlikTimer = null;
+
     try {
       await _abonelik?.cancel();
     } catch (_) {}
     _abonelik = null;
+
+    _clientKapat();
 
     final tamam = _tamam;
     if (tamam != null && !tamam.isCompleted) tamam.complete();

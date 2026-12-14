@@ -40,4 +40,52 @@ void main() {
     expect(icinde.baslangic, oncesi.baslangic);
     expect(icinde.gunSayisi, inInclusiveRange(29, 30));
   });
+
+  test('Resmi hicri 1 gün erken veya geç olduğunda bugun dönem içinde kalır', () {
+    const birRamazan = HicriTarih(gun: 1, ay: 9, yil: 1447);
+    final aritmetikBaslangic = kaydirmaliMiladiTariheCevir(birRamazan);
+
+    for (final fark in [-1, 1]) {
+      final bugun = DateTime(
+        aritmetikBaslangic.year,
+        aritmetikBaslangic.month,
+        aritmetikBaslangic.day + fark,
+      );
+      final donem = ramazanDonemiHesapla(birRamazan, bugun: bugun);
+
+      expect(!donem.baslangic.isAfter(bugun), isTrue);
+      expect(bugun.isBefore(donem.bayram), isTrue);
+      expect(
+        DateTime(
+          donem.baslangic.year,
+          donem.baslangic.month,
+          donem.baslangic.day + (birRamazan.gun - 1),
+        ),
+        bugun,
+      );
+      expect(donem.gunSayisi, greaterThanOrEqualTo(birRamazan.gun));
+    }
+
+    const otuzRamazan = HicriTarih(gun: 30, ay: 9, yil: 1447);
+    for (final fark in [28, 30]) {
+      final bugun = DateTime(
+        aritmetikBaslangic.year,
+        aritmetikBaslangic.month,
+        aritmetikBaslangic.day + fark,
+      );
+      final donem = ramazanDonemiHesapla(otuzRamazan, bugun: bugun);
+
+      expect(!donem.baslangic.isAfter(bugun), isTrue);
+      expect(bugun.isBefore(donem.bayram), isTrue);
+      expect(
+        DateTime(
+          donem.baslangic.year,
+          donem.baslangic.month,
+          donem.baslangic.day + (otuzRamazan.gun - 1),
+        ),
+        bugun,
+      );
+      expect(donem.gunSayisi, greaterThanOrEqualTo(otuzRamazan.gun));
+    }
+  });
 }

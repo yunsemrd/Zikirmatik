@@ -297,7 +297,7 @@ void main() {
           'ramazan_modu': true,
           'vakit_hatirlatma_dk': 20,
           'yazi_tipi': 'monospace',
-          'hicri_kaydirma': 2,
+          'hicri_kaydirma': 1,
           'hesaplama_yuksek_enlem': 2,
           'sehir_turkiye_kapali': true,
           'vakit_hatirlatmalari': ['0:15'],
@@ -310,7 +310,7 @@ void main() {
         expect(prefs.getBool('ayar_sadelestirme_v1'), isTrue);
 
         expect(prefs.containsKey('yazi_tipi'), isFalse);
-        expect(StorageService.hicriKaydirma(), 0);
+        expect(StorageService.hicriKaydirma(), 1);
         expect(StorageService.yuksekEnlem(), 0);
         expect(prefs.containsKey('sehir_turkiye_kapali'), isFalse);
         expect(StorageService.vakitHatirlatmalariSync(), isEmpty);
@@ -321,10 +321,10 @@ void main() {
         expect(StorageService.loadAllSync()['counter'], 77);
         expect(StorageService.loadAllSync()['city'], 'İSTANBUL');
 
-        await StorageService.saveHicriKaydirma(1);
+        await StorageService.saveHicriKaydirma(2);
         StorageService.debugReset();
         await StorageService.init();
-        expect(StorageService.hicriKaydirma(), 1);
+        expect(StorageService.hicriKaydirma(), 2);
       },
     );
 
@@ -351,6 +351,37 @@ void main() {
         expect(prefs.containsKey('son_bildirim_imzasi'), isFalse);
 
         expect(StorageService.loadAllSync()['counter'], 42);
+      },
+    );
+
+    test(
+      'StorageService.init ayar_sadelestirme_v6 migrasyonu eski ana ekran ozellestirme anahtarlarini temizler, verileri korur',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'ayar_sadelestirme_v1': true,
+          'ayar_sadelestirme_v2': true,
+          'ayar_sadelestirme_v3': true,
+          'ayar_sadelestirme_v4': true,
+          'ayar_sadelestirme_v5': true,
+          'Zikir Sayisi': 55,
+          'secili sehir': 'ANKARA',
+          'tema_rengi': 'zumrut',
+          'gizli_bolumler': ['vakit_karti'],
+          'gorunum_kerahat_gizle': true,
+          'ana_ekran_bolum_sirasi': ['zikir_halkasi', 'vakit_karti'],
+        });
+        StorageService.debugReset();
+        await StorageService.init();
+
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('ayar_sadelestirme_v6'), isTrue);
+        expect(prefs.containsKey('gizli_bolumler'), isFalse);
+        expect(prefs.containsKey('gorunum_kerahat_gizle'), isFalse);
+        expect(prefs.containsKey('ana_ekran_bolum_sirasi'), isFalse);
+
+        expect(StorageService.loadAllSync()['counter'], 55);
+        expect(StorageService.loadAllSync()['city'], 'ANKARA');
+        expect(StorageService.temaRengi(), 'zumrut');
       },
     );
   });

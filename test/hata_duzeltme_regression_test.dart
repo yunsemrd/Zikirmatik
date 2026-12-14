@@ -481,6 +481,23 @@ void main() {
         }
       }
     });
+
+    test('F-Droid modunda 6 madde döner ve Konum Kullanımı api.aladhan.com içerir',
+        () {
+      for (final dil in dunyaDilleriMap.keys) {
+        final fdroidMaddeler = PrivacyPage.maddelerForDil(dil, fdroid: true);
+        expect(
+          fdroidMaddeler.length,
+          6,
+          reason: '$dil F-Droid modunda 6 madde olmalı',
+        );
+        expect(
+          fdroidMaddeler[2].aciklama.contains('api.aladhan.com'),
+          isTrue,
+          reason: '$dil Konum Kullanımı api.aladhan.com içermeli',
+        );
+      }
+    });
   });
 
   group('Migrasyon temizliği', () {

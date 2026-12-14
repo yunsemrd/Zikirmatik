@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'build_config.dart';
 import 'languages.dart';
 import 'theme/app_theme.dart';
 import 'widgets/common/app_background.dart';
@@ -62,7 +63,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Konum Kullanımı',
         aciklama:
             'Kıble yönü yalnızca cihazınızın konum ve pusula sensörleriyle '
-            'cihaz üzerinde hesaplanır; konumunuz hiçbir sunucuya gönderilmez.',
+            'cihaz üzerinde hesaplanır; konumunuz hiçbir sunucuya gönderilmez. '
+            'Yalnızca şehir seçicide GPS ile konum bulmayı açıkça '
+            'istediğinizde koordinatlarınız namaz vakitlerini almak için '
+            'api.aladhan.com adresine gönderilir.',
       ),
       (
         baslik: 'İzinler',
@@ -113,8 +117,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Location Usage',
         aciklama:
             'The qibla direction is calculated on your device using its '
-            'location and compass sensors; your location is not sent to any '
-            'server.',
+            'location and compass sensors without sending your coordinates to '
+            'any server. Only when you explicitly request GPS city lookup in '
+            'the city picker are your coordinates sent to api.aladhan.com to '
+            'fetch prayer times.',
       ),
       (
         baslik: 'Permissions',
@@ -163,8 +169,10 @@ class PrivacyPage extends StatelessWidget {
       (
         baslik: 'استخدام الموقع',
         aciklama:
-            'يُحسب اتجاه القبلة على جهازك باستخدام مستشعرات الموقع والبوصلة، '
-            'ولا يُرسل موقعك إلى أي خادم.',
+            'يُحسب اتجاه القبلة على جهازك باستخدام مستشعرات الموقع والبوصلة '
+            'دون إرسال إحداثياتك إلى أي خادم. تُرسل إحداثياتك إلى '
+            'api.aladhan.com لجلب مواقيت الصلاة فقط عندما تطلب صراحةً البحث '
+            'عن المدينة عبر GPS في منتقي المدن.',
       ),
       (
         baslik: 'الأذونات',
@@ -212,8 +220,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Standortnutzung',
         aciklama:
             'Die Qibla-Richtung wird mithilfe der Standort- und '
-            'Kompasssensoren direkt auf Ihrem Gerät berechnet; Ihr Standort '
-            'wird an keinen Server übertragen.',
+            'Kompasssensoren direkt auf Ihrem Gerät berechnet, ohne Ihre '
+            'Koordinaten an einen Server zu senden. Nur wenn Sie in der '
+            'Stadtauswahl ausdrücklich die GPS-Standortsuche anfordern, '
+            'werden Ihre Koordinaten zum Abrufen der Gebetszeiten an '
+            'api.aladhan.com gesendet.',
       ),
       (
         baslik: 'Berechtigungen',
@@ -264,8 +275,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Utilisation de la localisation',
         aciklama:
             'La direction de la Qibla est calculée sur votre appareil à l\'aide '
-            'des capteurs de localisation et de boussole ; votre position '
-            'n\'est envoyée à aucun serveur.',
+            'des capteurs de localisation et de boussole, sans envoyer vos '
+            'coordonnées à aucun serveur. Vos coordonnées ne sont envoyées à '
+            'api.aladhan.com pour obtenir les horaires de prière que lorsque '
+            'vous demandez explicitement la recherche GPS dans le sélecteur '
+            'de ville.',
       ),
       (
         baslik: 'Autorisations',
@@ -316,8 +330,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Использование геолокации',
         aciklama:
             'Направление Киблы вычисляется непосредственно на вашем '
-            'устройстве с помощью датчиков геолокации и компаса; ваши '
-            'координаты не отправляются ни на какой сервер.',
+            'устройстве с помощью датчиков геолокации и компаса без передачи '
+            'координат на серверы. Координаты отправляются на api.aladhan.com '
+            'для получения времени намаза только в том случае, если вы явно '
+            'запрашиваете поиск города по GPS в списке выбора города.',
       ),
       (
         baslik: 'Разрешения',
@@ -367,7 +383,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Məkan İstifadəsi',
         aciklama:
             'Qiblə istiqaməti yalnız cihazınızın məkan və kompas sensorları '
-            'ilə cihazda hesablanır; məkanınız heç bir serverə göndərilmir.',
+            'ilə cihazda hesablanır və koordinatlarınız heç bir serverə '
+            'göndərilmir. Yalnız şəhər seçicisində GPS ilə şəhər axtarışını '
+            'açıq şəkildə istədikdə namaz vaxtlarını almaq üçün '
+            'koordinatlarınız api.aladhan.com ünvanına göndərilir.',
       ),
       (
         baslik: 'İcazələr',
@@ -416,8 +435,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Joylashuvdan foydalanish',
         aciklama:
             'Qibla yoʻnalishi faqat qurilmangizning joylashuv va kompas '
-            'datchiklari yordamida qurilmaning oʻzida hisoblanadi; '
-            'joylashuvingiz hech bir serverga yuborilmaydi.',
+            'datchiklari yordamida qurilmaning oʻzida hisoblanadi va '
+            'koordinatalaringiz hech bir serverga yuborilmaydi. Faqat shahar '
+            'tanlagichda GPS orqali shahar qidirishni aniq soʻraganingizda '
+            'namoz vaqtlarini olish uchun koordinatalaringiz api.aladhan.com '
+            'manziliga yuboriladi.',
       ),
       (
         baslik: 'Ruxsatlar',
@@ -469,8 +491,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Орынды пайдалану',
         aciklama:
             'Құбыла бағыты тек құрылғыңыздың орналасу және компас '
-            'сенсорлары арқылы құрылғыда есептеледі; орналасқан жеріңіз ешбір '
-            'серверге жіберілмейді.',
+            'сенсорлары арқылы құрылғыда есептеледі, координаттарыңыз ешбір '
+            'серверге жіберілмейді. Тек қала таңдау терезесінде GPS арқылы '
+            'қала іздеуді нақты сұраған кезде ғана намаз уақыттарын алу '
+            'үшін координаттарыңыз api.aladhan.com мекенжайына жіберіледі.',
       ),
       (
         baslik: 'Рұқсаттар',
@@ -520,8 +544,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'استفاده از موقعیت مکانی',
         aciklama:
             'جهت قبله تنها با استفاده از حسگرهای موقعیت و قطب‌نمای دستگاه شما '
-            'روی خود دستگاه محاسبه می‌شود و موقعیت مکانی به هیچ سروری ارسال '
-            'نمی‌شود.',
+            'روی خود دستگاه محاسبه می‌شود و مختصات به هیچ سروری ارسال '
+            'نمی‌گردد. تنها زمانی که در بخش انتخاب شهر به‌طور مشخص جستجوی '
+            'شهر با GPS را درخواست کنید، مختصات شما برای دریافت اوقات شرعی '
+            'به api.aladhan.com ارسال می‌شود.',
       ),
       (
         baslik: 'مجوزها',
@@ -569,7 +595,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'مقام کا استعمال',
         aciklama:
             'قبلہ کی سمت صرف آپ کے آلے کے لوکیشن اور کمپاس سینسرز کے ذریعے '
-            'آلے پر ہی حساب کی جاتی ہے؛ آپ کا مقام کسی سرور کو نہیں بھیجا جاتا۔',
+            'آلے پر ہی حساب کی جاتی ہے اور آپ کے کوآرڈینیٹس کسی سرور کو نہیں '
+            'بھیجے جاتے۔ صرف اس صورت میں جب آپ شہر منتخب کرنے والے مینو میں '
+            'واضح طور پر GPS سے شہر تلاش کرنے کی درخواست کریں، نماز کے '
+            'اوقات حاصل کرنے کے لیے کوآرڈینیٹس api.aladhan.com کو بھیجے جاتے '
+            'ہیں۔',
       ),
       (
         baslik: 'اجازتیں',
@@ -619,7 +649,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Penggunaan Lokasi',
         aciklama:
             'Arah kiblat dihitung di perangkat Anda menggunakan sensor lokasi '
-            'dan kompas; lokasi Anda tidak dikirim ke server mana pun.',
+            'dan kompas tanpa mengirim koordinat ke server mana pun. Hanya '
+            'saat Anda secara eksplisit meminta pencarian kota via GPS di '
+            'pemilih kota, koordinat Anda dikirim ke api.aladhan.com untuk '
+            'mengambil waktu salat.',
       ),
       (
         baslik: 'Izin',
@@ -669,7 +702,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Penggunaan Lokasi',
         aciklama:
             'Arah kiblat dikira pada peranti anda menggunakan penderia lokasi '
-            'dan kompas; lokasi anda tidak dihantar ke mana-mana pelayan.',
+            'dan kompas tanpa menghantar koordinat ke mana-mana pelayan. Hanya '
+            'apabila anda meminta carian bandar melalui GPS secara jelas dalam '
+            'pemilih bandar, koordinat anda dihantar ke api.aladhan.com untuk '
+            'mendapatkan waktu solat.',
       ),
       (
         baslik: 'Kebenaran',
@@ -719,8 +755,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Uso de la ubicación',
         aciklama:
             'La dirección de la Qibla se calcula en tu dispositivo mediante '
-            'los sensores de ubicación y brújula; tu ubicación no se envía a '
-            'ningún servidor.',
+            'los sensores de ubicación y brújula sin enviar tus coordenadas a '
+            'ningún servidor. Tus coordenadas solo se envían a api.aladhan.com '
+            'para obtener los horarios de oración cuando solicitas '
+            'explícitamente la búsqueda de ciudad por GPS en el selector de '
+            'ciudades.',
       ),
       (
         baslik: 'Permisos',
@@ -770,8 +809,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Utilizzo della posizione',
         aciklama:
             'La direzione della Qibla viene calcolata sul dispositivo tramite '
-            'i sensori di posizione e bussola; la tua posizione non viene '
-            'inviata ad alcun server.',
+            'i sensori di posizione e bussola senza inviare le coordinate ad '
+            'alcun server. Solo quando richiedi esplicitamente la ricerca '
+            'della città tramite GPS nel selettore città, le tue coordinate '
+            'vengono inviate a api.aladhan.com per ottenere gli orari di '
+            'preghiera.',
       ),
       (
         baslik: 'Autorizzazioni',
@@ -821,8 +863,11 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Locatiegebruik',
         aciklama:
             'De Qibla-richting wordt op uw apparaat berekend met behulp van '
-            'de locatie- en kompassensoren; uw locatie wordt naar geen enkele '
-            'server verzonden.',
+            'de locatie- en kompassensoren zonder uw coördinaten naar een '
+            'server te verzenden. Alleen wanneer u in de stadskiezer '
+            'uitdrukkelijk om GPS-stadsopzoeking vraagt, worden uw '
+            'coördinaten naar api.aladhan.com verzonden om gebedstijden op te '
+            'halen.',
       ),
       (
         baslik: 'Machtigingen',
@@ -871,7 +916,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Korištenje lokacije',
         aciklama:
             'Pravac Kible se izračunava na vašem uređaju pomoću senzora '
-            'lokacije i kompasa; vaša lokacija se ne šalje ni na jedan server.',
+            'lokacije i kompasa bez slanja koordinata na bilo koji server. '
+            'Vaše koordinate se šalju na api.aladhan.com za preuzimanje '
+            'namaskih vremena samo kada u izborniku grada izričito zatražite '
+            'pretragu grada putem GPS-a.',
       ),
       (
         baslik: 'Dozvole',
@@ -920,8 +968,10 @@ class PrivacyPage extends StatelessWidget {
         baslik: 'Përdorimi i vendndodhjes',
         aciklama:
             'Drejtimi i Kiblës llogaritet në pajisjen tuaj duke përdorur '
-            'sensorët e vendndodhjes dhe busullës; vendndodhja juaj nuk '
-            'dërgohet në asnjë server.',
+            'sensorët e vendndodhjes dhe busullës pa dërguar koordinatat në '
+            'asnjë server. Vetëm kur kërkoni shprehimisht gjetjen e qytetit '
+            'me GPS në zgjedhësin e qyteteve, koordinatat tuaja dërgohen te '
+            'api.aladhan.com për të marrë kohët e namazit.',
       ),
       (
         baslik: 'Lejet',
@@ -1124,8 +1174,12 @@ class PrivacyPage extends StatelessWidget {
   };
 
   @visibleForTesting
-  static List<({String baslik, String aciklama})> maddelerForDil(String dil) {
+  static List<({String baslik, String aciklama})> maddelerForDil(
+    String dil, {
+    bool fdroid = fdroidDerlemesi,
+  }) {
     final temel = _maddelerMap[dil] ?? _maddelerMap['en']!;
+    if (fdroid) return List.unmodifiable(temel);
     final surumKontrolu = _surumKontroluMap[dil] ?? _surumKontroluMap['en']!;
     return [...temel, surumKontrolu];
   }

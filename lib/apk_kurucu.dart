@@ -19,6 +19,9 @@ class ApkKurucu {
     } on PlatformException catch (hata) {
       debugPrint('APK kurulumu başlatılamadı: $hata');
       return false;
+    } on MissingPluginException catch (hata) {
+      debugPrint('APK kurulumu başlatılamadı: $hata');
+      return false;
     }
   }
 }

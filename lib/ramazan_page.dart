@@ -21,16 +21,41 @@ import 'widgets/common/app_card.dart';
   DateTime baslangic,
   DateTime bayram,
   int gunSayisi,
-}) ramazanDonemiHesapla(HicriTarih hicri) {
+}) ramazanDonemiHesapla(HicriTarih hicri, {DateTime? bugun}) {
   final ramazanAyinda = hicri.ay == 9;
   final ramazanYili = hicri.ay > 9 ? hicri.yil + 1 : hicri.yil;
-  final baslangic =
+  final aritmetikBaslangic =
       kaydirmaliMiladiTariheCevir(HicriTarih(gun: 1, ay: 9, yil: ramazanYili));
-  final bayram =
+  final aritmetikBayram =
       kaydirmaliMiladiTariheCevir(HicriTarih(gun: 1, ay: 10, yil: ramazanYili));
-  final gunSayisi = DateTime.utc(bayram.year, bayram.month, bayram.day)
-      .difference(DateTime.utc(baslangic.year, baslangic.month, baslangic.day))
+  final varsayilanGunSayisi = DateTime.utc(
+    aritmetikBayram.year,
+    aritmetikBayram.month,
+    aritmetikBayram.day,
+  )
+      .difference(
+        DateTime.utc(
+          aritmetikBaslangic.year,
+          aritmetikBaslangic.month,
+          aritmetikBaslangic.day,
+        ),
+      )
       .inDays;
+
+  final DateTime baslangic;
+  final int gunSayisi;
+  final DateTime bayram;
+  if (bugun != null && ramazanAyinda) {
+    baslangic = DateTime(bugun.year, bugun.month, bugun.day - (hicri.gun - 1));
+    gunSayisi =
+        hicri.gun > varsayilanGunSayisi ? hicri.gun : varsayilanGunSayisi;
+    bayram = DateTime(baslangic.year, baslangic.month, baslangic.day + gunSayisi);
+  } else {
+    baslangic = aritmetikBaslangic;
+    gunSayisi = varsayilanGunSayisi;
+    bayram = aritmetikBayram;
+  }
+
   return (
     yil: ramazanYili,
     ramazanAyinda: ramazanAyinda,
@@ -405,7 +430,7 @@ class _RamazanPageState extends State<RamazanPage> {
     final iftar = _saatMetni('Maghrib', _saatMetni('aksam', '--:--'));
     final bugun = DateTime.now();
     final hicri = bugunHicri();
-    final donem = ramazanDonemiHesapla(hicri);
+    final donem = ramazanDonemiHesapla(hicri, bugun: bugun);
     final ramazanAyinda = donem.ramazanAyinda;
     final ramazanBaslangic = donem.baslangic;
     final bayram = donem.bayram;
@@ -579,8 +604,10 @@ class _RamazanPageState extends State<RamazanPage> {
                         ),
                         itemBuilder: (context, index) {
                           final gun = index + 1;
-                          final tarih = kaydirmaliMiladiTariheCevir(
-                            HicriTarih(gun: gun, ay: 9, yil: hicri.yil),
+                          final tarih = DateTime(
+                            ramazanBaslangic.year,
+                            ramazanBaslangic.month,
+                            ramazanBaslangic.day + index,
                           );
                           final anahtar = StorageService.gunAnahtari(tarih);
                           final tutuldu = _orucGunleri.contains(anahtar);

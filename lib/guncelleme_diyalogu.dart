@@ -79,9 +79,19 @@ class _GuncellemeDiyaloguState extends State<GuncellemeDiyalogu> {
       _kapandi = true;
       setState(() => _ilerleme = 1);
 
+      final messenger = ScaffoldMessenger.maybeOf(context);
       final navigator = Navigator.of(context);
+      final hataMetni = ceviri('hata');
+      final yon = metinYonu;
       if (navigator.canPop()) navigator.pop();
-      await (widget.kurucu ?? ApkKurucu.kur)(dosya);
+
+      try {
+        await (widget.kurucu ?? ApkKurucu.kur)(dosya);
+      } catch (_) {
+        messenger?.showSnackBar(
+          SnackBar(content: Text(hataMetni, textDirection: yon)),
+        );
+      }
     } on GuncellemeIptal {
       return;
     } catch (_) {
