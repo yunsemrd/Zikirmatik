@@ -2278,6 +2278,76 @@ class PrayerService {
     bool anyDate = false,
   }) => _getCachedPrayerTimes(city, anyDate: anyDate);
 
+  static String? _gunIsoCoz(Map<String, String> gun) {
+    final iso = (gun['iso'] ?? '').trim();
+    if (iso.length == 10 && iso[4] == '-' && iso[7] == '-') {
+      return iso;
+    }
+    final tarih = (gun['tarih'] ?? '').trim();
+    final parca = tarih.split('.');
+    if (parca.length == 3 &&
+        parca[0].length == 2 &&
+        parca[1].length == 2 &&
+        parca[2].length == 4) {
+      return '${parca[2]}-${parca[1]}-${parca[0]}';
+    }
+    return null;
+  }
+
+  static Future<List<Map<String, dynamic>>> cachedUpcomingPrayerDays(
+    String city, {
+    int gunSayisi = 7,
+    String? baslangicIso,
+  }) async {
+    if (city.trim().isEmpty ||
+        city == StorageService.varsayilanSehir ||
+        gunSayisi <= 0) {
+      return const [];
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final diskListe = _readDiskMonthlyCache(prefs, city);
+      final memKey = _aylikOnbellekAnahtari(city);
+      final memKayit = diskListe == null ? _aylikOnbellek[memKey] : null;
+      final liste = diskListe ?? memKayit?.aylik;
+      if (liste == null || liste.isEmpty) return const [];
+
+      final tzName = _turkiyeSehriMi(city)
+          ? 'Europe/Istanbul'
+          : (diskListe != null
+                ? prefs.getString('cache_aylik_vakitler_timezone')
+                : memKayit?.timezone);
+      final baslangic = (baslangicIso != null && baslangicIso.length == 10)
+          ? baslangicIso
+          : _bugunKisa(
+              turkiyeSaati: _turkiyeSehriMi(city),
+              timezone: tzName,
+            );
+
+      final sirali = <String, Map<String, String>>{};
+      for (final gun in liste) {
+        final iso = _gunIsoCoz(gun);
+        if (iso == null || iso.compareTo(baslangic) < 0) continue;
+        sirali.putIfAbsent(iso, () => gun);
+      }
+      if (sirali.isEmpty) return const [];
+
+      final isolar = sirali.keys.toList()..sort();
+      final sonuc = <Map<String, dynamic>>[];
+      for (final iso in isolar.take(gunSayisi)) {
+        final oge = sirali[iso]!;
+        final harita = _aylikOgedenGunlukHarita(oge, timezone: tzName);
+        if ((harita['iso']?.toString().trim() ?? '').isEmpty) {
+          harita['iso'] = iso;
+        }
+        sonuc.add(harita);
+      }
+      return sonuc;
+    } catch (_) {
+      return const [];
+    }
+  }
+
   static Future<Map<String, dynamic>?> _getCachedPrayerTimes(
     String city, {
     bool anyDate = false,

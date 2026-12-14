@@ -28,6 +28,12 @@ const int _cumaId = 60;
 
 const int _ogleHaftalikIdBaslangic = 70;
 
+const int _cokGunlukIdBaslangic = 1000;
+
+const int _cokGunlukGunAdimi = 20;
+
+const int _maksimumCokGunlukSayi = 14;
+
 @pragma('vm:entry-point')
 void bildirimAksiyonu(NotificationResponse response) {
   if (response.actionId != 'sessize_al') return;
@@ -403,6 +409,9 @@ class NotificationService {
     return _siradaCalistir(() async {
       await init();
       await _plugin.cancel(id: _sahurId);
+      for (int gun = 0; gun < _maksimumCokGunlukSayi; gun++) {
+        await _plugin.cancel(id: cokGunlukSahurId(gun));
+      }
       await _bildirimImzasiniTemizle();
     });
   }
@@ -418,6 +427,13 @@ class NotificationService {
           await _plugin.cancel(id: _ogleHaftalikIdBaslangic + gun);
         }
       }
+      for (int gun = 0; gun < _maksimumCokGunlukSayi; gun++) {
+        await _plugin.cancel(id: cokGunlukVakitId(gun, index));
+        await _plugin.cancel(id: cokGunlukHatirlatmaId(gun, index));
+        if (index == 2) {
+          await _plugin.cancel(id: cokGunlukCumaId(gun));
+        }
+      }
       await _bildirimImzasiniTemizle();
     });
   }
@@ -427,6 +443,9 @@ class NotificationService {
       await init();
       for (int i = 0; i < vakitAnahtarlari.length; i++) {
         await _plugin.cancel(id: _hatirlatmaIdBaslangic + i);
+        for (int gun = 0; gun < _maksimumCokGunlukSayi; gun++) {
+          await _plugin.cancel(id: cokGunlukHatirlatmaId(gun, i));
+        }
       }
       await _bildirimImzasiniTemizle();
     });
@@ -434,15 +453,36 @@ class NotificationService {
 
   static Future<void> _cancelPrayerNotificationsInternal() async {
     await init();
-    for (int i = 0; i < vakitAnahtarlari.length; i++) {
-      await _plugin.cancel(id: i);
-      await _plugin.cancel(id: _hatirlatmaIdBaslangic + i);
-    }
-    await _plugin.cancel(id: _sahurId);
-    await _plugin.cancel(id: _gununDuasiId);
-    await _plugin.cancel(id: _cumaId);
-    for (int gun = 1; gun <= 7; gun++) {
-      await _plugin.cancel(id: _ogleHaftalikIdBaslangic + gun);
+    bool bekleyenTemizlendi = false;
+    try {
+      final bekleyen = await _plugin.pendingNotificationRequests();
+      for (final istek in bekleyen) {
+        if (_yonetilenAlarmIdMi(istek.id)) {
+          await _plugin.cancel(id: istek.id);
+        }
+      }
+      bekleyenTemizlendi = true;
+    } catch (_) {}
+
+    if (!bekleyenTemizlendi) {
+      for (int i = 0; i < vakitAnahtarlari.length; i++) {
+        await _plugin.cancel(id: i);
+        await _plugin.cancel(id: _hatirlatmaIdBaslangic + i);
+      }
+      await _plugin.cancel(id: _sahurId);
+      await _plugin.cancel(id: _gununDuasiId);
+      await _plugin.cancel(id: _cumaId);
+      for (int gun = 1; gun <= 7; gun++) {
+        await _plugin.cancel(id: _ogleHaftalikIdBaslangic + gun);
+      }
+      for (int gun = 0; gun < _maksimumCokGunlukSayi; gun++) {
+        for (int i = 0; i < vakitAnahtarlari.length; i++) {
+          await _plugin.cancel(id: cokGunlukVakitId(gun, i));
+          await _plugin.cancel(id: cokGunlukHatirlatmaId(gun, i));
+        }
+        await _plugin.cancel(id: cokGunlukSahurId(gun));
+        await _plugin.cancel(id: cokGunlukCumaId(gun));
+      }
     }
     await _bildirimImzasiniTemizle();
   }
@@ -510,11 +550,43 @@ class NotificationService {
     77,
   };
 
+  static bool _yonetilenAlarmIdMi(int id) =>
+      _yonetilenAlarmIdleri.contains(id) ||
+      (id >= _cokGunlukIdBaslangic &&
+          id <
+              _cokGunlukIdBaslangic +
+                  _maksimumCokGunlukSayi * _cokGunlukGunAdimi);
+
+  @visibleForTesting
+  static int cokGunlukVakitId(int gunIndeksi, int vakitIndeksi) =>
+      _cokGunlukIdBaslangic +
+      gunIndeksi * _cokGunlukGunAdimi +
+      vakitIndeksi;
+
+  @visibleForTesting
+  static int cokGunlukHatirlatmaId(int gunIndeksi, int vakitIndeksi) =>
+      _cokGunlukIdBaslangic +
+      gunIndeksi * _cokGunlukGunAdimi +
+      10 +
+      vakitIndeksi;
+
+  @visibleForTesting
+  static int cokGunlukSahurId(int gunIndeksi) =>
+      _cokGunlukIdBaslangic + gunIndeksi * _cokGunlukGunAdimi + 16;
+
+  @visibleForTesting
+  static int cokGunlukCumaId(int gunIndeksi) =>
+      _cokGunlukIdBaslangic + gunIndeksi * _cokGunlukGunAdimi + 17;
+
+  static int _varsayilanPlanGunSayisi() =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 4 : 7;
+
   static String _bildirimImzasi(
     Map<String, dynamic> vakitler,
     tz.TZDateTime gun, {
     required AndroidScheduleMode planlamaModu,
     tz.TZDateTime? sahurZamani,
+    String? cokGunlukImza,
   }) {
     final saatler = _vakitAnahtarlari
         .map((k) => vakitler[k]?.toString() ?? '')
@@ -549,9 +621,13 @@ class NotificationService {
         ? 'exact'
         : 'inexact';
     final dil = LanguageManager.current;
+    final cokGunluk =
+        cokGunlukImza != null && cokGunlukImza.isNotEmpty
+            ? '|$cokGunlukImza'
+            : '';
     return '$tarih|$bolge|$yerelBolge|$saatler|$kapali|$sessiz|$hatirlatma|'
         '$vakitHatirlatmalari|$bugunSessiz|$sahur|$ses|$cuma|'
-        '$dil|$modEtiketi';
+        '$dil$cokGunluk|$modEtiketi';
   }
 
   @visibleForTesting
@@ -560,11 +636,13 @@ class NotificationService {
     tz.TZDateTime gun, {
     required AndroidScheduleMode planlamaModu,
     tz.TZDateTime? sahurZamani,
+    String? cokGunlukImza,
   }) => _bildirimImzasi(
     vakitler,
     gun,
     planlamaModu: planlamaModu,
     sahurZamani: sahurZamani,
+    cokGunlukImza: cokGunlukImza,
   );
 
   static Future<bool> _planlarKuruluMu(Set<int> beklenenIdler) async {
@@ -573,7 +651,7 @@ class NotificationService {
       final idler = bekleyen.map((e) => e.id).toSet();
       return beklenenIdler.every(idler.contains) &&
           idler
-              .where(_yonetilenAlarmIdleri.contains)
+              .where(_yonetilenAlarmIdMi)
               .every(beklenenIdler.contains);
     } catch (e) {
       debugPrint('Bekleyen bildirimler okunamadı: $e');
@@ -585,6 +663,7 @@ class NotificationService {
     Map<String, dynamic> vakitler, {
     bool force = false,
     bool tarihiKaydet = true,
+    List<Map<String, dynamic>>? gunlukVakitler,
   }) {
     if (vakitler.isEmpty) return Future<void>.value();
 
@@ -593,14 +672,38 @@ class NotificationService {
         vakitler,
         force: force,
         tarihiKaydet: tarihiKaydet,
+        gunlukVakitler: gunlukVakitler,
       ),
     );
+  }
+
+  static bool _gunlerTutarliMi(
+    Map<String, dynamic> bugunVakitler,
+    List<Map<String, dynamic>> gunler,
+    String konumBugunIso,
+  ) {
+    if (gunler.length < 2) return false;
+    final ilk = gunler.first;
+    final ilkIso = ilk['iso']?.toString().trim() ?? '';
+    if (ilkIso != konumBugunIso) return true;
+    final bImsak =
+        _saatDakikaCoz(bugunVakitler['Fajr']) ??
+        _saatDakikaCoz(bugunVakitler['imsak']);
+    final gImsak =
+        _saatDakikaCoz(ilk['Fajr']) ?? _saatDakikaCoz(ilk['imsak']);
+    final bOgle =
+        _saatDakikaCoz(bugunVakitler['Dhuhr']) ??
+        _saatDakikaCoz(bugunVakitler['ogle']);
+    final gOgle =
+        _saatDakikaCoz(ilk['Dhuhr']) ?? _saatDakikaCoz(ilk['ogle']);
+    return bImsak == gImsak && bOgle == gOgle;
   }
 
   static Future<void> _schedulePrayerNotificationsInternal(
     Map<String, dynamic> vakitler, {
     bool force = false,
     bool tarihiKaydet = true,
+    List<Map<String, dynamic>>? gunlukVakitler,
   }) async {
     await init();
 
@@ -609,6 +712,117 @@ class NotificationService {
     final simdi = tz.TZDateTime.now(tz.local);
     final kapali = _kapaliVakitler();
     final bugunSessiz = StorageService.bugunSessizVakitler();
+    final konumBugunIso =
+        '${konumSimdi.year.toString().padLeft(4, '0')}-'
+        '${konumSimdi.month.toString().padLeft(2, '0')}-'
+        '${konumSimdi.day.toString().padLeft(2, '0')}';
+
+    final planGunSayisi = _varsayilanPlanGunSayisi();
+    var adayGunler = gunlukVakitler;
+    if (adayGunler == null) {
+      final kayitliSehir =
+          (StorageService.loadAllSync()['city'] as String?)?.trim() ?? '';
+      if (kayitliSehir.isNotEmpty &&
+          kayitliSehir != StorageService.varsayilanSehir) {
+        adayGunler = await PrayerService.cachedUpcomingPrayerDays(
+          kayitliSehir,
+          gunSayisi: planGunSayisi,
+          baslangicIso: konumBugunIso,
+        );
+      }
+    }
+
+    final cokGunlukKullan =
+        adayGunler != null &&
+        _gunlerTutarliMi(vakitler, adayGunler, konumBugunIso);
+
+    if (cokGunlukKullan) {
+      final cokGunlukPlan = cokGunlukBildirimPlaniniHesapla(
+        adayGunler,
+        konum: konum,
+        konumSimdi: konumSimdi,
+        simdi: simdi,
+        kapali: kapali,
+        bugunSessiz: bugunSessiz,
+        maksGun: planGunSayisi,
+      );
+
+      final prefs = await SharedPreferences.getInstance();
+      var aktifMod = await _planlamaModu();
+      final imza = _bildirimImzasi(
+        vakitler,
+        konumSimdi,
+        planlamaModu: aktifMod,
+        cokGunlukImza: cokGunlukPlan.gunlukImza,
+      );
+      if (!force && prefs.getString('son_bildirim_imzasi') == imza) {
+        final simdiKontrol = DateTime.now();
+        final son = _sonAlarmDogrulama;
+        final yeniDogrulandi =
+            son != null && simdiKontrol.difference(son) < _dogrulamaAraligi;
+        if (yeniDogrulandi ||
+            await _planlarKuruluMu(cokGunlukPlan.beklenenIdler)) {
+          if (!yeniDogrulandi) {
+            _sonAlarmDogrulama = simdiKontrol;
+          }
+          if (tarihiKaydet) {
+            try {
+              await prefs.setString(
+                'son_bildirim_tarihi',
+                DateTime.now().toIso8601String().substring(0, 10),
+              );
+            } catch (_) {}
+          }
+          return;
+        }
+        debugPrint('Çok günlük vakit alarmları eksik, yeniden kuruluyor.');
+      }
+
+      await _cancelPrayerNotificationsInternal();
+
+      var hepsiBasarili = true;
+      for (final alarm in cokGunlukPlan.alarmlar) {
+        final sonucMod = await _guvenliZonedSchedule(
+          id: alarm.id,
+          title: alarm.title,
+          body: alarm.body,
+          scheduledDate: alarm.zaman,
+          notificationDetails: alarm.aksiyonlu
+              ? _hatirlatmaDetaylari()
+              : _detaylar(),
+          androidScheduleMode: aktifMod,
+          payload: alarm.payload,
+          matchDateTimeComponents: alarm.tekrar,
+        );
+        if (sonucMod == null) {
+          hepsiBasarili = false;
+        } else if (sonucMod != aktifMod) {
+          aktifMod = sonucMod;
+        }
+      }
+
+      try {
+        if (hepsiBasarili) {
+          final kaydedilenImza = _bildirimImzasi(
+            vakitler,
+            konumSimdi,
+            planlamaModu: aktifMod,
+            cokGunlukImza: cokGunlukPlan.gunlukImza,
+          );
+          await prefs.setString('son_bildirim_imzasi', kaydedilenImza);
+          if (tarihiKaydet) {
+            await prefs.setString(
+              'son_bildirim_tarihi',
+              DateTime.now().toIso8601String().substring(0, 10),
+            );
+          }
+          _sonAlarmDogrulama = DateTime.now();
+        } else {
+          await prefs.remove('son_bildirim_imzasi');
+        }
+      } catch (_) {}
+      return;
+    }
 
     final bildirimPlani = bildirimPlaniniHesapla(
       vakitler,
@@ -1000,6 +1214,278 @@ class NotificationService {
     );
   }
 
+  static DateTime? _isoTarihCoz(String? iso) {
+    if (iso == null) return null;
+    final temiz = iso.trim();
+    final parca = temiz.split('-');
+    if (parca.length != 3) return null;
+    final yil = int.tryParse(parca[0]);
+    final ay = int.tryParse(parca[1]);
+    final gun = int.tryParse(parca[2]);
+    if (yil == null || ay == null || gun == null) return null;
+    final tarih = DateTime(yil, ay, gun);
+    if (tarih.year != yil || tarih.month != ay || tarih.day != gun) {
+      return null;
+    }
+    return tarih;
+  }
+
+  static bool _ramazanGunuMu(DateTime tarih, dynamic hicriHam) {
+    final metin = hicriHam?.toString().trim() ?? '';
+    if (metin.isNotEmpty) {
+      final parca = metin.split('.');
+      if (parca.length == 3) {
+        final ay = int.tryParse(parca[1]);
+        if (ay != null && ay >= 1 && ay <= 12) {
+          return ay == 9;
+        }
+      }
+    }
+    return kaydirmaliHicriTariheCevir(tarih).ay == 9;
+  }
+
+  @visibleForTesting
+  static CokGunlukBildirimPlani cokGunlukBildirimPlaniniHesapla(
+    List<Map<String, dynamic>> gunlukVakitler, {
+    required tz.Location konum,
+    required tz.TZDateTime konumSimdi,
+    required tz.TZDateTime simdi,
+    Set<int>? kapali,
+    Set<int>? bugunSessiz,
+    int maksGun = 7,
+  }) {
+    final kapaliVakitler = kapali ?? _kapaliVakitler();
+    final sessizVakitler = bugunSessiz ?? StorageService.bugunSessizVakitler();
+    final cumaAcik =
+        StorageService.cumaBildirimi() && !kapaliVakitler.contains(2);
+    final sahurAcik = StorageService.sahurAlarmi();
+    final hatirlatmalar = {
+      for (var i = 0; i < _vakitAnahtarlari.length; i++)
+        i: StorageService.vakitHatirlatmaDakikaFor(i),
+    };
+
+    final konumBugun = DateTime(
+      konumSimdi.year,
+      konumSimdi.month,
+      konumSimdi.day,
+    );
+    final tekilGunler = <String, ({DateTime tarih, Map<String, dynamic> veri})>{};
+    for (final gunMap in gunlukVakitler) {
+      final iso = gunMap['iso']?.toString().trim() ?? '';
+      final tarih = _isoTarihCoz(iso);
+      if (tarih == null || tarih.isBefore(konumBugun)) continue;
+      tekilGunler.putIfAbsent(iso, () => (tarih: tarih, veri: gunMap));
+    }
+
+    final siraliIsolar = tekilGunler.keys.toList()..sort();
+    final sinir = maksGun.clamp(1, _maksimumCokGunlukSayi);
+    final secilenIsolar = siraliIsolar.take(sinir).toList(growable: false);
+
+    final alarmlar = <PlanliAlarm>[];
+    final imzaParcalari = <String>[];
+
+    for (var g = 0; g < secilenIsolar.length; g++) {
+      final iso = secilenIsolar[g];
+      final kayit = tekilGunler[iso]!;
+      final tarih = kayit.tarih;
+      final gunMap = kayit.veri;
+      final bugunMu =
+          tarih.year == konumSimdi.year &&
+          tarih.month == konumSimdi.month &&
+          tarih.day == konumSimdi.day;
+      final gunSaatleri = <String>[];
+
+      for (var i = 0; i < _vakitAnahtarlari.length; i++) {
+        final birincil = gunMap[_vakitAnahtarlari[i]];
+        final yedek = gunMap[vakitYedekAnahtarlari[i]];
+        final cozulmusBirincil = _saatDakikaCoz(birincil);
+        final cozulmus = cozulmusBirincil ?? _saatDakikaCoz(yedek);
+        if (cozulmus == null) {
+          gunSaatleri.add('');
+          continue;
+        }
+        final saatMetni = (cozulmusBirincil != null ? birincil : yedek)
+            .toString();
+        gunSaatleri.add(saatMetni);
+
+        if (kapaliVakitler.contains(i) ||
+            (bugunMu && sessizVakitler.contains(i))) {
+          continue;
+        }
+
+        final kaynakZaman = tz.TZDateTime(
+          konum,
+          tarih.year,
+          tarih.month,
+          tarih.day,
+          cozulmus.saat,
+          cozulmus.dakika,
+        );
+        final yerelZaman = tz.TZDateTime.from(kaynakZaman, tz.local);
+
+        if (!yerelZaman.isBefore(simdi) && !_sessizAralikta(yerelZaman)) {
+          if (i == 2 && cumaAcik && kaynakZaman.weekday == DateTime.friday) {
+            alarmlar.add(
+              PlanliAlarm(
+                id: cokGunlukCumaId(g),
+                vakitIndeksi: 2,
+                title: ceviri('cuma_bildirim_baslik'),
+                body: ceviri('cuma_bildirim_metni'),
+                zaman: yerelZaman,
+                aksiyonlu: false,
+                cumaMi: true,
+                kaynakHaftaGunu: kaynakZaman.weekday,
+              ),
+            );
+          } else {
+            alarmlar.add(
+              PlanliAlarm(
+                id: cokGunlukVakitId(g, i),
+                vakitIndeksi: i,
+                title: vakitBildirimBasligi(i),
+                body: vakitBildirimGovdesi(i, saatMetni),
+                zaman: yerelZaman,
+                aksiyonlu: false,
+                kaynakHaftaGunu: kaynakZaman.weekday,
+              ),
+            );
+          }
+        }
+
+        final hatirlatmaDk = hatirlatmalar[i] ?? 0;
+        if (hatirlatmaDk > 0) {
+          final hatirlatmaYerel = tz.TZDateTime.from(
+            kaynakZaman.subtract(Duration(minutes: hatirlatmaDk)),
+            tz.local,
+          );
+          if (!hatirlatmaYerel.isBefore(simdi) &&
+              !_sessizAralikta(hatirlatmaYerel)) {
+            alarmlar.add(
+              PlanliAlarm(
+                id: cokGunlukHatirlatmaId(g, i),
+                vakitIndeksi: i,
+                title: vakitBildirimBasligi(i),
+                body:
+                    '$hatirlatmaDk ${ceviri('dk_once')} • '
+                    '${saatGoster(saatMetni)}',
+                zaman: hatirlatmaYerel,
+                aksiyonlu: true,
+                payload: 'vakit:$i',
+                hatirlatmaMi: true,
+                kaynakHaftaGunu: kaynakZaman.weekday,
+              ),
+            );
+          }
+        }
+      }
+
+      if (sahurAcik) {
+        final imsakSaat =
+            _saatDakikaCoz(gunMap['Fajr']) ?? _saatDakikaCoz(gunMap['imsak']);
+        if (imsakSaat != null && _ramazanGunuMu(tarih, gunMap['hicri'])) {
+          final kaynakImsak = tz.TZDateTime(
+            konum,
+            tarih.year,
+            tarih.month,
+            tarih.day,
+            imsakSaat.saat,
+            imsakSaat.dakika,
+          );
+          final sahurYerel = tz.TZDateTime.from(
+            kaynakImsak.subtract(const Duration(minutes: 30)),
+            tz.local,
+          );
+          if (!sahurYerel.isBefore(simdi) && !_sessizAralikta(sahurYerel)) {
+            alarmlar.add(
+              PlanliAlarm(
+                id: cokGunlukSahurId(g),
+                vakitIndeksi: 0,
+                title: ceviri('sahur'),
+                body: ceviri('sahur_hatirlatma'),
+                zaman: sahurYerel,
+                aksiyonlu: false,
+                sahurMu: true,
+                kaynakHaftaGunu: kaynakImsak.weekday,
+              ),
+            );
+          }
+        }
+      }
+
+      imzaParcalari.add('$iso:${gunSaatleri.join(",")}');
+    }
+
+    if (secilenIsolar.length >= 2) {
+      final tekrarIdleri = <int, DateTimeComponents>{};
+
+      for (var i = 0; i < _vakitAnahtarlari.length; i++) {
+        if (!(i == 2 && cumaAcik)) {
+          for (var k = alarmlar.length - 1; k >= 0; k--) {
+            final a = alarmlar[k];
+            if (!a.hatirlatmaMi &&
+                !a.sahurMu &&
+                !a.cumaMi &&
+                a.vakitIndeksi == i) {
+              tekrarIdleri[a.id] = DateTimeComponents.time;
+              break;
+            }
+          }
+        } else {
+          for (var k = alarmlar.length - 1; k >= 0; k--) {
+            if (alarmlar[k].cumaMi) {
+              tekrarIdleri[alarmlar[k].id] =
+                  DateTimeComponents.dayOfWeekAndTime;
+              break;
+            }
+          }
+          for (var gun = 1; gun <= 7; gun++) {
+            if (gun == DateTime.friday) continue;
+            for (var k = alarmlar.length - 1; k >= 0; k--) {
+              final a = alarmlar[k];
+              if (!a.hatirlatmaMi &&
+                  !a.sahurMu &&
+                  !a.cumaMi &&
+                  a.vakitIndeksi == 2 &&
+                  a.kaynakHaftaGunu == gun) {
+                tekrarIdleri[a.id] = DateTimeComponents.dayOfWeekAndTime;
+                break;
+              }
+            }
+          }
+        }
+
+        for (var k = alarmlar.length - 1; k >= 0; k--) {
+          final a = alarmlar[k];
+          if (a.hatirlatmaMi && a.vakitIndeksi == i) {
+            tekrarIdleri[a.id] = DateTimeComponents.time;
+            break;
+          }
+        }
+      }
+
+      if (tekrarIdleri.isNotEmpty) {
+        for (var k = 0; k < alarmlar.length; k++) {
+          final tekrar = tekrarIdleri[alarmlar[k].id];
+          if (tekrar != null) {
+            alarmlar[k] = alarmlar[k].copyWithTekrar(tekrar);
+          }
+        }
+      }
+    }
+
+    final beklenenIdler = {for (final alarm in alarmlar) alarm.id};
+    final sahurSayisi = alarmlar.where((a) => a.sahurMu).length;
+    final gunlukImza =
+        'multi:${secilenIsolar.length}:$sahurSayisi:${beklenenIdler.length}|'
+        '${imzaParcalari.join(";")}';
+
+    return CokGunlukBildirimPlani(
+      alarmlar: alarmlar,
+      beklenenIdler: beklenenIdler,
+      gunlukImza: gunlukImza,
+    );
+  }
+
   static final RegExp _saatRegex = RegExp(
     r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)',
   );
@@ -1169,5 +1655,64 @@ class BildirimPlani {
     required this.beklenenIdler,
     this.ogleHaftalikPlanlar = const {},
     this.tekSeferlikIdler = const {},
+  });
+}
+
+@visibleForTesting
+class PlanliAlarm {
+  final int id;
+  final int vakitIndeksi;
+  final String title;
+  final String body;
+  final tz.TZDateTime zaman;
+  final bool aksiyonlu;
+  final String? payload;
+  final DateTimeComponents? tekrar;
+  final bool cumaMi;
+  final bool hatirlatmaMi;
+  final bool sahurMu;
+  final int kaynakHaftaGunu;
+
+  const PlanliAlarm({
+    required this.id,
+    required this.vakitIndeksi,
+    required this.title,
+    required this.body,
+    required this.zaman,
+    required this.aksiyonlu,
+    this.payload,
+    this.tekrar,
+    this.cumaMi = false,
+    this.hatirlatmaMi = false,
+    this.sahurMu = false,
+    this.kaynakHaftaGunu = 1,
+  });
+
+  PlanliAlarm copyWithTekrar(DateTimeComponents yeniTekrar) => PlanliAlarm(
+    id: id,
+    vakitIndeksi: vakitIndeksi,
+    title: title,
+    body: body,
+    zaman: zaman,
+    aksiyonlu: aksiyonlu,
+    payload: payload,
+    tekrar: yeniTekrar,
+    cumaMi: cumaMi,
+    hatirlatmaMi: hatirlatmaMi,
+    sahurMu: sahurMu,
+    kaynakHaftaGunu: kaynakHaftaGunu,
+  );
+}
+
+@visibleForTesting
+class CokGunlukBildirimPlani {
+  final List<PlanliAlarm> alarmlar;
+  final Set<int> beklenenIdler;
+  final String gunlukImza;
+
+  const CokGunlukBildirimPlani({
+    required this.alarmlar,
+    required this.beklenenIdler,
+    required this.gunlukImza,
   });
 }

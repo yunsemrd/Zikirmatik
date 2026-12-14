@@ -24,7 +24,6 @@ void main() {
         home: SettingsPage(
           onDilSec: () {},
           onBildirim: () {},
-          onVakitAyarlariDegisti: () {},
           onGorunumDegisti: () {},
         ),
       );

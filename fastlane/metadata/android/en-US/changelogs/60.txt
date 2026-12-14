@@ -1,0 +1,2 @@
+- Multi-day exact-date prayer and reminder notifications (up to 7 days on Android, 4 days on iOS) with last-day fallback repeat so shifting prayer times stay accurate even without opening the app.
+- Removed calculation method, school of thought, and Hijri day offset from Settings in favour of clean defaults.

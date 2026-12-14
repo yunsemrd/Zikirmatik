@@ -2,6 +2,22 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.54] - 2026-12-14
+
+### Eklendi
+
+- **Çok günlük kesin tarihli vakit bildirimleri**: Android'de 7 güne (iOS'ta 4
+  güne) kadar her günün vakit ve hatırlatma alarmları artık önbellekteki gerçek
+  tarih ve saatlere tek seferlik olarak kuruluyor; son güne yedek tekrarlayıcı
+  ekleniyor. Uygulama uzun süre açılmasa bile mevsimsel vakit kaymaları
+  yaşanmıyor.
+
+### Değiştirildi
+
+- **Ayarlar sadeleştirmesi**: Hesaplama yöntemi, mezhep ve Hicri gün kaydırma
+  satırları Ayarlar ekranından kaldırıldı; eski kayıtlı değerler `v7`
+  migrasyonuyla Diyanet / Hanefi / 0 varsayılanlarına temizleniyor.
+
 ## [1.3.53] - 2026-12-14
 
 ### Düzeltildi

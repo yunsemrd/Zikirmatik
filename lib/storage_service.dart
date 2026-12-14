@@ -17,6 +17,7 @@ class StorageService {
   static const String _kAyarSadelestirmeMigrasyonV4 = 'ayar_sadelestirme_v4';
   static const String _kAyarSadelestirmeMigrasyonV5 = 'ayar_sadelestirme_v5';
   static const String _kAyarSadelestirmeMigrasyonV6 = 'ayar_sadelestirme_v6';
+  static const String _kAyarSadelestirmeMigrasyonV7 = 'ayar_sadelestirme_v7';
 
   static const List<String> _kaldirilanNisAnahtarlar = [
     _kYaziTipi,
@@ -28,6 +29,9 @@ class StorageService {
     'zikir_gunluk_hedef',
     'zikir_hedef_otomatik_sifirla',
     _kKuranDevam,
+    _kHicriKaydirma,
+    _kHesaplamaYontemi,
+    _kMezhep,
     _kYuksekEnlem,
     _kSehirTurkiyeKapali,
     _kSehirSonUlkeAcik,
@@ -68,7 +72,10 @@ class StorageService {
           prefs.containsKey(_kGununDuasiBildirim) ||
           prefs.containsKey(_kGununDuasiSaat) ||
           prefs.containsKey(_kVakitHatirlatmalari) ||
-          prefs.containsKey(_kEzanSesModu);
+          prefs.containsKey(_kEzanSesModu) ||
+          prefs.containsKey(_kHesaplamaYontemi) ||
+          prefs.containsKey(_kMezhep) ||
+          prefs.containsKey(_kHicriKaydirma);
       for (final anahtar in _kaldirilanNisAnahtarlar) {
         if (prefs.containsKey(anahtar)) {
           await prefs.remove(anahtar);
@@ -83,6 +90,7 @@ class StorageService {
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV4, true);
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV5, true);
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV6, true);
+      await prefs.setBool(_kAyarSadelestirmeMigrasyonV7, true);
     }
     if (prefs.getBool(_kAyarSadelestirmeMigrasyonV2) != true) {
       await prefs.remove(_kSaat24);
@@ -123,6 +131,18 @@ class StorageService {
       await prefs.remove(_kKerahatGizle);
       await prefs.remove(_kBolumSirasi);
       await prefs.setBool(_kAyarSadelestirmeMigrasyonV6, true);
+    }
+    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV7) != true) {
+      final vakitAyariDegisti = prefs.containsKey(_kHesaplamaYontemi) ||
+          prefs.containsKey(_kMezhep) ||
+          prefs.containsKey(_kHicriKaydirma);
+      await prefs.remove(_kHesaplamaYontemi);
+      await prefs.remove(_kMezhep);
+      await prefs.remove(_kHicriKaydirma);
+      if (vakitAyariDegisti) {
+        await prefs.remove('son_bildirim_imzasi');
+      }
+      await prefs.setBool(_kAyarSadelestirmeMigrasyonV7, true);
     }
   }
 

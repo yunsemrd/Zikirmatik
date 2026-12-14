@@ -604,4 +604,318 @@ void main() {
     final vakitler = await arkaPlanVakitleriniOku();
     expect(vakitler, isNull);
   });
+
+  group('Çok günlük kesin tarihli vakit bildirimleri', () {
+    test(
+        'PrayerService.cachedUpcomingPrayerDays yalnızca bugünden itibaren sıralı günleri döner',
+        () async {
+      PrayerService.debugResetCaches();
+      SharedPreferences.setMockInitialValues({
+        'cache_aylik_vakitler_sehir': 'ISTANBUL',
+        'cache_aylik_vakitler_ayar': '13-1-0',
+        'cache_aylik_vakitler_timezone': 'Europe/Istanbul',
+        'cache_aylik_vakitler_json': jsonEncode([
+          {
+            'tarih': '09.11.2026',
+            'iso': '2026-11-09',
+            'imsak': '06:05',
+            'gunes': '07:35',
+            'ogle': '13:02',
+            'ikindi': '15:32',
+            'aksam': '18:02',
+            'yatsi': '19:32',
+          },
+          {
+            'tarih': '11.11.2026',
+            'iso': '2026-11-11',
+            'imsak': '06:08',
+            'gunes': '07:38',
+            'ogle': '13:01',
+            'ikindi': '15:30',
+            'aksam': '17:59',
+            'yatsi': '19:29',
+          },
+          {
+            'tarih': '10.11.2026',
+            'iso': '2026-11-10',
+            'imsak': '06:06',
+            'gunes': '07:36',
+            'ogle': '13:01',
+            'ikindi': '15:31',
+            'aksam': '18:00',
+            'yatsi': '19:30',
+          },
+        ]),
+      });
+      StorageService.debugReset();
+      await StorageService.init();
+
+      final gunler = await PrayerService.cachedUpcomingPrayerDays(
+        'İSTANBUL',
+        gunSayisi: 7,
+        baslangicIso: '2026-11-10',
+      );
+      expect(gunler.length, 2);
+      expect(gunler[0]['iso'], '2026-11-10');
+      expect(gunler[0]['Fajr'], '06:06');
+      expect(gunler[1]['iso'], '2026-11-11');
+      expect(gunler[1]['Fajr'], '06:08');
+
+      final bos = await PrayerService.cachedUpcomingPrayerDays(
+        'ANKARA',
+        baslangicIso: '2026-11-10',
+      );
+      expect(bos, isEmpty);
+    });
+
+    test(
+        '7 günlük planda ilk 6 gün tek seferlik, 7. gün yedek tekrarlayıcı kurulur ve kayan saatler korunur',
+        () async {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      await StorageService.saveVakitHatirlatmaDakika(10);
+
+      final simdi = tz.TZDateTime(istanbul, 2026, 11, 9, 4, 0);
+      final gunler = List<Map<String, dynamic>>.generate(7, (g) {
+        final gunNo = 9 + g;
+        final imsakDk = (10 + g * 2).toString().padLeft(2, '0');
+        final aksamDk = (40 - g * 2).toString().padLeft(2, '0');
+        return {
+          'iso': '2026-11-${gunNo.toString().padLeft(2, '0')}',
+          'Fajr': '06:$imsakDk',
+          'Sunrise': '07:30',
+          'Dhuhr': '13:00',
+          'Asr': '15:30',
+          'Maghrib': '17:$aksamDk',
+          'Isha': '19:15',
+        };
+      });
+
+      final plan = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: simdi,
+        simdi: simdi,
+      );
+
+      final imsak0 = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukVakitId(0, 0),
+      );
+      final imsak5 = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukVakitId(5, 0),
+      );
+      final imsak6 = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukVakitId(6, 0),
+      );
+      final hatirlatma0 = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukHatirlatmaId(0, 0),
+      );
+      final hatirlatma6 = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukHatirlatmaId(6, 0),
+      );
+
+      expect(imsak0.zaman, tz.TZDateTime(istanbul, 2026, 11, 9, 6, 10));
+      expect(imsak0.tekrar, isNull);
+      expect(imsak5.zaman, tz.TZDateTime(istanbul, 2026, 11, 14, 6, 20));
+      expect(imsak5.tekrar, isNull);
+      expect(imsak6.zaman, tz.TZDateTime(istanbul, 2026, 11, 15, 6, 22));
+      expect(imsak6.tekrar, DateTimeComponents.time);
+
+      expect(hatirlatma0.zaman, tz.TZDateTime(istanbul, 2026, 11, 9, 6, 0));
+      expect(hatirlatma0.tekrar, isNull);
+      expect(hatirlatma6.tekrar, DateTimeComponents.time);
+    });
+
+    test('bugunSessiz yalnızca bugünü atlar, yarın ve sonraki günler kurulur',
+        () async {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      final simdi = tz.TZDateTime(istanbul, 2026, 11, 9, 4, 0);
+      final gunler = [
+        {
+          'iso': '2026-11-09',
+          'Fajr': '06:00',
+          'Sunrise': '07:30',
+          'Dhuhr': '13:00',
+          'Asr': '15:30',
+          'Maghrib': '18:00',
+          'Isha': '19:30',
+        },
+        {
+          'iso': '2026-11-10',
+          'Fajr': '06:02',
+          'Sunrise': '07:32',
+          'Dhuhr': '13:01',
+          'Asr': '15:29',
+          'Maghrib': '17:58',
+          'Isha': '19:28',
+        },
+      ];
+
+      final plan = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: simdi,
+        simdi: simdi,
+        bugunSessiz: const {2},
+      );
+
+      expect(
+        plan.beklenenIdler.contains(NotificationService.cokGunlukVakitId(0, 2)),
+        isFalse,
+      );
+      expect(
+        plan.beklenenIdler.contains(NotificationService.cokGunlukVakitId(1, 2)),
+        isTrue,
+      );
+    });
+
+    test(
+        'Cuma bildirimi açıkken Cuma gününde Cuma IDsi ve haftalık tekrar kullanılır',
+        () async {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      await StorageService.saveCumaBildirimi(true);
+
+      final simdi = tz.TZDateTime(istanbul, 2026, 11, 9, 4, 0);
+      final gunler = List<Map<String, dynamic>>.generate(7, (g) {
+        final gunNo = 9 + g;
+        return {
+          'iso': '2026-11-${gunNo.toString().padLeft(2, '0')}',
+          'Fajr': '06:00',
+          'Sunrise': '07:30',
+          'Dhuhr': '13:00',
+          'Asr': '15:30',
+          'Maghrib': '18:00',
+          'Isha': '19:30',
+        };
+      });
+
+      final plan = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: simdi,
+        simdi: simdi,
+      );
+
+      expect(
+        plan.beklenenIdler.contains(NotificationService.cokGunlukCumaId(4)),
+        isTrue,
+      );
+      expect(
+        plan.beklenenIdler.contains(NotificationService.cokGunlukVakitId(4, 2)),
+        isFalse,
+      );
+      final cumaAlarm = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukCumaId(4),
+      );
+      expect(cumaAlarm.tekrar, DateTimeComponents.dayOfWeekAndTime);
+
+      final sonPazartesiOgle = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukVakitId(0, 2),
+      );
+      expect(sonPazartesiOgle.tekrar, DateTimeComponents.dayOfWeekAndTime);
+    });
+
+    test('Sahur alarmı yalnızca Ramazan günlerinde tek seferlik planlanır ve maksGun sınırı çalışır',
+        () async {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      await StorageService.saveSahurAlarmi(true);
+
+      final simdi = tz.TZDateTime(istanbul, 2026, 3, 18, 3, 0);
+      final gunler = [
+        {
+          'iso': '2026-03-18',
+          'hicri': '29.09.1447',
+          'Fajr': '05:30',
+          'Sunrise': '07:00',
+          'Dhuhr': '13:10',
+          'Asr': '16:20',
+          'Maghrib': '19:10',
+          'Isha': '20:30',
+        },
+        {
+          'iso': '2026-03-19',
+          'hicri': '30.09.1447',
+          'Fajr': '05:28',
+          'Sunrise': '06:58',
+          'Dhuhr': '13:10',
+          'Asr': '16:20',
+          'Maghrib': '19:11',
+          'Isha': '20:31',
+        },
+        {
+          'iso': '2026-03-20',
+          'hicri': '01.10.1447',
+          'Fajr': '05:26',
+          'Sunrise': '06:56',
+          'Dhuhr': '13:09',
+          'Asr': '16:20',
+          'Maghrib': '19:12',
+          'Isha': '20:32',
+        },
+      ];
+
+      final plan = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: simdi,
+        simdi: simdi,
+        maksGun: 4,
+      );
+
+      final sahurlar = plan.alarmlar.where((a) => a.sahurMu).toList();
+      expect(sahurlar.length, 2);
+      expect(sahurlar.every((a) => a.tekrar == null), isTrue);
+      expect(
+        plan.beklenenIdler.contains(NotificationService.cokGunlukSahurId(2)),
+        isFalse,
+      );
+
+      final sinirli = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: simdi,
+        simdi: simdi,
+        maksGun: 2,
+      );
+      expect(
+        sinirli.beklenenIdler.contains(NotificationService.cokGunlukVakitId(2, 0)),
+        isFalse,
+      );
+    });
+
+    test('bildirimImzasi cokGunlukImza parametresini mod etiketini bozmadan ekler',
+        () {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      final gun = tz.TZDateTime(istanbul, 2026, 11, 13, 10, 0);
+      final vakitler = <String, dynamic>{
+        'Fajr': '06:00',
+        'Sunrise': '07:30',
+        'Dhuhr': '13:00',
+        'Asr': '15:30',
+        'Maghrib': '18:00',
+        'Isha': '19:30',
+        '_timezone': 'Europe/Istanbul',
+      };
+
+      final tekImza = NotificationService.bildirimImzasi(
+        vakitler,
+        gun,
+        planlamaModu: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+      final cokImza = NotificationService.bildirimImzasi(
+        vakitler,
+        gun,
+        planlamaModu: AndroidScheduleMode.exactAllowWhileIdle,
+        cokGunlukImza: 'multi:7:0:42|2026-11-13',
+      );
+
+      expect(cokImza, isNot(equals(tekImza)));
+      expect(cokImza.contains('multi:7:0:42|2026-11-13'), isTrue);
+      expect(cokImza.endsWith('|exact'), isTrue);
+    });
+  });
 }

@@ -60,7 +60,6 @@ void main() {
 
   group('SettingsPage UI', () {
     Widget buildSettings({
-      VoidCallback? onVakitAyarlariDegisti,
       VoidCallback? onGorunumDegisti,
       VoidCallback? onBildirim,
       ValueChanged<int>? onVakitHatirlatmaDegisti,
@@ -70,7 +69,6 @@ void main() {
         home: SettingsPage(
           onDilSec: () {},
           onBildirim: onBildirim ?? () {},
-          onVakitAyarlariDegisti: onVakitAyarlariDegisti ?? () {},
           onGorunumDegisti: onGorunumDegisti ?? () {},
           onVakitHatirlatmaDegisti: onVakitHatirlatmaDegisti,
         ),
@@ -112,14 +110,9 @@ void main() {
       expect(find.text('Ezan bildirim sesi'), findsNothing);
       expect(find.text(ceviri('ramazan_modu')), findsNothing);
       expect(find.text(ceviri('kuran_devam')), findsNothing);
-
-      final hicriSatiri = find.text(ceviri('hicri_kaydirma'));
-      await tester.scrollUntilVisible(
-        hicriSatiri,
-        300,
-        scrollable: listScrollable,
-      );
-      expect(hicriSatiri, findsOneWidget);
+      expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
+      expect(find.text(ceviri('mezhep')), findsNothing);
+      expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
 
       await tester.tap(bildirimSatiri);
       await tester.pumpAndSettle();
@@ -189,62 +182,33 @@ void main() {
     );
 
     testWidgets(
-      'Türkçe arayüzde hesaplama yöntemi ve mezhep satırları gizlenir',
+      'Türkçe, İngilizce ve Arapça arayüzde eski kayıtlar olsa bile hesaplama yöntemi, mezhep ve hicri kaydırma gösterilmez',
       (tester) async {
-        await tester.pumpWidget(buildSettings());
-        await tester.pumpAndSettle();
+        await StorageService.saveHesaplamaYontemi(3);
+        await StorageService.saveMezhep(0);
+        await StorageService.saveHicriKaydirma(1);
 
-        final listScrollable = find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        );
-        await tester.scrollUntilVisible(
-          find.text(ceviri('hicri_kaydirma')),
-          250,
-          scrollable: listScrollable,
-        );
-        await tester.pumpAndSettle();
+        for (final dil in const ['tr', 'en', 'ar']) {
+          LanguageManager.init(dil);
+          await tester.pumpWidget(buildSettings());
+          await tester.pumpAndSettle();
 
-        expect(find.text('Hesaplama yöntemi'), findsNothing);
-        expect(find.text('Mezhep'), findsNothing);
-        expect(StorageService.hesaplamaYontemi(), 13);
-        expect(StorageService.mezhep(), 1);
-        expect(tester.takeException(), isNull);
-      },
-    );
+          final listScrollable = find.descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          );
+          await tester.scrollUntilVisible(
+            find.text(ceviri('vakit_hatirlatma')),
+            250,
+            scrollable: listScrollable,
+          );
+          await tester.pumpAndSettle();
 
-    testWidgets(
-      'Türkçe dışındaki dillerde hesaplama yöntemi ve mezhep satırları görünür ve çalışır',
-      (tester) async {
-        LanguageManager.init('en');
-        var vakitAyarlariDegisti = 0;
-        await tester.pumpWidget(
-          buildSettings(onVakitAyarlariDegisti: () => vakitAyarlariDegisti++),
-        );
-        await tester.pumpAndSettle();
-
-        final listScrollable = find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        );
-        await tester.scrollUntilVisible(
-          find.text('Calculation method'),
-          250,
-          scrollable: listScrollable,
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Calculation method'), findsOneWidget);
-        expect(find.text('School of thought'), findsOneWidget);
-
-        await tester.tap(find.text('Calculation method'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(ceviri('yontem_mwl')).last);
-        await tester.pumpAndSettle();
-
-        expect(StorageService.hesaplamaYontemi(), 3);
-        expect(vakitAyarlariDegisti, 1);
-        expect(tester.takeException(), isNull);
+          expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
+          expect(find.text(ceviri('mezhep')), findsNothing);
+          expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
       },
     );
 
@@ -274,67 +238,21 @@ void main() {
           matching: find.byType(Scrollable),
         );
         await tester.scrollUntilVisible(
-          find.text(ceviri('hesaplama_yontemi')),
+          find.text(ceviri('vakit_hatirlatma')),
           250,
           scrollable: listScrollable,
         );
-        await tester.ensureVisible(find.text(ceviri('hesaplama_yontemi')));
+        await tester.ensureVisible(find.text(ceviri('vakit_hatirlatma')));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text(ceviri('hesaplama_yontemi')));
+        await tester.tap(find.text(ceviri('vakit_hatirlatma')));
         await tester.pumpAndSettle();
-        expect(find.text(ceviri('yontem_mwl')), findsOneWidget);
+        expect(find.text('15 ${ceviri('dk_once')}'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.text(ceviri('yontem_mwl')).last);
+        await tester.tap(find.text('15 ${ceviri('dk_once')}').last);
         await tester.pumpAndSettle();
-        expect(StorageService.hesaplamaYontemi(), 3);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'Türkçe arayüzde Diyanet/Hanefi dışı kayıtlı yöntem ve mezhep görünür ve varsayılana döndürülebilir',
-      (tester) async {
-        LanguageManager.init('tr');
-        await StorageService.saveHesaplamaYontemi(3);
-        await StorageService.saveMezhep(0);
-        var vakitAyarlariDegisti = 0;
-
-        await tester.pumpWidget(
-          buildSettings(onVakitAyarlariDegisti: () => vakitAyarlariDegisti++),
-        );
-        await tester.pumpAndSettle();
-
-        final listScrollable = find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        );
-        await tester.scrollUntilVisible(
-          find.text(ceviri('hesaplama_yontemi')),
-          250,
-          scrollable: listScrollable,
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text(ceviri('hesaplama_yontemi')), findsOneWidget);
-        expect(find.text(ceviri('mezhep')), findsOneWidget);
-
-        await tester.tap(find.text(ceviri('hesaplama_yontemi')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(ceviri('yontem_diyanet')).last);
-        await tester.pumpAndSettle();
-
-        expect(StorageService.hesaplamaYontemi(), 13);
-        expect(vakitAyarlariDegisti, 1);
-
-        await tester.tap(find.text(ceviri('mezhep')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(ceviri('hanefi')).last);
-        await tester.pumpAndSettle();
-
-        expect(StorageService.mezhep(), 1);
-        expect(vakitAyarlariDegisti, 2);
+        expect(StorageService.vakitHatirlatmaDakika(), 15);
         expect(tester.takeException(), isNull);
       },
     );

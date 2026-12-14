@@ -11,7 +11,6 @@ Widget _ayarlarUygulamasiOlustur({
   double yaziOlcegi = 1.0,
   VoidCallback? onDilSec,
   VoidCallback? onBildirim,
-  VoidCallback? onVakitAyarlariDegisti,
   VoidCallback? onGorunumDegisti,
 }) {
   return MaterialApp(
@@ -27,7 +26,6 @@ Widget _ayarlarUygulamasiOlustur({
     home: SettingsPage(
       onDilSec: onDilSec ?? () {},
       onBildirim: onBildirim ?? () {},
-      onVakitAyarlariDegisti: onVakitAyarlariDegisti ?? () {},
       onGorunumDegisti: onGorunumDegisti ?? () {},
     ),
   );
@@ -148,6 +146,7 @@ void main() {
         expect(find.text('Ezan bildirim sesi'), findsNothing);
         expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
         expect(find.text(ceviri('mezhep')), findsNothing);
+        expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
 
         await tester.tap(find.text(ceviri('bildirim_secenekleri')));
         await tester.pumpAndSettle();
@@ -310,7 +309,9 @@ void main() {
         expect(prefs.getBool('ayar_sadelestirme_v1'), isTrue);
 
         expect(prefs.containsKey('yazi_tipi'), isFalse);
-        expect(StorageService.hicriKaydirma(), 1);
+        expect(StorageService.hicriKaydirma(), 0);
+        expect(StorageService.hesaplamaYontemi(), 13);
+        expect(StorageService.mezhep(), 1);
         expect(StorageService.yuksekEnlem(), 0);
         expect(prefs.containsKey('sehir_turkiye_kapali'), isFalse);
         expect(StorageService.vakitHatirlatmalariSync(), isEmpty);
@@ -320,11 +321,6 @@ void main() {
         expect(StorageService.vakitHatirlatmaDakika(), 20);
         expect(StorageService.loadAllSync()['counter'], 77);
         expect(StorageService.loadAllSync()['city'], 'İSTANBUL');
-
-        await StorageService.saveHicriKaydirma(2);
-        StorageService.debugReset();
-        await StorageService.init();
-        expect(StorageService.hicriKaydirma(), 2);
       },
     );
 
@@ -382,6 +378,43 @@ void main() {
         expect(StorageService.loadAllSync()['counter'], 55);
         expect(StorageService.loadAllSync()['city'], 'ANKARA');
         expect(StorageService.temaRengi(), 'zumrut');
+      },
+    );
+
+    test(
+      'StorageService.init ayar_sadelestirme_v7 migrasyonu hesaplama yontemi, mezhep ve hicri kaydirma anahtarlarini temizler',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'ayar_sadelestirme_v1': true,
+          'ayar_sadelestirme_v2': true,
+          'ayar_sadelestirme_v3': true,
+          'ayar_sadelestirme_v4': true,
+          'ayar_sadelestirme_v5': true,
+          'ayar_sadelestirme_v6': true,
+          'Zikir Sayisi': 88,
+          'secili sehir': 'İZMİR',
+          'tema_rengi': 'safir',
+          'hesaplama_yontemi': 3,
+          'hesaplama_mezhep': 0,
+          'hicri_kaydirma': 1,
+          'son_bildirim_imzasi': 'eski_imza',
+        });
+        StorageService.debugReset();
+        await StorageService.init();
+
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('ayar_sadelestirme_v7'), isTrue);
+        expect(prefs.containsKey('hesaplama_yontemi'), isFalse);
+        expect(prefs.containsKey('hesaplama_mezhep'), isFalse);
+        expect(prefs.containsKey('hicri_kaydirma'), isFalse);
+        expect(prefs.containsKey('son_bildirim_imzasi'), isFalse);
+
+        expect(StorageService.hesaplamaYontemi(), 13);
+        expect(StorageService.mezhep(), 1);
+        expect(StorageService.hicriKaydirma(), 0);
+        expect(StorageService.loadAllSync()['counter'], 88);
+        expect(StorageService.loadAllSync()['city'], 'İZMİR');
+        expect(StorageService.temaRengi(), 'safir');
       },
     );
   });

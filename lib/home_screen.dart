@@ -329,10 +329,6 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
             context,
             vakitler: _vakitler,
           ),
-          onVakitAyarlariDegisti: () {
-            _gorunumYenile();
-            unawaited(_fetchPrayerTimes(force: true));
-          },
           onVakitHatirlatmaDegisti: (dakika) {
             if (dakika == 0 && _vakitler.isEmpty) {
               unawaited(
