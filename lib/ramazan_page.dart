@@ -302,14 +302,18 @@ class _RamazanPageState extends State<RamazanPage> {
   Future<void> _sahurDegistir(bool acik) async {
     setState(() => _sahurAlarmi = acik);
     await StorageService.saveSahurAlarmi(acik);
-    if (!acik) {
-      await NotificationService.cancelSahurNotification();
-    }
-    if (widget.vakitler.isNotEmpty) {
-      await NotificationService.schedulePrayerNotifications(
-        Map<String, dynamic>.from(widget.vakitler),
-        force: true,
-      );
+    try {
+      if (!acik) {
+        await NotificationService.cancelSahurNotification();
+      }
+      if (widget.vakitler.isNotEmpty) {
+        await NotificationService.schedulePrayerNotifications(
+          Map<String, dynamic>.from(widget.vakitler),
+          force: true,
+        );
+      }
+    } catch (e) {
+      debugPrint('Sahur bildirimi güncellenemedi: $e');
     }
   }
 

@@ -685,7 +685,7 @@ class NotificationService {
     if (gunler.length < 2) return false;
     final ilk = gunler.first;
     final ilkIso = ilk['iso']?.toString().trim() ?? '';
-    if (ilkIso != konumBugunIso) return true;
+    if (ilkIso != konumBugunIso) return false;
     final bImsak =
         _saatDakikaCoz(bugunVakitler['Fajr']) ??
         _saatDakikaCoz(bugunVakitler['imsak']);
@@ -697,6 +697,23 @@ class NotificationService {
     final gOgle =
         _saatDakikaCoz(ilk['Dhuhr']) ?? _saatDakikaCoz(ilk['ogle']);
     return bImsak == gImsak && bOgle == gOgle;
+  }
+
+  @visibleForTesting
+  static List<Map<String, dynamic>> bugunuCokGunlukListeyeEkle(
+    Map<String, dynamic> bugunVakitler,
+    List<Map<String, dynamic>> gunler,
+    String konumBugunIso,
+  ) {
+    if (gunler.isEmpty) return gunler;
+    final ilkIso = gunler.first['iso']?.toString().trim() ?? '';
+    if (ilkIso.isEmpty || ilkIso.compareTo(konumBugunIso) <= 0) {
+      return gunler;
+    }
+    return <Map<String, dynamic>>[
+      <String, dynamic>{...bugunVakitler, 'iso': konumBugunIso},
+      ...gunler,
+    ];
   }
 
   static Future<void> _schedulePrayerNotificationsInternal(
@@ -730,6 +747,14 @@ class NotificationService {
           baslangicIso: konumBugunIso,
         );
       }
+    }
+
+    if (adayGunler != null && adayGunler.isNotEmpty) {
+      adayGunler = bugunuCokGunlukListeyeEkle(
+        vakitler,
+        adayGunler,
+        konumBugunIso,
+      );
     }
 
     final cokGunlukKullan =
@@ -1474,9 +1499,8 @@ class NotificationService {
     }
 
     final beklenenIdler = {for (final alarm in alarmlar) alarm.id};
-    final sahurSayisi = alarmlar.where((a) => a.sahurMu).length;
     final gunlukImza =
-        'multi:${secilenIsolar.length}:$sahurSayisi:${beklenenIdler.length}|'
+        'multi:${secilenIsolar.length}:${sahurAcik ? 1 : 0}|'
         '${imzaParcalari.join(";")}';
 
     return CokGunlukBildirimPlani(

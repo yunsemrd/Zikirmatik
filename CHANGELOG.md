@@ -2,6 +2,21 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.56] - 2026-12-14
+
+### Düzeltildi
+
+- **Zikir değiştirme yarış durumu**: Hızlı zikir artırma ve zikir değiştirme
+  sırasındaki paralel yazmalar sıralı ve atomik `saveZikirDurumu` ile
+  birleştirildi.
+- **Çok günlük bildirim imzası ve bugün kaybı**: Aynı gün içinde vakitler
+  geçtikçe imzanın değişip tüm alarmları gereksiz yeniden kurması engellendi;
+  önbellek yarından başlıyorsa bugünün kalan vakitleri de listeye eklendi.
+- **Kur'an, Görsel Kart ve Ramazan sağlamlığı**: Kur'an sayfasından çıktıktan
+  sonra SnackBar "Baştan Başla"ya basılırsa kayıtlı sayfanın silinmesi
+  önlendi; görsel kart sheet'indeki çift alt boşluk kaldırıldı; Ramazan sahur
+  alarmı değişiklikleri `try/catch` ile korundu.
+
 ## [1.3.55] - 2026-12-14
 
 ### Eklendi

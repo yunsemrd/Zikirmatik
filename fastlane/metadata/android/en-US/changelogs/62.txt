@@ -1,0 +1,3 @@
+- Fixed a race condition when switching dhikrs right after tapping the counter.
+- Stabilized multi-day notification signatures within the same day and ensured today's remaining prayers are preserved even when cached days start tomorrow.
+- Guarded Quran reader SnackBar reset after leaving the page, removed duplicate bottom padding in the share card sheet, and wrapped Ramadan sahur rescheduling in error handling.

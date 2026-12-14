@@ -910,12 +910,92 @@ void main() {
         vakitler,
         gun,
         planlamaModu: AndroidScheduleMode.exactAllowWhileIdle,
-        cokGunlukImza: 'multi:7:0:42|2026-11-13',
+        cokGunlukImza: 'multi:7:0|2026-11-13',
       );
 
       expect(cokImza, isNot(equals(tekImza)));
-      expect(cokImza.contains('multi:7:0:42|2026-11-13'), isTrue);
+      expect(cokImza.contains('multi:7:0|2026-11-13'), isTrue);
       expect(cokImza.endsWith('|exact'), isTrue);
+    });
+
+    test(
+        'gunlukImza aynı gün içinde vakitler geçtikçe değişmez',
+        () {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      final gunler = List<Map<String, dynamic>>.generate(3, (g) {
+        final gunNo = 9 + g;
+        return {
+          'iso': '2026-11-${gunNo.toString().padLeft(2, '0')}',
+          'Fajr': '06:00',
+          'Sunrise': '07:30',
+          'Dhuhr': '13:00',
+          'Asr': '15:30',
+          'Maghrib': '18:00',
+          'Isha': '19:30',
+        };
+      });
+
+      final sabahPlan = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: tz.TZDateTime(istanbul, 2026, 11, 9, 5, 0),
+        simdi: tz.TZDateTime(istanbul, 2026, 11, 9, 5, 0),
+      );
+      final ogledenSonraPlan = NotificationService.cokGunlukBildirimPlaniniHesapla(
+        gunler,
+        konum: istanbul,
+        konumSimdi: tz.TZDateTime(istanbul, 2026, 11, 9, 14, 0),
+        simdi: tz.TZDateTime(istanbul, 2026, 11, 9, 14, 0),
+      );
+
+      expect(sabahPlan.gunlukImza, equals(ogledenSonraPlan.gunlukImza));
+      expect(
+        ogledenSonraPlan.beklenenIdler.length,
+        lessThan(sabahPlan.beklenenIdler.length),
+      );
+    });
+
+    test(
+        'bugunuCokGunlukListeyeEkle yarından başlayan listeye bugünü ekler',
+        () {
+      final bugun = {
+        'Fajr': '06:00',
+        'Sunrise': '07:30',
+        'Dhuhr': '13:00',
+        'Asr': '15:30',
+        'Maghrib': '18:00',
+        'Isha': '19:30',
+      };
+      final yarindanBaslayan = [
+        {
+          'iso': '2026-11-10',
+          'Fajr': '06:01',
+          'Sunrise': '07:31',
+          'Dhuhr': '13:00',
+          'Asr': '15:29',
+          'Maghrib': '17:59',
+          'Isha': '19:29',
+        },
+        {
+          'iso': '2026-11-11',
+          'Fajr': '06:02',
+          'Sunrise': '07:32',
+          'Dhuhr': '13:00',
+          'Asr': '15:28',
+          'Maghrib': '17:58',
+          'Isha': '19:28',
+        },
+      ];
+
+      final birlesik = NotificationService.bugunuCokGunlukListeyeEkle(
+        bugun,
+        yarindanBaslayan,
+        '2026-11-09',
+      );
+      expect(birlesik.length, 3);
+      expect(birlesik.first['iso'], '2026-11-09');
+      expect(birlesik.first['Fajr'], '06:00');
     });
   });
 }

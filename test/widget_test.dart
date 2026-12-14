@@ -76,4 +76,37 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+      'Debounce süresi dolmadan zikir değiştirilince önceki zikrin sayacı ezilmez',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pump();
+
+    final ring = find.byType(DhikrRing);
+    await tester.ensureVisible(ring);
+    await tester.pump();
+
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(ring);
+      await tester.pump();
+    }
+    await tester.tap(find.byIcon(Icons.sync_rounded));
+    await tester.pump();
+    await tester.tap(ring);
+    await tester.pumpAndSettle(const Duration(milliseconds: 500));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('Zikir Sayisi'), 1);
+    expect(prefs.getString('zikir tipi'), 'elhamdulillah');
+    expect(StorageService.zikirSayaciFor('subhanallah'), 3);
+    expect(StorageService.zikirSayaciFor('elhamdulillah'), 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

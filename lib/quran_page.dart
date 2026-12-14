@@ -683,6 +683,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   Future<void> _bastanBasla() async {
+    if (!mounted) return;
     _sayfaKaydetTimer?.cancel();
     await _saveSonSayfa(0);
     if (!mounted) return;

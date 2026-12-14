@@ -119,7 +119,8 @@ void main() {
           ceviri('sifirla'),
           ceviri('degistir'),
           ceviri('vakitler'),
-          ceviri('kaza'),
+          'Kaza Namazları',
+          'Kaza',
           "Kur'an-ı Kerim (İngilizce)",
           'Yakındaki Camiler',
           'Nearby Mosques',
@@ -217,8 +218,8 @@ void main() {
         await _drawerAc(tester, drawer: _drawerOlustur());
 
         for (final etiket in [
-          ceviri('hedef'),
-          ceviri('zikir_programlari'),
+          'Zikir Hedefi',
+          'Zikir Programları',
           'İstatistikler',
         ]) {
           expect(

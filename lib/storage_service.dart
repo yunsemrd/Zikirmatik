@@ -165,6 +165,7 @@ class StorageService {
   @visibleForTesting
   static void debugReset() {
     _prefs = null;
+    _aktifZikirYazma = null;
     _gorunumNotifierlariGuncelle();
   }
 
@@ -239,13 +240,61 @@ class StorageService {
     return 0;
   }
 
-  static Future<void> saveZikirSayaci(String zikir, int counter) async {
-    final temiz = counter < 0 ? 0 : counter;
-    final prefs = await _getPrefs();
-    final harita = zikirSayaclariSync();
-    harita[zikir] = temiz;
-    await prefs.setInt('Zikir Sayisi', temiz);
-    await prefs.setString(_kZikirSayaclari, jsonEncode(harita));
+  static Future<void>? _aktifZikirYazma;
+
+  static Future<void> _zikirSiradaYaz(Future<void> Function() islem) async {
+    while (_aktifZikirYazma != null) {
+      try {
+        await _aktifZikirYazma;
+      } catch (_) {}
+    }
+    final gorev = islem();
+    _aktifZikirYazma = gorev;
+    try {
+      await gorev;
+    } finally {
+      if (identical(_aktifZikirYazma, gorev)) {
+        _aktifZikirYazma = null;
+      }
+    }
+  }
+
+  static Future<void> saveZikirSayaci(String zikir, int counter) {
+    return _zikirSiradaYaz(() async {
+      final temiz = counter < 0 ? 0 : counter;
+      final prefs = _prefs ?? await _getPrefs();
+      final harita = zikirSayaclariSync();
+      harita[zikir] = temiz;
+      await Future.wait([
+        prefs.setInt('Zikir Sayisi', temiz),
+        prefs.setString(_kZikirSayaclari, jsonEncode(harita)),
+      ]);
+    });
+  }
+
+  static Future<void> saveZikirDurumu({
+    required String aktifZikir,
+    required Map<String, int> sayaclar,
+    int? toplamZikir,
+  }) {
+    return _zikirSiradaYaz(() async {
+      final prefs = _prefs ?? await _getPrefs();
+      final temizHarita = <String, int>{};
+      for (final entry in sayaclar.entries) {
+        if (entry.key.isNotEmpty) {
+          temizHarita[entry.key] = entry.value < 0 ? 0 : entry.value;
+        }
+      }
+      final aktifSayac = temizHarita[aktifZikir] ?? 0;
+      temizHarita[aktifZikir] = aktifSayac;
+      await Future.wait([
+        prefs.setString('zikir tipi', aktifZikir),
+        prefs.setInt('Zikir Sayisi', aktifSayac),
+        prefs.setString(_kZikirSayaclari, jsonEncode(temizHarita)),
+        if (toplamZikir != null)
+          prefs.setInt(_kToplamZikir, toplamZikir < 0 ? 0 : toplamZikir),
+      ]);
+    });
   }
 
   static Future<void> saveCounter(int counter) async {
@@ -310,9 +359,11 @@ class StorageService {
     await prefs.remove(_kTesbihatDurum);
   }
 
-  static Future<void> saveZikir(String zikir) async {
-    final prefs = await _getPrefs();
-    await prefs.setString('zikir tipi', zikir);
+  static Future<void> saveZikir(String zikir) {
+    return _zikirSiradaYaz(() async {
+      final prefs = _prefs ?? await _getPrefs();
+      await prefs.setString('zikir tipi', zikir);
+    });
   }
 
   static Future<void> saveCity(String city) async {
