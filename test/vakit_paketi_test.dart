@@ -99,8 +99,8 @@ void main() {
       final paketBytes = _paketOlustur(
         yil: 2026,
         iller: {
-          '9541': _gunSatirlari(simdi, 30, imsakSaat: '04:12'), // İstanbul
-          '9206': _gunSatirlari(simdi, 30, imsakSaat: '04:05'), // Ankara
+          '9541': _gunSatirlari(simdi, 30, imsakSaat: '04:12'),
+          '9206': _gunSatirlari(simdi, 30, imsakSaat: '04:05'),
         },
       );
 
@@ -128,7 +128,6 @@ void main() {
       expect(hedefDosya.existsSync(), isTrue);
       expect(tmpDosya.existsSync(), isFalse);
 
-      // Başka Türkiye şehrine geçince diskteki tr_2026.json.gz kullanılır; 0 ağ isteği
       final ankara = await PrayerService.fetchPrayerTimes('ANKARA');
       expect(ankara['imsak'], '04:05');
       expect(agIstegi, 1);
@@ -281,7 +280,6 @@ void main() {
       expect(liste.first['iso'], '2026-12-29');
       expect(liste.last['iso'], '2027-01-10');
 
-      // Her iki dosya da diskte korunur
       expect(
         File(
           '${geciciDizin.path}${Platform.pathSeparator}tr_2026.json.gz',
@@ -331,7 +329,6 @@ void main() {
         return http.Response('hata', 500);
       });
 
-      // 9541 (İstanbul) dosyada yok → GitHub tekrar indirilmez, doğrudan imsakiyem'e düşülür
       final sonuc = await PrayerService.fetchPrayerTimes('İSTANBUL');
       expect(sonuc['imsak'], '04:19');
       expect(dosya.existsSync(), isTrue);

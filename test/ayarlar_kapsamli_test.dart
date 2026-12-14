@@ -122,16 +122,16 @@ void main() {
         expect(find.text(ceviri('tema_rengi')), findsOneWidget);
         expect(find.text('Yazı boyutu'), findsNothing);
         expect(find.text('Saat formatı'), findsNothing);
-        expect(find.text(ceviri('ana_ekran_ozellestir')), findsNothing);
+        expect(find.text('Ana ekranı özelleştir'), findsNothing);
 
         expect(find.text(ceviri('zikir_geri_bildirim')), findsOneWidget);
         expect(find.text(ceviri('titresim')), findsOneWidget);
-        expect(find.text(ceviri('tik_sesi')), findsNothing);
-        expect(find.text(ceviri('ekran_acik')), findsNothing);
+        expect(find.text('Tıklama sesi'), findsNothing);
+        expect(find.text('Ekranı açık tut'), findsNothing);
         expect(find.text(ceviri('sifirlama_onayi')), findsOneWidget);
 
-        expect(find.text(ceviri('arka_plan_kabe')), findsNothing);
-        expect(find.text(ceviri('geri_sayim_saniye')), findsNothing);
+        expect(find.text('Kabe arka planı'), findsNothing);
+        expect(find.text('Geri sayım saniyesi'), findsNothing);
 
         final scrollable = _ayarlarScrollable();
         await tester.scrollUntilVisible(
@@ -144,9 +144,9 @@ void main() {
         expect(find.text(ceviri('vakitler_bildirimler')), findsOneWidget);
         expect(find.text(ceviri('bildirim_secenekleri')), findsOneWidget);
         expect(find.text('Ezan bildirim sesi'), findsNothing);
-        expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
-        expect(find.text(ceviri('mezhep')), findsNothing);
-        expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
+        expect(find.text('Hesaplama yöntemi'), findsNothing);
+        expect(find.text('Mezhep'), findsNothing);
+        expect(find.text('Hicri gün düzeltmesi'), findsNothing);
 
         await tester.tap(find.text(ceviri('bildirim_secenekleri')));
         await tester.pumpAndSettle();

@@ -88,8 +88,8 @@ void main() {
       expect(find.text('Yazı boyutu'), findsNothing);
       expect(find.text(ceviri('zikir_geri_bildirim')), findsOneWidget);
       expect(find.text('Saat formatı'), findsNothing);
-      expect(find.text(ceviri('tik_sesi')), findsNothing);
-      expect(find.text(ceviri('ekran_acik')), findsNothing);
+      expect(find.text('Tıklama sesi'), findsNothing);
+      expect(find.text('Ekranı açık tut'), findsNothing);
 
       final listScrollable = find.descendant(
         of: find.byType(ListView),
@@ -105,14 +105,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(ceviri('vakitler_bildirimler')), findsOneWidget);
       expect(bildirimSatiri, findsOneWidget);
-      expect(find.text(ceviri('ana_ekran_ozellestir')), findsNothing);
+      expect(find.text('Ana ekranı özelleştir'), findsNothing);
       expect(find.text(ceviri('vakit_hatirlatma')), findsOneWidget);
       expect(find.text('Ezan bildirim sesi'), findsNothing);
       expect(find.text(ceviri('ramazan_modu')), findsNothing);
-      expect(find.text(ceviri('kuran_devam')), findsNothing);
-      expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
-      expect(find.text(ceviri('mezhep')), findsNothing);
-      expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
+      expect(find.text('Kaldığın yerden devam'), findsNothing);
+      expect(find.text('Hesaplama yöntemi'), findsNothing);
+      expect(find.text('Mezhep'), findsNothing);
+      expect(find.text('Hicri gün düzeltmesi'), findsNothing);
 
       await tester.tap(bildirimSatiri);
       await tester.pumpAndSettle();
@@ -204,9 +204,12 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text(ceviri('hesaplama_yontemi')), findsNothing);
-          expect(find.text(ceviri('mezhep')), findsNothing);
-          expect(find.text(ceviri('hicri_kaydirma')), findsNothing);
+          expect(find.text('Hesaplama yöntemi'), findsNothing);
+          expect(find.text('Calculation method'), findsNothing);
+          expect(find.text('Mezhep'), findsNothing);
+          expect(find.text('School of thought'), findsNothing);
+          expect(find.text('Hicri gün düzeltmesi'), findsNothing);
+          expect(find.text('Hijri day offset'), findsNothing);
           expect(tester.takeException(), isNull);
         }
       },

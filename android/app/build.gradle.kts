@@ -20,8 +20,6 @@ val isReleaseTask = gradle.startParameter.taskNames.any {
     it.contains("Release", ignoreCase = true)
 }
 if (isReleaseTask && !keystorePropertiesFile.exists() && !allowDebugSigning) {
-    // F-Droid ve imzasız derlemelerde keystore bulunmaz; APK'yı dağıtıcı
-    // (F-Droid) kendisi imzalar. Bu yüzden derlemeyi durdurmuyoruz.
     logger.warn(
         "android/key.properties bulunamadı: release APK imzasız üretilecek. " +
             "Yerel dağıtım için keystore tanımlayın veya -PallowDebugSigning=true verin."
@@ -51,8 +49,6 @@ android {
         buildConfig = true
     }
 
-    // "play": normal dağıtım (GitHub / Play). "fdroid": F-Droid derlemesi;
-    // uygulama içi güncelleyici ve REQUEST_INSTALL_PACKAGES izni kapalıdır.
     flavorDimensions += "distribution"
     productFlavors {
         create("play") {

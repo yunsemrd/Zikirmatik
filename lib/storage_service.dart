@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -196,9 +198,116 @@ class StorageService {
     return loadAllSync();
   }
 
+  static const String _kZikirSayaclari = 'zikir_sayaclari';
+  static const String _kTesbihatDurum = 'tesbihat_durum';
+  static const Duration tesbihatDevamSuresi = Duration(minutes: 30);
+
+  static Map<String, int> zikirSayaclariSync() {
+    final prefs = _prefs;
+    if (prefs == null) return <String, int>{};
+    final ham = prefs.getString(_kZikirSayaclari);
+    final sonuc = <String, int>{};
+    if (ham != null && ham.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(ham);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            final ad = entry.key.toString();
+            final deger = entry.value;
+            if (ad.isNotEmpty && deger is int && deger >= 0) {
+              sonuc[ad] = deger;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    if (sonuc.isEmpty) {
+      final eskiSayac = prefs.getInt('Zikir Sayisi') ?? 0;
+      if (eskiSayac > 0) {
+        final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
+        sonuc[aktifZikir] = eskiSayac;
+      }
+    }
+    return sonuc;
+  }
+
+  static int zikirSayaciFor(String zikir) {
+    final harita = zikirSayaclariSync();
+    if (harita.containsKey(zikir)) return harita[zikir]!;
+    final aktifZikir = _prefs?.getString('zikir tipi') ?? 'subhanallah';
+    if (zikir == aktifZikir) return _prefs?.getInt('Zikir Sayisi') ?? 0;
+    return 0;
+  }
+
+  static Future<void> saveZikirSayaci(String zikir, int counter) async {
+    final temiz = counter < 0 ? 0 : counter;
+    final prefs = await _getPrefs();
+    final harita = zikirSayaclariSync();
+    harita[zikir] = temiz;
+    await prefs.setInt('Zikir Sayisi', temiz);
+    await prefs.setString(_kZikirSayaclari, jsonEncode(harita));
+  }
+
   static Future<void> saveCounter(int counter) async {
     final prefs = await _getPrefs();
-    await prefs.setInt('Zikir Sayisi', counter);
+    final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
+    await saveZikirSayaci(aktifZikir, counter);
+  }
+
+  static ({int adimIndex, List<int> sayaclar, int zamanMs})?
+  tesbihatDurumuSync({DateTime? simdi, int adimSayisi = 7}) {
+    final ham = _prefs?.getString(_kTesbihatDurum);
+    if (ham == null || ham.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(ham);
+      if (decoded is! Map) return null;
+      final adim = decoded['adim'];
+      final sayaclarHam = decoded['sayaclar'];
+      final zamanMs = decoded['zaman'];
+      if (adim is! int ||
+          adim < 0 ||
+          adim >= adimSayisi ||
+          sayaclarHam is! List ||
+          sayaclarHam.length != adimSayisi ||
+          zamanMs is! int) {
+        return null;
+      }
+      final sayaclar = <int>[];
+      for (final oge in sayaclarHam) {
+        if (oge is! int || oge < 0) return null;
+        sayaclar.add(oge);
+      }
+      if (adim == 0 && sayaclar.every((s) => s == 0)) return null;
+      final fark = (simdi ?? DateTime.now()).millisecondsSinceEpoch - zamanMs;
+      if (fark < 0 || fark > tesbihatDevamSuresi.inMilliseconds) {
+        return null;
+      }
+      return (adimIndex: adim, sayaclar: sayaclar, zamanMs: zamanMs);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> saveTesbihatDurumu({
+    required int adimIndex,
+    required List<int> sayaclar,
+    DateTime? simdi,
+  }) async {
+    final prefs = await _getPrefs();
+    final zamanMs = (simdi ?? DateTime.now()).millisecondsSinceEpoch;
+    await prefs.setString(
+      _kTesbihatDurum,
+      jsonEncode({
+        'adim': adimIndex,
+        'sayaclar': sayaclar,
+        'zaman': zamanMs,
+      }),
+    );
+  }
+
+  static Future<void> clearTesbihatDurumu() async {
+    final prefs = await _getPrefs();
+    await prefs.remove(_kTesbihatDurum);
   }
 
   static Future<void> saveZikir(String zikir) async {

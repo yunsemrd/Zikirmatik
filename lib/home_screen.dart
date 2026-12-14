@@ -49,6 +49,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   String _seciliSehir = StorageService.varsayilanSehir;
 
   int _toplamSayac = 0;
+  Map<String, int> _zikirSayaclari = {};
 
   Map<String, dynamic> _vakitler = {};
   bool _yukleniyor = true;
@@ -100,14 +101,18 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   void _baslangicVerileriniUygula(Map<String, dynamic> data) {
     final artis = _baslangicOncesiArtis;
     _baslangicOncesiArtis = 0;
-    final counter = (data['counter'] as int) + artis;
     final kayitliZikir = data['zikir'] as String;
-    _counter = counter;
-    _counterNotifier.value = counter;
-    _toplamSayac = StorageService.toplamZikir() + artis;
     _zikiradi = _gecerliZikirMi(kayitliZikir)
         ? kayitliZikir
         : _varsayilanZikirler.first;
+    _zikirSayaclari = StorageService.zikirSayaclariSync();
+    final bazSayac =
+        _zikirSayaclari[_zikiradi] ?? (data['counter'] as int);
+    final counter = bazSayac + artis;
+    _counter = counter;
+    _zikirSayaclari[_zikiradi] = counter;
+    _counterNotifier.value = counter;
+    _toplamSayac = StorageService.toplamZikir() + artis;
     _seciliSehir = data['city'] as String;
     _gorunumTercihleriniYenile();
     _baslangicYuklendi = true;
@@ -135,7 +140,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   Future<void> _tumSayaclariKaydet() async {
     await Future.wait([
-      StorageService.saveCounter(_counter),
+      StorageService.saveZikirSayaci(_zikiradi, _counter),
       StorageService.saveToplamZikir(_toplamSayac),
     ]);
   }
@@ -203,6 +208,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     _hafifTitresim();
     final yeni = _counter + 1;
     _counter = yeni;
+    _zikirSayaclari[_zikiradi] = yeni;
     _toplamSayac++;
     if (!_baslangicYuklendi) {
       _baslangicOncesiArtis++;
@@ -262,6 +268,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     _sayacKaydetTimer?.cancel();
     _sayacKaydetTimer = null;
     _counter = 0;
+    _zikirSayaclari[_zikiradi] = 0;
     _counterNotifier.value = 0;
     if (_bekleyenSayacKaydi) {
       _bekleyenSayacKaydi = false;
@@ -270,7 +277,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       if (_toplamSayac > 0) {
         await StorageService.saveToplamZikir(_toplamSayac);
       }
-      await StorageService.saveCounter(0);
+      await StorageService.saveZikirSayaci(_zikiradi, 0);
     }
     return true;
   }
@@ -286,8 +293,18 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _zikirSec(String yeniZikir) async {
-    setState(() => _zikiradi = yeniZikir);
+    _bekleyenSayaclariFlushEt();
+    _zikirSayaclari[_zikiradi] = _counter;
+    final yeniSayac =
+        _zikirSayaclari[yeniZikir] ?? StorageService.zikirSayaciFor(yeniZikir);
+    setState(() {
+      _zikiradi = yeniZikir;
+      _counter = yeniSayac;
+      _zikirSayaclari[yeniZikir] = yeniSayac;
+      _counterNotifier.value = yeniSayac;
+    });
     await StorageService.saveZikir(yeniZikir);
+    await StorageService.saveZikirSayaci(yeniZikir, yeniSayac);
   }
 
   Future<void> _ramazanAc() async {

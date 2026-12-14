@@ -1,0 +1,3 @@
+- Independent counter per dhikr: switching between dhikrs preserves each one's progress separately.
+- Short-term Tesbihat resume: leaving and returning within 30 minutes continues from the saved step and count.
+- Dead translation and code cleanup.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -30,12 +32,6 @@ class TesbihatAdimi {
     required this.mealiEn,
     required this.hedef,
   });
-
-  String baslik(bool ingilizce) => ingilizce ? baslikEn : baslikTr;
-
-  String okunusu(bool ingilizce) => ingilizce ? okunusuEn : okunusuTr;
-
-  String meali(bool ingilizce) => ingilizce ? mealiEn : mealiTr;
 
   String baslikDil([String? dilKodu]) {
     final aktif = dilKodu ?? LanguageManager.current;
@@ -186,7 +182,56 @@ class _TesbihatPageState extends State<TesbihatPage> {
   late final List<int> _adimSayaclari =
       List<int>.filled(tesbihatAdimlari.length, 0);
   bool _tamamlandi = false;
+  bool _kullaniciEtkilesimi = false;
   final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (StorageService.hazir) {
+      _kayitliDurumuUygula(
+        StorageService.tesbihatDurumuSync(adimSayisi: tesbihatAdimlari.length),
+      );
+    } else {
+      unawaited(_durumuYukle());
+    }
+  }
+
+  Future<void> _durumuYukle() async {
+    await StorageService.init();
+    if (!mounted || _kullaniciEtkilesimi) return;
+    final kayit = StorageService.tesbihatDurumuSync(
+      adimSayisi: tesbihatAdimlari.length,
+    );
+    if (kayit == null) return;
+    setState(() => _kayitliDurumuUygula(kayit));
+  }
+
+  void _kayitliDurumuUygula(
+    ({int adimIndex, List<int> sayaclar, int zamanMs})? kayit,
+  ) {
+    if (kayit == null) return;
+    _aktifAdimIndex = kayit.adimIndex;
+    for (var i = 0; i < tesbihatAdimlari.length; i++) {
+      _adimSayaclari[i] =
+          kayit.sayaclar[i].clamp(0, tesbihatAdimlari[i].hedef);
+    }
+    _tamamlandi = false;
+  }
+
+  void _durumuKaydet() {
+    if (_tamamlandi ||
+        (_aktifAdimIndex == 0 && _adimSayaclari.every((s) => s == 0))) {
+      unawaited(StorageService.clearTesbihatDurumu());
+      return;
+    }
+    unawaited(
+      StorageService.saveTesbihatDurumu(
+        adimIndex: _aktifAdimIndex,
+        sayaclar: List<int>.from(_adimSayaclari),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -225,6 +270,7 @@ class _TesbihatPageState extends State<TesbihatPage> {
     final adim = tesbihatAdimlari[_aktifAdimIndex];
     final mevcut = _adimSayaclari[_aktifAdimIndex];
 
+    _kullaniciEtkilesimi = true;
     setState(() {
       if (mevcut < adim.hedef) {
         _adimSayaclari[_aktifAdimIndex] = mevcut + 1;
@@ -238,6 +284,7 @@ class _TesbihatPageState extends State<TesbihatPage> {
         }
       }
     });
+    _durumuKaydet();
   }
 
   KeyEventResult _tusOlayi(FocusNode node, KeyEvent event) {
@@ -256,10 +303,12 @@ class _TesbihatPageState extends State<TesbihatPage> {
 
   void _aktifAdimiSifirla() {
     if (_adimSayaclari[_aktifAdimIndex] <= 0) return;
+    _kullaniciEtkilesimi = true;
     setState(() {
       _adimSayaclari[_aktifAdimIndex] = 0;
       _tamamlandi = false;
     });
+    _durumuKaydet();
   }
 
   static const Map<String, Map<String, String>> _metinler = {
@@ -292,14 +341,17 @@ class _TesbihatPageState extends State<TesbihatPage> {
 
   void _oncekiAdim() {
     if (_aktifAdimIndex <= 0) return;
+    _kullaniciEtkilesimi = true;
     setState(() {
       _tamamlandi = false;
       _aktifAdimIndex--;
       _basaSarScroll();
     });
+    _durumuKaydet();
   }
 
   void _sonrakiAdimaGec() {
+    _kullaniciEtkilesimi = true;
     setState(() {
       if (_aktifAdimIndex < tesbihatAdimlari.length - 1) {
         _aktifAdimIndex++;
@@ -308,18 +360,22 @@ class _TesbihatPageState extends State<TesbihatPage> {
         _tamamlandi = true;
       }
     });
+    _durumuKaydet();
   }
 
   void _adimaGit(int index) {
     if (index < 0 || index >= tesbihatAdimlari.length) return;
+    _kullaniciEtkilesimi = true;
     setState(() {
       _tamamlandi = false;
       _aktifAdimIndex = index;
       _basaSarScroll();
     });
+    _durumuKaydet();
   }
 
   void _bastanBasla() {
+    _kullaniciEtkilesimi = true;
     setState(() {
       _aktifAdimIndex = 0;
       for (var i = 0; i < _adimSayaclari.length; i++) {
@@ -328,6 +384,7 @@ class _TesbihatPageState extends State<TesbihatPage> {
       _tamamlandi = false;
       _basaSarScroll();
     });
+    _durumuKaydet();
   }
 
   @override

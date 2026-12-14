@@ -2,6 +2,22 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.55] - 2026-12-14
+
+### Eklendi
+
+- **Zikir başına bağımsız sayaç**: Her zikir kendi sayacını saklar; zikir
+  değiştirildiğinde önceki zikrin sayacı korunur ve seçilen zikrin sayacından
+  devam edilir.
+- **Tesbihat kısa süreli devam**: Tesbihat ekranından çıkıp 30 dakika içinde
+  geri dönüldüğünde kalınan adımdan ve sayıdan devam edilir.
+
+### Temizlendi
+
+- **Ölü kod ve çeviri temizliği**: Kaldırılan özelliklere ait 33 kullanılmayan
+  çeviri anahtarı (18 dilde ~594 satır), kullanılmayan yardımcı metotlar ve
+  kaynak/test dosyalarındaki tüm yorum satırları temizlendi.
+
 ## [1.3.54] - 2026-12-14
 
 ### Eklendi

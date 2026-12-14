@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zikirmatik/languages.dart';
+import 'package:zikirmatik/storage_service.dart';
 import 'package:zikirmatik/tesbihat_page.dart';
 import 'package:zikirmatik/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    StorageService.debugReset();
+    await StorageService.init();
     LanguageManager.init('tr');
     AppColors.temaRengiUygula(AppColors.varsayilanTemaRengi);
   });
@@ -325,5 +330,41 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text(giris.value), findsOneWidget);
     }
+  });
+
+  testWidgets(
+      'Tesbihat ilerlemesi kısa süreliğine saklanır, kapatılıp açılınca devam eder ve baştan başlatınca silinir',
+      (tester) async {
+    await sayfayiAc(tester);
+    final dokun = find.byKey(const ValueKey('tesbihat_dokun_butonu'));
+
+    for (var i = 0; i < 6; i++) {
+      await tester.tap(dokun);
+      await tester.pump();
+    }
+    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    expect(find.text('5 / 33'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await sayfayiAc(tester);
+
+    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    expect(find.text('5 / 33'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tesbihat_sifirla_butonu')));
+    await tester.pump();
+    expect(find.text('Adım 1 / 7'), findsOneWidget);
+    expect(StorageService.tesbihatDurumuSync(), isNull);
+  });
+
+  test('30 dakikayı aşan Tesbihat durumu sıfırlanır', () async {
+    final eskiZaman = DateTime.now().subtract(const Duration(minutes: 31));
+    await StorageService.saveTesbihatDurumu(
+      adimIndex: 2,
+      sayaclar: const [1, 33, 4, 0, 0, 0, 0],
+      simdi: eskiZaman,
+    );
+
+    expect(StorageService.tesbihatDurumuSync(), isNull);
   });
 }
