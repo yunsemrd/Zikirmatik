@@ -14,3 +14,8 @@ String vakitBildirimBasligi(int index) {
 
 String vakitBildirimGovdesi(int index, String saat) =>
     '${ceviri(vakitCeviriAnahtarlari[index])} • $saat';
+
+String vakitHatirlatmaBasligi(int index) {
+  if (index == 1) return ceviri('kerahat_sabah');
+  return ceviri(vakitCeviriAnahtarlari[index]);
+}

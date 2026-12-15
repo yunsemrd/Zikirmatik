@@ -2,6 +2,14 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.57] - 2026-12-15
+
+### Düzeltildi
+
+- Çok günlük vakit bildirimlerinde 7. gün tekrarının bugünden itibaren çift bildirim üretmesi düzeltildi.
+- Tüm 18 dilde sabah kerahati bildiriminden "Güneş doğdu" ibaresi kaldırıldı ve ön hatırlatma başlıkları vakit adına göre güncellendi.
+- Vakit veya sabah kerahati başladığında tüm vakitler için ön hatırlatma bildirimlerinin bildirim panelinden otomatik silinmesi sağlandı.
+
 ## [1.3.56] - 2026-12-14
 
 ### Düzeltildi

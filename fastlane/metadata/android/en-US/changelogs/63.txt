@@ -1,0 +1,3 @@
+- Fixed multi-day prayer notifications causing duplicate alerts from today due to 7th-day repetition.
+- Removed "Güneş doğdu" from morning karahat notifications across all 18 languages and updated pre-reminder titles to include the prayer name.
+- Automatically cleared pre-reminder notifications from the notification tray when a prayer time or morning karahat begins.

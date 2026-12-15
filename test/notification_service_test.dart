@@ -713,17 +713,24 @@ void main() {
       final hatirlatma6 = plan.alarmlar.singleWhere(
         (a) => a.id == NotificationService.cokGunlukHatirlatmaId(6, 0),
       );
+      final gunesHatirlatma0 = plan.alarmlar.singleWhere(
+        (a) => a.id == NotificationService.cokGunlukHatirlatmaId(0, 1),
+      );
 
       expect(imsak0.zaman, tz.TZDateTime(istanbul, 2026, 11, 9, 6, 10));
       expect(imsak0.tekrar, isNull);
       expect(imsak5.zaman, tz.TZDateTime(istanbul, 2026, 11, 14, 6, 20));
       expect(imsak5.tekrar, isNull);
       expect(imsak6.zaman, tz.TZDateTime(istanbul, 2026, 11, 15, 6, 22));
-      expect(imsak6.tekrar, DateTimeComponents.time);
+      expect(imsak6.tekrar, isNull);
 
       expect(hatirlatma0.zaman, tz.TZDateTime(istanbul, 2026, 11, 9, 6, 0));
       expect(hatirlatma0.tekrar, isNull);
-      expect(hatirlatma6.tekrar, DateTimeComponents.time);
+      expect(hatirlatma0.hatirlatmaDakika, 10);
+      expect(hatirlatma0.title, 'İmsak');
+      expect(gunesHatirlatma0.title, 'Sabah Kerahati');
+      expect(hatirlatma6.tekrar, isNull);
+      expect(plan.alarmlar.every((a) => a.tekrar == null), isTrue);
     });
 
     test('bugunSessiz yalnızca bugünü atlar, yarın ve sonraki günler kurulur',
@@ -809,12 +816,12 @@ void main() {
       final cumaAlarm = plan.alarmlar.singleWhere(
         (a) => a.id == NotificationService.cokGunlukCumaId(4),
       );
-      expect(cumaAlarm.tekrar, DateTimeComponents.dayOfWeekAndTime);
+      expect(cumaAlarm.tekrar, isNull);
 
       final sonPazartesiOgle = plan.alarmlar.singleWhere(
         (a) => a.id == NotificationService.cokGunlukVakitId(0, 2),
       );
-      expect(sonPazartesiOgle.tekrar, DateTimeComponents.dayOfWeekAndTime);
+      expect(sonPazartesiOgle.tekrar, isNull);
     });
 
     test('Sahur alarmı yalnızca Ramazan günlerinde tek seferlik planlanır ve maksGun sınırı çalışır',
@@ -996,6 +1003,132 @@ void main() {
       expect(birlesik.length, 3);
       expect(birlesik.first['iso'], '2026-11-09');
       expect(birlesik.first['Fajr'], '06:00');
+    });
+
+    test('hatirlatmaDetaylari timeoutAfter değerini hatırlatma süresine göre ayarlar',
+        () {
+      expect(
+        NotificationService.hatirlatmaDetaylari(hatirlatmaDk: 5)
+            .android
+            ?.timeoutAfter,
+        300000,
+      );
+      expect(
+        NotificationService.hatirlatmaDetaylari(hatirlatmaDk: 15)
+            .android
+            ?.timeoutAfter,
+        900000,
+      );
+      expect(
+        NotificationService.hatirlatmaDetaylari(hatirlatmaDk: 0)
+            .android
+            ?.timeoutAfter,
+        isNull,
+      );
+      expect(NotificationService.detaylar().android?.timeoutAfter, isNull);
+    });
+
+    test('aktifHatirlatmaSilinmeliMi 6 vakit, gece yarısı ve ana vakit ID durumlarını doğru değerlendirir',
+        () {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      final vakitler = <String, dynamic>{
+        'Fajr': '06:00',
+        'Sunrise': '07:30',
+        'Dhuhr': '13:00',
+        'Asr': '15:30',
+        'Maghrib': '18:00',
+        'Isha': '19:30',
+      };
+      final saatler = [
+        (6, 0),
+        (7, 30),
+        (13, 0),
+        (15, 30),
+        (18, 0),
+        (19, 30),
+      ];
+
+      for (var i = 0; i < 6; i++) {
+        final (saat, dakika) = saatler[i];
+        final vakitZamani = tz.TZDateTime(istanbul, 2026, 11, 9, saat, dakika);
+        final pencereIcinde = vakitZamani.subtract(const Duration(minutes: 5));
+        final vakitGecti = vakitZamani.add(const Duration(minutes: 1));
+        final id = NotificationService.cokGunlukHatirlatmaId(0, i);
+
+        expect(
+          NotificationService.aktifHatirlatmaSilinmeliMi(
+            id: id,
+            vakitler: vakitler,
+            konum: istanbul,
+            konumSimdi: pencereIcinde,
+            simdi: pencereIcinde,
+            hatirlatmaDakika: 10,
+          ),
+          isFalse,
+          reason: 'Vakit $i pencere içinde silinmemeli',
+        );
+
+        expect(
+          NotificationService.aktifHatirlatmaSilinmeliMi(
+            id: id,
+            vakitler: vakitler,
+            konum: istanbul,
+            konumSimdi: vakitZamani,
+            simdi: vakitZamani,
+            hatirlatmaDakika: 10,
+          ),
+          isTrue,
+          reason: 'Vakit $i girdiğinde silinmeli',
+        );
+
+        expect(
+          NotificationService.aktifHatirlatmaSilinmeliMi(
+            id: id,
+            vakitler: vakitler,
+            konum: istanbul,
+            konumSimdi: vakitGecti,
+            simdi: vakitGecti,
+            hatirlatmaDakika: 10,
+          ),
+          isTrue,
+          reason: 'Vakit $i geçtikten sonra silinmeli',
+        );
+      }
+
+      final geceYarisiOncesi = tz.TZDateTime(istanbul, 2026, 11, 9, 23, 57);
+      final geceYarisiVakitler = <String, dynamic>{
+        'Fajr': '00:02',
+        'Sunrise': '05:30',
+        'Dhuhr': '12:00',
+        'Asr': '15:00',
+        'Maghrib': '18:00',
+        'Isha': '19:30',
+      };
+      expect(
+        NotificationService.aktifHatirlatmaSilinmeliMi(
+          id: NotificationService.cokGunlukHatirlatmaId(0, 0),
+          vakitler: geceYarisiVakitler,
+          konum: istanbul,
+          konumSimdi: geceYarisiOncesi,
+          simdi: geceYarisiOncesi,
+          hatirlatmaDakika: 10,
+        ),
+        isFalse,
+      );
+
+      final gunesZamani = tz.TZDateTime(istanbul, 2026, 11, 9, 7, 35);
+      expect(
+        NotificationService.aktifHatirlatmaSilinmeliMi(
+          id: NotificationService.cokGunlukVakitId(0, 1),
+          vakitler: vakitler,
+          konum: istanbul,
+          konumSimdi: gunesZamani,
+          simdi: gunesZamani,
+          hatirlatmaDakika: 10,
+        ),
+        isFalse,
+      );
     });
   });
 }

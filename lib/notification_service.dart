@@ -114,7 +114,10 @@ class NotificationService {
 
   static String _kanalAdi() => ceviri('kanal_ezan_adi');
 
-  static NotificationDetails _detaylar({bool aksiyonlar = false}) {
+  static NotificationDetails _detaylar({
+    bool aksiyonlar = false,
+    int? timeoutAfterMs,
+  }) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _kanalId(),
@@ -128,6 +131,7 @@ class NotificationService {
         playSound: true,
         enableVibration: true,
         silent: false,
+        timeoutAfter: timeoutAfterMs,
         actions: aksiyonlar
             ? [
                 AndroidNotificationAction(
@@ -144,11 +148,22 @@ class NotificationService {
   }
 
   @visibleForTesting
-  static NotificationDetails detaylar({bool aksiyonlar = false}) =>
-      _detaylar(aksiyonlar: aksiyonlar);
+  static NotificationDetails detaylar({
+    bool aksiyonlar = false,
+    int? timeoutAfterMs,
+  }) => _detaylar(aksiyonlar: aksiyonlar, timeoutAfterMs: timeoutAfterMs);
 
-  static NotificationDetails _hatirlatmaDetaylari() =>
-      _detaylar(aksiyonlar: true);
+  static NotificationDetails _hatirlatmaDetaylari({int? hatirlatmaDk}) =>
+      _detaylar(
+        aksiyonlar: true,
+        timeoutAfterMs: (hatirlatmaDk != null && hatirlatmaDk > 0)
+            ? hatirlatmaDk * 60 * 1000
+            : null,
+      );
+
+  @visibleForTesting
+  static NotificationDetails hatirlatmaDetaylari({int? hatirlatmaDk}) =>
+      _hatirlatmaDetaylari(hatirlatmaDk: hatirlatmaDk);
 
   static Future<void>? _initFuture;
   static Future<void> _planlamaSirasi = Future<void>.value();
@@ -625,7 +640,7 @@ class NotificationService {
         cokGunlukImza != null && cokGunlukImza.isNotEmpty
             ? '|$cokGunlukImza'
             : '';
-    return '$tarih|$bolge|$yerelBolge|$saatler|$kapali|$sessiz|$hatirlatma|'
+    return 'v2|$tarih|$bolge|$yerelBolge|$saatler|$kapali|$sessiz|$hatirlatma|'
         '$vakitHatirlatmalari|$bugunSessiz|$sahur|$ses|$cuma|'
         '$dil$cokGunluk|$modEtiketi';
   }
@@ -716,6 +731,80 @@ class NotificationService {
     ];
   }
 
+  static int? _cokGunlukHatirlatmaVakitIndeksi(int id) {
+    if (id < _cokGunlukIdBaslangic ||
+        id >=
+            _cokGunlukIdBaslangic +
+                _maksimumCokGunlukSayi * _cokGunlukGunAdimi) {
+      return null;
+    }
+    final ofset = (id - _cokGunlukIdBaslangic) % _cokGunlukGunAdimi;
+    if (ofset >= 10 && ofset < 10 + _vakitAnahtarlari.length) {
+      return ofset - 10;
+    }
+    return null;
+  }
+
+  @visibleForTesting
+  static bool aktifHatirlatmaSilinmeliMi({
+    required int id,
+    required Map<String, dynamic> vakitler,
+    required tz.Location konum,
+    required tz.TZDateTime konumSimdi,
+    required tz.TZDateTime simdi,
+    int? hatirlatmaDakika,
+  }) {
+    final vakitIndeksi = _cokGunlukHatirlatmaVakitIndeksi(id);
+    if (vakitIndeksi == null) return false;
+    final hatirlatmaDk =
+        hatirlatmaDakika ?? StorageService.vakitHatirlatmaDakikaFor(vakitIndeksi);
+    if (hatirlatmaDk <= 0) return true;
+    final birincil = vakitler[_vakitAnahtarlari[vakitIndeksi]];
+    final yedek = vakitler[vakitYedekAnahtarlari[vakitIndeksi]];
+    final cozulmus = _saatDakikaCoz(birincil) ?? _saatDakikaCoz(yedek);
+    if (cozulmus == null) return false;
+    for (var gunFarki = 0; gunFarki <= 1; gunFarki++) {
+      final vakitKaynak = tz.TZDateTime(
+        konum,
+        konumSimdi.year,
+        konumSimdi.month,
+        konumSimdi.day + gunFarki,
+        cozulmus.saat,
+        cozulmus.dakika,
+      );
+      final vakitYerel = tz.TZDateTime.from(vakitKaynak, tz.local);
+      final baslangic = vakitYerel.subtract(Duration(minutes: hatirlatmaDk));
+      if (!simdi.isBefore(baslangic) && simdi.isBefore(vakitYerel)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static Future<void> _gecmisHatirlatmalariTemizle(
+    Map<String, dynamic> vakitler,
+    tz.Location konum,
+    tz.TZDateTime konumSimdi,
+    tz.TZDateTime simdi,
+  ) async {
+    try {
+      final aktifler = await _plugin.getActiveNotifications();
+      for (final n in aktifler) {
+        final id = n.id;
+        if (id == null) continue;
+        if (aktifHatirlatmaSilinmeliMi(
+          id: id,
+          vakitler: vakitler,
+          konum: konum,
+          konumSimdi: konumSimdi,
+          simdi: simdi,
+        )) {
+          await _plugin.cancel(id: id);
+        }
+      }
+    } catch (_) {}
+  }
+
   static Future<void> _schedulePrayerNotificationsInternal(
     Map<String, dynamic> vakitler, {
     bool force = false,
@@ -727,6 +816,7 @@ class NotificationService {
     final konum = _vakitKonumu(vakitler);
     final konumSimdi = tz.TZDateTime.now(konum);
     final simdi = tz.TZDateTime.now(tz.local);
+    await _gecmisHatirlatmalariTemizle(vakitler, konum, konumSimdi, simdi);
     final kapali = _kapaliVakitler();
     final bugunSessiz = StorageService.bugunSessizVakitler();
     final konumBugunIso =
@@ -813,7 +903,7 @@ class NotificationService {
           body: alarm.body,
           scheduledDate: alarm.zaman,
           notificationDetails: alarm.aksiyonlu
-              ? _hatirlatmaDetaylari()
+              ? _hatirlatmaDetaylari(hatirlatmaDk: alarm.hatirlatmaDakika)
               : _detaylar(),
           androidScheduleMode: aktifMod,
           payload: alarm.payload,
@@ -956,12 +1046,12 @@ class NotificationService {
       final hatirlatmaId = _hatirlatmaIdBaslangic + plan.index;
       await planla(
         id: hatirlatmaId,
-        title: vakitBildirimBasligi(plan.index),
+        title: vakitHatirlatmaBasligi(plan.index),
         body:
             '$hatirlatmaDk ${ceviri('dk_once')} • '
             '${saatGoster(plan.saat)}',
         scheduledDate: hatirlatmaZamani,
-        notificationDetails: _hatirlatmaDetaylari(),
+        notificationDetails: _hatirlatmaDetaylari(hatirlatmaDk: hatirlatmaDk),
         payload: 'vakit:${plan.index}',
         matchDateTimeComponents: tekSeferlik.contains(hatirlatmaId)
             ? null
@@ -1389,7 +1479,7 @@ class NotificationService {
               PlanliAlarm(
                 id: cokGunlukHatirlatmaId(g, i),
                 vakitIndeksi: i,
-                title: vakitBildirimBasligi(i),
+                title: vakitHatirlatmaBasligi(i),
                 body:
                     '$hatirlatmaDk ${ceviri('dk_once')} • '
                     '${saatGoster(saatMetni)}',
@@ -1398,6 +1488,7 @@ class NotificationService {
                 payload: 'vakit:$i',
                 hatirlatmaMi: true,
                 kaynakHaftaGunu: kaynakZaman.weekday,
+                hatirlatmaDakika: hatirlatmaDk,
               ),
             );
           }
@@ -1440,67 +1531,9 @@ class NotificationService {
       imzaParcalari.add('$iso:${gunSaatleri.join(",")}');
     }
 
-    if (secilenIsolar.length >= 2) {
-      final tekrarIdleri = <int, DateTimeComponents>{};
-
-      for (var i = 0; i < _vakitAnahtarlari.length; i++) {
-        if (!(i == 2 && cumaAcik)) {
-          for (var k = alarmlar.length - 1; k >= 0; k--) {
-            final a = alarmlar[k];
-            if (!a.hatirlatmaMi &&
-                !a.sahurMu &&
-                !a.cumaMi &&
-                a.vakitIndeksi == i) {
-              tekrarIdleri[a.id] = DateTimeComponents.time;
-              break;
-            }
-          }
-        } else {
-          for (var k = alarmlar.length - 1; k >= 0; k--) {
-            if (alarmlar[k].cumaMi) {
-              tekrarIdleri[alarmlar[k].id] =
-                  DateTimeComponents.dayOfWeekAndTime;
-              break;
-            }
-          }
-          for (var gun = 1; gun <= 7; gun++) {
-            if (gun == DateTime.friday) continue;
-            for (var k = alarmlar.length - 1; k >= 0; k--) {
-              final a = alarmlar[k];
-              if (!a.hatirlatmaMi &&
-                  !a.sahurMu &&
-                  !a.cumaMi &&
-                  a.vakitIndeksi == 2 &&
-                  a.kaynakHaftaGunu == gun) {
-                tekrarIdleri[a.id] = DateTimeComponents.dayOfWeekAndTime;
-                break;
-              }
-            }
-          }
-        }
-
-        for (var k = alarmlar.length - 1; k >= 0; k--) {
-          final a = alarmlar[k];
-          if (a.hatirlatmaMi && a.vakitIndeksi == i) {
-            tekrarIdleri[a.id] = DateTimeComponents.time;
-            break;
-          }
-        }
-      }
-
-      if (tekrarIdleri.isNotEmpty) {
-        for (var k = 0; k < alarmlar.length; k++) {
-          final tekrar = tekrarIdleri[alarmlar[k].id];
-          if (tekrar != null) {
-            alarmlar[k] = alarmlar[k].copyWithTekrar(tekrar);
-          }
-        }
-      }
-    }
-
     final beklenenIdler = {for (final alarm in alarmlar) alarm.id};
     final gunlukImza =
-        'multi:${secilenIsolar.length}:${sahurAcik ? 1 : 0}|'
+        'multi2:${secilenIsolar.length}:${sahurAcik ? 1 : 0}|'
         '${imzaParcalari.join(";")}';
 
     return CokGunlukBildirimPlani(
@@ -1696,6 +1729,7 @@ class PlanliAlarm {
   final bool hatirlatmaMi;
   final bool sahurMu;
   final int kaynakHaftaGunu;
+  final int? hatirlatmaDakika;
 
   const PlanliAlarm({
     required this.id,
@@ -1710,22 +1744,8 @@ class PlanliAlarm {
     this.hatirlatmaMi = false,
     this.sahurMu = false,
     this.kaynakHaftaGunu = 1,
+    this.hatirlatmaDakika,
   });
-
-  PlanliAlarm copyWithTekrar(DateTimeComponents yeniTekrar) => PlanliAlarm(
-    id: id,
-    vakitIndeksi: vakitIndeksi,
-    title: title,
-    body: body,
-    zaman: zaman,
-    aksiyonlu: aksiyonlu,
-    payload: payload,
-    tekrar: yeniTekrar,
-    cumaMi: cumaMi,
-    hatirlatmaMi: hatirlatmaMi,
-    sahurMu: sahurMu,
-    kaynakHaftaGunu: kaynakHaftaGunu,
-  );
 }
 
 @visibleForTesting
