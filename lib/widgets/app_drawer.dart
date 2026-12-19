@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../baglanti_hata_mesaji.dart';
 import '../cities.dart';
 import '../esmaul_husna_page.dart';
 import '../kamu_spotu_page.dart';
@@ -58,7 +59,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.58';
+  static const String _surum = '1.3.59';
 
   static String get mevcutSurum => _surum;
 
@@ -67,8 +68,8 @@ class AppDrawer extends StatelessWidget {
   );
 
   static const BoxDecoration _drawerKenarDekor = BoxDecoration(
-    border: BorderDirectional(
-      end: BorderSide(color: AppColors.border),
+    border: Border(
+      right: BorderSide(color: AppColors.border),
     ),
   );
   static const BoxDecoration _altCubukDekor = BoxDecoration(
@@ -261,10 +262,26 @@ class AppDrawer extends StatelessWidget {
     navigator.push(MaterialPageRoute(builder: (_) => sayfa));
   }
 
-  Future<void> _githubAc() async {
-    final uri = Uri.parse('https://github.com/yunsemrd');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<void> _githubAc(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var acildi = false;
+    try {
+      final uri = Uri.parse('https://github.com/yunsemrd');
+      if (await canLaunchUrl(uri)) {
+        acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      debugPrint('Bağlantı açma hatası: $e');
+    }
+    if (!acildi && messenger != null && messenger.mounted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            baglantiAcilamadiMesaji(),
+            textDirection: metinYonu,
+          ),
+        ),
+      );
     }
   }
 
@@ -549,7 +566,7 @@ class AppDrawer extends StatelessWidget {
               child: InkWell(
                 key: const Key('drawer_github_buton'),
                 borderRadius: _butonRadius,
-                onTap: _githubAc,
+                onTap: () => _githubAc(context),
                 splashColor: splashRengi,
                 highlightColor: Colors.transparent,
                 child: Tooltip(

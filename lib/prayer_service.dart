@@ -18,6 +18,10 @@ _trVakitPaketiniCozVeFiltrele(
   ({Uint8List bytes, int beklenenYil, String ilceIdStr, String bugunIso}) girdi,
 ) {
   final acilmis = gzip.decode(girdi.bytes);
+  if (girdi.bytes.length > 12 * 1024 * 1024 ||
+      acilmis.length > 32 * 1024 * 1024) {
+    throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
+  }
   final metin = utf8.decode(acilmis);
   final decoded = json.decode(metin);
   if (decoded is! Map) {
@@ -154,6 +158,7 @@ class PrayerService {
   _ucanPaketIndirmeleri = {};
 
   static final Map<int, DateTime> _paketHataBekleme = {};
+  static final Map<int, int> _paketHataSayilari = {};
 
   static Future<void>? _sonAylikArkaPlanIslemi;
   static Future<void> _diskCacheSirasi = Future<void>.value();
@@ -200,6 +205,7 @@ class PrayerService {
     _saglayiciBekleme.clear();
     _ucanPaketIndirmeleri.clear();
     _paketHataBekleme.clear();
+    _paketHataSayilari.clear();
     _sonAylikArkaPlanIslemi = null;
     _diskCacheSirasi = Future<void>.value();
     _aktifSehirNesli = 0;
@@ -1433,6 +1439,14 @@ class PrayerService {
     r'^tr_(\d{4})\.json\.gz(?:\.tmp)?$',
   );
   static const Duration _paketHataBeklemeSuresi = Duration(minutes: 10);
+  static const Duration _maksimumPaketBekleme = Duration(hours: 6);
+
+  static Duration _paketHataBeklemeSuresiHesapla(int yil) {
+    final deneme = _paketHataSayilari[yil] ?? 1;
+    final carpan = 1 << (deneme - 1).clamp(0, 6);
+    final sure = _paketHataBeklemeSuresi * carpan;
+    return sure > _maksimumPaketBekleme ? _maksimumPaketBekleme : sure;
+  }
 
   static String _vakitPaketiUrl(int yil) =>
       'https://github.com/yunsemrd/Zikirmatik/releases/download/vakit-data/tr_$yil.json.gz';
@@ -1532,6 +1546,9 @@ class PrayerService {
     if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
       throw Exception('Vakit paketi HTTP ${response.statusCode}');
     }
+    if (response.bodyBytes.length > 12 * 1024 * 1024) {
+      throw Exception('Vakit paketi boyutu beklenenden büyük');
+    }
 
     final bytes = response.bodyBytes;
     final dir = await _paketDiziniGetir();
@@ -1606,7 +1623,8 @@ class PrayerService {
       final sonHata = _paketHataBekleme[yil];
       if (sonHata != null) {
         final gecen = DateTime.now().difference(sonHata);
-        if (gecen >= Duration.zero && gecen < _paketHataBeklemeSuresi) {
+        if (gecen >= Duration.zero &&
+            gecen < _paketHataBeklemeSuresiHesapla(yil)) {
           throw Exception('Vakit paketi bekleme süresinde');
         }
         _paketHataBekleme.remove(yil);
@@ -1634,8 +1652,10 @@ class PrayerService {
       try {
         indirilen = await istek;
         _paketHataBekleme.remove(yil);
+        _paketHataSayilari.remove(yil);
       } catch (_) {
         _paketHataBekleme[yil] = DateTime.now();
+        _paketHataSayilari[yil] = (_paketHataSayilari[yil] ?? 0) + 1;
         rethrow;
       } finally {
         if (identical(_ucanPaketIndirmeleri[yil], istek)) {
@@ -2006,6 +2026,7 @@ class PrayerService {
       aylik.add({
         'tarih': tarih,
         'iso': iso,
+        'hicri': _aladhanHicriTarihi(dateRaw),
         'imsak': imsak,
         'gunes': gunes,
         'ogle': ogle,
@@ -2092,6 +2113,7 @@ class PrayerService {
           } catch (_) {}
         }
       }
+      await _resmiHicriyiKaydetVeDondur(sonuc, city: cacheKey);
       if (cacheKey != null) {
         await _cacheLastPrayerTimes(cacheKey, sonuc);
       }
@@ -2160,11 +2182,68 @@ class PrayerService {
       }
     }
     final sonuc = _aladhanVakitHaritasi(timings, timezone, lat: lat, lon: lon);
+    final dateRaw = data['date'];
+    final tarihler = _aladhanGregoryenTarihi(dateRaw);
+    if (tarihler.tarih.isNotEmpty) sonuc['tarih'] = tarihler.tarih;
+    if (tarihler.iso.isNotEmpty) sonuc['iso'] = tarihler.iso;
+    final hicri = _aladhanHicriTarihi(dateRaw);
+    if (hicri.isNotEmpty) sonuc['hicri'] = hicri;
     const gerekli = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     if (gerekli.any((k) => (sonuc[k]?.toString() ?? '').isEmpty)) {
       throw Exception('Aladhan vakit saatleri eksik');
     }
     return sonuc;
+  }
+
+  static String _aladhanHicriTarihi(dynamic dateRaw) {
+    if (dateRaw is! Map) return '';
+    final hijri = dateRaw['hijri'];
+    if (hijri is! Map) return '';
+    final gun = _sayiCoz(hijri['day']);
+    final ayRaw = hijri['month'];
+    final ay = ayRaw is Map ? _sayiCoz(ayRaw['number']) : _sayiCoz(ayRaw);
+    final yil = _sayiCoz(hijri['year']);
+    final metin = _hicriMetni(gun, ay, yil);
+    if (metin.isNotEmpty) return metin;
+    final tarih = hijri['date']?.toString().trim() ?? '';
+    final eslesme =
+        RegExp(r'^(\d{1,2})-(\d{1,2})-(\d{4})$').firstMatch(tarih);
+    if (eslesme != null) {
+      return _hicriMetni(
+        int.tryParse(eslesme.group(1)!),
+        int.tryParse(eslesme.group(2)!),
+        int.tryParse(eslesme.group(3)!),
+      );
+    }
+    return '';
+  }
+
+  static ({String tarih, String iso}) _aladhanGregoryenTarihi(
+    dynamic dateRaw,
+  ) {
+    if (dateRaw is! Map) return (tarih: '', iso: '');
+    final greg = dateRaw['gregorian'];
+    if (greg is! Map) return (tarih: '', iso: '');
+    final dateStr = greg['date']?.toString().trim() ?? '';
+    final mTire = _dmyTireRegex.firstMatch(dateStr);
+    if (mTire != null) {
+      final d = _ikiHane(int.parse(mTire.group(1)!));
+      final m = _ikiHane(int.parse(mTire.group(2)!));
+      final y = mTire.group(3)!;
+      return (tarih: '$d.$m.$y', iso: '$y-$m-$d');
+    }
+    final y = greg['year']?.toString();
+    final dNum = int.tryParse(greg['day']?.toString() ?? '');
+    final mNum = greg['month'] is Map
+        ? int.tryParse(greg['month']['number'].toString())
+        : int.tryParse(greg['month']?.toString() ?? '');
+    if (y != null && dNum != null && mNum != null) {
+      final d = _ikiHane(dNum);
+      final m = _ikiHane(mNum);
+      return (tarih: '$d.$m.$y', iso: '$y-$m-$d');
+    }
+    final cozulmus = _tarihCiftiniCoz(dateStr, dateStr);
+    return (tarih: cozulmus.tarih, iso: cozulmus.iso);
   }
 
   static Map<String, dynamic> _aladhanVakitHaritasi(
@@ -2605,9 +2684,13 @@ class PrayerService {
         if (tekGunEslesiyor) {
           final jsonStr = prefs.getString('cache_vakitler_json');
           if (jsonStr != null) {
-            final decoded = json.decode(jsonStr);
-            if (decoded is Map<String, dynamic>) {
-              tekGunMap = decoded;
+            try {
+              final decoded = json.decode(jsonStr);
+              if (decoded is Map<String, dynamic>) {
+                tekGunMap = decoded;
+              }
+            } catch (_) {
+              tekGunMap = null;
             }
           }
         }

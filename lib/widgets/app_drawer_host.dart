@@ -90,6 +90,9 @@ class AppDrawerHostState extends State<AppDrawerHost>
       MediaQuery.sizeOf(context).width * 0.86,
       widget.maxWidth,
     );
+    final sistemKenar = MediaQuery.systemGestureInsetsOf(context);
+    final solSistemKenar = math.max(0.0, sistemKenar.left);
+    final sagSistemKenar = math.max(0.0, sistemKenar.right);
     final kapali = _kapali;
 
     return PopScope(
@@ -112,9 +115,17 @@ class AppDrawerHostState extends State<AppDrawerHost>
               child: widget.child,
             ),
           ),
-          _kenarAlani(sag: false, genislik: genislik),
+          _kenarAlani(
+            sag: false,
+            genislik: genislik,
+            sistemKenar: solSistemKenar,
+          ),
           if (widget.endDrawer != null)
-            _kenarAlani(sag: true, genislik: genislik),
+            _kenarAlani(
+              sag: true,
+              genislik: genislik,
+              sistemKenar: sagSistemKenar,
+            ),
           _perde(kapali),
           if (_monteEdildi)
             _panel(
@@ -167,12 +178,11 @@ class AppDrawerHostState extends State<AppDrawerHost>
   }) {
     final baslangicX = sag ? 1.0 : -1.0;
 
-    return Positioned.directional(
-      textDirection: TextDirection.ltr,
+    return Positioned(
       top: 0,
       bottom: 0,
-      start: sag ? null : 0,
-      end: sag ? 0 : null,
+      left: sag ? null : 0,
+      right: sag ? 0 : null,
       width: genislik,
       child: RepaintBoundary(
         child: AnimatedBuilder(
@@ -223,14 +233,14 @@ class AppDrawerHostState extends State<AppDrawerHost>
   Widget _kenarAlani({
     required bool sag,
     required double genislik,
+    required double sistemKenar,
   }) {
     final kontrol = sag ? _bit : _bas;
-    return Positioned.directional(
-      textDirection: TextDirection.ltr,
+    return Positioned(
       top: 0,
       bottom: 0,
-      start: sag ? null : 0,
-      end: sag ? 0 : null,
+      left: sag ? null : sistemKenar,
+      right: sag ? sistemKenar : null,
       width: _kenarAlanGenisligi,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,

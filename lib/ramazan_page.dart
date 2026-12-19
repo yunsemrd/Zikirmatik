@@ -280,17 +280,19 @@ class _RamazanPageState extends State<RamazanPage> {
     };
   }
 
-  ({String iso, String tarih}) _bugunAnahtarlari() {
+  DateTime _sehirSimdi() {
     final timezone = widget.vakitler['_timezone']?.toString().trim();
-    final DateTime now;
     if (timezone != null && timezone.isNotEmpty) {
-      now = sehirDuvarSaati(widget.vakitler);
-    } else {
-      final sehirAnahtari = aramaAnahtari(widget.sehir);
-      final turkiyeSehriMi =
-          turkiyeSehirleri.any((s) => aramaAnahtari(s) == sehirAnahtari);
-      now = turkiyeSehriMi ? PrayerService.turkiyeSimdi() : DateTime.now();
+      return sehirDuvarSaati(widget.vakitler);
     }
+    final sehirAnahtari = aramaAnahtari(widget.sehir);
+    final turkiyeSehriMi =
+        turkiyeSehirleri.any((s) => aramaAnahtari(s) == sehirAnahtari);
+    return turkiyeSehriMi ? PrayerService.turkiyeSimdi() : DateTime.now();
+  }
+
+  ({String iso, String tarih}) _bugunAnahtarlari() {
+    final now = _sehirSimdi();
     final gun = now.day.toString().padLeft(2, '0');
     final ay = now.month.toString().padLeft(2, '0');
     final yil = now.year.toString().padLeft(4, '0');
@@ -444,8 +446,11 @@ class _RamazanPageState extends State<RamazanPage> {
   Widget _ramazanGovdesi(BuildContext context) {
     final imsak = _saatMetni('Fajr', _saatMetni('imsak', '--:--'));
     final iftar = _saatMetni('Maghrib', _saatMetni('aksam', '--:--'));
-    final bugun = DateTime.now();
-    final hicri = bugunHicri();
+    final bugun = _sehirSimdi();
+    final hicri = bugunHicri(
+      referansTarih: bugun,
+      sehir: widget.sehir,
+    );
     final donem = ramazanDonemiHesapla(hicri, bugun: bugun);
     final ramazanAyinda = donem.ramazanAyinda;
     final ramazanBaslangic = donem.baslangic;
@@ -688,7 +693,7 @@ class _RamazanPageState extends State<RamazanPage> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () async {
-                      final simdi = DateTime.now();
+                      final simdi = _sehirSimdi();
                       final anahtar = StorageService.gunAnahtari(simdi);
                       if (simdi.isBefore(ramazanBaslangic) ||
                           !simdi.isBefore(bayram)) {

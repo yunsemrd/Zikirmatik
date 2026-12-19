@@ -220,14 +220,18 @@ class _TesbihatPageState extends State<TesbihatPage> {
   }
 
   void _durumuKaydet() {
-    if (_tamamlandi ||
+    final tumAdimlarTamam =
+        _tamamlananAdimSayisi == tesbihatAdimlari.length;
+    if ((_tamamlandi && tumAdimlarTamam) ||
         (_aktifAdimIndex == 0 && _adimSayaclari.every((s) => s == 0))) {
       unawaited(StorageService.clearTesbihatDurumu());
       return;
     }
+    final kaydedilecekIndex =
+        _tamamlandi ? _ilkEksikAdimIndex : _aktifAdimIndex;
     unawaited(
       StorageService.saveTesbihatDurumu(
-        adimIndex: _aktifAdimIndex,
+        adimIndex: kaydedilecekIndex < 0 ? _aktifAdimIndex : kaydedilecekIndex,
         sayaclar: List<int>.from(_adimSayaclari),
       ),
     );
@@ -253,6 +257,27 @@ class _TesbihatPageState extends State<TesbihatPage> {
       }
     }
     return tamamlanan;
+  }
+
+  int get _ilkEksikAdimIndex {
+    for (var i = 0; i < tesbihatAdimlari.length; i++) {
+      if (_adimSayaclari[i] < tesbihatAdimlari[i].hedef) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  void _eksikAdimaDon() {
+    final index = _ilkEksikAdimIndex;
+    if (index < 0) return;
+    _kullaniciEtkilesimi = true;
+    setState(() {
+      _tamamlandi = false;
+      _aktifAdimIndex = index;
+      _basaSarScroll();
+    });
+    _durumuKaydet();
   }
 
   void _basaSarScroll() {
@@ -312,24 +337,78 @@ class _TesbihatPageState extends State<TesbihatPage> {
   }
 
   static const Map<String, Map<String, String>> _metinler = {
-    'tr': {'adimi_sifirla': 'Adımı Sıfırla'},
-    'en': {'adimi_sifirla': 'Reset Step'},
-    'ar': {'adimi_sifirla': 'تصفير الخطوة'},
-    'de': {'adimi_sifirla': 'Schritt zurücksetzen'},
-    'fr': {'adimi_sifirla': 'Réinitialiser l’étape'},
-    'ru': {'adimi_sifirla': 'Сбросить шаг'},
-    'az': {'adimi_sifirla': 'Addımı Sıfırla'},
-    'uz': {'adimi_sifirla': 'Qadamni nolga qaytarish'},
-    'kk': {'adimi_sifirla': 'Қадамды қалпына келтіру'},
-    'fa': {'adimi_sifirla': 'بازنشانی مرحله'},
-    'ur': {'adimi_sifirla': 'مرحلہ ری سیٹ کریں'},
-    'id': {'adimi_sifirla': 'Reset Langkah'},
-    'ms': {'adimi_sifirla': 'Set Semula Langkah'},
-    'es': {'adimi_sifirla': 'Reiniciar paso'},
-    'it': {'adimi_sifirla': 'Reimposta passo'},
-    'nl': {'adimi_sifirla': 'Stap resetten'},
-    'bs': {'adimi_sifirla': 'Resetuj korak'},
-    'sq': {'adimi_sifirla': 'Rivendos hapin'},
+    'tr': {
+      'adimi_sifirla': 'Adımı Sıfırla',
+      'eksik_adima_don': 'Eksik adıma dön',
+    },
+    'en': {
+      'adimi_sifirla': 'Reset Step',
+      'eksik_adima_don': 'Return to missing step',
+    },
+    'ar': {
+      'adimi_sifirla': 'تصفير الخطوة',
+      'eksik_adima_don': 'العودة إلى الخطوة الناقصة',
+    },
+    'de': {
+      'adimi_sifirla': 'Schritt zurücksetzen',
+      'eksik_adima_don': 'Zum fehlenden Schritt zurückkehren',
+    },
+    'fr': {
+      'adimi_sifirla': 'Réinitialiser l’étape',
+      'eksik_adima_don': 'Revenir à l’étape manquante',
+    },
+    'ru': {
+      'adimi_sifirla': 'Сбросить шаг',
+      'eksik_adima_don': 'Вернуться к пропущенному шагу',
+    },
+    'az': {
+      'adimi_sifirla': 'Addımı Sıfırla',
+      'eksik_adima_don': 'Buraxılmış addıma qayıt',
+    },
+    'uz': {
+      'adimi_sifirla': 'Qadamni nolga qaytarish',
+      'eksik_adima_don': 'Qoldirilgan qadamga qaytish',
+    },
+    'kk': {
+      'adimi_sifirla': 'Қадамды қалпына келтіру',
+      'eksik_adima_don': 'Өткізілген қадамға оралу',
+    },
+    'fa': {
+      'adimi_sifirla': 'بازنشانی مرحله',
+      'eksik_adima_don': 'بازگشت به مرحله جامانده',
+    },
+    'ur': {
+      'adimi_sifirla': 'مرحلہ ری سیٹ کریں',
+      'eksik_adima_don': 'چھوٹے مرحلے پر واپس جائیں',
+    },
+    'id': {
+      'adimi_sifirla': 'Reset Langkah',
+      'eksik_adima_don': 'Kembali ke langkah yang terlewat',
+    },
+    'ms': {
+      'adimi_sifirla': 'Set Semula Langkah',
+      'eksik_adima_don': 'Kembali ke langkah yang tertinggal',
+    },
+    'es': {
+      'adimi_sifirla': 'Reiniciar paso',
+      'eksik_adima_don': 'Volver al paso faltante',
+    },
+    'it': {
+      'adimi_sifirla': 'Reimposta passo',
+      'eksik_adima_don': 'Torna al passaggio mancante',
+    },
+    'nl': {
+      'adimi_sifirla': 'Stap resetten',
+      'eksik_adima_don': 'Terug naar ontbrekende stap',
+    },
+    'bs': {
+      'adimi_sifirla': 'Resetuj korak',
+      'eksik_adima_don': 'Vrati se na propušteni korak',
+    },
+    'sq': {
+      'adimi_sifirla': 'Rivendos hapin',
+      'eksik_adima_don': 'Kthehu te hapi i humbur',
+    },
   };
 
   static String _metin(String anahtar) {
@@ -422,6 +501,10 @@ class _TesbihatPageState extends State<TesbihatPage> {
                         tamamlananAdimSayisi: _tamamlananAdimSayisi,
                         toplamCekilen: _toplamCekilen,
                         onBastanBasla: _bastanBasla,
+                        onEksikAdimaDon: _tamamlananAdimSayisi <
+                                tesbihatAdimlari.length
+                            ? _eksikAdimaDon
+                            : null,
                       )
                     : _aktifAdimGorunumu(dil),
               ),
@@ -864,7 +947,7 @@ class _AdimCipi extends StatelessWidget {
         borderRadius: yaricap,
         onTap: onTap,
         child: Container(
-          height: 30,
+          height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -898,6 +981,7 @@ class _TamamlamaGorunumu extends StatelessWidget {
   final int tamamlananAdimSayisi;
   final int toplamCekilen;
   final VoidCallback onBastanBasla;
+  final VoidCallback? onEksikAdimaDon;
 
   const _TamamlamaGorunumu({
     required this.dil,
@@ -905,6 +989,7 @@ class _TamamlamaGorunumu extends StatelessWidget {
     required this.tamamlananAdimSayisi,
     required this.toplamCekilen,
     required this.onBastanBasla,
+    this.onEksikAdimaDon,
   });
 
   @override
@@ -1085,6 +1170,27 @@ class _TamamlamaGorunumu extends StatelessWidget {
                 textDirection: metinYonu,
               ),
             ),
+            if (onEksikAdimaDon != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
+                key: const ValueKey('tesbihat_eksik_adima_don_butonu'),
+                onPressed: onEksikAdimaDon,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textPrimary,
+                  side: const BorderSide(color: AppColors.borderStrong),
+                  minimumSize: const Size(0, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+                icon: const Icon(Icons.undo_rounded),
+                label: Text(
+                  _TesbihatPageState._metin('eksik_adima_don'),
+                  textDirection: metinYonu,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
             if (geriDonulebilir) ...[
               const SizedBox(height: AppSpacing.sm),
               TextButton(

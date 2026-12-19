@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'baglanti_hata_mesaji.dart';
 import 'kaynaklar_icerik.dart';
 import 'languages.dart';
 import 'theme/app_theme.dart';
@@ -13,15 +14,30 @@ class KaynaklarPage extends StatelessWidget {
 
   const KaynaklarPage({super.key, required this.uygulamaSurum, this.urlAcici});
 
-  Future<void> _urlAc(String rawUrl) async {
-    final uri = Uri.parse(rawUrl);
-    final ozel = urlAcici;
-    if (ozel != null) {
-      await ozel(uri);
-      return;
+  Future<void> _urlAc(BuildContext context, String rawUrl) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var acildi = false;
+    try {
+      final uri = Uri.parse(rawUrl);
+      final ozel = urlAcici;
+      if (ozel != null) {
+        await ozel(uri);
+        acildi = true;
+      } else if (await canLaunchUrl(uri)) {
+        acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      debugPrint('Bağlantı açma hatası: $e');
     }
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!acildi && messenger != null && messenger.mounted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            baglantiAcilamadiMesaji(),
+            textDirection: metinYonu,
+          ),
+        ),
+      );
     }
   }
 
@@ -86,21 +102,21 @@ class KaynaklarPage extends StatelessWidget {
                     aciklama: metin.kuranArapcaAciklama,
                     telifNotu: tanzilTelifBildirimi,
                     urlEtiketi: 'tanzil.net',
-                    onTap: () => _urlAc('https://tanzil.net'),
+                    onTap: () => _urlAc(context, 'https://tanzil.net'),
                   ),
                   _KaynakKarti(
                     key: const Key('kaynaklar_alquran_kart'),
                     baslik: metin.kuranApiBaslik,
                     aciklama: metin.kuranApiAciklama,
                     urlEtiketi: 'api.alquran.cloud/v1/quran/',
-                    onTap: () => _urlAc('https://alquran.cloud'),
+                    onTap: () => _urlAc(context, 'https://alquran.cloud'),
                   ),
                   _KaynakKarti(
                     key: const Key('kaynaklar_turkce_meal_kart'),
                     baslik: metin.kuranTrBaslik,
                     aciklama: metin.kuranTrAciklama,
                     urlEtiketi: 'tr.wikisource.org',
-                    onTap: () => _urlAc('https://tr.wikisource.org'),
+                    onTap: () => _urlAc(context, 'https://tr.wikisource.org'),
                   ),
                   _KaynakKarti(
                     key: const Key('kaynaklar_ingilizce_meal_kart'),
@@ -114,6 +130,7 @@ class KaynaklarPage extends StatelessWidget {
                     aciklama: metin.vakitPaketAciklama,
                     urlEtiketi: 'github.com/yunsemrd/Zikirmatik',
                     onTap: () => _urlAc(
+                      context,
                       'https://github.com/yunsemrd/Zikirmatik/releases/tag/vakit-data',
                     ),
                   ),
@@ -122,21 +139,21 @@ class KaynaklarPage extends StatelessWidget {
                     baslik: metin.vakitImsakiyemBaslik,
                     aciklama: metin.vakitImsakiyemAciklama,
                     urlEtiketi: 'ezanvakti.imsakiyem.com',
-                    onTap: () => _urlAc('https://ezanvakti.imsakiyem.com'),
+                    onTap: () => _urlAc(context, 'https://ezanvakti.imsakiyem.com'),
                   ),
                   _KaynakKarti(
                     key: const Key('kaynaklar_diyanet_kart'),
                     baslik: metin.vakitDiyanetBaslik,
                     aciklama: metin.vakitDiyanetAciklama,
                     urlEtiketi: 'namazvakti.mtopal.dev',
-                    onTap: () => _urlAc('https://namazvakti.mtopal.dev'),
+                    onTap: () => _urlAc(context, 'https://namazvakti.mtopal.dev'),
                   ),
                   _KaynakKarti(
                     key: const Key('kaynaklar_aladhan_kart'),
                     baslik: metin.vakitAladhanBaslik,
                     aciklama: metin.vakitAladhanAciklama,
                     urlEtiketi: 'api.aladhan.com',
-                    onTap: () => _urlAc('https://aladhan.com'),
+                    onTap: () => _urlAc(context, 'https://aladhan.com'),
                   ),
                   _bolumBasligi(metin.bolumYaziTipleri),
                   AppCard(
@@ -154,6 +171,7 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
                           onTap: () => _urlAc(
+                            context,
                             'https://github.com/cyrealtype/Lora-Cyrillic',
                           ),
                         ),
@@ -170,7 +188,7 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslik: 'The Inter Project Authors • SIL OFL 1.1',
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
-                          onTap: () => _urlAc('https://github.com/rsms/inter'),
+                          onTap: () => _urlAc(context, 'https://github.com/rsms/inter'),
                         ),
                         const Divider(
                           height: 1,
@@ -185,8 +203,10 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslik: 'The Amiri Project Authors • SIL OFL 1.1',
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
-                          onTap: () =>
-                              _urlAc('https://github.com/aliftype/amiri'),
+                          onTap: () => _urlAc(
+                            context,
+                            'https://github.com/aliftype/amiri',
+                          ),
                         ),
                         const Divider(
                           height: 1,
@@ -201,7 +221,7 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslik: 'scripts.sil.org/OFL',
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
-                          onTap: () => _urlAc('https://scripts.sil.org/OFL'),
+                          onTap: () => _urlAc(context, 'https://scripts.sil.org/OFL'),
                         ),
                       ],
                     ),
@@ -243,6 +263,7 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
                           onTap: () => _urlAc(
+                            context,
                             'https://unsplash.com/photos/kaaba-in-mecca-with-crowd-66Tu10CxYY0',
                           ),
                         ),
@@ -259,7 +280,7 @@ class KaynaklarPage extends StatelessWidget {
                           altBaslik: 'github.com/yunsemrd • MIT',
                           altBaslikYonu: TextDirection.ltr,
                           trailingIcon: Icons.open_in_new_rounded,
-                          onTap: () => _urlAc('https://github.com/yunsemrd'),
+                          onTap: () => _urlAc(context, 'https://github.com/yunsemrd'),
                         ),
                       ],
                     ),

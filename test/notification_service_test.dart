@@ -335,8 +335,9 @@ void main() {
     expect(honoluluPlan.ogleHaftalikPlanlar.length, 6);
     expect(
       honoluluPlan.ogleHaftalikPlanlar.keys.toSet(),
-      <int>{2, 71, 72, 73, 74, 75},
+      <int>{2, 71, 72, 73, 74, 77},
     );
+    expect(honoluluPlan.ogleHaftalikPlanlar.containsKey(75), isFalse);
     expect(honoluluPlan.ogleHaftalikPlanlar.containsKey(76), isFalse);
     for (final zaman in honoluluPlan.ogleHaftalikPlanlar.values) {
       final kaynak = tz.TZDateTime.from(zaman, honolulu);
@@ -346,8 +347,9 @@ void main() {
     }
     expect(
       honoluluPlan.beklenenIdler,
-      containsAll(<int>[2, 60, 71, 72, 73, 74, 75]),
+      containsAll(<int>[2, 60, 71, 72, 73, 74, 77]),
     );
+    expect(honoluluPlan.beklenenIdler.contains(75), isFalse);
     expect(honoluluPlan.beklenenIdler.contains(76), isFalse);
   });
 

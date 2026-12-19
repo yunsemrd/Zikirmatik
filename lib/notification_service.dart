@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:workmanager/workmanager.dart';
 import 'hicri_takvim.dart';
 import 'languages.dart';
 import 'prayer_service.dart';
@@ -33,6 +34,53 @@ const int _cokGunlukIdBaslangic = 1000;
 const int _cokGunlukGunAdimi = 20;
 
 const int _maksimumCokGunlukSayi = 14;
+
+const String _arkaPlanGoreviAdi = 'vakit_bildirim_yenileme';
+
+const String _arkaPlanGoreviTekilAdi = 'vakit_bildirim_yenileme_periyodik';
+
+@pragma('vm:entry-point')
+void bildirimArkaPlanYenilemeGorevi() {
+  Workmanager().executeTask((taskName, inputData) async {
+    try {
+      WidgetsFlutterBinding.ensureInitialized();
+      await StorageService.init();
+      await StorageService.reload();
+      final dispatcher = PlatformDispatcher.instance;
+      final dil = arkaPlanDiliSec(
+        kayitliDil: StorageService.loadAllSync()['language'] as String?,
+        sistemLocale: dispatcher.locale,
+        sistemLokalleri: dispatcher.locales,
+      );
+      LanguageManager.init(dil);
+      await NotificationService.init();
+      final sehir =
+          (StorageService.loadAllSync()['city'] as String?)?.trim() ?? '';
+      if (sehir.isEmpty || sehir == StorageService.varsayilanSehir) {
+        return true;
+      }
+      Map<String, dynamic>? vakitler;
+      try {
+        vakitler = await PrayerService.fetchPrayerTimes(sehir, force: true);
+      } catch (e) {
+        debugPrint('Arka plan vakit yenileme başarısız: $e');
+      }
+      vakitler ??= await PrayerService.cachedPrayerTimes(
+        sehir,
+        anyDate: true,
+      );
+      if (vakitler == null || vakitler.isEmpty) return true;
+      await NotificationService.schedulePrayerNotifications(
+        vakitler,
+        force: true,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Arka plan bildirim yenileme hatası: $e');
+      return false;
+    }
+  });
+}
 
 @pragma('vm:entry-point')
 void bildirimAksiyonu(NotificationResponse response) {
@@ -269,7 +317,7 @@ class NotificationService {
       return IzinDurumu.tamam;
     } catch (e) {
       debugPrint('İzin durumu okunamadı: $e');
-      return IzinDurumu.tamam;
+      return IzinDurumu.bildirimYok;
     }
   }
 
@@ -440,7 +488,35 @@ class NotificationService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('son_bildirim_imzasi');
+      await prefs.remove('son_bildirim_tarihi');
     } catch (_) {}
+  }
+
+  static bool _arkaPlanGoreviHazir = false;
+
+  @visibleForTesting
+  static void debugResetArkaPlanGorevi() {
+    _arkaPlanGoreviHazir = false;
+  }
+
+  static Future<void> arkaPlanYenilemeGoreviniKaydet() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      if (!_arkaPlanGoreviHazir) {
+        await Workmanager().initialize(bildirimArkaPlanYenilemeGorevi);
+        _arkaPlanGoreviHazir = true;
+      }
+      await Workmanager().registerPeriodicTask(
+        _arkaPlanGoreviTekilAdi,
+        _arkaPlanGoreviAdi,
+        frequency: const Duration(hours: 12),
+        initialDelay: const Duration(hours: 2),
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
+        constraints: Constraints(networkType: NetworkType.notRequired),
+      );
+    } catch (e) {
+      debugPrint('Arka plan bildirim yenileme görevi kaydedilemedi: $e');
+    }
   }
 
   static Future<void> cancelSahurNotification() {
@@ -1090,20 +1166,21 @@ class NotificationService {
       }
     }
 
-    for (final plan in bildirimPlani.vakitPlanlari) {
-      final hatirlatmaZamani = bildirimPlani.hatirlatmaZamanlari[plan.index];
-      if (hatirlatmaZamani == null) continue;
-      final hatirlatmaDk = bildirimPlani.hatirlatmalar[plan.index] ?? 0;
-      final hatirlatmaId = _hatirlatmaIdBaslangic + plan.index;
+    for (final entry in bildirimPlani.hatirlatmaZamanlari.entries) {
+      final index = entry.key;
+      final hatirlatmaZamani = entry.value;
+      final hatirlatmaDk = bildirimPlani.hatirlatmalar[index] ?? 0;
+      final hatirlatmaId = _hatirlatmaIdBaslangic + index;
+      final saatMetni = bildirimPlani.hatirlatmaSaatleri[index] ?? '';
       await planla(
         id: hatirlatmaId,
-        title: vakitHatirlatmaBasligi(plan.index),
+        title: vakitHatirlatmaBasligi(index),
         body:
             '$hatirlatmaDk ${ceviri('dk_once')} • '
-            '${saatGoster(plan.saat)}',
+            '${saatGoster(saatMetni)}',
         scheduledDate: hatirlatmaZamani,
         notificationDetails: _hatirlatmaDetaylari(hatirlatmaDk: hatirlatmaDk),
-        payload: 'vakit:${plan.index}',
+        payload: 'vakit:$index',
         matchDateTimeComponents: tekSeferlik.contains(hatirlatmaId)
             ? null
             : DateTimeComponents.time,
@@ -1118,7 +1195,11 @@ class NotificationService {
         body: ceviri('sahur_hatirlatma'),
         scheduledDate: sahurZamani,
         notificationDetails: _detaylar(),
-        matchDateTimeComponents: null,
+        matchDateTimeComponents:
+            bildirimPlani.sahurTekrarlanir &&
+                !tekSeferlik.contains(_sahurId)
+            ? DateTimeComponents.time
+            : null,
       );
     }
 
@@ -1175,6 +1256,8 @@ class NotificationService {
         bugunSessiz ??
         StorageService.bugunSessizVakitler(gunIso: konumBugunIso);
 
+    final vakitIso = _vakitHaritaIsoCoz(vakitler);
+    final veriBayat = vakitIso != null && vakitIso != konumBugunIso;
     final planlar = vakitPlanlariniHesapla(
       vakitler,
       konum: konum,
@@ -1194,6 +1277,7 @@ class NotificationService {
         .toList(growable: false);
 
     tz.TZDateTime? sahurZamani;
+    var sahurTekrarlanir = false;
     if (StorageService.sahurAlarmi()) {
       final imsakSaat =
           _saatDakikaCoz(vakitler['Fajr']) ?? _saatDakikaCoz(vakitler['imsak']);
@@ -1223,13 +1307,30 @@ class NotificationService {
             kaynak = kaynakImsak.subtract(const Duration(minutes: 30));
             zaman = tz.TZDateTime.from(kaynak, tz.local);
           }
-          final ramazanMi =
-              kaydirmaliHicriTariheCevir(
-                DateTime(kaynakImsak.year, kaynakImsak.month, kaynakImsak.day),
-              ).ay ==
-              9;
+          final imsakTarihi = DateTime(
+            kaynakImsak.year,
+            kaynakImsak.month,
+            kaynakImsak.day,
+          );
+          final bugunTarihi = DateTime(
+            konumSimdi.year,
+            konumSimdi.month,
+            konumSimdi.day,
+          );
+          final bugunMu = imsakTarihi == bugunTarihi;
+          final ramazanMi = _ramazanGunuMu(
+            imsakTarihi,
+            bugunMu ? vakitler['hicri'] : null,
+          );
+          final yarinTarihi = DateTime(
+            imsakTarihi.year,
+            imsakTarihi.month,
+            imsakTarihi.day + 1,
+          );
+          final yarinRamazanMi = _ramazanGunuMu(yarinTarihi, null);
           if (ramazanMi && !_sessizAralikta(zaman)) {
             sahurZamani = zaman;
+            sahurTekrarlanir = !veriBayat && yarinRamazanMi;
           }
         } catch (e) {
           debugPrint('Sahur alarmı hesaplanamadı: $e');
@@ -1257,9 +1358,9 @@ class NotificationService {
 
     final vakitPlanlari = <VakitPlani>[];
     final hatirlatmaZamanlari = <int, tz.TZDateTime>{};
+    final hatirlatmaSaatleri = <int, String>{};
     for (final plan in kurulacaklar) {
       final planKaynak = tz.TZDateTime.from(plan.zaman, konum);
-      var planaEklendi = false;
       if (plan.index == 2 &&
           cumaZamani != null &&
           plan.zaman.isAtSameMomentAs(cumaZamani)) {
@@ -1282,14 +1383,10 @@ class NotificationService {
               kaynakDakika: plan.kaynakDakika,
             ),
           );
-          planaEklendi = true;
         }
       } else {
         vakitPlanlari.add(plan);
-        planaEklendi = true;
       }
-
-      if (!planaEklendi) continue;
 
       final hatirlatmaDk = hatirlatmalar[plan.index] ?? 0;
       if (hatirlatmaDk > 0) {
@@ -1315,27 +1412,13 @@ class NotificationService {
         }
         if (!_sessizAralikta(hatirlatmaZamani)) {
           hatirlatmaZamanlari[plan.index] = hatirlatmaZamani;
+          hatirlatmaSaatleri[plan.index] = plan.saat;
         }
       }
     }
 
-    final tekSeferlikIdler = <int>{};
-    for (final plan in vakitPlanlari) {
-      if (!sessizVakitler.contains(plan.index)) continue;
-      if (!(plan.index == 2 && cumaZamani != null)) {
-        tekSeferlikIdler.add(plan.index);
-      }
-      if (hatirlatmaZamanlari.containsKey(plan.index)) {
-        tekSeferlikIdler.add(_hatirlatmaIdBaslangic + plan.index);
-      }
-    }
-    if (cumaZamani != null &&
-        sessizVakitler.contains(2) &&
-        konumSimdi.weekday == DateTime.friday) {
-      tekSeferlikIdler.add(_cumaId);
-    }
-
     final ogleHaftalikPlanlar = <int, tz.TZDateTime>{};
+    final tekSeferlikIdler = <int>{};
     if (cumaZamani != null) {
       final oglePlanlari = vakitPlanlari.where((p) => p.index == 2);
       if (oglePlanlari.isNotEmpty) {
@@ -1355,7 +1438,7 @@ class NotificationService {
           if (_sessizAralikta(hedefYerel)) continue;
           final hedefId = gunFarki == 0
               ? oglePlani.index
-              : _ogleHaftalikIdBaslangic + hedefYerel.weekday;
+              : _ogleHaftalikIdBaslangic + hedefKaynak.weekday;
           ogleHaftalikPlanlar[hedefId] = hedefYerel;
           if (sessizVakitler.contains(2) &&
               hedefKaynak.weekday == konumSimdi.weekday) {
@@ -1363,6 +1446,32 @@ class NotificationService {
           }
         }
       }
+    }
+
+    if (veriBayat) {
+      for (final plan in vakitPlanlari) {
+        tekSeferlikIdler.add(plan.index);
+      }
+      for (final index in hatirlatmaZamanlari.keys) {
+        tekSeferlikIdler.add(_hatirlatmaIdBaslangic + index);
+      }
+      tekSeferlikIdler.addAll(ogleHaftalikPlanlar.keys);
+      if (cumaZamani != null) tekSeferlikIdler.add(_cumaId);
+      tekSeferlikIdler.add(_sahurId);
+    }
+    for (final plan in vakitPlanlari) {
+      if (!veriBayat && !sessizVakitler.contains(plan.index)) continue;
+      if (!(plan.index == 2 && cumaZamani != null)) {
+        tekSeferlikIdler.add(plan.index);
+      }
+      if (hatirlatmaZamanlari.containsKey(plan.index)) {
+        tekSeferlikIdler.add(_hatirlatmaIdBaslangic + plan.index);
+      }
+    }
+    if (cumaZamani != null &&
+        sessizVakitler.contains(2) &&
+        konumSimdi.weekday == DateTime.friday) {
+      tekSeferlikIdler.add(_cumaId);
     }
 
     final beklenenIdler = <int>{
@@ -1382,7 +1491,9 @@ class NotificationService {
       cumaZamani: cumaZamani,
       beklenenIdler: beklenenIdler,
       ogleHaftalikPlanlar: ogleHaftalikPlanlar,
+      hatirlatmaSaatleri: hatirlatmaSaatleri,
       tekSeferlikIdler: tekSeferlikIdler,
+      sahurTekrarlanir: sahurTekrarlanir,
     );
   }
 
@@ -1770,7 +1881,9 @@ class BildirimPlani {
   final tz.TZDateTime? cumaZamani;
   final Set<int> beklenenIdler;
   final Map<int, tz.TZDateTime> ogleHaftalikPlanlar;
+  final Map<int, String> hatirlatmaSaatleri;
   final Set<int> tekSeferlikIdler;
+  final bool sahurTekrarlanir;
 
   const BildirimPlani({
     required this.vakitPlanlari,
@@ -1780,7 +1893,9 @@ class BildirimPlani {
     required this.cumaZamani,
     required this.beklenenIdler,
     this.ogleHaftalikPlanlar = const {},
+    this.hatirlatmaSaatleri = const {},
     this.tekSeferlikIdler = const {},
+    this.sahurTekrarlanir = false,
   });
 }
 

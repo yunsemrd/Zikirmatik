@@ -10,7 +10,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "En geef uit op de weg van Allah en stort jezelf niet met eigen handen in het verderf. En doe goed; voorwaar, Allah houdt van hen die goed doen." (Soera Al-Baqarah 2:195)\n\nHadith: "Er mag geen schade worden toegebracht en geen schade met schade worden vergolden." (Sunan Ibn Majah, Ahkam 17)',
-    delilKaynagi: 'Soera Al-Baqarah 2:195 • Sunan Ibn Majah, Ahkam 17',
+    delilKaynagi: "Soera Al-Baqarah 2:195 • Sunan Ibn Madjja, Ahkam 17",
     adimlar: [
       'Kies binnen de komende zeven dagen een vaste stopdatum en verwijder alle pakjes, aanstekers en asbakken uit huis, zakken en auto.',
       'Drink bij trek een glas water, adem rustig in en uit en stap weg van de prikkel — de meeste pieken zakken binnen 3 tot 5 minuten.',
@@ -30,7 +30,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "O jullie die geloven, voorwaar, bedwelmende drank, gokken, offerstenen en lotpijlen zijn slechts een gruwel van het werk van Satan; vermijd het dus, opdat jullie zullen slagen." (Soera Al-Ma\'idah 5:90)\n\nHadith: "Alles wat bedwelmt is khamr (wijn), en alles wat bedwelmt is verboden." (Sahih Muslim, Ashribah 73)',
-    delilKaynagi: "Soera Al-Ma'idah 5:90 • Sahih Muslim, Ashribah 73",
+    delilKaynagi: "Soera Al-Ma'idah 5:90 • Sahih Muslim, Ashriba 73",
     adimlar: [
       'Verwijder alle alcoholische dranken uit huis en sla uitnodigingen af waarbij drinken centraal staat.',
       'Pak stress, eenzaamheid of groepsdruk aan met beweging, rust, gebed of een eerlijk gesprek met een vertrouwd familielid.',
@@ -50,7 +50,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "O jullie die geloven, verteer elkaars bezittingen niet onrechtmatig, behalve door handel met wederzijdse instemming, en dood jezelf niet. Voorwaar, Allah is Genadig voor jullie." (Soera An-Nisa 4:29)\n\nHadith: "Alles wat bedwelmt is khamr (wijn), en alles wat bedwelmt is verboden." (Sahih Muslim, Ashribah 73)',
-    delilKaynagi: 'Soera An-Nisa 4:29 • Sahih Muslim, Ashribah 73',
+    delilKaynagi: "Soera An-Nisa 4:29 • Sahih Muslim, Ashriba 73",
     adimlar: [
       'Zeg direct en beslist "Nee" tegen elk eerste aanbod — test nooit onbekende pillen, poeders of oppeppers.',
       'Neem afstand van kringen die middelengebruik normaal vinden en houd dagelijkse structuur via sport, studie en betrouwbare vrienden.',
@@ -90,7 +90,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "Bij de tijd! Voorwaar, de mens lijdt verlies, behalve degenen die geloven en goede werken verrichten en elkaar aansporen tot de waarheid en elkaar aansporen tot geduld." (Soera Al-Asr 103:1-3)\n\nHadith: "Er zijn twee zegeningen waarin veel mensen tekortschieten (en die zij verspillen): goede gezondheid en vrije tijd." (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Soera Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
+    delilKaynagi: "Soera Al-Asr 103:1-3 • Sahih al-Boekhari, Riqaq 1",
     adimlar: [
       'Schakel niet-essentiële meldingen uit en stel strakke dagelijkse app-limieten in voor sociale media, korte video\'s en games.',
       'Laat je telefoon minstens een uur voor het slapen buiten de slaapkamer en gebruik een eenvoudige wekker.',
@@ -110,7 +110,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "O kinderen van Adam, draag jullie verzorgde kleding bij elke gebedsplaats, en eet en drink, maar wees niet overdadig. Voorwaar, Hij houdt niet van de overdadigen." (Soera Al-A\'raf 7:31)\n\nHadith: "De mens vult geen slechter vat dan zijn maag. Enkele happen volstaan voor de zoon van Adam om zijn rug recht te houden. Als hij meer moet eten, dan een derde voor zijn voedsel, een derde voor zijn drank en een derde voor zijn adem." (Jami\' at-Tirmidhi, Zuhd 47)',
-    delilKaynagi: "Soera Al-A'raf 7:31 • Jami' at-Tirmidhi, Zuhd 47",
+    delilKaynagi: "Soera Al-A'raf 7:31 • Djami' at-Tirmidhi, Zuhd 47",
     adimlar: [
       'Stop met energiedranken en zoete frisdrank; kies bij dorst water, naturel ayran of ongezoete thee.',
       'Controleer voedingsetiketten op verpakte snacks en houd noten of seizoensfruit bij de hand in plaats van snoep.',
@@ -128,7 +128,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Hadith',
     delilMetni:
         'Hadith: "Voorwaar, jouw Heer heeft een recht op jou, jouw eigen lichaam heeft een recht op jou en jouw gezin heeft een recht op jou; geef dus iedereen het recht dat hem toekomt." (Sahih al-Bukhari, Sawm 51)\n\nHadith: "De sterke gelovige is beter en geliefder bij Allah dan de zwakke gelovige, al zit er in beiden iets goeds." (Sahih Muslim, Qadar 34)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
+    delilKaynagi: "Sahih al-Boekhari, Sawm 51 • Sahih Muslim, Qadar 34",
     adimlar: [
       'Houd vaste slaap- en opstaantijden aan en begin de ochtend met een glas water en kort rekken.',
       'Wandel stevig of sport minstens 30 minuten op vijf dagen per week.',
@@ -146,7 +146,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "O kinderen van Adam, draag jullie verzorgde kleding bij elke gebedsplaats, en eet en drink, maar wees niet overdadig. Voorwaar, Hij houdt niet van de overdadigen." (Soera Al-A\'raf 7:31)\n\nHadith: "Wat is deze verspilling, o Sa\'d?" Sa\'d vroeg: "Is er zelfs bij de wassing verspilling?" De Profeet (vrede zij met hem) antwoordde: "Ja, zelfs als je naast een stromende rivier staat." (Sunan Ibn Majah, Taharah 48)',
-    delilKaynagi: "Soera Al-A'raf 7:31 • Sunan Ibn Majah, Taharah 48",
+    delilKaynagi: "Soera Al-A'raf 7:31 • Sunan Ibn Madjja, Taharah 48",
     adimlar: [
       'Controleer wat je al in huis hebt en doe boodschappen met een lijstje zodat vers voedsel niet bederft.',
       'Schep eerst kleinere porties op, bewaar restjes veilig voor de volgende maaltijd en verwerk oud brood.',
@@ -164,7 +164,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Hadith',
     delilMetni:
         'Hadith: "Reinheid is de helft van het geloof." (Sahih Muslim, Taharah 1)\n\nHadith: "Elk gewricht van een mens is elke dag dat de zon opkomt liefdadigheid verschuldigd: rechtvaardig oordelen tussen twee mensen is liefdadigheid, iemand helpen met zijn rijdier of bagage is liefdadigheid, een goed woord is liefdadigheid, elke stap naar het gebed is liefdadigheid en iets schadelijks van de weg verwijderen is liefdadigheid." (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadith: "Er is geen moslim die een boom plant of gewassen zaait waarvan een vogel, een mens of een dier eet, of het wordt voor hem als liefdadigheid gerekend." (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
+    delilKaynagi: "Sahih Muslim, Taharah 1 • Sahih al-Boekhari, Djihad 128 • Sahih al-Boekhari, Harth 1",
     adimlar: [
       'Gooi nooit verpakkingen, flessen of peuken op de grond; houd afval bij je tot een prullenbak.',
       'Scheid papier, glas, metaal en plastic thuis en gooi frituurolie of batterijen nooit bij het restafval.',
@@ -182,7 +182,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "O jullie die geloven, vermijd veel vermoedens, want sommige vermoedens zijn zonde. Bespioneer elkaar niet en spreek geen kwaad over elkaar. Zou iemand van jullie het vlees van zijn dode broeder willen eten? Jullie verafschuwen het! Vrees Allah; voorwaar, Allah is Berouwaanvaardend en Genadig." (Soera Al-Hujurat 49:12)\n\nHadith: "Wie in Allah en de Laatste Dag gelooft, laat hem het goede spreken of zwijgen." (Sahih al-Bukhari, Adab 31)',
-    delilKaynagi: 'Soera Al-Hujurat 49:12 • Sahih al-Bukhari, Adab 31',
+    delilKaynagi: "Soera Al-Hudjoerat 49:12 • Sahih al-Boekhari, Adab 31",
     adimlar: [
       'Als een gesprek afglijdt naar kritiek op een afwezige, verander van onderwerp, zeg iets eerlijks over die persoon of neem beleefd afscheid.',
       'Vraag je vóór elke online reactie af of deze juist, noodzakelijk en respectvol is.',
@@ -200,7 +200,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "Degenen die in voorspoed en tegenspoed uitgeven, hun woede inhouden en de mensen vergeven. En Allah heeft de weldoeners lief." (Soera Ali Imran 3:134)\n\nHadith: "Sterk is niet degene die anderen bij het worstelen overwint; sterk is degene die zichzelf beheerst wanneer hij boos is." (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadith: "Een man zei tegen de Profeet (vrede zij met hem): \'Geef mij advies.\' Hij zei: \'Word niet boos.\' De man herhaalde zijn verzoek enkele keren en telkens zei hij: \'Word niet boos.\'" (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Soera Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
+    delilKaynagi: "Soera Ali Imran 3:134 • Sahih al-Boekhari, Adab 76",
     adimlar: [
       'Zwijg bij opkomende woede minstens 10 seconden en adem langzaam voordat je antwoordt.',
       'Verander van houding — ga zitten als je staat, ga liggen als je zit — of loop even naar een andere kamer.',
@@ -218,7 +218,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "En zij die waken over wat hun is toevertrouwd en hun beloften nakomen." (Soera Al-Mu\'minun 23:8)\n\nHadith: "De tekenen van een huichelaar zijn drie: wanneer hij spreekt liegt hij, wanneer hij belooft breekt hij zijn belofte en wanneer hem iets wordt toevertrouwd beschaamt hij het vertrouwen." (Sahih al-Bukhari, Iman 24; Sahih Muslim, Iman 107)',
-    delilKaynagi: "Soera Al-Mu'minun 23:8 • Sahih al-Bukhari, Iman 24",
+    delilKaynagi: "Soera Al-Mu'minun 23:8 • Sahih al-Boekhari, Iman 24",
     adimlar: [
       'Doe geen beloften die je niet kunt nakomen; bekijk je agenda en mogelijkheden realistisch voordat je ja zegt.',
       'Kom afspraken en levertijden na en meld een onvermijdelijke vertraging tijdig met excuses.',
@@ -236,7 +236,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "Zeg tegen de gelovige mannen dat zij hun blik neerslaan en hun kuisheid bewaken; dat is reiner voor hen. Voorwaar, Allah is op de hoogte van wat zij doen. En zeg tegen de gelovige vrouwen dat zij hun blik neerslaan en hun kuisheid bewaken..." (Soera An-Nur 24:30-31)\n\nHadith: "Schaamtegevoel (haya) is een onderdeel van het geloof." (Sahih al-Bukhari, Iman 16)\n\nHadith: "Elke godsdienst heeft een eigen karaktertrek, en de karaktertrek van de islam is bescheidenheid." (Sunan Ibn Majah, Zuhd 17)',
-    delilKaynagi: 'Soera An-Nur 24:30-31 • Sahih al-Bukhari, Iman 16 • Sunan Ibn Majah, Zuhd 17',
+    delilKaynagi: "Soera An-Nur 24:30-31 • Sahih al-Boekhari, Iman 16 • Sunan Ibn Madjja, Zuhd 17",
     adimlar: [
       'Vermijd openbare foto\'s of video\'s die gezichten van kinderen, schoolgegevens, dagelijkse routines of je adres tonen.',
       'Houd huwelijksmeningsverschillen en privézaken weg van sociale media en vluchtige gesprekken.',
@@ -254,7 +254,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "En jouw Heer heeft bepaald dat jullie niets dan Hem aanbidden en goed zijn voor de ouders. Als één van hen of beiden bij jou de ouderdom bereikt, zeg dan geen \'oef\' tegen hen en snauw hen niet af, maar spreek tot hen met eerbiedige woorden. En spreid uit barmhartigheid de vleugel van nederigheid over hen uit en zeg: \'Mijn Heer, wees hen genadig zoals zij mij hebben opgevoed toen ik klein was.\'" (Soera Al-Isra 17:23-24)\n\nHadith: "Een man vroeg aan de Boodschapper van Allah (vrede zij met hem): \'Wie verdient het meest mijn goede gezelschap?\' Hij zei: \'Je moeder.\' \'En daarna wie?\' \'Je moeder.\' \'En daarna wie?\' \'Je moeder.\' \'En daarna wie?\' \'Daarna je vader.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Soera Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
+    delilKaynagi: "Soera Al-Isra 17:23-24 • Sahih al-Boekhari, Adab 2; Sahih Muslim, Birr 2",
     adimlar: [
       'Bel of bezoek je ouders en oudere familieleden op een vast wekelijks ritme in plaats van te wachten op feestdagen.',
       'Spreek zacht, leg je telefoon weg en luister geduldig, ook als verhalen of vragen zich herhalen.',
@@ -272,7 +272,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "Voorwaar, Allah beveelt jullie toevertrouwde zaken terug te geven aan hun rechthebbenden en rechtvaardig te oordelen wanneer jullie tussen de mensen oordelen. Hoe uitmuntend is datgene waartoe Allah jullie aanspoort! Voorwaar, Allah is Alhorend, Alziend." (Soera An-Nisa 4:58)\n\nHadith: "Een moslim is degene voor wiens tong en hand de moslims (en mensen) veilig zijn." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadith: "De gelovige is degene die de mensen vertrouwen wat betreft hun leven en bezittingen." (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
-    delilKaynagi: 'Soera An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
+    delilKaynagi: "Soera An-Nisa 4:58 • Sahih al-Boekhari, Iman 4 • Djami' at-Tirmidhi, Iman 12",
     adimlar: [
       'Houd je aan snelheidslimieten, rode lichten en zebrapaden; gebruik geen telefoon achter het stuur en geef hulpdiensten altijd ruimte.',
       'Houd stoepen, gehandicaptenparkeerplaatsen, vluchtstroken en gebouw-ingangen vrij.',
@@ -290,7 +290,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "...Allah heeft handel toegestaan en rente verboden..." (Soera Al-Baqarah 2:275)\n\nHadith: "Wie het geld van mensen neemt met de intentie het terug te betalen, voor hem zal Allah het aflossen; en wie het neemt om het te verspillen (niet terug te betalen), hem zal Allah ten gronde richten." (Sahih al-Bukhari, Istiqrad 2)',
-    delilKaynagi: 'Soera Al-Baqarah 2:275 • Sahih al-Bukhari, Istiqrad 2',
+    delilKaynagi: "Soera Al-Baqarah 2:275 • Sahih al-Boekhari, Istiqrad 2",
     adimlar: [
       'Noteer maandelijkse inkomsten en uitgaven en schrap onnodige status- of impulsaankopen.',
       'Vermijd leningen met hoge rente, te zware termijnen en nieuwe schulden om oude schulden te dekken.',
@@ -308,7 +308,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "Aanbid Allah en ken Hem geen deelgenoten toe, en wees goed voor de ouders, verwanten, wezen, behoeftigen, de nabije buur, de verre buur, de metgezel aan je zijde en de reiziger..." (Soera An-Nisa 4:36)\n\nHadith: "Jibril bleef mij goede behandeling van de buur aanbevelen totdat ik dacht dat hij hem tot erfgenaam zou maken." (Sahih al-Bukhari, Adab 28; Sahih Muslim, Birr 140)',
-    delilKaynagi: 'Soera An-Nisa 4:36 • Sahih al-Bukhari, Adab 28',
+    delilKaynagi: "Soera An-Nisa 4:36 • Sahih al-Boekhari, Adab 28",
     adimlar: [
       'Houd tv, muziek, voetstappen en deuren zacht, vooral in de avond en nacht.',
       'Laat nooit water, kruimels of afval van balkons of ramen bij onderburen vallen.',
@@ -326,7 +326,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     delilTuru: 'Koran & Hadith',
     delilMetni:
         'Koranvers: "Wee degenen die tekortdoen in de maat: wanneer zij zich door mensen laten afmeten nemen zij de volle maat, maar wanneer zij voor hen afmeten of afwegen brengen zij verlies toe." (Soera Al-Mutaffifin 83:1-3)\n\nHadith: "Wie ons bedriegt, behoort niet tot ons." (Sahih Muslim, Iman 164)',
-    delilKaynagi: 'Soera Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164',
+    delilKaynagi: "Soera Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164",
     adimlar: [
       'Meld eventuele gebreken van een product of dienst eerlijk in plaats van ze voor kopers te verbergen.',
       'Geef exact gewicht, maat, prijs en factuur zonder één cent onterecht te rekenen.',

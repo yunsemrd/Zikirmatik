@@ -1915,7 +1915,9 @@ class _SehirListesiState extends State<_SehirListesi> {
       clipBehavior: Clip.hardEdge,
       child: InkWell(
         key: Key('sehir_ulke_${ulke.ad}'),
-        onTap: () => widget.onSec(ulke.sehirler.first),
+        onTap: ulke.sehirler.isEmpty
+            ? null
+            : () => widget.onSec(ulke.sehirler.first),
         splashColor: AppColors.gold.withAlpha(14),
         highlightColor: Colors.transparent,
         child: Padding(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -167,6 +168,7 @@ class StorageService {
   static void debugReset() {
     _prefs = null;
     _aktifZikirYazma = null;
+    _depolamaYazmaSirasi = null;
     _gorunumNotifierlariGuncelle();
   }
 
@@ -216,8 +218,8 @@ class StorageService {
           for (final entry in decoded.entries) {
             final ad = entry.key.toString();
             final deger = entry.value;
-            if (ad.isNotEmpty && deger is int && deger >= 0) {
-              sonuc[ad] = deger;
+            if (ad.isNotEmpty && deger is num && deger >= 0) {
+              sonuc[ad] = deger.toInt();
             }
           }
         }
@@ -242,6 +244,36 @@ class StorageService {
   }
 
   static Future<void>? _aktifZikirYazma;
+  static Future<void>? _depolamaYazmaSirasi;
+
+  static Future<T> _siradaYaz<T>(Future<T> Function() islem) async {
+    final onceki = _depolamaYazmaSirasi;
+    final tamamlayici = Completer<void>();
+    _depolamaYazmaSirasi = tamamlayici.future;
+    if (onceki != null) {
+      try {
+        await onceki;
+      } catch (_) {}
+    }
+    try {
+      return await islem();
+    } finally {
+      if (identical(_depolamaYazmaSirasi, tamamlayici.future)) {
+        _depolamaYazmaSirasi = null;
+      }
+      if (!tamamlayici.isCompleted) {
+        tamamlayici.complete();
+      }
+    }
+  }
+
+  static int? _jsonTamsayi(dynamic deger) {
+    if (deger is int) return deger;
+    if (deger is num && deger.isFinite && deger == deger.roundToDouble()) {
+      return deger.toInt();
+    }
+    return null;
+  }
 
   static Future<void> _zikirSiradaYaz(Future<void> Function() islem) async {
     while (_aktifZikirYazma != null) {
@@ -320,21 +352,22 @@ class StorageService {
     try {
       final decoded = jsonDecode(ham);
       if (decoded is! Map) return null;
-      final adim = decoded['adim'];
+      final adim = _jsonTamsayi(decoded['adim']);
       final sayaclarHam = decoded['sayaclar'];
-      final zamanMs = decoded['zaman'];
-      if (adim is! int ||
+      final zamanMs = _jsonTamsayi(decoded['zaman']);
+      if (adim == null ||
           adim < 0 ||
           adim >= adimSayisi ||
           sayaclarHam is! List ||
           sayaclarHam.length != adimSayisi ||
-          zamanMs is! int) {
+          zamanMs == null) {
         return null;
       }
       final sayaclar = <int>[];
       for (final oge in sayaclarHam) {
-        if (oge is! int || oge < 0) return null;
-        sayaclar.add(oge);
+        final sayi = _jsonTamsayi(oge);
+        if (sayi == null || sayi < 0) return null;
+        sayaclar.add(sayi);
       }
       if (adim == 0 && sayaclar.every((s) => s == 0)) return null;
       final fark = (simdi ?? DateTime.now()).millisecondsSinceEpoch - zamanMs;
@@ -748,17 +781,19 @@ class StorageService {
     return sonuc;
   }
 
-  static Future<void> vakitSessizeAl(int index, {String? gunIso}) async {
-    if (index < 0 || index >= 6) return;
-    final prefs = await _getPrefs();
-    final bugun = (gunIso != null && gunIso.isNotEmpty)
-        ? gunIso
-        : gunAnahtari(DateTime.now());
-    final sessiz = bugunSessizVakitler(gunIso: bugun)..add(index);
-    await prefs.setStringList(
-      _kBugunSessiz,
-      [for (final e in sessiz) '$bugun:$e'],
-    );
+  static Future<void> vakitSessizeAl(int index, {String? gunIso}) {
+    if (index < 0 || index >= 6) return Future<void>.value();
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final bugun = (gunIso != null && gunIso.isNotEmpty)
+          ? gunIso
+          : gunAnahtari(DateTime.now());
+      final sessiz = bugunSessizVakitler(gunIso: bugun)..add(index);
+      await prefs.setStringList(
+        _kBugunSessiz,
+        [for (final e in sessiz) '$bugun:$e'],
+      );
+    });
   }
 
   static const String _kVakitHatirlatmalari = 'vakit_hatirlatmalari';
@@ -783,7 +818,9 @@ class StorageService {
     return sonuc;
   }
 
-  static Future<void> saveVakitHatirlatmalari(Map<int, int> degerler) async {
+  static Future<void> _vakitHatirlatmalariniYaz(
+    Map<int, int> degerler,
+  ) async {
     final prefs = await _getPrefs();
     final kayitlar = [
       for (final e in degerler.entries)
@@ -791,6 +828,9 @@ class StorageService {
     ]..sort();
     await prefs.setStringList(_kVakitHatirlatmalari, kayitlar);
   }
+
+  static Future<void> saveVakitHatirlatmalari(Map<int, int> degerler) =>
+      _siradaYaz(() => _vakitHatirlatmalariniYaz(degerler));
 
   static int vakitHatirlatmaDakikaFor(int index) {
     if (index < 0 || index >= 6) return vakitHatirlatmaDakika();
@@ -807,16 +847,20 @@ class StorageService {
     return vakitHatirlatmaDakika();
   }
 
-  static Future<void> saveVakitHatirlatmaFor(int index, int dakika) async {
-    await _getPrefs();
-    final degerler = vakitHatirlatmalariSync();
-    degerler[index] = dakika.clamp(0, 120);
-    await saveVakitHatirlatmalari(degerler);
+  static Future<void> saveVakitHatirlatmaFor(int index, int dakika) {
+    return _siradaYaz(() async {
+      await _getPrefs();
+      final degerler = vakitHatirlatmalariSync();
+      degerler[index] = dakika.clamp(0, 120);
+      await _vakitHatirlatmalariniYaz(degerler);
+    });
   }
 
-  static Future<void> vakitHatirlatmalariniTemizle() async {
-    final prefs = await _getPrefs();
-    await prefs.remove(_kVakitHatirlatmalari);
+  static Future<void> vakitHatirlatmalariniTemizle() {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      await prefs.remove(_kVakitHatirlatmalari);
+    });
   }
 
   static bool cumaBildirimi() => _prefs?.getBool(_kCumaBildirimi) ?? true;
@@ -856,20 +900,22 @@ class StorageService {
   static Future<bool> _yerImiDegistirAnahtarla(
     String anahtar,
     int sayfa,
-  ) async {
-    await _getPrefs();
-    final liste = _yerImleriSyncAnahtarla(anahtar);
-    final vardi = liste.remove(sayfa);
-    if (!vardi) liste.add(sayfa);
-    await _saveYerImleriAnahtarla(anahtar, liste);
-    return !vardi;
+  ) {
+    return _siradaYaz(() async {
+      await _getPrefs();
+      final liste = _yerImleriSyncAnahtarla(anahtar);
+      final vardi = liste.remove(sayfa);
+      if (!vardi) liste.add(sayfa);
+      await _saveYerImleriAnahtarla(anahtar, liste);
+      return !vardi;
+    });
   }
 
   static List<int> kuranYerImleriSync() =>
       _yerImleriSyncAnahtarla(_kKuranYerImleri);
 
   static Future<void> saveKuranYerImleri(List<int> sayfalar) =>
-      _saveYerImleriAnahtarla(_kKuranYerImleri, sayfalar);
+      _siradaYaz(() => _saveYerImleriAnahtarla(_kKuranYerImleri, sayfalar));
 
   static Future<bool> kuranYerImiDegistir(int sayfa) =>
       _yerImiDegistirAnahtarla(_kKuranYerImleri, sayfa);
@@ -878,7 +924,9 @@ class StorageService {
       _yerImleriSyncAnahtarla(_kIngilizceKuranYerImleri);
 
   static Future<void> saveIngilizceKuranYerImleri(List<int> sayfalar) =>
-      _saveYerImleriAnahtarla(_kIngilizceKuranYerImleri, sayfalar);
+      _siradaYaz(
+        () => _saveYerImleriAnahtarla(_kIngilizceKuranYerImleri, sayfalar),
+      );
 
   static Future<bool> ingilizceKuranYerImiDegistir(int sayfa) =>
       _yerImiDegistirAnahtarla(_kIngilizceKuranYerImleri, sayfa);
@@ -887,7 +935,9 @@ class StorageService {
       _yerImleriSyncAnahtarla(_kArapcaKuranYerImleri);
 
   static Future<void> saveArapcaKuranYerImleri(List<int> sayfalar) =>
-      _saveYerImleriAnahtarla(_kArapcaKuranYerImleri, sayfalar);
+      _siradaYaz(
+        () => _saveYerImleriAnahtarla(_kArapcaKuranYerImleri, sayfalar),
+      );
 
   static Future<bool> arapcaKuranYerImiDegistir(int sayfa) =>
       _yerImiDegistirAnahtarla(_kArapcaKuranYerImleri, sayfa);
@@ -919,11 +969,13 @@ class StorageService {
     };
   }
 
-  static Future<void> orucDurumuDegistir(DateTime gun) async {
-    final prefs = await _getPrefs();
-    final anahtar = gunAnahtari(gun);
-    final gunler = orucGunleriSync();
-    if (!gunler.remove(anahtar)) gunler.add(anahtar);
-    await prefs.setStringList(_kOrucGunleri, gunler.toList()..sort());
+  static Future<void> orucDurumuDegistir(DateTime gun) {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final anahtar = gunAnahtari(gun);
+      final gunler = orucGunleriSync();
+      if (!gunler.remove(anahtar)) gunler.add(anahtar);
+      await prefs.setStringList(_kOrucGunleri, gunler.toList()..sort());
+    });
   }
 }

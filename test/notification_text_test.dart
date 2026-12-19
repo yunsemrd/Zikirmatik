@@ -30,7 +30,7 @@ void main() {
     LanguageManager.init('en');
 
     expect(vakitBildirimBasligi(0), 'Imsak time has begun. 🌙');
-    expect(vakitBildirimBasligi(1), contains('karaha'));
+    expect(vakitBildirimBasligi(1), contains('Karahah'));
     expect(vakitBildirimBasligi(1).toLowerCase(), isNot(contains('sun')));
     expect(vakitBildirimBasligi(3).toLowerCase(), contains('prayer'));
     expect(vakitBildirimGovdesi(3, '15:26'), contains('15:26'));

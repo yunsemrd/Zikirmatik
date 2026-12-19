@@ -14,14 +14,25 @@ if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
+val keystoreGerekliAnahtarlar = listOf(
+    "keyAlias",
+    "keyPassword",
+    "storeFile",
+    "storePassword",
+)
+val keystoreHazir = keystorePropertiesFile.exists() &&
+    keystoreGerekliAnahtarlar.all {
+        !keystoreProperties.getProperty(it).isNullOrBlank()
+    }
+
 val allowDebugSigning =
     providers.gradleProperty("allowDebugSigning").orNull == "true"
 val isReleaseTask = gradle.startParameter.taskNames.any {
     it.contains("Release", ignoreCase = true)
 }
-if (isReleaseTask && !keystorePropertiesFile.exists() && !allowDebugSigning) {
+if (isReleaseTask && !keystoreHazir && !allowDebugSigning) {
     logger.warn(
-        "android/key.properties bulunamadı: release APK imzasız üretilecek. " +
+        "android/key.properties bulunamadı veya eksik: release APK imzasız üretilecek. " +
             "Yerel dağıtım için keystore tanımlayın veya -PallowDebugSigning=true verin."
     )
 }
@@ -60,12 +71,12 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (keystoreHazir) {
             create("release") {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties.getProperty("keyAlias").trim()
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile").trim())
+                storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
     }
@@ -79,7 +90,7 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = when {
-                keystorePropertiesFile.exists() ->
+                keystoreHazir ->
                     signingConfigs.getByName("release")
                 allowDebugSigning -> signingConfigs.getByName("debug")
                 else -> null

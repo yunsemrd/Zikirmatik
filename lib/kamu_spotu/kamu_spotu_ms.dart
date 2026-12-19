@@ -10,7 +10,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Dan belanjakanlah (harta kamu) di jalan Allah, dan janganlah kamu sengaja mencampakkan diri kamu ke dalam bahaya kebinasaan; dan berbuat baiklah, kerana sesungguhnya Allah mengasihi orang-orang yang berbuat baik." (Surah Al-Baqarah 2:195)\n\nHadis Nabi: "Tidak boleh memudaratkan diri sendiri dan tidak boleh memudaratkan orang lain." (Sunan Ibnu Majah, Ahkam 17)',
-    delilKaynagi: 'Surah Al-Baqarah 2:195 • Sunan Ibnu Majah, Ahkam 17',
+    delilKaynagi: "Surah Al-Baqarah 2:195 • Sunan Ibnu Majah, Hukum 17",
     adimlar: [
       'Tetapkan tarikh berhenti yang jelas dalam tujuh hari akan datang dan buang semua kotak rokok, pemetik api, dan bekas abu dari rumah, poket, serta kereta.',
       'Apabila keinginan merokok datang, minum segelas air, tarik nafas perlahan, dan jauhi pencetusnya—keinginan kuat biasanya reda dalam 3 hingga 5 minit.',
@@ -30,7 +30,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Wahai orang-orang yang beriman! Sesungguhnya arak, judi, pemujaan berhala, dan mengundi nasib dengan batang-batang anak panah adalah semata-mata kotor (keji) daripada perbuatan syaitan. Oleh itu hendaklah kamu menjauhinya supaya kamu berjaya." (Surah Al-Ma\'idah 5:90)\n\nHadis Nabi: "Setiap yang memabukkan adalah khamr, dan setiap yang memabukkan adalah haram." (Sahih Muslim, Asyribah 73)',
-    delilKaynagi: "Surah Al-Ma'idah 5:90 • Sahih Muslim, Asyribah 73",
+    delilKaynagi: "Surah Al-Ma'idah 5:90 • Sahih Muslim, Minuman 73",
     adimlar: [
       'Keluarkan semua minuman beralkohol dari rumah dan tolak jemputan yang berpusat pada minum arak.',
       'Tangani tekanan, kesunyian, atau pengaruh rakan melalui senaman, rehat, doa, atau perbualan jujur dengan ahli keluarga yang dipercayai.',
@@ -50,7 +50,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Wahai orang-orang yang beriman, janganlah kamu makan harta sesama kamu dengan jalan yang salah, kecuali dengan jalan perniagaan yang dilakukan secara suka sama suka di antara kamu, dan janganlah kamu berbunuh-bunuhan sesama sendiri. Sesungguhnya Allah sentiasa Mengasihani kamu." (Surah An-Nisa 4:29)\n\nHadis Nabi: "Setiap yang memabukkan adalah khamr, dan setiap yang memabukkan adalah haram." (Sahih Muslim, Asyribah 73)',
-    delilKaynagi: 'Surah An-Nisa 4:29 • Sahih Muslim, Asyribah 73',
+    delilKaynagi: "Surah An-Nisa 4:29 • Sahih Muslim, Minuman 73",
     adimlar: [
       'Berikan jawapan "Tidak" yang tegas dan segera terhadap sebarang tawaran pertama—jangan sekali-kali mencuba pil, serbuk, atau perangsang tidak dikenali.',
       'Jauhi kumpulan yang menganggap penyalahgunaan bahan sebagai biasa dan kekalkan rutin harian melalui sukan, ilmu, dan rakan yang baik.',
@@ -90,7 +90,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Demi masa! Sesungguhnya manusia itu dalam kerugian, kecuali orang-orang yang beriman dan beramal soleh, dan mereka pula berpesan-pesan dengan kebenaran serta berpesan-pesan dengan sabar." (Surah Al-Asr 103:1-3)\n\nHadis Nabi: "Ada dua nikmat yang ramai manusia tertipu (dan mensia-siakannya): kesihatan dan masa lapang." (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Surah Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
+    delilKaynagi: "Surah Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1",
     adimlar: [
       'Matikan pemberitahuan tidak penting dan tetapkan had masa harian tegas bagi media sosial, video pendek, dan permainan.',
       'Tinggalkan telefon di luar bilik tidur sekurang-kurangnya sejam sebelum tidur dan gunakan jam penggera biasa.',
@@ -128,7 +128,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Hadis Nabi',
     delilMetni:
         'Hadis Nabi: "Sesungguhnya Tuhanmu mempunyai hak ke atas dirimu, dirimu (tubuhmu) mempunyai hak ke atasmu, dan keluargamu mempunyai hak ke atasmu; maka tunaikanlah hak setiap pemilik hak." (Sahih al-Bukhari, Sawm 51)\n\nHadis Nabi: "Mukmin yang kuat lebih baik dan lebih dikasihi Allah berbanding mukmin yang lemah, namun pada kedua-duanya ada kebaikan." (Sahih Muslim, Qadar 34)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
+    delilKaynagi: "Sahih al-Bukhari, Saum 51 • Sahih Muslim, Qadar 34",
     adimlar: [
       'Kekalkan jadual tidur dan bangun yang tetap, mulakan pagi dengan segelas air dan regangan ringan.',
       'Berjalan pantas atau bersenam sekurang-kurangnya 30 minit lima hari seminggu.',
@@ -164,7 +164,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Hadis Nabi',
     delilMetni:
         'Hadis Nabi: "Kebersihan adalah sebahagian daripada iman." (Sahih Muslim, Taharah 1)\n\nHadis Nabi: "Setiap sendi manusia wajib bersedekah pada setiap hari matahari terbit: berlaku adil antara dua orang adalah sedekah, membantu seseorang menaiki tunggangannya atau mengangkat barangnya adalah sedekah, perkataan yang baik adalah sedekah, setiap langkah menuju solat adalah sedekah, dan mengalihkan sesuatu yang memudaratkan dari jalan adalah sedekah." (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadis Nabi: "Tidaklah seorang Muslim menanam sepohon pokok atau menyemai tanaman lalu dimakan oleh burung, manusia, atau binatang, melainkan hal itu menjadi sedekah baginya." (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
+    delilKaynagi: "Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1",
     adimlar: [
       'Jangan sesekali membuang pembalut, botol, atau puntung rokok di atas tanah; simpan sampah sehingga sampai ke tong sampah.',
       'Asingkan kertas, kaca, logam, dan plastik di rumah, serta jangan buang minyak masak terpakai atau bateri ke dalam sampah biasa.',
@@ -182,7 +182,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Wahai orang-orang yang beriman! Jauhilah kebanyakan daripada sangkaan, kerana sesungguhnya sebahagian daripada sangkaan itu adalah dosa; dan janganlah kamu mengintip atau mencari-cari kesalahan orang, dan janganlah setengah kamu mengumpat setengahnya yang lain. Adakah seseorang daripada kamu suka memakan daging saudaranya yang telah mati? Maka sudah tentu kamu jijik kepadanya. Dan bertakwalah kamu kepada Allah; sesungguhnya Allah Penerima taubat lagi Maha Mengasihani." (Surah Al-Hujurat 49:12)\n\nHadis Nabi: "Sesiapa yang beriman kepada Allah dan Hari Akhirat, hendaklah dia berkata baik atau diam." (Sahih al-Bukhari, Adab 31)',
-    delilKaynagi: 'Surah Al-Hujurat 49:12 • Sahih al-Bukhari, Adab 31',
+    delilKaynagi: "Surah Al-Hujurat 49:12 • Sahih al-Bukhari, Adab 31",
     adimlar: [
       'Apabila perbualan beralih kepada mengkritik orang yang tiada, tukar topik, sebut kebaikannya secara adil, atau minta diri dengan sopan.',
       'Sebelum menghantar komen dalam talian, tanya diri sendiri sama ada ia tepat, perlu, dan beradab.',
@@ -200,7 +200,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Iaitu orang-orang yang mendermakan hartanya pada masa senang dan susah, dan orang-orang yang menahan kemarahannya serta memaafkan kesalahan orang. Dan Allah mengasihi orang-orang yang berbuat kebaikan." (Surah Ali Imran 3:134)\n\nHadis Nabi: "Orang yang kuat bukanlah yang menang bergusti, tetapi orang yang kuat ialah yang dapat mengawal dirinya ketika marah." (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadis Nabi: "Seorang lelaki berkata kepada Nabi ﷺ, \'Berilah aku nasihat.\' Baginda bersabda, \'Jangan marah.\' Lelaki itu mengulangi permintaannya beberapa kali, dan setiap kali Baginda bersabda, \'Jangan marah.\'" (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Surah Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
+    delilKaynagi: "Surah Ali Imran 3:134 • Sahih al-Bukhari, Adab 76",
     adimlar: [
       'Apabila kemarahan memuncak, berdiam diri sekurang-kurangnya 10 saat dan tarik nafas perlahan sebelum menjawab.',
       'Ubah kedudukan badan—duduk jika berdiri, baring jika duduk—atau berpindah ke bilik lain sehingga ketegangan reda.',
@@ -236,7 +236,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Katakanlah kepada orang-orang lelaki yang beriman supaya mereka menyekat pandangan mereka dan memelihara kehormatan mereka. Yang demikian itu lebih suci bagi mereka; sesungguhnya Allah Amat Mendalam Pengetahuan-Nya tentang apa yang mereka kerjakan. Dan katakanlah kepada perempuan-perempuan yang beriman supaya menyekat pandangan mereka dan memelihara kehormatan mereka..." (Surah An-Nur 24:30-31)\n\nHadis Nabi: "Sifat malu (haya) adalah sebahagian daripada iman." (Sahih al-Bukhari, Iman 16)\n\nHadis Nabi: "Setiap agama mempunyai akhlak tersendiri, dan akhlak Islam ialah sifat malu." (Sunan Ibnu Majah, Zuhd 17)',
-    delilKaynagi: 'Surah An-Nur 24:30-31 • Sahih al-Bukhari, Iman 16 • Sunan Ibnu Majah, Zuhd 17',
+    delilKaynagi: "Surah An-Nur 24:30-31 • Sahih al-Bukhari, Iman 16 • Sunan Ibnu Majah, Zuhd 17",
     adimlar: [
       'Elakkan memuat naik foto atau video umum yang mendedahkan wajah anak, maklumat sekolah, rutin harian, atau alamat rumah.',
       'Jauhkan perselisihan rumah tangga dan urusan peribadi keluarga daripada media sosial serta perbualan santai.',
@@ -254,7 +254,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Dan Tuhanmu telah perintahkan supaya engkau tidak menyembah melainkan kepada-Nya semata-mata, dan hendaklah engkau berbuat baik kepada ibu bapa. Jika salah seorang daripada keduanya, atau kedua-duanya sekali, sampai kepada umur tua dalam jagaan dan peliharaanmu, maka janganlah engkau berkata kepada mereka sebarang perkataan kasar sekalipun perkataan \'Ah\', dan janganlah engkau menengking menyergah mereka, tetapi katakanlah kepada mereka perkataan yang mulia. Dan rendahkanlah dirimu kepada keduanya kerana belas kasihan dan berdoalah: \'Wahai Tuhanku, cucurilah rahmat kepada mereka berdua sebagaimana mereka telah memeliharaku semasa kecil.\'" (Surah Al-Isra 17:23-24)\n\nHadis Nabi: "Seorang lelaki datang kepada Rasulullah ﷺ lalu bertanya, \'Siapakah manusia yang paling berhak mendapat layanan baik daripadaku?\' Baginda menjawab, \'Ibumu.\' Dia bertanya, \'Kemudian siapa?\' \'Ibumu.\' \'Kemudian siapa?\' \'Ibumu.\' \'Kemudian siapa?\' \'Kemudian bapamu.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Surah Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
+    delilKaynagi: "Surah Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2",
     adimlar: [
       'Hubungi atau ziarahi ibu bapa dan saudara warga emas secara berkala setiap minggu tanpa menunggu musim perayaan.',
       'Rendahkan suara, ketepikan telefon, dan dengar dengan sabar walaupun cerita atau soalan diulang.',
@@ -272,7 +272,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Sesungguhnya Allah menyuruh kamu supaya menyerahkan segala jenis amanah kepada ahlinya, dan apabila kamu menjalankan hukum di antara manusia hendaklah kamu menghukum dengan adil. Sesungguhnya Allah dengan itu memberi pengajaran yang sebaik-baiknya kepada kamu. Sesungguhnya Allah sentiasa Mendengar lagi sentiasa Melihat." (Surah An-Nisa 4:58)\n\nHadis Nabi: "Seorang Muslim ialah orang yang kaum Muslimin (dan manusia) selamat daripada lidah dan tangannya." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadis Nabi: "Orang beriman ialah orang yang dipercayai oleh manusia terhadap nyawa dan harta benda mereka." (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
-    delilKaynagi: 'Surah An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
+    delilKaynagi: "Surah An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami' at-Tirmidzi, Iman 12",
     adimlar: [
       'Patuhi had laju, lampu isyarat merah, dan lintasan pejalan kaki; jangan guna telefon semasa memandu dan sentiasa beri laluan kepada kenderaan kecemasan.',
       'Pastikan laluan pejalan kaki, petak parkir OKU, lorong kecemasan, dan pintu masuk bangunan sentiasa bebas.',
@@ -290,7 +290,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "...Padahal Allah telah menghalalkan berjual beli dan mengharamkan riba..." (Surah Al-Baqarah 2:275)\n\nHadis Nabi: "Sesiapa yang mengambil harta orang lain dengan niat membayarnya kembali, Allah akan melunaskannya bagi pihaknya; dan sesiapa yang mengambilnya dengan niat memusnahkannya (tidak membayar), Allah akan membinasakannya." (Sahih al-Bukhari, Istiqrad 2)',
-    delilKaynagi: 'Surah Al-Baqarah 2:275 • Sahih al-Bukhari, Istiqrad 2',
+    delilKaynagi: "Surah Al-Baqarah 2:275 • Sahih al-Bukhari, Istiqrad 2",
     adimlar: [
       'Catat pendapatan dan perbelanjaan bulanan lalu potong perbelanjaan bukan keperluan atau bersifat menunjuk-nunjuk.',
       'Elakkan pinjaman berfaedah tinggi, pelan ansuran membebankan, dan mengambil hutang baharu untuk menutup hutang lama.',
@@ -308,7 +308,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Dan hendaklah kamu beribadat kepada Allah dan janganlah kamu sekutukan Dia dengan sesuatu apa jua; dan hendaklah kamu berbuat baik kepada kedua ibu bapa, kaum kerabat, anak-anak yatim, orang-orang miskin, jiran tetangga yang dekat, jiran tetangga yang jauh, rakan sejawat, dan orang musafir..." (Surah An-Nisa 4:36)\n\nHadis Nabi: "Jibril sentiasa berpesan kepadaku mengenai jiran sehingga aku menyangka dia akan menjadikannya pewaris." (Sahih al-Bukhari, Adab 28; Sahih Muslim, Birr 140)',
-    delilKaynagi: 'Surah An-Nisa 4:36 • Sahih al-Bukhari, Adab 28',
+    delilKaynagi: "Surah An-Nisa 4:36 • Sahih al-Bukhari, Adab 28",
     adimlar: [
       'Pastikan bunyi TV, muzik, langkah kaki, dan pintu sentiasa perlahan, terutamanya pada waktu petang dan malam.',
       'Jangan sesekali menjatuhkan air, sisa makanan, atau sampah dari balkoni atau tingkap ke jiran di bawah.',
@@ -326,7 +326,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikMs = {
     delilTuru: 'Al-Quran & Hadis',
     delilMetni:
         'Ayat Al-Quran: "Kecelakaan besar bagi orang-orang yang curang (dalam timbangan dan sukatan), iaitu mereka yang apabila menerima sukatan daripada orang lain mereka mengambilnya dengan cukup, dan apabila mereka menyukat atau menimbang untuk orang lain, mereka menguranginya." (Surah Al-Mutaffifin 83:1-3)\n\nHadis Nabi: "Sesiapa yang menipu kami, maka dia bukan daripada golongan kami." (Sahih Muslim, Iman 164)',
-    delilKaynagi: 'Surah Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164',
+    delilKaynagi: "Surah Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164",
     adimlar: [
       'Nyatakan dengan jelas sebarang kecacatan produk atau perkhidmatan tanpa menyembunyikannya daripada pembeli.',
       'Berikan berat, sukatan, harga, dan invois yang tepat tanpa mengambil walau sesen yang bukan hak anda.',

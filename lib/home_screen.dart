@@ -387,13 +387,13 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   void _ayarlarAc() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SettingsPage(
+        builder: (ayarlarContext) => SettingsPage(
           onDilSec: () => AppDialogs.dilSeciciAc(
-            context: context,
+            context: ayarlarContext,
             onDilDegisti: _dilDegisti,
           ),
           onBildirim: () => AppDialogs.bildirimSecenekleriGoster(
-            context,
+            ayarlarContext,
             vakitler: _vakitler,
           ),
           onVakitHatirlatmaDegisti: (dakika) {

@@ -10,7 +10,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «Y gastad en el camino de Allah y no os arrojéis con vuestras propias manos a la perdición. Y haced el bien; ciertamente Allah ama a los bienhechores.» (Sura Al-Baqarah 2:195)\n\nHadiz: «No debe haber daño ni devolución de daño.» (Sunan Ibn Majah, Ahkam 17)',
-    delilKaynagi: 'Sura Al-Baqarah 2:195 • Sunan Ibn Majah, Ahkam 17',
+    delilKaynagi: "Sura Al-Baqarah 2:195 • Sunan Ibn Maya, Ahkam 17",
     adimlar: [
       'Elige una fecha concreta para dejarlo en los próximos siete días y retira cajetillas, encendedores y ceniceros de tu casa, bolsillos y coche.',
       'Cuando llegue la ansiedad, bebe un vaso de agua, respira despacio y aléjate del detonante: el impulso agudo suele ceder en 3 a 5 minutos.',
@@ -30,7 +30,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Oh, creyentes! Ciertamente el vino, los juegos de azar, los altares de piedra y las flechas adivinatorias son una abominación de la obra de Satanás; apartaos de ello para que tengáis éxito.» (Sura Al-Ma\'idah 5:90)\n\nHadiz: «Todo lo que embriaga es khamr (vino), y todo lo que embriaga es ilícito.» (Sahih Muslim, Ashribah 73)',
-    delilKaynagi: "Sura Al-Ma'idah 5:90 • Sahih Muslim, Ashribah 73",
+    delilKaynagi: "Sura Al-Ma'idah 5:90 • Sahih Muslim, Ashriba 73",
     adimlar: [
       'Retira todas las bebidas alcohólicas de tu hogar y rechaza invitaciones centradas en beber.',
       'Enfrenta el estrés, la soledad o la presión social con ejercicio, descanso, oración o una charla honesta con un familiar de confianza.',
@@ -50,7 +50,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Oh, creyentes! No consumáis vuestros bienes entre vosotros injustamente, salvo mediante comercio por mutuo consentimiento, y no os matéis a vosotros mismos. Ciertamente Allah es Misericordioso con vosotros.» (Sura An-Nisa 4:29)\n\nHadiz: «Todo lo que embriaga es khamr (vino), y todo lo que embriaga es ilícito.» (Sahih Muslim, Ashribah 73)',
-    delilKaynagi: 'Sura An-Nisa 4:29 • Sahih Muslim, Ashribah 73',
+    delilKaynagi: "Sura An-Nisa 4:29 • Sahih Muslim, Ashriba 73",
     adimlar: [
       'Responde un «No» firme e inmediato ante cualquier primera oferta; jamás pruebes pastillas, polvos ni estimulantes desconocidos.',
       'Aléjate de entornos que normalicen el consumo y mantén rutina diaria con deporte, estudio y amistades confiables.',
@@ -90,7 +90,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Por el tiempo! En verdad el ser humano está en perdición, excepto quienes creen, obran el bien y se recomiendan mutuamente la verdad y la paciencia.» (Sura Al-Asr 103:1-3)\n\nHadiz: «Hay dos bendiciones en las que muchas personas salen perdiendo (al desperdiciarlas): la salud y el tiempo libre.» (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Sura Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
+    delilKaynagi: "Sura Al-Asr 103:1-3 • Sahih al-Bujari, Riqaq 1",
     adimlar: [
       'Desactiva las notificaciones innecesarias y fija límites diarios estrictos para redes sociales, videos cortos y juegos.',
       'Deja el teléfono fuera del dormitorio al menos una hora antes de dormir y usa un despertador sencillo.',
@@ -110,7 +110,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Hijos de Adán! Vestíos dignamente en cada lugar de oración, comed y bebed, pero no os excedáis; ciertamente Él no ama a los derrochadores.» (Sura Al-A\'raf 7:31)\n\nHadiz: «El ser humano no llena peor recipiente que su estómago. Al hijo de Adán le bastan unos bocados para mantener erguida su espalda; y si debe comer más, entonces un tercio para su comida, un tercio para su bebida y un tercio para su respiración.» (Jami\' at-Tirmidhi, Zuhd 47)',
-    delilKaynagi: "Sura Al-A'raf 7:31 • Jami' at-Tirmidhi, Zuhd 47",
+    delilKaynagi: "Sura Al-A'raf 7:31 • Yami' at-Tirmidi, Zuhd 47",
     adimlar: [
       'Elimina bebidas energéticas y refrescos azucarados; elige agua, yogur bebible natural o té sin azúcar cuando tengas sed.',
       'Revisa las etiquetas nutricionales de productos envasados y ten a mano frutos secos o fruta de temporada en vez de dulces.',
@@ -128,7 +128,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Hadiz',
     delilMetni:
         'Hadiz: «Ciertamente tu Señor tiene un derecho sobre ti, tu propio cuerpo tiene un derecho sobre ti y tu familia tiene un derecho sobre ti; dale a cada cual el derecho que le corresponde.» (Sahih al-Bukhari, Sawm 51)\n\nHadiz: «El creyente fuerte es mejor y más amado por Allah que el creyente débil, aunque en ambos hay bien.» (Sahih Muslim, Qadar 34)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
+    delilKaynagi: "Sahih al-Bujari, Sawm 51 • Sahih Muslim, Qadar 34",
     adimlar: [
       'Mantén un horario estable de sueño y vigilia, iniciando la mañana con un vaso de agua y estiramientos breves.',
       'Camina a paso ligero o haz ejercicio al menos 30 minutos cinco días a la semana.',
@@ -146,7 +146,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Hijos de Adán! Vestíos dignamente en cada lugar de oración, comed y bebed, pero no os excedáis; ciertamente Él no ama a los derrochadores.» (Sura Al-A\'raf 7:31)\n\nHadiz: «¿Qué es este derroche, oh Sa\'d?» Sa\'d preguntó: «¿Acaso hay derroche en la ablución?» El Profeta (la paz sea con él) respondió: «Sí, incluso si estás junto a un río que fluye.» (Sunan Ibn Majah, Taharah 48)',
-    delilKaynagi: "Sura Al-A'raf 7:31 • Sunan Ibn Majah, Taharah 48",
+    delilKaynagi: "Sura Al-A'raf 7:31 • Sunan Ibn Maya, Taharah 48",
     adimlar: [
       'Revisa lo que ya tienes en casa y compra con una lista para evitar que los alimentos frescos se estropeen.',
       'Sirve primero porciones moderadas, guarda bien las sobras para la siguiente comida y aprovecha el pan duro.',
@@ -164,7 +164,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Hadiz',
     delilMetni:
         'Hadiz: «La limpieza es la mitad de la fe.» (Sahih Muslim, Taharah 1)\n\nHadiz: «Cada articulación de la persona debe dar una caridad cada día que sale el sol: juzgar con justicia entre dos personas es caridad, ayudar a alguien con su montura o a cargar sus pertenencias es caridad, una buena palabra es caridad, cada paso hacia la oración es caridad, y retirar algo dañino del camino es caridad.» (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadiz: «Ningún musulmán planta un árbol ni siembra un cultivo del que luego coma un ave, una persona o un animal sin que eso sea una caridad para él.» (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
+    delilKaynagi: "Sahih Muslim, Taharah 1 • Sahih al-Bujari, Yihad 128 • Sahih al-Bujari, Harth 1",
     adimlar: [
       'Nunca tires envoltorios, botellas ni colillas al suelo; guarda los residuos hasta llegar a una papelera.',
       'Separa papel, vidrio, metal y plástico en casa, y nunca arrojes aceite usado ni pilas a la basura común.',
@@ -182,7 +182,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Oh, creyentes! Evitad muchas sospechas, pues algunas sospechas son pecado. No espiéis ni habléis mal unos de otros a sus espaldas. ¿Acaso alguno de vosotros querría comer la carne de su hermano muerto? Os daría repugnancia. Temed a Allah; ciertamente Allah acepta el arrepentimiento y es Misericordioso.» (Sura Al-Hujurat 49:12)\n\nHadiz: «Quien crea en Allah y en el Último Día, que diga algo bueno o guarde silencio.» (Sahih al-Bukhari, Adab 31)',
-    delilKaynagi: 'Sura Al-Hujurat 49:12 • Sahih al-Bukhari, Adab 31',
+    delilKaynagi: "Sura Al-Hujurat 49:12 • Sahih al-Bujari, Adab 31",
     adimlar: [
       'Cuando una charla derive en criticar a un ausente, cambia de tema, menciona algo justo sobre esa persona o retírate con cortesía.',
       'Antes de publicar un comentario en línea, pregúntate si es veraz, necesario y respetuoso.',
@@ -200,7 +200,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «Quienes dan en caridad en la prosperidad y en la adversidad, contienen su ira y perdonan a la gente. Y Allah ama a quienes hacen el bien.» (Sura Ali Imran 3:134)\n\nHadiz: «El fuerte no es quien vence a otros en la lucha, sino quien se domina a sí mismo cuando está enojado.» (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadiz: «Un hombre dijo al Profeta (la paz sea con él): "Aconséjame." Él dijo: "No te enojes." El hombre repitió su petición varias veces y cada vez respondió: "No te enojes."» (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Sura Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
+    delilKaynagi: "Sura Ali Imran 3:134 • Sahih al-Bujari, Adab 76",
     adimlar: [
       'Cuando suba el enfado, guarda silencio al menos 10 segundos y respira despacio antes de responder.',
       'Cambia de postura —siéntate si estás de pie, recuéstate si estás sentado— o sal a otra habitación hasta que baje la tensión.',
@@ -218,7 +218,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «Y quienes cuidan los depósitos que se les confían y cumplen sus promesas.» (Sura Al-Mu\'minun 23:8)\n\nHadiz: «Los signos del hipócrita son tres: cuando habla miente, cuando promete incumple y cuando se le confía algo traiciona.» (Sahih al-Bukhari, Iman 24; Sahih Muslim, Iman 107)',
-    delilKaynagi: "Sura Al-Mu'minun 23:8 • Sahih al-Bukhari, Iman 24",
+    delilKaynagi: "Sura Al-Mu'minun 23:8 • Sahih al-Bujari, Iman 24",
     adimlar: [
       'No hagas promesas que no puedas cumplir; revisa tu agenda y posibilidades con realismo antes de aceptar.',
       'Respeta horarios de citas y entregas, y avisa con antelación disculpándote si surge un retraso inevitable.',
@@ -236,7 +236,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «Di a los creyentes que bajen sus miradas y guarden su castidad; eso es más puro para ellos. Ciertamente Allah está bien informado de lo que hacen. Y di a las creyentes que bajen sus miradas y guarden su castidad...» (Sura An-Nur 24:30-31)\n\nHadiz: «El pudor (haya) es parte de la fe.» (Sahih al-Bukhari, Iman 16)\n\nHadiz: «Cada religión tiene un carácter distintivo, y el carácter del Islam es el pudor.» (Sunan Ibn Majah, Zuhd 17)',
-    delilKaynagi: 'Sura An-Nur 24:30-31 • Sahih al-Bukhari, Iman 16 • Sunan Ibn Majah, Zuhd 17',
+    delilKaynagi: "Sura An-Nur 24:30-31 • Sahih al-Bujari, Iman 16 • Sunan Ibn Maya, Zuhd 17",
     adimlar: [
       'Evita publicar fotos o videos públicos que muestren el rostro de tus hijos, su escuela, rutinas diarias o dirección.',
       'Mantén las diferencias de pareja y asuntos privados del hogar fuera de redes sociales y charlas casuales.',
@@ -254,7 +254,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «Y tu Señor ha decretado que no adoréis sino a Él y que hagáis el bien a los padres. Si uno de ellos o ambos alcanzan la vejez junto a ti, no les digas ni siquiera "¡Uf!", ni los reprendas, sino háblales con palabras nobles. Y cubre a ambos con el ala de la humildad por misericordia y di: "¡Señor mío! Ten misericordia de ellos como ellos me criaron cuando era pequeño."» (Sura Al-Isra 17:23-24)\n\nHadiz: «Un hombre preguntó al Mensajero de Allah (la paz sea con él): "¿Quién merece más mi buena compañía?" Respondió: "Tu madre." "¿Luego quién?" "Tu madre." "¿Luego quién?" "Tu madre." "¿Luego quién?" "Luego tu padre."» (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Sura Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
+    delilKaynagi: "Sura Al-Isra 17:23-24 • Sahih al-Bujari, Adab 2; Sahih Muslim, Birr 2",
     adimlar: [
       'Llama o visita a tus padres y familiares mayores con un ritmo semanal constante sin esperar fechas señaladas.',
       'Baja la voz, deja el teléfono a un lado y escucha con paciencia aunque se repitan historias o preguntas.',
@@ -272,7 +272,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «En verdad, Allah os ordena devolver los depósitos a sus dueños y juzgar con justicia cuando juzguéis entre la gente. ¡Qué excelente es el consejo que Allah os da! Ciertamente Allah todo lo oye y todo lo ve.» (Sura An-Nisa 4:58)\n\nHadiz: «El musulmán es aquel de cuya lengua y mano están a salvo los musulmanes (y la gente).» (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadiz: «El creyente es aquel en quien la gente confía respecto a sus vidas y sus bienes.» (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
-    delilKaynagi: 'Sura An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
+    delilKaynagi: "Sura An-Nisa 4:58 • Sahih al-Bujari, Iman 4 • Yami' at-Tirmidi, Iman 12",
     adimlar: [
       'Respeta límites de velocidad, semáforos y pasos de peatones; no uses el teléfono al conducir y cede siempre a emergencias.',
       'Mantén libres aceras, plazas para personas con discapacidad, arcenes de emergencia y accesos a edificios.',
@@ -290,7 +290,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «...Allah ha permitido el comercio y ha prohibido el interés...» (Sura Al-Baqarah 2:275)\n\nHadiz: «Quien toma el dinero de la gente con intención de devolverlo, Allah le ayudará a pagarlo; y quien lo toma con intención de desperdiciarlo (no devolverlo), Allah lo arruinará.» (Sahih al-Bukhari, Istiqrad 2)',
-    delilKaynagi: 'Sura Al-Baqarah 2:275 • Sahih al-Bukhari, Istiqrad 2',
+    delilKaynagi: "Sura Al-Baqarah 2:275 • Sahih al-Bujari, Istiqrad 2",
     adimlar: [
       'Anota ingresos y gastos mensuales y recorta compras impulsivas o por apariencia.',
       'Evita préstamos con altos intereses, cuotas impagables y nuevas deudas para cubrir deudas antiguas.',
@@ -308,7 +308,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «Adorad a Allah y no le asociéis nada, y tratad con bondad a los padres, parientes, huérfanos, necesitados, al vecino cercano, al vecino lejano, al compañero cercano y al viajero...» (Sura An-Nisa 4:36)\n\nHadiz: «Yibril me recomendó tanto el buen trato al vecino que llegué a pensar que lo haría heredero.» (Sahih al-Bukhari, Adab 28; Sahih Muslim, Birr 140)',
-    delilKaynagi: 'Sura An-Nisa 4:36 • Sahih al-Bukhari, Adab 28',
+    delilKaynagi: "Sura An-Nisa 4:36 • Sahih al-Bujari, Adab 28",
     adimlar: [
       'Mantén bajo el volumen de televisión, música, pisadas y puertas, especialmente al anochecer y de noche.',
       'Nunca dejes caer agua, migas ni basura desde balcones o ventanas sobre los vecinos de abajo.',
@@ -326,7 +326,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     delilTuru: 'Corán y Hadiz',
     delilMetni:
         'Versículo coránico: «¡Ay de los defraudadores, que cuando reciben la medida de la gente exigen medida completa, pero cuando ellos miden o pesan para otros dan menos!» (Sura Al-Mutaffifin 83:1-3)\n\nHadiz: «Quien nos engaña no es de los nuestros.» (Sahih Muslim, Iman 164)',
-    delilKaynagi: 'Sura Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164',
+    delilKaynagi: "Sura Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164",
     adimlar: [
       'Informa con claridad cualquier defecto de un producto o servicio en lugar de ocultarlo al comprador.',
       'Entrega peso, medida, precio y factura exactos sin tomar un céntimo que no hayas ganado.',

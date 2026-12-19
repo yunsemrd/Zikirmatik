@@ -902,14 +902,18 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
   }
 
   Future<void> _favorileriYukle() async {
-    final prefs = await SharedPreferences.getInstance();
-    final kayitli = prefs.getStringList(favoriEsmalarKey) ?? const <String>[];
     final yuklenen = <int>{};
-    for (final oge in kayitli) {
-      final sira = int.tryParse(oge);
-      if (sira != null && sira >= 1 && sira <= 99) {
-        yuklenen.add(sira);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final kayitli = prefs.getStringList(favoriEsmalarKey) ?? const <String>[];
+      for (final oge in kayitli) {
+        final sira = int.tryParse(oge);
+        if (sira != null && sira >= 1 && sira <= 99) {
+          yuklenen.add(sira);
+        }
       }
+    } catch (e) {
+      debugPrint('Esma favorileri yüklenemedi: $e');
     }
     if (!mounted) return;
     _favorilerNotifier.value = yuklenen;
@@ -921,7 +925,9 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
   Future<void> _favoriYazmaSirasi = Future<void>.value();
 
   Future<bool> _favoriDegistir(int sira) async {
-    await _favoriYuklemeFuture;
+    try {
+      await _favoriYuklemeFuture;
+    } catch (_) {}
     if (!mounted) return false;
     final yeni = Set<int>.from(_favorilerNotifier.value);
     final eklendi = !yeni.contains(sira);
@@ -934,13 +940,17 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
     if (_sadeceFavorilerNotifier.value) {
       _listeyiGuncelle();
     }
-    _favoriYazmaSirasi = _favoriYazmaSirasi.catchError((_) {}).then((_) async {
-      final prefs = await SharedPreferences.getInstance();
-      final sirali = _favorilerNotifier.value.toList()..sort();
-      await prefs.setStringList(
-        favoriEsmalarKey,
-        sirali.map((e) => e.toString()).toList(),
-      );
+    _favoriYazmaSirasi = _favoriYazmaSirasi.then((_) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final sirali = _favorilerNotifier.value.toList()..sort();
+        await prefs.setStringList(
+          favoriEsmalarKey,
+          sirali.map((e) => e.toString()).toList(),
+        );
+      } catch (e) {
+        debugPrint('Esma favorileri kaydedilemedi: $e');
+      }
     });
     await _favoriYazmaSirasi;
     return eklendi;
@@ -988,8 +998,26 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
       if ((rune >= 0x064B && rune <= 0x065F) || rune == 0x0670) {
         continue;
       }
+      if (rune == 0x27 ||
+          rune == 0x2018 ||
+          rune == 0x2019 ||
+          rune == 0x02BC) {
+        continue;
+      }
       final ch = String.fromCharCode(rune);
       switch (ch) {
+        case 'أ':
+        case 'إ':
+        case 'آ':
+        case 'ٱ':
+          sb.write('ا');
+          break;
+        case 'ة':
+          sb.write('ه');
+          break;
+        case 'ى':
+          sb.write('ي');
+          break;
         case 'İ':
         case 'I':
         case 'ı':
@@ -1091,8 +1119,7 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
         var kapandi = false;
         return _EsmaDetaySheetIcerigi(
           esma: esma,
-          dilKodu: _dilKodu,
-          baslangicFavori: _favorilerNotifier.value.contains(esma.sira),
+          favorilerNotifier: _favorilerNotifier,
           onFavoriDegistir: () => _favoriDegistir(esma.sira),
           onZikreBasla: secimCallback == null
               ? null
@@ -1604,15 +1631,13 @@ class _FavoriYildizButonu extends StatelessWidget {
 
 class _EsmaDetaySheetIcerigi extends StatefulWidget {
   final EsmaItem esma;
-  final String dilKodu;
-  final bool baslangicFavori;
+  final ValueNotifier<Set<int>> favorilerNotifier;
   final Future<bool> Function() onFavoriDegistir;
   final VoidCallback? onZikreBasla;
 
   const _EsmaDetaySheetIcerigi({
     required this.esma,
-    required this.dilKodu,
-    required this.baslangicFavori,
+    required this.favorilerNotifier,
     required this.onFavoriDegistir,
     this.onZikreBasla,
   });
@@ -1622,15 +1647,10 @@ class _EsmaDetaySheetIcerigi extends StatefulWidget {
 }
 
 class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
-  late bool _favori;
   bool _miniSayacAcik = false;
   final ValueNotifier<int> _sayacNotifier = ValueNotifier<int>(0);
 
-  @override
-  void initState() {
-    super.initState();
-    _favori = widget.baslangicFavori;
-  }
+  bool get _favori => widget.favorilerNotifier.value.contains(widget.esma.sira);
 
   @override
   void dispose() {
@@ -1639,9 +1659,11 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
   }
 
   Future<void> _favoriTiklandi() async {
-    final guncel = await widget.onFavoriDegistir();
-    if (!mounted) return;
-    setState(() => _favori = guncel);
+    try {
+      await widget.onFavoriDegistir();
+    } catch (e) {
+      debugPrint('Esma favorisi değiştirilemedi: $e');
+    }
   }
 
   void _sayaciArtir() {
@@ -1657,13 +1679,21 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
 
   @override
   Widget build(BuildContext context) {
-    if (_miniSayacAcik) {
-      return _miniSayacGorunumu(context);
-    }
-    return _detayGorunumu(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        LanguageManager.activeLanguage,
+        widget.favorilerNotifier,
+      ]),
+      builder: (context, _) {
+        if (_miniSayacAcik) {
+          return _miniSayacGorunumu(context);
+        }
+        return _detayGorunumu(context, LanguageManager.current);
+      },
+    );
   }
 
-  Widget _detayGorunumu(BuildContext context) {
+  Widget _detayGorunumu(BuildContext context, String dilKodu) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
@@ -1694,7 +1724,7 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
         ),
         const SizedBox(height: 6),
         Text(
-          widget.esma.anlam(widget.dilKodu),
+          widget.esma.anlam(dilKodu),
           textDirection: metinYonu,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: AppColors.textPrimary,
@@ -1812,7 +1842,7 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
                   baslik: widget.esma.okunusu,
                   baslikYonu: TextDirection.ltr,
                   arapca: widget.esma.arapca,
-                  metin: widget.esma.anlam(widget.dilKodu),
+                  metin: widget.esma.anlam(dilKodu),
                   kaynak:
                       '${widget.esma.sira} / 99 • ${ceviri('esma_ebced')}: ${widget.esma.ebced}',
                 );

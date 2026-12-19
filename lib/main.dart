@@ -43,6 +43,7 @@ Future<void> main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     try {
       await NotificationService.init();
+      await NotificationService.arkaPlanYenilemeGoreviniKaydet();
 
       if (!StorageService.flag('izin_istendi')) {
         await Future<void>.delayed(const Duration(seconds: 2));

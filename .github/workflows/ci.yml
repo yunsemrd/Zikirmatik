@@ -67,6 +67,9 @@ jobs:
       - name: Debug APK derle
         run: flutter build apk --debug --flavor play
 
+      - name: Debug APK derle (FDroid)
+        run: flutter build apk --debug --flavor fdroid
+
   release-check:
     name: Release derleme ve kaynak kontrolü
     runs-on: ubuntu-latest

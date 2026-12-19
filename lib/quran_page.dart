@@ -705,13 +705,20 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
     final baslangic =
         kayitli > 0 ? kayitli : QuranPage.baslangicSayfasi;
+    final desteklenmiyor = _pdfDesteklenmiyor;
     setState(() {
       _kaldiginYerUyarisiBekliyor =
           kayitli > 0 && kayitli != QuranPage.baslangicSayfasi;
       _currentPage = baslangic;
       _pageInputController.text = '$baslangic';
-      _pdfYukle(baslangic);
+      if (desteklenmiyor) {
+        _pdfHatasi = true;
+        _pdfYukleniyor = false;
+      }
     });
+    if (!desteklenmiyor) {
+      _pdfYukle(baslangic);
+    }
   }
 
   Future<void> _bastanBasla() async {
@@ -724,13 +731,13 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
       _kaldiginYerUyarisiBekliyor = false;
       _kullaniciSeciliSureIndex = null;
       _suruklenenSayfa = null;
-      _pdfHatasi = false;
-      _pdfYukleniyor = true;
+      _pdfHatasi = _pdfDesteklenmiyor;
+      _pdfYukleniyor = !_pdfDesteklenmiyor;
       _totalPages = 0;
       _currentPage = QuranPage.baslangicSayfasi;
       _pageInputController.text = '${QuranPage.baslangicSayfasi}';
-      _pdfYukle(QuranPage.baslangicSayfasi);
     });
+    _pdfYukle(QuranPage.baslangicSayfasi);
   }
 
   void _aktifDokumaniKapat() {
@@ -742,11 +749,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   void _pdfYukle(int sayfa) {
-    if (_pdfDesteklenmiyor) {
-      _pdfHatasi = true;
-      _pdfYukleniyor = false;
-      return;
-    }
+    if (_pdfDesteklenmiyor) return;
     _aktifDokumaniKapat();
     final eskiController = _pdfController;
     _pdfController = PdfController(
@@ -778,11 +781,11 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   void _yenidenYukle() {
     setState(() {
       _suruklenenSayfa = null;
-      _pdfHatasi = false;
-      _pdfYukleniyor = true;
+      _pdfHatasi = _pdfDesteklenmiyor;
+      _pdfYukleniyor = !_pdfDesteklenmiyor;
       _totalPages = 0;
-      _pdfYukle(_currentPage);
     });
+    _pdfYukle(_currentPage);
   }
 
   void _sayfaKaydet(int sayfa) {
@@ -819,6 +822,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     if (_pdfController == null || _totalPages <= 0) return;
     if (page < 1 || page > _totalPages) return;
     if (_kullaniciSeciliSureIndex != null &&
+        _kullaniciSeciliSureIndex! < _sureKayitlari.length &&
         _sureKayitlari[_kullaniciSeciliSureIndex!].value != page) {
       setState(() => _kullaniciSeciliSureIndex = null);
     }
@@ -1010,7 +1014,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
         body: AppBackground(
           showKaaba: false,
           child: SafeArea(
-            top: false,
+            top: _okumaModu,
             child: Column(
               children: [
                 Expanded(
@@ -1226,6 +1230,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                       _currentPage = page;
                       _pageInputController.text = '$_currentPage';
                       if (_kullaniciSeciliSureIndex != null &&
+                          _kullaniciSeciliSureIndex! < _sureKayitlari.length &&
                           _sureKayitlari[_kullaniciSeciliSureIndex!].value !=
                               page) {
                         _kullaniciSeciliSureIndex = null;

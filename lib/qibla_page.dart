@@ -28,6 +28,7 @@ const double _durmaEsigiDerece = 0.05;
 const double _yumusatmaHizi = 14.0;
 
 double kisaAciFarki(double hedef, double mevcut) {
+  if (!hedef.isFinite || !mevcut.isFinite) return 0.0;
   double fark = (hedef - mevcut) % 360.0;
   if (fark <= -180.0) fark += 360.0;
   if (fark > 180.0) fark -= 360.0;
@@ -442,6 +443,7 @@ class _QiblaPageState extends State<QiblaPage>
   }
 
   void _accelOlay(AccelerometerEvent event) {
+    if (!event.x.isFinite || !event.y.isFinite || !event.z.isFinite) return;
     final int simdiMs = _sensorSaat.elapsedMilliseconds;
     if (_sonAccelIslenmeMs != 0 &&
         simdiMs - _sonAccelIslenmeMs < _accelOlayMinAralikMs) {
@@ -463,6 +465,7 @@ class _QiblaPageState extends State<QiblaPage>
 
   void _magOlay(MagnetometerEvent event) {
     if (!_izinVerildi) return;
+    if (!event.x.isFinite || !event.y.isFinite || !event.z.isFinite) return;
 
     final int simdiMs = _sensorSaat.elapsedMilliseconds;
     if (_sonMagIslenmeMs != 0 && simdiMs - _sonMagIslenmeMs < _magOlayMinAralikMs) {
@@ -479,10 +482,11 @@ class _QiblaPageState extends State<QiblaPage>
     }
 
     final double? hamManyetik = _calculateHeading(event);
-    if (hamManyetik == null) return;
-    if (!_ilkYonAlindi) {
+    if (hamManyetik == null || !hamManyetik.isFinite) return;
+    final double sapma = _declination.isFinite ? _declination : 0.0;
+    if (!_ilkYonAlindi || !_smoothHeading.isFinite) {
       _smoothHeading = hamManyetik;
-      final double ilkGercek = (_smoothHeading + _declination + 360.0) % 360.0;
+      final double ilkGercek = (_smoothHeading + sapma + 360.0) % 360.0;
       _ilkYonAlindi = true;
       _hedefYon = ilkGercek;
       _gorunenYon = ilkGercek;
@@ -494,7 +498,8 @@ class _QiblaPageState extends State<QiblaPage>
 
     final double hamFark = kisaAciFarki(hamManyetik, _smoothHeading);
     _smoothHeading = (_smoothHeading + hamFark * 0.25 + 360.0) % 360.0;
-    final double adayGercek = (_smoothHeading + _declination + 360.0) % 360.0;
+    final double adayGercek = (_smoothHeading + sapma + 360.0) % 360.0;
+    if (!adayGercek.isFinite) return;
 
     if (kisaAciFarki(adayGercek, _hedefYon).abs() < _gurultuEsigiDerece) {
       return;
@@ -580,14 +585,16 @@ class _QiblaPageState extends State<QiblaPage>
     required bool sehirYedegi,
     String? sehirAdi,
   }) {
+    if (!lat.isFinite || !lon.isFinite) return;
     final double kibleAcisi = kibleAcisiHesapla(lat, lon);
     final double mesafeKm = kabeMesafesiKmHesapla(lat, lon);
+    if (!kibleAcisi.isFinite || !mesafeKm.isFinite) return;
 
     double declination = 0.0;
     try {
       final geoMag = GeoMag();
       final sonuc = geoMag.calculate(lat, lon);
-      declination = sonuc.dec;
+      if (sonuc.dec.isFinite) declination = sonuc.dec;
     } catch (e) {
       debugPrint("Manyetik sapma hesaplanamadı: $e");
     }
@@ -759,11 +766,21 @@ class _QiblaPageState extends State<QiblaPage>
   }
 
   double? _calculateHeading(MagnetometerEvent mag) {
+    if (!_ax.isFinite ||
+        !_ay.isFinite ||
+        !_az.isFinite ||
+        !mag.x.isFinite ||
+        !mag.y.isFinite ||
+        !mag.z.isFinite) {
+      return null;
+    }
     final double norm = math.sqrt(_ax * _ax + _ay * _ay + _az * _az);
+    if (!norm.isFinite) return null;
     if (norm < 0.1) {
       final double magHoriz = math.sqrt(mag.x * mag.x + mag.y * mag.y);
-      if (magHoriz < 0.1) return null;
+      if (!magHoriz.isFinite || magHoriz < 0.1) return null;
       final double raw = math.atan2(-mag.x, mag.y) * 180 / math.pi;
+      if (!raw.isFinite) return null;
       return (raw + 360) % 360;
     }
 
@@ -776,7 +793,7 @@ class _QiblaPageState extends State<QiblaPage>
     final double hy = mag.y - dot * uy;
     final double hz = mag.z - dot * uz;
     final double hNorm = math.sqrt(hx * hx + hy * hy + hz * hz);
-    if (hNorm < 0.1) return null;
+    if (!hNorm.isFinite || hNorm < 0.1) return null;
 
     final double nx = hx / hNorm;
     final double ny = hy / hNorm;
@@ -791,23 +808,26 @@ class _QiblaPageState extends State<QiblaPage>
     final double yhz = -uy * uz;
     final double yHorizNorm = math.sqrt(yhx * yhx + yhy * yhy + yhz * yhz);
 
+    final double zhx = uz * ux;
+    final double zhy = uz * uy;
+    final double zhz = uz * uz - 1;
+    final double zHorizNorm = math.sqrt(zhx * zhx + zhy * zhy + zhz * zhz);
+
     final double kuzeyBilesen;
     final double doguBilesen;
-    if (yHorizNorm >= 0.25) {
+    if (zHorizNorm.isFinite && zHorizNorm >= 0.25) {
+      kuzeyBilesen = zhx * nx + zhy * ny + zhz * nz;
+      doguBilesen = zhx * ex + zhy * ey + zhz * ez;
+    } else if (yHorizNorm.isFinite && yHorizNorm >= 0.1) {
       kuzeyBilesen = yhx * nx + yhy * ny + yhz * nz;
       doguBilesen = yhx * ex + yhy * ey + yhz * ez;
     } else {
-      final double zhx = uz * ux;
-      final double zhy = uz * uy;
-      final double zhz = uz * uz - 1;
-      final double zHorizNorm = math.sqrt(zhx * zhx + zhy * zhy + zhz * zhz);
-      if (zHorizNorm < 0.1) return null;
-      kuzeyBilesen = zhx * nx + zhy * ny + zhz * nz;
-      doguBilesen = zhx * ex + zhy * ey + zhz * ez;
+      return null;
     }
 
     final double heading =
         math.atan2(doguBilesen, kuzeyBilesen) * 180 / math.pi;
+    if (!heading.isFinite) return null;
     return (heading + 360) % 360;
   }
 
@@ -1222,7 +1242,8 @@ class _QiblaPageState extends State<QiblaPage>
                   child: ValueListenableBuilder<double>(
                     valueListenable: _gercekYon,
                     builder: (context, heading, child) {
-                      final aci = (_qiblaAcisi - heading) * (math.pi / 180.0);
+                      final hamAci = (_qiblaAcisi - heading) * (math.pi / 180.0);
+                      final aci = hamAci.isFinite ? hamAci : 0.0;
                       return Transform.rotate(angle: aci, child: child);
                     },
                     child: RepaintBoundary(

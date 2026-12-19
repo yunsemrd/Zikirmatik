@@ -187,9 +187,14 @@ class KamuSpotuService {
         .map(
           (spot) {
             final aktif = spot.icerik(dil);
-            final metin = dil == 'tr' || dil == 'en'
-                ? '${_icerikMetni(spot.tr)}\n${_icerikMetni(spot.en)}'
-                : '${_icerikMetni(aktif)}\n${_icerikMetni(spot.tr)}\n${_icerikMetni(spot.en)}';
+            final parcalar = <String>[_icerikMetni(aktif)];
+            if (!identical(aktif, spot.tr)) {
+              parcalar.add(_icerikMetni(spot.tr));
+            }
+            if (!identical(aktif, spot.en)) {
+              parcalar.add(_icerikMetni(spot.en));
+            }
+            final metin = parcalar.join('\n');
             return (
               spot: spot,
               birlesikNorm: _normalle(metin),

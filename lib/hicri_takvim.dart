@@ -20,9 +20,80 @@ class HicriTarih {
   String toString() => metin;
 }
 
-HicriTarih hicriTariheCevir(DateTime miladi) {
-  final jdn = _gregoryenJdn(miladi.year, miladi.month, miladi.day);
+class ResmiRamazanDonemi {
+  final int hicriYil;
+  final DateTime baslangic;
+  final int gunSayisi;
 
+  ResmiRamazanDonemi({
+    required this.hicriYil,
+    required this.baslangic,
+    required this.gunSayisi,
+  });
+
+  DateTime get bayram =>
+      DateTime(baslangic.year, baslangic.month, baslangic.day + gunSayisi);
+}
+
+final Map<int, ResmiRamazanDonemi> resmiRamazanDonemleri = {
+  1447: ResmiRamazanDonemi(
+    hicriYil: 1447,
+    baslangic: DateTime(2026, 2, 19),
+    gunSayisi: 29,
+  ),
+  1448: ResmiRamazanDonemi(
+    hicriYil: 1448,
+    baslangic: DateTime(2027, 2, 8),
+    gunSayisi: 29,
+  ),
+};
+
+ResmiRamazanDonemi? resmiRamazanDonemi(int hicriYil) =>
+    resmiRamazanDonemleri[hicriYil];
+
+int _gunFarki(DateTime once, DateTime sonra) => DateTime.utc(
+      sonra.year,
+      sonra.month,
+      sonra.day,
+    )
+        .difference(DateTime.utc(once.year, once.month, once.day))
+        .inDays;
+
+int _resmiHicriGunFarki(DateTime miladi) {
+  final gun = DateTime(miladi.year, miladi.month, miladi.day);
+  for (final donem in resmiRamazanDonemleri.values) {
+    final taberiBaslangic = _taberiMiladiTariheCevir(
+      HicriTarih(gun: 1, ay: 9, yil: donem.hicriYil),
+    );
+    final taberiBayram = _taberiMiladiTariheCevir(
+      HicriTarih(gun: 1, ay: 10, yil: donem.hicriYil),
+    );
+    if (gun.isBefore(taberiBaslangic)) continue;
+    final ramazanKaymasi = _gunFarki(donem.baslangic, taberiBaslangic);
+    if (gun.isBefore(donem.baslangic)) return ramazanKaymasi;
+    final resmiBayram = donem.bayram;
+    if (gun.isBefore(resmiBayram)) return ramazanKaymasi;
+    final sonrakiTaberiAy = _taberiMiladiTariheCevir(
+      HicriTarih(gun: 1, ay: 11, yil: donem.hicriYil),
+    );
+    if (gun.isBefore(sonrakiTaberiAy)) {
+      return _gunFarki(resmiBayram, taberiBayram);
+    }
+  }
+  return 0;
+}
+
+HicriTarih hicriTariheCevir(DateTime miladi) {
+  final temel = _taberiHicriTariheCevir(miladi);
+  final duzeltme = _resmiHicriGunFarki(miladi);
+  if (duzeltme == 0) return temel;
+  return _hicriJdnDenCevir(_hicriJdn(temel) + duzeltme);
+}
+
+HicriTarih _taberiHicriTariheCevir(DateTime miladi) =>
+    _jdnHicriTariheCevir(_gregoryenJdn(miladi.year, miladi.month, miladi.day));
+
+HicriTarih _jdnHicriTariheCevir(int jdn) {
   final l0 = jdn - 1948440 + 10632;
   final n = (l0 - 1) ~/ 10631;
   var l = l0 - 10631 * n + 354;
@@ -42,14 +113,32 @@ HicriTarih hicriTariheCevir(DateTime miladi) {
   return HicriTarih(gun: gun, ay: ay, yil: yil);
 }
 
+int _hicriJdn(HicriTarih hicri) => (11 * hicri.yil + 3) ~/ 30 +
+    354 * hicri.yil +
+    30 * hicri.ay -
+    (hicri.ay - 1) ~/ 2 +
+    hicri.gun +
+    1948440 -
+    385;
+
+HicriTarih _hicriJdnDenCevir(int jdn) => _jdnHicriTariheCevir(jdn);
+
 DateTime miladiTariheCevir(HicriTarih hicri) {
-  final jdn = (11 * hicri.yil + 3) ~/ 30 +
-      354 * hicri.yil +
-      30 * hicri.ay -
-      (hicri.ay - 1) ~/ 2 +
-      hicri.gun +
-      1948440 -
-      385;
+  final baz = _taberiMiladiTariheCevir(hicri);
+  for (final fark in const [0, -1, 1, -2, 2]) {
+    final aday = DateTime(baz.year, baz.month, baz.day + fark);
+    final hedef = hicriTariheCevir(aday);
+    if (hedef.gun == hicri.gun &&
+        hedef.ay == hicri.ay &&
+        hedef.yil == hicri.yil) {
+      return aday;
+    }
+  }
+  return baz;
+}
+
+DateTime _taberiMiladiTariheCevir(HicriTarih hicri) {
+  final jdn = _hicriJdn(hicri);
 
   final int b;
   final int c;

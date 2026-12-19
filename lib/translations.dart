@@ -264,7 +264,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'kuran_yuklenemedi':
         "The Quran file could not be opened. Please try again.",
     'bildirim_imsak': "Imsak time has begun. 🌙",
-    'bildirim_gunes': "Morning karaha has begun. ☀️",
+    'bildirim_gunes': "Morning Karahah has begun. ☀️",
     'simdi_at': 'Send notification now',
     'alarm_kuruldu':
         'System alarm set! You can close the app and test (10s)...',
@@ -661,7 +661,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'kuran_yuklenemedi':
         "Die Koran-Datei konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
     'bildirim_imsak': "Die Imsak-Zeit hat begonnen. 🌙",
-    'bildirim_gunes': "Die morgendliche Karaha-Zeit beginnt. ☀️",
+    'bildirim_gunes': "Die morgendliche Karahah-Zeit beginnt. ☀️",
     'simdi_at': 'Jetzt senden',
     'alarm_kuruldu': 'Alarm eingestellt! (10 Sek)...',
     'test_basarili': 'Test erfolgreich! 📿',
@@ -860,7 +860,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'kuran_yuklenemedi':
         "Le fichier du Coran n'a pas pu être ouvert. Veuillez réessayer.",
     'bildirim_imsak': "L'heure de l'Imsak a commencé. 🌙",
-    'bildirim_gunes': "La karaha du matin commence. ☀️",
+    'bildirim_gunes': "La Karahah du matin commence. ☀️",
     'simdi_at': 'Envoyer maintenant',
     'alarm_kuruldu': 'Alarme réglée ! (10s)...',
     'test_basarili': 'Test réussi ! 📿',
@@ -1058,7 +1058,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'acik_kaynak_lisanslari': 'Лицензии с открытым кодом',
     'kuran_yuklenemedi': "Не удалось открыть файл Корана. Попробуйте ещё раз.",
     'bildirim_imsak': "Наступило время имсака. 🌙",
-    'bildirim_gunes': "Начинается утреннее время караха. ☀️",
+    'bildirim_gunes': "Начинается утреннее время карахат. ☀️",
     'simdi_at': 'Отправить сейчас',
     'alarm_kuruldu': 'Будильник установлен! (10 сек)...',
     'test_basarili': 'Тест успешен! 📿',
@@ -1652,7 +1652,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'acik_kaynak_lisanslari': 'Ашық бастапқы лицензиялар',
     'kuran_yuklenemedi': "Құран файлы ашылмады. Қайталап көріңіз.",
     'bildirim_imsak': "Имсак уақыты кірді. 🌙",
-    'bildirim_gunes': "Таңғы кәрәһат басталды. ☀️",
+    'bildirim_gunes': "Таңғы кәрахәт басталды. ☀️",
     'simdi_at': 'Қазір хабарлама жіберу',
     'alarm_kuruldu':
         'Жүйелік дабыл орнатылды! Қолданбаны жауып, тексере аласыз (10 сек)...',
@@ -2645,7 +2645,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'kuran_yuklenemedi':
         "No se pudo abrir el archivo del Corán. Inténtalo de nuevo.",
     'bildirim_imsak': "Ha comenzado el tiempo de imsak. 🌙",
-    'bildirim_gunes': "Comienza la karaha matutina. ☀️",
+    'bildirim_gunes': "Comienza la Karahah matutina. ☀️",
     'simdi_at': 'Enviar notificación ahora',
     'alarm_kuruldu':
         '¡Alarma del sistema configurada! Puedes cerrar la app y probar (10 s)...',
@@ -2845,7 +2845,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'acik_kaynak_lisanslari': 'Licenze open source',
     'kuran_yuklenemedi': "Impossibile aprire il file del Corano. Riprova.",
     'bildirim_imsak': "È iniziato il tempo dell'imsak. 🌙",
-    'bildirim_gunes': "Inizia la karaha mattutina. ☀️",
+    'bildirim_gunes': "Inizia la Karahah mattutina. ☀️",
     'simdi_at': 'Invia notifica ora',
     'alarm_kuruldu':
         "Allarme di sistema impostato! Puoi chiudere l'app e testare (10 s)...",
@@ -3046,7 +3046,7 @@ const Map<String, Map<String, String>> dilSozlugu = {
     'kuran_yuklenemedi':
         "Het koranbestand kon niet worden geopend. Probeer het opnieuw.",
     'bildirim_imsak': "De imsaktijd is begonnen. 🌙",
-    'bildirim_gunes': "De ochtendkaraha begint. ☀️",
+    'bildirim_gunes': "De ochtend-Karahah begint. ☀️",
     'simdi_at': 'Nu een melding sturen',
     'alarm_kuruldu':
         'Systeemalarm ingesteld! Je kunt de app sluiten en testen (10 sec)...',

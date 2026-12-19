@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -121,6 +122,29 @@ class GorselKartPaylas {
       'bs' => 'Kopiraj kao tekst',
       'sq' => 'Kopjo si tekst',
       'en' || _ => 'Copy as Text',
+    };
+  }
+
+  static String _kopyalamaHataMesaji() {
+    return switch (LanguageManager.current) {
+      'tr' => 'Metin kopyalanamadı.',
+      'ar' => 'تعذّر نسخ النص.',
+      'de' => 'Text konnte nicht kopiert werden.',
+      'fr' => 'Impossible de copier le texte.',
+      'ru' => 'Не удалось скопировать текст.',
+      'az' => 'Mətn kopyalana bilmədi.',
+      'uz' => 'Matnni nusxalab bo‘lmadi.',
+      'kk' => 'Мәтінді көшіру мүмкін болмады.',
+      'fa' => 'کپی متن ممکن نشد.',
+      'ur' => 'متن کاپی نہیں ہو سکا۔',
+      'id' => 'Tidak dapat menyalin teks.',
+      'ms' => 'Tidak dapat menyalin teks.',
+      'es' => 'No se pudo copiar el texto.',
+      'it' => 'Impossibile copiare il testo.',
+      'nl' => 'Tekst kon niet worden gekopieerd.',
+      'bs' => 'Tekst nije moguće kopirati.',
+      'sq' => 'Teksti nuk u kopjua dot.',
+      'en' || _ => 'Could not copy text.',
     };
   }
 
@@ -417,6 +441,29 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
     });
   }
 
+  static const double _hedefPixelRatio = 2.5;
+  static const double _maksimumGorselBoyut = 4096;
+  static const double _maksimumGorselPiksel = 12000000;
+
+  double _gorselPixelRatioHesapla(Size boyut) {
+    if (!boyut.width.isFinite ||
+        !boyut.height.isFinite ||
+        boyut.width <= 0 ||
+        boyut.height <= 0) {
+      return _hedefPixelRatio;
+    }
+    var oran = _hedefPixelRatio;
+    final uzunKenar = math.max(boyut.width, boyut.height);
+    if (uzunKenar * oran > _maksimumGorselBoyut) {
+      oran = _maksimumGorselBoyut / uzunKenar;
+    }
+    final toplamPiksel = boyut.width * boyut.height * oran * oran;
+    if (toplamPiksel > _maksimumGorselPiksel) {
+      oran *= math.sqrt(_maksimumGorselPiksel / toplamPiksel);
+    }
+    return oran.clamp(0.05, _hedefPixelRatio);
+  }
+
   Future<void> _pngPaylas() async {
     if (_paylasiliyor) return;
     _durumTimer?.cancel();
@@ -432,7 +479,13 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
         return;
       }
 
-      final ui.Image image = await renderObj.toImage(pixelRatio: 2.5);
+      final paylasimKutusu = context.findRenderObject();
+      final paylasimKonumu = paylasimKutusu is RenderBox &&
+              paylasimKutusu.hasSize
+          ? paylasimKutusu.localToGlobal(Offset.zero) & paylasimKutusu.size
+          : null;
+      final pixelRatio = _gorselPixelRatioHesapla(renderObj.size);
+      final ui.Image image = await renderObj.toImage(pixelRatio: pixelRatio);
       ByteData? byteData;
       try {
         byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -445,7 +498,16 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
         return;
       }
 
-      final pngBytes = byteData.buffer.asUint8List();
+      final pngBytes = byteData.buffer.asUint8List(
+        byteData.offsetInBytes,
+        byteData.lengthInBytes,
+      );
+      final paylasimMetni = GorselKartPaylas.duzMetinOlustur(
+        baslik: widget.baslik,
+        metin: widget.metin,
+        arapca: widget.arapca,
+        kaynak: widget.kaynak,
+      );
       await SharePlus.instance.share(
         ShareParams(
           files: [
@@ -455,7 +517,8 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
               name: 'zikirmatik_kart.png',
             ),
           ],
-          text: '${widget.baslik}\n${widget.metin}',
+          text: paylasimMetni,
+          sharePositionOrigin: paylasimKonumu,
         ),
       );
     } catch (e) {
@@ -475,8 +538,13 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
       arapca: widget.arapca,
       kaynak: widget.kaynak,
     );
-    await Clipboard.setData(ClipboardData(text: metin));
-    _mesajGoster(ceviri('kopyalandi'));
+    try {
+      await Clipboard.setData(ClipboardData(text: metin));
+      _mesajGoster(ceviri('kopyalandi'));
+    } catch (e) {
+      debugPrint('Metin kopyalama hatası: $e');
+      _mesajGoster(GorselKartPaylas._kopyalamaHataMesaji(), hata: true);
+    }
   }
 
   @override

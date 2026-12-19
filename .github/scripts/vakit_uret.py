@@ -19,8 +19,9 @@ from pathlib import Path
 
 RELEASES_API_URL = (
     "https://api.github.com/repos/karademirmustafa/ezanvakti-imsakiyem-api/releases"
-    "?per_page=100"
 )
+RELEASES_SAYFA_BOYUTU = 100
+RELEASES_MAKSIMUM_SAYFA = 10
 IMSAKIYEM_YEARLY_URL = (
     "https://ezanvakti.imsakiyem.com/api/prayer-times/{ilce_id}/yearly"
 )
@@ -31,6 +32,8 @@ BOSLUK_VEYA_PARANTEZ_REGEX = re.compile(r"[\s(]")
 
 def varsayilan_yil() -> int:
     tr_simdi = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
+    if tr_simdi.month == 12 and tr_simdi.day >= 25:
+        return tr_simdi.year + 1
     return tr_simdi.year
 
 
@@ -135,18 +138,24 @@ def kaynaktan_acik_veri_seti(
 ) -> dict[str, list[list[str]]] | None:
     asset_adi = f"prayer-times.{yil}.json"
     print(f"[Kaynak 1] Releases taranıyor ({asset_adi})...", file=sys.stderr)
+    releases: list[object] = []
     try:
-        ham_rels = _http_get_bytes(
-            RELEASES_API_URL,
-            headers=_github_headers(),
-            timeout=20,
-        )
-        releases = json.loads(ham_rels.decode("utf-8"))
+        for sayfa in range(1, RELEASES_MAKSIMUM_SAYFA + 1):
+            ham_rels = _http_get_bytes(
+                f"{RELEASES_API_URL}?per_page={RELEASES_SAYFA_BOYUTU}&page={sayfa}",
+                headers=_github_headers(),
+                timeout=20,
+            )
+            sayfa_verisi = json.loads(ham_rels.decode("utf-8"))
+            if not isinstance(sayfa_verisi, list):
+                if sayfa == 1:
+                    return None
+                break
+            releases.extend(sayfa_verisi)
+            if len(sayfa_verisi) < RELEASES_SAYFA_BOYUTU:
+                break
     except Exception as exc:
         print(f"[Kaynak 1] Release listesi alınamadı: {exc}", file=sys.stderr)
-        return None
-
-    if not isinstance(releases, list):
         return None
 
     indirme_url = None

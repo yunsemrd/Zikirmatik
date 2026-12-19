@@ -2,6 +2,18 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.59] - 2026-12-20
+
+### Düzeltildi
+
+- Resmî Diyanet Hicri takvim düzeltmeleriyle Ramazan başlangıcı, süresi ve bayram tarihleri güncellendi; kıble yönünde 180° ters dönme ve geçersiz sensör değerleri giderildi.
+- Namaz vakitleri servisinde Aladhan Hicri/tarih ayrıştırması, paket boyut sınırları, atomik yazma ve üstel geri çekilme eklendi; saat dilimi DST/offset yedeği iyileştirildi.
+- Bildirim planlamada eski veri tek seferlik olarak ele alındı, hatırlatmalar asıl zamana sabitlendi, izin durumu güvenli hale getirildi ve Android arka plan yenilemesi eklendi.
+- Tesbihat ekranında eksik adımlar atlanarak bitirilince ilerlemenin kaybolması önlendi, eksik adıma dönüş ve 48dp adım çipleri eklendi.
+- Esmaül Hüsna favori kaydı sıralı ve hata toleranslı hale getirildi; Arapça arama normalizasyonu genişletildi; görsel kart paylaşımı güvenli boyutlandırma ve hata geri bildirimiyle güncellendi.
+- Dış bağlantı açma hataları yakalandı; Quran sayfası geri yükleme/sayfa kaydı kenar durumları, çekmece RTL kenarlığı, sistem hareket alanı, kenardan kenara görünüm, ProGuard/imza ayarları ve CI/veri güncelleme akışları düzeltildi.
+- Kerahat terimlerindeki çeviri tutarsızlıkları giderildi.
+
 ## [1.3.58] - 2026-12-19
 
 ### Kaldırıldı

@@ -2,7 +2,7 @@ name: Vakit Verisi Güncelle
 
 on:
   push:
-    branches: [master]
+    branches: [master, main]
     paths:
       - '.github/workflows/vakit-veri-guncelle.yml'
       - '.github/scripts/vakit_uret.py'
@@ -22,9 +22,6 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-
 concurrency:
   group: vakit-veri-guncelle
   cancel-in-progress: false
@@ -34,6 +31,8 @@ jobs:
     name: 81 il yıllık vakit paketini üret ve yayınla
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - name: Depoyu çek
         uses: actions/checkout@v4
