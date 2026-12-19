@@ -25,10 +25,14 @@ class BirakmaTakibi {
 
   int gecenSaat(DateTime simdi) => gecenSure(simdi).inHours;
 
+  static double _guvenliMaliyet(double deger) =>
+      (!deger.isFinite || deger < 0) ? 0.0 : deger;
+
   double birikenTasarruf(DateTime simdi) {
-    if (gunlukMaliyet <= 0) return 0;
+    if (!gunlukMaliyet.isFinite || gunlukMaliyet <= 0) return 0;
     final dakika = gecenSure(simdi).inMinutes;
-    return (dakika / (24 * 60)) * gunlukMaliyet;
+    final sonuc = (dakika / (24 * 60)) * gunlukMaliyet;
+    return sonuc.isFinite ? sonuc : 0;
   }
 
   int? ulasilanKilometreTasi(DateTime simdi) {
@@ -76,7 +80,7 @@ class BirakmaTakibi {
     return BirakmaTakibi(
       spotId: spotId,
       baslangicZamani: tarih,
-      gunlukMaliyet: maliyet < 0 ? 0 : maliyet,
+      gunlukMaliyet: _guvenliMaliyet(maliyet),
     );
   }
 }
@@ -304,34 +308,43 @@ class KamuSpotuTakipServisi {
     double gunlukMaliyet = 0,
   }) async {
     final prefs = await _getPrefs();
-    final harita = _takiplerCache ??= <String, BirakmaTakibi>{};
-    harita[spotId] = BirakmaTakibi(
+    final yeniHarita = Map<String, BirakmaTakibi>.from(
+      _takiplerCache ?? const <String, BirakmaTakibi>{},
+    );
+    yeniHarita[spotId] = BirakmaTakibi(
       spotId: spotId,
       baslangicZamani: DateTime.now(),
-      gunlukMaliyet: gunlukMaliyet < 0 ? 0 : gunlukMaliyet,
+      gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(gunlukMaliyet),
     );
-    await _takipleriKaydet(prefs, harita);
+    await _takipleriKaydet(prefs, yeniHarita);
+    _takiplerCache = yeniHarita;
     degisimNotifier.value++;
   }
 
   static Future<void> takipSifirla(String spotId) async {
     final prefs = await _getPrefs();
-    final harita = _takiplerCache ??= <String, BirakmaTakibi>{};
-    final mevcut = harita[spotId];
-    harita[spotId] = BirakmaTakibi(
+    final yeniHarita = Map<String, BirakmaTakibi>.from(
+      _takiplerCache ?? const <String, BirakmaTakibi>{},
+    );
+    final mevcut = yeniHarita[spotId];
+    yeniHarita[spotId] = BirakmaTakibi(
       spotId: spotId,
       baslangicZamani: DateTime.now(),
-      gunlukMaliyet: mevcut?.gunlukMaliyet ?? 0,
+      gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(mevcut?.gunlukMaliyet ?? 0),
     );
-    await _takipleriKaydet(prefs, harita);
+    await _takipleriKaydet(prefs, yeniHarita);
+    _takiplerCache = yeniHarita;
     degisimNotifier.value++;
   }
 
   static Future<void> takipKaldir(String spotId) async {
     final prefs = await _getPrefs();
-    final harita = _takiplerCache ??= <String, BirakmaTakibi>{};
-    if (harita.remove(spotId) != null) {
-      await _takipleriKaydet(prefs, harita);
+    final yeniHarita = Map<String, BirakmaTakibi>.from(
+      _takiplerCache ?? const <String, BirakmaTakibi>{},
+    );
+    if (yeniHarita.remove(spotId) != null) {
+      await _takipleriKaydet(prefs, yeniHarita);
+      _takiplerCache = yeniHarita;
       degisimNotifier.value++;
     }
   }

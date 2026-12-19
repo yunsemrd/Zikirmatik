@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikIt = {
     neden:
         "Video brevi infiniti e notifiche continue consumano ore ogni giorno, riducono la concentrazione e affaticano occhi e postura. La luce serale degli schermi inibisce l'ormone del sonno, causando stanchezza mattutina e meno dialogo autentico in casa. Limitare il tempo quotidiano davanti agli schermi restituisce subito lucidità, buon riposo e due o tre ore utili al giorno.\n\n"
         "Tempo e salute sono due benedizioni che molti sprecano senza accorgersene. I dispositivi devono restare strumenti utili e non sostituire culto, lettura, lavoro e presenza in famiglia.",
-    delilTuru: 'Hadith',
+    delilTuru: 'Corano e Hadith',
     delilMetni:
-        "Hadith: «Vi sono due benedizioni nelle quali molte persone sono ingannate (e che sprecano): la salute e il tempo libero.» (Sahih al-Bukhari, Riqaq 1)",
-    delilKaynagi: 'Sahih al-Bukhari, Riqaq 1',
+        "Versetto coranico: «Per il tempo! In verità l'uomo è in perdita, eccetto coloro che credono, compiono il bene e si raccomandano a vicenda la verità e si raccomandano a vicenda la pazienza.» (Sura Al-Asr 103:1-3)\n\nHadith: «Vi sono due benedizioni nelle quali molte persone sono ingannate (e che sprecano): la salute e il tempo libero.» (Sahih al-Bukhari, Riqaq 1)",
+    delilKaynagi: 'Sura Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       "Disattiva le notifiche non essenziali e imposta limiti giornalieri rigidi su social, video brevi e giochi.",
       "Lascia il telefono fuori dalla camera da letto almeno un'ora prima di dormire e usa una sveglia semplice.",
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikIt = {
         "Il tuo corpo ha un diritto preciso su di te accanto ai doveri verso Allah e la famiglia. Prendersi cura della salute prima della malattia è gratitudine concreta.",
     delilTuru: 'Hadith',
     delilMetni:
-        "Hadith: «In verità il tuo Signore ha un diritto su di te, il tuo corpo ha un diritto su di te e la tua famiglia ha un diritto su di te: rendi dunque a ciascuno il diritto che gli spetta.» (Sahih al-Bukhari, Sawm 51)",
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51',
+        "Hadith: «In verità il tuo Signore ha un diritto su di te, il tuo corpo ha un diritto su di te e la tua famiglia ha un diritto su di te: rendi dunque a ciascuno il diritto che gli spetta.» (Sahih al-Bukhari, Sawm 51)\n\nHadith: «Il credente forte è migliore e più amato da Allah del credente debole, e in entrambi vi è del bene.» (Sahih Muslim, Qadar 34)",
+    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       "Mantieni orari costanti di sonno e risveglio, iniziando la mattina con un bicchiere d'acqua e breve stretching.",
       "Cammina a passo sostenuto o fai attività fisica almeno 30 minuti cinque giorni a settimana.",
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikIt = {
         "La terra ci è stata affidata per custodirla, non per rovinarla. L'Islam considera la pulizia metà della fede e annovera rimuovere un pericolo dalla strada o piantare un albero tra le opere di carità continue.",
     delilTuru: 'Hadith',
     delilMetni:
-        "Hadith: «La pulizia è la metà della fede.» (Sahih Muslim, Taharah 1)\n\nHadith: «Ogni articolazione della persona deve compiere una carità ogni giorno in cui sorge il sole: giudicare equamente tra due persone è carità, aiutare qualcuno a salire sulla cavalcatura o caricare i suoi bagagli è carità, una buona parola è carità, ogni passo verso la preghiera è carità, e rimuovere ciò che nuoce dalla strada è carità.» (Sahih al-Bukhari, Jihad 128)",
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128',
+        "Hadith: «La pulizia è la metà della fede.» (Sahih Muslim, Taharah 1)\n\nHadith: «Ogni articolazione della persona deve compiere una carità ogni giorno in cui sorge il sole: giudicare equamente tra due persone è carità, aiutare qualcuno a salire sulla cavalcatura o caricare i suoi bagagli è carità, una buona parola è carità, ogni passo verso la preghiera è carità, e rimuovere ciò che nuoce dalla strada è carità.» (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadith: «Nessun musulmano pianta un albero o semina un raccolto da cui poi mangi un uccello, una persona o un animale senza che ciò sia per lui un'elemosina.» (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)",
+    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
     adimlar: [
       "Non gettare mai involucri, bottiglie o mozziconi a terra: tieni il rifiuto fino al primo cestino.",
       "Separa carta, vetro, metallo e plastica in casa e non gettare olio esausto né batterie nei rifiuti comuni.",
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikIt = {
     neden:
         "La rabbia improvvisa fa salire gli ormoni dello stress, offusca il giudizio e trasforma una breve frustrazione in parole dure o violenza fisica. Gli scatti d'ira lasciano traumi duraturi su coniuge e figli e possono rovinare relazioni o carriere in pochi istanti. Fermarsi 15-20 secondi a respirare restituisce lucidità.\n\n"
         "Nell'insegnamento profetico la vera forza sta nel dominio di sé durante la collera, non nel sopraffare gli altri. Mantenere la voce calma e fare un passo indietro evita rimpianti per tutta la vita.",
-    delilTuru: 'Hadith',
+    delilTuru: 'Corano e Hadith',
     delilMetni:
-        "Hadith: «Il forte non è colui che vince nella lotta, ma colui che sa dominare se stesso quando è adirato.» (Sahih al-Bukhari, Adab 76)\n\nHadith: «Un uomo disse al Profeta (pace su di lui): \"Dammi un consiglio.\" Rispose: \"Non adirarti.\" L'uomo ripeté più volte la richiesta e ogni volta egli disse: \"Non adirarti.\"» (Sahih al-Bukhari, Adab 76)",
-    delilKaynagi: 'Sahih al-Bukhari, Adab 76 • Sahih Muslim, Birr 107',
+        "Versetto coranico: «Coloro che donano nell'agiatezza e nell'avversità, che reprimono la collera e perdonano le persone. E Allah ama coloro che fanno il bene.» (Sura Ali Imran 3:134)\n\nHadith: «Il forte non è colui che vince nella lotta, ma colui che sa dominare se stesso quando è adirato.» (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadith: «Un uomo disse al Profeta (pace su di lui): \"Dammi un consiglio.\" Rispose: \"Non adirarti.\" L'uomo ripeté più volte la richiesta e ogni volta egli disse: \"Non adirarti.\"» (Sahih al-Bukhari, Adab 76)",
+    delilKaynagi: 'Sura Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
     adimlar: [
       "Quando sale la rabbia, resta in silenzio almeno 10 secondi e fai un respiro lento prima di rispondere.",
       "Cambia posizione — siediti se sei in piedi, sdraiati se sei seduto — o spostati in un'altra stanza finché la tensione cala.",
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikIt = {
         "Il Corano pone la bontà verso i genitori subito dopo l'adorazione di Allah e vieta persino un sospiro di insofferenza («uff»). Prendersi cura di genitori e anziani è un dovere di gratitudine per tutta la vita.",
     delilTuru: 'Corano e Hadith',
     delilMetni:
-        "Versetto coranico: «E il tuo Signore ha decretato di non adorare altri che Lui e di trattare con bontà i genitori. Se uno di loro o entrambi raggiungono la vecchiaia presso di te, non dire loro neppure \"Uff!\" e non respingerli, ma rivolgi loro parole rispettose.» (Sura Al-Isra 17:23)\n\nHadith: «Un uomo chiese al Messaggero di Allah (pace su di lui): \"Chi merita più di tutti la mia buona compagnia?\" Rispose: \"Tua madre.\" \"E poi chi?\" \"Tua madre.\" \"E poi chi?\" \"Tua madre.\" \"E poi chi?\" \"Poi tuo padre.\"» (Sahih Muslim, Birr 2)",
-    delilKaynagi: 'Sura Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        "Versetto coranico: «E il tuo Signore ha decretato di non adorare altri che Lui e di trattare con bontà i genitori. Se uno di loro o entrambi raggiungono la vecchiaia presso di te, non dire loro neppure \"Uff!\" e non respingerli, ma rivolgi loro parole rispettose. E per misericordia abbassa davanti a loro l'ala dell'umiltà e dì: \"Signore mio, sii misericordioso con loro come essi mi hanno allevato quando ero piccolo.\"» (Sura Al-Isra 17:23-24)\n\nHadith: «Un uomo chiese al Messaggero di Allah (pace su di lui): \"Chi merita più di tutti la mia buona compagnia?\" Rispose: \"Tua madre.\" \"E poi chi?\" \"Tua madre.\" \"E poi chi?\" \"Tua madre.\" \"E poi chi?\" \"Poi tuo padre.\"» (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)",
+    delilKaynagi: 'Sura Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       "Chiama o visita i genitori e i parenti anziani con regolarità settimanale senza attendere le festività.",
       "Abbassa la voce, metti via il telefono e ascolta con pazienza anche quando racconti o domande si ripetono.",
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikIt = {
     neden:
         "Rispettare i diritti degli altri riguarda la condotta quotidiana: rispettare i limiti di velocità, dare precedenza ai pedoni, lasciare libere le corsie di emergenza, aspettare il proprio turno e lavorare onestamente. Guida spericolata, saltare la fila o bloccare i marciapiedi sottrae tempo agli altri e mette in pericolo vite innocenti.\n\n"
         "Nell'Islam i diritti delle persone richiedono riparazione diretta o perdono da parte di chi ha subito il torto. Praticare equità nel traffico, nelle file e sul lavoro costruisce una comunità più sicura e serena.",
-    delilTuru: 'Hadith',
+    delilTuru: 'Corano e Hadith',
     delilMetni:
-        "Hadith: «Il musulmano è colui dalla cui lingua e mano i musulmani (e le persone) sono al sicuro, e l'emigrante (muhajir) è colui che abbandona ciò che Allah ha proibito.» (Sahih al-Bukhari, Iman 4)",
-    delilKaynagi: 'Sahih al-Bukhari, Iman 4 • Sahih Muslim, Iman 64',
+        "Versetto coranico: «In verità Allah vi ordina di restituire i depositi ai loro proprietari e, quando giudicate tra gli uomini, di giudicare con giustizia. Quanto è eccellente ciò cui Allah vi esorta! Allah è Audiente e Chiaroveggente.» (Sura An-Nisa 4:58)\n\nHadith: «Il musulmano è colui dalla cui lingua e mano i musulmani (e le persone) sono al sicuro.» (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadith: «Il credente è colui del quale la gente si fida riguardo alle proprie vite e ai propri beni.» (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa'i, Iman 8)",
+    delilKaynagi: 'Sura An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
     adimlar: [
       "Rispetta limiti di velocità, semafori rossi e strisce pedonali; non usare il telefono alla guida e cedi sempre ai mezzi di soccorso.",
       "Lascia liberi marciapiedi, parcheggi per disabili, corsie di emergenza e ingressi degli edifici.",

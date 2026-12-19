@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikSq = {
     neden:
         'Videot e shkurtra pa fund dhe njoftimet e pandërprera marrin orë të tëra çdo ditë, shkurtojnë vëmendjen dhe lodhin sytë e shtyllën kurrizore. Drita e ekranit natën pengon hormonin e gjumit, duke sjellë lodhje në mëngjes dhe më pak biseda të vërteta në shtëpi. Kufizimi i kohës së ekranit rikthen shpejt fokusin, gjumin e qetë dhe dy-tri orë të dobishme çdo ditë.\n\n'
         'Koha dhe shëndeti janë dy mirësi që shumë njerëz i humbasin pa e vënë re. Pajisjet duhen mbajtur mjete të dobishme, jo zëvendësim për adhurimin, leximin, punën dhe familjen.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Kuran & Hadith',
     delilMetni:
-        'Hadith: „Janë dy mirësi në të cilat shumë njerëz mashtrohen (dhe i shpërdorojnë): shëndeti dhe koha e lirë.“ (Sahih el-Buhari, Rikak 1)',
-    delilKaynagi: 'Sahih el-Buhari, Rikak 1',
+        'Ajet kuranor: „Pasha kohën! Vërtet njeriu është në humbje, përveç atyre që besuan dhe bënë vepra të mira, i porositën njëri-tjetrit të vërtetën dhe i porositën njëri-tjetrit durimin.“ (Surja El-Asr 103:1-3)\n\nHadith: „Janë dy mirësi në të cilat shumë njerëz mashtrohen (dhe i shpërdorojnë): shëndeti dhe koha e lirë.“ (Sahih el-Buhari, Rikak 1)',
+    delilKaynagi: 'Surja El-Asr 103:1-3 • Sahih el-Buhari, Rikak 1',
     adimlar: [
       'Fik njoftimet jo thelbësore dhe vendos kufij të qartë ditorë për rrjetet sociale, videot e shkurtra dhe lojërat.',
       'Lëre telefonin jashtë dhomës së gjumit të paktën një orë para gjumit dhe përdor një orë me zile të thjeshtë.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikSq = {
         'Trupi yt ka një të drejtë të qartë ndaj teje, krahas detyrimeve ndaj Allahut dhe familjes. Kujdesi për shëndetin para se të vijë sëmundja është mirënjohje praktike.',
     delilTuru: 'Hadith',
     delilMetni:
-        'Hadith: „Vërtet Zoti yt ka një të drejtë mbi ty, trupi yt ka një të drejtë mbi ty dhe familja jote ka një të drejtë mbi ty; prandaj jepi secilit të drejtën që i takon.“ (Sahih el-Buhari, Savm 51)',
-    delilKaynagi: 'Sahih el-Buhari, Savm 51',
+        'Hadith: „Vërtet Zoti yt ka një të drejtë mbi ty, trupi yt ka një të drejtë mbi ty dhe familja jote ka një të drejtë mbi ty; prandaj jepi secilit të drejtën që i takon.“ (Sahih el-Buhari, Savm 51)\n\nHadith: „Besimtari i fortë është më i mirë dhe më i dashur te Allahu sesa besimtari i dobët, megjithëse te të dy ka mirësi.“ (Sahih Muslim, Kader 34)',
+    delilKaynagi: 'Sahih el-Buhari, Savm 51 • Sahih Muslim, Kader 34',
     adimlar: [
       'Mbaj orar të qëndrueshëm gjumi e zgjimi, duke e nisur mëngjesin me një gotë ujë dhe shtrirje të lehta.',
       'Ec me hap të shpejtë ose ushtrohu të paktën 30 minuta pesë ditë në javë.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikSq = {
         'Toka na është besuar për ta ruajtur, jo për ta prishur. Islami e quan pastërtinë gjysmën e besimit dhe largimin e një pengese nga rruga apo mbjelljen e një peme si sadaka të vazhdueshme.',
     delilTuru: 'Hadith',
     delilMetni:
-        'Hadith: „Pastërtia është gjysma e besimit.“ (Sahih Muslim, Tahare 1)\n\nHadith: „Çdo nyje e njeriut ka detyrim sadaka çdo ditë që lind dielli: të gjykosh drejt mes dy njerëzve është sadaka, të ndihmosh dikë të hipë ose të ngarkojë mjetin e tij është sadaka, fjala e mirë është sadaka, çdo hap drejt namazit është sadaka dhe largimi i diçkaje të dëmshme nga rruga është sadaka.“ (Sahih el-Buhari, Xhihad 128)',
-    delilKaynagi: 'Sahih Muslim, Tahare 1 • Sahih el-Buhari, Xhihad 128',
+        'Hadith: „Pastërtia është gjysma e besimit.“ (Sahih Muslim, Tahare 1)\n\nHadith: „Çdo nyje e njeriut ka detyrim sadaka çdo ditë që lind dielli: të gjykosh drejt mes dy njerëzve është sadaka, të ndihmosh dikë të hipë ose të ngarkojë mjetin e tij është sadaka, fjala e mirë është sadaka, çdo hap drejt namazit është sadaka dhe largimi i diçkaje të dëmshme nga rruga është sadaka.“ (Sahih el-Buhari, Xhihad 128; Sahih Muslim, Zekat 56)\n\nHadith: „Nuk ka musliman që mbjell një pemë ose një bimë e prej saj ha një zog, njeri apo kafshë, përveçse kjo llogaritet sadaka për të.“ (Sahih el-Buhari, Hars 1; Sahih Muslim, Musakat 12)',
+    delilKaynagi: 'Sahih Muslim, Tahare 1 • Sahih el-Buhari, Xhihad 128 • Sahih el-Buhari, Hars 1',
     adimlar: [
       'Mos hidh kurrë ambalazhe, shishe apo bishta cigaresh në tokë; mbaji deri te koshi i mbeturinave.',
       'Ndaj letrën, qelqin, metalin dhe plastikën në shtëpi dhe mos hidh vaj të djegur apo bateri në mbeturinat e zakonshme.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikSq = {
     neden:
         'Zemërimi i papritur rrit hormonet e stresit, mjegullon gjykimin dhe kthen nervozizmin e çastit në fjalë të ashpra ose dhunë fizike. Shpërthimet lënë trauma të gjata te bashkëshortët e fëmijët dhe mund të prishin marrëdhënie apo karriera në sekonda. Një pauzë 15–20 sekondash për frymëmarrje kthen arsyen.\n\n'
         'Në mësimin profetik forca e vërtetë është vetëkontrolli në zemërim, jo mposhtja e të tjerëve. Zëri i qetë dhe një hap pas parandalojnë pendime për gjithë jetën.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Kuran & Hadith',
     delilMetni:
-        'Hadith: „I fortë nuk është ai që mposht të tjerët në mundje; i fortë është ai që përmban veten kur zemërohet.“ (Sahih el-Buhari, Edeb 76)\n\nHadith: „Një burrë i tha Profetit (paqja qoftë mbi të): ‚Më këshillo.‘ Ai i tha: ‚Mos u zemëro.‘ Burri e përsëriti kërkesën disa herë dhe çdo herë i tha: ‚Mos u zemëro.‘“ (Sahih el-Buhari, Edeb 76)',
-    delilKaynagi: 'Sahih el-Buhari, Edeb 76 • Sahih Muslim, Birr 107',
+        'Ajet kuranor: „Të cilët japin si në mirëqenie ashtu edhe në vështirësi, e përmbajnë zemërimin dhe ua falin njerëzve. Allahu i do bamirësit.“ (Surja Ali Imran 3:134)\n\nHadith: „I fortë nuk është ai që mposht të tjerët në mundje; i fortë është ai që përmban veten kur zemërohet.“ (Sahih el-Buhari, Edeb 76; Sahih Muslim, Birr 107)\n\nHadith: „Një burrë i tha Profetit (paqja qoftë mbi të): ‚Më këshillo.‘ Ai i tha: ‚Mos u zemëro.‘ Burri e përsëriti kërkesën disa herë dhe çdo herë i tha: ‚Mos u zemëro.‘“ (Sahih el-Buhari, Edeb 76)',
+    delilKaynagi: 'Surja Ali Imran 3:134 • Sahih el-Buhari, Edeb 76',
     adimlar: [
       'Kur rritet zemërimi, hesht të paktën 10 sekonda dhe merr frymë ngadalë para se të përgjigjesh.',
       'Ndrysho pozicionin — ulu nëse je në këmbë, shtrihu nëse je ulur — ose dil në dhomë tjetër derisa të qetësohesh.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikSq = {
         'Kurani e vendos mirësinë ndaj prindërve menjëherë pas adhurimit të Allahut dhe ndalon madje edhe fjalën „uf“. Kujdesi për prindërit dhe të moshuarit është detyrim mirënjohjeje për gjithë jetën.',
     delilTuru: 'Kuran & Hadith',
     delilMetni:
-        'Ajet kuranor: „Zoti yt ka urdhëruar që të mos adhuroni tjetër veç Tij dhe të silleni mirë me prindërit. Nëse njëri prej tyre ose të dy arrijnë pleqërinë pranë teje, mos u thuaj as ‚uf!‘, mos i qorto, por folu me fjalë plot respekt.“ (Surja El-Isra 17:23)\n\nHadith: „Një burrë erdhi te i Dërguari i Allahut (paqja qoftë mbi të) dhe pyeti: ‚Kush meriton më shumë shoqërinë time të mirë?‘ Ai tha: ‚Nëna jote.‘ ‚Pastaj kush?‘ ‚Nëna jote.‘ ‚Pastaj kush?‘ ‚Nëna jote.‘ ‚Pastaj kush?‘ ‚Pastaj babai yt.‘“ (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Surja El-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Ajet kuranor: „Zoti yt ka urdhëruar që të mos adhuroni tjetër veç Tij dhe të silleni mirë me prindërit. Nëse njëri prej tyre ose të dy arrijnë pleqërinë pranë teje, mos u thuaj as ‚uf!‘, mos i qorto, por folu me fjalë plot respekt. Ule për ta krahun e përulësisë nga mëshira dhe thuaj: ‚Zoti im! Mëshiroji ata ashtu siç më rritën kur isha i vogël!‘“ (Surja El-Isra 17:23-24)\n\nHadith: „Një burrë erdhi te i Dërguari i Allahut (paqja qoftë mbi të) dhe pyeti: ‚Kush meriton më shumë shoqërinë time të mirë?‘ Ai tha: ‚Nëna jote.‘ ‚Pastaj kush?‘ ‚Nëna jote.‘ ‚Pastaj kush?‘ ‚Nëna jote.‘ ‚Pastaj kush?‘ ‚Pastaj babai yt.‘“ (Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Surja El-Isra 17:23-24 • Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Telefono ose vizito prindërit dhe të afërmit e moshuar me ritëm të rregullt javor pa pritur festat.',
       'Ule zërin, lëre telefonin mënjanë dhe dëgjo me durim edhe kur tregimet apo pyetjet përsëriten.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikSq = {
     neden:
         'Respektimi i të drejtave të njerëzve përfshin sjelljen e përditshme: respektimin e shpejtësisë, dhënien e përparësisë këmbësorëve, lirimin e korsisë së emergjencës, pritjen në radhë dhe punën e ndershme. Drejtimi i pakujdesshëm, kalimi pa radhë ose bllokimi i trotuareve vjedh kohën e të tjerëve dhe rrezikon jetë të pafajshme.\n\n'
         'Në Islam të drejtat e njerëzve kërkojnë zhdëmtim të drejtpërdrejtë ose falje nga personi i dëmtuar. Drejtësia në trafik, radhë dhe punë ndërton një shoqëri më të sigurt e të qetë.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Kuran & Hadith',
     delilMetni:
-        'Hadith: „Musliman është ai nga gjuha dhe dora e të cilit janë të sigurt muslimanët (dhe njerëzit), ndërsa muhaxhir është ai që braktis atë që e ka ndaluar Allahu.“ (Sahih el-Buhari, Iman 4)',
-    delilKaynagi: 'Sahih el-Buhari, Iman 4 • Sahih Muslim, Iman 64',
+        'Ajet kuranor: „Vërtet Allahu ju urdhëron t\'ua ktheni amanetet pronarëve të tyre dhe, kur gjykoni mes njerëzve, të gjykoni me drejtësi. Sa e bukur është këshilla që ju jep Allahu! Vërtet Allahu është Dëgjues dhe Shikues.“ (Surja En-Nisa 4:58)\n\nHadith: „Musliman është ai nga gjuha dhe dora e të cilit janë të sigurt muslimanët (dhe njerëzit).“ (Sahih el-Buhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadith: „Besimtar është ai të cilit njerëzit i besojnë jetën dhe pasurinë e tyre.“ (Tirmidhi, Iman 12; Nesai, Iman 8)',
+    delilKaynagi: 'Surja En-Nisa 4:58 • Sahih el-Buhari, Iman 4 • Tirmidhi, Iman 12',
     adimlar: [
       'Respekto kufijtë e shpejtësisë, semaforët dhe vijat e bardha; mos përdor telefonin në timon dhe liro rrugën për automjetet e urgjencës.',
       'Mbaji të lira trotuaret, vendet për persona me aftësi të kufizuara, korsitë e emergjencës dhe hyrjet e ndërtesave.',

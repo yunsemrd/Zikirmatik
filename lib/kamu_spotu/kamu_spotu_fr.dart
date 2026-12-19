@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikFr = {
     neden:
         "Les vidéos courtes et notifications incessantes engloutissent des heures chaque jour, raccourcissent l'attention et fatiguent les yeux et la posture. La lumière des écrans le soir bloque l'hormone du sommeil, provoquant fatigue matinale et moins de vrais échanges en famille. Limiter le temps d'écran restaure vite sommeil, concentration et deux à trois heures utiles par jour.\n\n"
         "Le temps et la santé sont deux bienfaits que beaucoup gaspillent sans s'en rendre compte. Les appareils doivent rester des outils utiles sans remplacer l'adoration, la lecture, le travail et la présence familiale.",
-    delilTuru: 'Hadith',
+    delilTuru: 'Coran & Hadith',
     delilMetni:
-        "Hadith : « Il y a deux bienfaits dont beaucoup de gens sont dupés (et qu'ils gaspillent) : la santé et le temps libre. » (Sahih al-Bukhari, Riqaq 1)",
-    delilKaynagi: 'Sahih al-Bukhari, Riqaq 1',
+        "Verset coranique : « Par le temps ! L'homme est certes en perdition, sauf ceux qui croient et accomplissent les bonnes œuvres, s'enjoignent mutuellement la vérité et s'enjoignent mutuellement la patience. » (Sourate Al-Asr 103:1-3)\n\nHadith : « Il y a deux bienfaits dont beaucoup de gens sont dupés (et qu'ils gaspillent) : la santé et le temps libre. » (Sahih al-Bukhari, Riqaq 1)",
+    delilKaynagi: 'Sourate Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       "Désactivez les notifications non essentielles et fixez des limites quotidiennes strictes sur les réseaux sociaux, vidéos courtes et jeux.",
       "Laissez le téléphone hors de la chambre au moins une heure avant de dormir et utilisez un simple réveil.",
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikFr = {
         "Votre corps est un dépôt qui a un droit sur vous, aux côtés de vos devoirs envers Allah et votre famille. Prendre soin de sa santé avant la maladie est une gratitude concrète.",
     delilTuru: 'Hadith',
     delilMetni:
-        "Hadith : « Certes, ton Seigneur a un droit sur toi, ton corps a un droit sur toi et ta famille a un droit sur toi ; donne donc à chaque ayant droit ce qui lui revient. » (Sahih al-Bukhari, Sawm 51)",
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51',
+        "Hadith : « Certes, ton Seigneur a un droit sur toi, ton corps a un droit sur toi et ta famille a un droit sur toi ; donne donc à chaque ayant droit ce qui lui revient. » (Sahih al-Bukhari, Sawm 51)\n\nHadith : « Le croyant fort est meilleur et plus aimé d'Allah que le croyant faible, bien qu'il y ait du bien en chacun d'eux. » (Sahih Muslim, Qadar 34)",
+    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       "Gardez des horaires réguliers de coucher et de lever, et commencez la journée par un verre d'eau et de légers étirements.",
       "Marchez d'un bon pas ou faites de l'exercice au moins 30 minutes cinq jours par semaine.",
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikFr = {
         "La terre nous est confiée pour en prendre soin, non pour la détériorer. L'islam considère la propreté comme la moitié de la foi et compte le fait d'ôter un danger du chemin ou de planter un arbre comme une aumône continue.",
     delilTuru: 'Hadith',
     delilMetni:
-        "Hadith : « La propreté est la moitié de la foi. » (Sahih Muslim, Taharah 1)\n\nHadith : « Chaque articulation de l'être humain doit accomplir une aumône chaque jour où le soleil se lève : juger équitablement entre deux personnes est une aumône, aider quelqu'un à monter sur sa monture ou à y charger ses affaires est une aumône, une bonne parole est une aumône, chaque pas vers la prière est une aumône, et écarter du chemin ce qui nuit est une aumône. » (Sahih al-Bukhari, Jihad 128)",
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128',
+        "Hadith : « La propreté est la moitié de la foi. » (Sahih Muslim, Taharah 1)\n\nHadith : « Chaque articulation de l'être humain doit accomplir une aumône chaque jour où le soleil se lève : juger équitablement entre deux personnes est une aumône, aider quelqu'un à monter sur sa monture ou à y charger ses affaires est une aumône, une bonne parole est une aumône, chaque pas vers la prière est une aumône, et écarter du chemin ce qui nuit est une aumône. » (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadith : « Tout musulman qui plante un arbre ou sème une culture dont un oiseau, un être humain ou un animal mange en obtient une aumône. » (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)",
+    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
     adimlar: [
       "Ne jetez jamais d'emballages, bouteilles ou mégots par terre ; gardez vos déchets jusqu'à la prochaine poubelle.",
       "Triez papier, verre, métal et plastique chez vous, et ne jetez jamais huiles usagées ni piles dans les ordures ordinaires.",
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikFr = {
     neden:
         "La colère soudaine fait grimper les hormones de stress, trouble le jugement et transforme une contrariété en mots durs ou en violence physique. Les accès de colère laissent des blessures durables chez le conjoint et les enfants et peuvent briser relations ou carrières en un instant. Respirer calmement 15 à 20 secondes rend la lucidité.\n\n"
         "Selon l'enseignement prophétique, la véritable force réside dans la maîtrise de soi dans la colère, non dans le fait de dominer autrui. Garder une voix posée et prendre du recul épargne de longs regrets.",
-    delilTuru: 'Hadith',
+    delilTuru: 'Coran & Hadith',
     delilMetni:
-        "Hadith : « L'homme fort n'est pas celui qui terrasse les autres à la lutte ; l'homme fort est celui qui se maîtrise au moment de la colère. » (Sahih al-Bukhari, Adab 76)\n\nHadith : « Un homme dit au Prophète (paix et salut sur lui) : \"Conseille-moi.\" Il dit : \"Ne te mets pas en colère.\" L'homme répéta plusieurs fois sa demande, et à chaque fois il répondit : \"Ne te mets pas en colère.\" » (Sahih al-Bukhari, Adab 76)",
-    delilKaynagi: 'Sahih al-Bukhari, Adab 76 • Sahih Muslim, Birr 107',
+        "Verset coranique : « Ceux qui dépensent dans l'aisance et dans l'adversité, qui dominent leur rage et pardonnent à autrui ; car Allah aime les bienfaisants. » (Sourate Ali Imran 3:134)\n\nHadith : « L'homme fort n'est pas celui qui terrasse les autres à la lutte ; l'homme fort est celui qui se maîtrise au moment de la colère. » (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadith : « Un homme dit au Prophète (paix et salut sur lui) : \"Conseille-moi.\" Il dit : \"Ne te mets pas en colère.\" L'homme répéta plusieurs fois sa demande, et à chaque fois il répondit : \"Ne te mets pas en colère.\" » (Sahih al-Bukhari, Adab 76)",
+    delilKaynagi: 'Sourate Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
     adimlar: [
       "Quand la colère monte, gardez le silence au moins 10 secondes et respirez lentement avant de répondre.",
       "Changez de posture : asseyez-vous si vous êtes debout, allongez-vous si vous êtes assis, ou changez de pièce pour laisser retomber la tension.",
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikFr = {
         "Le Coran place la bonté envers les parents juste après l'adoration d'Allah et interdit même un soupir d'agacement (« ouf »). Prendre soin de ses parents est un devoir de gratitude pour toute la vie.",
     delilTuru: 'Coran & Hadith',
     delilMetni:
-        "Verset coranique : « Et ton Seigneur a décrété : n'adorez que Lui ; et marquez de la bonté envers les père et mère. Si l'un d'eux ou tous deux doivent atteindre la vieillesse auprès de toi, alors ne leur dis point \"Fi !\" et ne les brusque pas, mais adresse-leur des paroles respectueuses. » (Sourate Al-Isra 17:23)\n\nHadith : « Un homme vint demander au Messager d'Allah (paix et salut sur lui) : \"Qui mérite le plus ma bonne compagnie ?\" Il dit : \"Ta mère.\" \"Ensuite qui ?\" \"Ta mère.\" \"Ensuite qui ?\" \"Ta mère.\" \"Ensuite qui ?\" \"Ensuite ton père.\" » (Sahih Muslim, Birr 2)",
-    delilKaynagi: 'Sourate Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        "Verset coranique : « Et ton Seigneur a décrété : n'adorez que Lui ; et marquez de la bonté envers les père et mère. Si l'un d'eux ou tous deux doivent atteindre la vieillesse auprès de toi, alors ne leur dis point \"Fi !\" et ne les brusque pas, mais adresse-leur des paroles respectueuses. Et par miséricorde, abaisse pour eux l'aile de l'humilité et dis : \"Ô mon Seigneur, fais-leur miséricorde comme ils m'ont élevé tout petit.\" » (Sourate Al-Isra 17:23-24)\n\nHadith : « Un homme vint demander au Messager d'Allah (paix et salut sur lui) : \"Qui mérite le plus ma bonne compagnie ?\" Il dit : \"Ta mère.\" \"Ensuite qui ?\" \"Ta mère.\" \"Ensuite qui ?\" \"Ta mère.\" \"Ensuite qui ?\" \"Ensuite ton père.\" » (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)",
+    delilKaynagi: 'Sourate Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       "Appelez ou visitez vos parents et proches âgés selon un rythme hebdomadaire régulier sans attendre les fêtes.",
       "Baissez la voix, posez votre téléphone et écoutez avec patience même lorsque récits ou questions se répètent.",
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikFr = {
     neden:
         "Respecter les droits d'autrui passe par des gestes simples : respecter les limitations de vitesse, céder le passage aux piétons, laisser libres les voies d'urgence, faire la queue et travailler honnêtement. Conduite imprudente, resquille ou trottoirs bloqués volent le temps d'autrui et mettent des vies innocentes en danger.\n\n"
         "En islam, les droits des personnes exigent réparation directe ou pardon de la personne lésée. L'équité sur la route, dans les files et au travail bâtit une société plus sûre et sereine.",
-    delilTuru: 'Hadith',
+    delilTuru: 'Coran & Hadith',
     delilMetni:
-        "Hadith : « Le musulman est celui dont les musulmans (et les gens) sont à l'abri de la langue et de la main, et l'émigré (muhajir) est celui qui délaisse ce qu'Allah a interdit. » (Sahih al-Bukhari, Iman 4)",
-    delilKaynagi: 'Sahih al-Bukhari, Iman 4 • Sahih Muslim, Iman 64',
+        "Verset coranique : « Certes, Allah vous commande de rendre les dépôts à leurs ayants droit, et quand vous jugez entre des gens, de juger avec équité. Quelle bonne exhortation qu'Allah vous fait ! Allah est, en vérité, Celui qui entend et qui voit tout. » (Sourate An-Nisa 4:58)\n\nHadith : « Le musulman est celui dont les musulmans (et les gens) sont à l'abri de la langue et de la main. » (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadith : « Le croyant est celui envers qui les gens se sentent en sécurité pour leurs vies et leurs biens. » (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa'i, Iman 8)",
+    delilKaynagi: 'Sourate An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
     adimlar: [
       "Respectez les limitations de vitesse, feux rouges et passages piétons ; n'utilisez pas le téléphone au volant et cédez toujours aux véhicules d'urgence.",
       "Gardez libres les trottoirs, places réservées, bandes d'arrêt d'urgence et entrées d'immeubles.",

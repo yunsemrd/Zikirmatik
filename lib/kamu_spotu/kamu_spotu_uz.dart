@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikUz = {
     neden:
         'Nazoratsiz qisqa videolar va tinimsiz bildirishnomalar har kuni soatlab vaqtni yutadi, diqqatni qisqartiradi, koʻz va qomatni charchatadi. Kechki ekran nuri uyqu gormonini pasaytirib, ertalabki charchoqqa va uydagi jonli muloqot kamayishiga olib keladi. Kunlik ekran vaqtini cheklash diqqatni, uyqu sifatini va kuniga 2–3 soat foydali vaqtni tezda qaytaradi.\n\n'
         'Vaqt va salomatlik koʻpchilik sezmay isrof qiladigan ikki neʼmatdir. Qurilmalar ibodat, mutolaa, ish va oila davrasining oʻrnini egallamay, foydali vosita boʻlib qolishi lozim.',
-    delilTuru: 'Hadisi sharif',
+    delilTuru: 'Qurʼon va Hadis',
     delilMetni:
-        'Hadisi sharif: «Ikki neʼmat borki, koʻp odamlar ularning qadrida aldanib qoladilar: salomatlik va boʻsh vaqt.» (Sahih Buxoriy, Riqoq 1)',
-    delilKaynagi: 'Sahih Buxoriy, Riqoq 1',
+        'Qurʼon oyati: «Asr bilan qasamki, albatta inson ziyondadir. Faqat iymon keltirgan va solih amallar qilgan, bir-birini haqqa chaqirgan va bir-birini sabrga chaqirgan zotlargina bundan mustasnodir.» (Asr surasi 103:1-3)\n\nHadisi sharif: «Ikki neʼmat borki, koʻp odamlar ularning qadrida aldanib qoladilar: salomatlik va boʻsh vaqt.» (Sahih Buxoriy, Riqoq 1)',
+    delilKaynagi: 'Asr surasi 103:1-3 • Sahih Buxoriy, Riqoq 1',
     adimlar: [
       'Zarur boʻlmagan bildirishnomalarni oʻchiring va ijtimoiy tarmoqlar, qisqa videolar hamda oʻyinlar uchun qatʼiy kunlik vaqt limiti qoʻying.',
       'Uxlashdan kamida bir soat oldin telefonni yotoqxonadan tashqarida qoldiring va oddiy budilnikdan foydalaning.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikUz = {
         'Rabbingiz va oilangiz oldidagi burchlar bilan birga tanangizning ham sizda haqqi bor. Kasallik kelishidan oldin salomatlikka gʻamxoʻrlik qilish amaliy shukronadir.',
     delilTuru: 'Hadisi sharif',
     delilMetni:
-        'Hadisi sharif: «Albatta, Rabbingizning sizda haqqi bor, nafsingiz (tanangiz)ning sizda haqqi bor va oilangizning ham sizda haqqi bor; bas, har bir haq egasiga haqqini bering.» (Sahih Buxoriy, Savm 51)',
-    delilKaynagi: 'Sahih Buxoriy, Savm 51',
+        'Hadisi sharif: «Albatta, Rabbingizning sizda haqqi bor, nafsingiz (tanangiz)ning sizda haqqi bor va oilangizning ham sizda haqqi bor; bas, har bir haq egasiga haqqini bering.» (Sahih Buxoriy, Savm 51)\n\nHadisi sharif: «Kuchli moʻmin Alloh huzurida kuchsiz moʻmindan yaxshiroq va suyukliroqdir; vaholanki, ularning har ikkisida ham yaxshilik bor.» (Sahih Muslim, Qadar 34)',
+    delilKaynagi: 'Sahih Buxoriy, Savm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       'Barqaror uxlash va uygʻonish tartibini saqlang, tongni bir stakan suv va yengil choʻzilish mashqlari bilan boshlang.',
       'Haftasiga kamida besh kun 30 daqiqa tez yuring yoki jismoniy mashq bajaring.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikUz = {
         'Yer bizga buzish uchun emas, obod qilish uchun omonat qilingan. Islom poklikni imonning yarmi deb biladi, yoʻldan ozor beruvchi narsani olish va daraxt ekishni davomiy sadaqa sanaydi.',
     delilTuru: 'Hadisi sharif',
     delilMetni:
-        'Hadisi sharif: «Poklik imonning yarmidir.» (Sahih Muslim, Tahorat 1)\n\nHadisi sharif: «Quyosh chiqqan har kuni insonning har bir boʻgʻimi uchun sadaqa lozimdir: ikki kishi oʻrtasida adolat qilish sadaqa, birovga uloviga minishda yoki yukini ortishda yordam berish sadaqa, shirin soʻz sadaqa, namozga tashlangan har qadam sadaqa va yoʻldan ozor beruvchi narsani olib tashlash sadaqadir.» (Sahih Buxoriy, Jihod 128)',
-    delilKaynagi: 'Sahih Muslim, Tahorat 1 • Sahih Buxoriy, Jihod 128',
+        'Hadisi sharif: «Poklik imonning yarmidir.» (Sahih Muslim, Tahorat 1)\n\nHadisi sharif: «Quyosh chiqqan har kuni insonning har bir boʻgʻimi uchun sadaqa lozimdir: ikki kishi oʻrtasida adolat qilish sadaqa, birovga uloviga minishda yoki yukini ortishda yordam berish sadaqa, shirin soʻz sadaqa, namozga tashlangan har qadam sadaqa va yoʻldan ozor beruvchi narsani olib tashlash sadaqadir.» (Sahih Buxoriy, Jihod 128; Sahih Muslim, Zakot 56)\n\nHadisi sharif: «Bir musulmon biror daraxt oʻtqazsa yoki ekin eksa va undan qush, inson yoki hayvon yesa, bu uning uchun albatta sadaqa boʻladi.» (Sahih Buxoriy, Hars 1; Sahih Muslim, Musoqot 12)',
+    delilKaynagi: 'Sahih Muslim, Tahorat 1 • Sahih Buxoriy, Jihod 128 • Sahih Buxoriy, Hars 1',
     adimlar: [
       'Hech qachon qogʻoz, idish yoki sigaret qoldigʻini yerga tashlamang; chiqindi qutisigacha oʻzingiz bilan olib boring.',
       'Uyda qogʻoz, shisha, metall va plastikni ajrating; ishlatilgan yogʻ va batareyalarni oddiy chiqindiga tashlamang.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikUz = {
     neden:
         'Toʻsatdan kelgan gʻazab stress gormonlarini oshiradi, aql-idrokni xiralashtiradi va qisqa jahlni qoʻpol soʻz yoki zoʻravonlikka aylantiradi. Gʻazab portlashlari turmush oʻrtoq va bolalarda chuqur ruhiy jarohat qoldiradi, munosabatlar va karyerani bir lahzada buzishi mumkin. 15–20 soniya toʻxtab nafas olish sogʻlom fikrni qaytaradi.\n\n'
         'Paygʻambar taʼlimotida haqiqiy kuch birovni yiqitishda emas, gʻazab chogʻida oʻzini tuta bilishdadir. Ovozni pasaytirish va bir qadam orqaga chekinish bir umrlik pushaymondan asraydi.',
-    delilTuru: 'Hadisi sharif',
+    delilTuru: 'Qurʼon va Hadis',
     delilMetni:
-        'Hadisi sharif: «Kuchli odam kurashda yenggan emas; haqiqiy kuchli gʻazablangan paytida oʻzini tuta bilgan kishidir.» (Sahih Buxoriy, Adab 76)\n\nHadisi sharif: «Bir kishi Paygʻambarimizga (s.a.v.): "Menga nasihat qiling", dedi. U zot: "Gʻazablanma", dedilar. Haligi kishi bir necha bor soʻradi, har safar: "Gʻazablanma", dedilar.» (Sahih Buxoriy, Adab 76)',
-    delilKaynagi: 'Sahih Buxoriy, Adab 76 • Sahih Muslim, Birr 107',
+        'Qurʼon oyati: «Ular farovonlikda ham, tanglikda ham ehson qiladigan, gʻazablarini ichga yutadigan va odamlarni afv etadiganlardir. Alloh yaxshilik qiluvchilarni sevadi.» (Oli Imron surasi 3:134)\n\nHadisi sharif: «Kuchli odam kurashda yenggan emas; haqiqiy kuchli gʻazablangan paytida oʻzini tuta bilgan kishidir.» (Sahih Buxoriy, Adab 76; Sahih Muslim, Birr 107)\n\nHadisi sharif: «Bir kishi Paygʻambarimizga (s.a.v.): "Menga nasihat qiling", dedi. U zot: "Gʻazablanma", dedilar. Haligi kishi bir necha bor soʻradi, har safar: "Gʻazablanma", dedilar.» (Sahih Buxoriy, Adab 76)',
+    delilKaynagi: 'Oli Imron surasi 3:134 • Sahih Buxoriy, Adab 76',
     adimlar: [
       'Gʻazab koʻtarilganda javob berishdan oldin kamida 10 soniya sukut saqlang va sekin nafas oling.',
       'Holatingizni oʻzgartiring — tik turgan boʻlsangiz oʻtiring, oʻtirgan boʻlsangiz yoting yoki taranglik pasayguncha boshqa xonaga chiqing.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikUz = {
         'Qurʼon ota-onaga yaxshilik qilishni yolgʻiz Allohga ibodatdan darhol keyin qoʻyadi va hatto «uf» deyishni ham man etadi. Ota-ona va keksalarga gʻamxoʻrlik umrbod shukronalik burchidir.',
     delilTuru: 'Qurʼon va Hadis',
     delilMetni:
-        'Qurʼon oyati: «Rabbingiz yolgʻiz Oʻziga ibodat qilishingizni va ota-onaga yaxshilik qilishingizni buyurdi. Agar ularning biri yoki har ikkisi huzuringizda keksalikka yetsa, ularga "uf" demang, ularni jerkimang va ularga chiroyli soʻz ayting.» (Isro surasi 17:23)\n\nHadisi sharif: «Bir kishi Rasulullohdan (s.a.v.) soʻradi: "Odamlar orasida yaxshi muomalaga eng haqli kim?" U zot: "Onang", dedilar. "Keyin kim?" "Onang." "Keyin kim?" "Onang." "Keyin kim?" "Keyin otang", dedilar.» (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Isro surasi 17:23 • Sahih Muslim, Birr 2',
+        'Qurʼon oyati: «Rabbingiz yolgʻiz Oʻziga ibodat qilishingizni va ota-onaga yaxshilik qilishingizni buyurdi. Agar ularning biri yoki har ikkisi huzuringizda keksalikka yetsa, ularga "uf" demang, ularni jerkimang va ularga chiroyli soʻz ayting. Ularga rahmat bilan xoksorlik qanotini past tuting va: "Parvardigorim! Ular meni kichikligimda qanday rahm-shafqat bilan tarbiya qilgan boʻlsalar, Sen ham ularga shunday rahm qilgin", deng.» (Isro surasi 17:23-24)\n\nHadisi sharif: «Bir kishi Rasulullohdan (s.a.v.) soʻradi: "Odamlar orasida yaxshi muomalaga eng haqli kim?" U zot: "Onang", dedilar. "Keyin kim?" "Onang." "Keyin kim?" "Onang." "Keyin kim?" "Keyin otang", dedilar.» (Sahih Buxoriy, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Isro surasi 17:23-24 • Sahih Buxoriy, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Bayramlarni kutmasdan har hafta muntazam ravishda ota-onangiz va keksa qarindoshlaringizga qoʻngʻiroq qiling yoki ziyorat qiling.',
       'Ovozingizni pasaytiring, telefonni chetga qoʻying va hikoya yoki savollar takrorlansa ham sabr bilan tinglang.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikUz = {
     neden:
         'Oʻzgalar haqqini hurmat qilish kundalik odobdan boshlanadi: tezlik meʼyoriga amal qilish, piyodalar oʻtish joyida yoʻl berish, tez yordam yoʻlagini boʻsh qoldirish, navbat kutish va halol ishlash. Boshboshdoq haydash, navbat buzish yoki piyoda yoʻlini toʻsish boshqalarning vaqtini oʻgʻirlaydi va begunoh hayotlarni xavfga qoʻyadi.\n\n'
         'Islomda banda haqqi bevosita qoplash yoki ranjigan insonning roziligini olishni talab qiladi. Yoʻlda, navbatda va ishda adolatli boʻlish xavfsiz va osoyishta jamiyat quradi.',
-    delilTuru: 'Hadisi sharif',
+    delilTuru: 'Qurʼon va Hadis',
     delilMetni:
-        'Hadisi sharif: «Musulmon — boshqa musulmonlar (va insonlar) uning tilidan va qoʻlidan salomat boʻlgan kishidir; muhojir esa Alloh qaytargan narsalarni tark etgan kishidir.» (Sahih Buxoriy, Imon 4)',
-    delilKaynagi: 'Sahih Buxoriy, Imon 4 • Sahih Muslim, Imon 64',
+        'Qurʼon oyati: «Albatta, Alloh sizlarga omonatlarni oʻz egalariga topshirishingizni va odamlar oʻrtasida hukm qilganingizda adolat bilan hukm qilishingizni buyuradi. Alloh sizlarga naqadar goʻzal pand-nasihat qiladi! Albatta, Alloh Eshituvchi va Koʻruvchi zotdir.» (Niso surasi 4:58)\n\nHadisi sharif: «Musulmon — boshqa musulmonlar (va insonlar) uning tilidan va qoʻlidan salomat boʻlgan kishidir.» (Sahih Buxoriy, Imon 4; Sahih Muslim, Imon 64)\n\nHadisi sharif: «Moʻmin — odamlar jonlari va mollari borasida undan omon boʻlgan kishidir.» (Termiziy, Imon 12; Nasoiy, Imon 8)',
+    delilKaynagi: 'Niso surasi 4:58 • Sahih Buxoriy, Imon 4 • Termiziy, Imon 12',
     adimlar: [
       'Tezlik chegarasi, qizil chiroq va piyodalar oʻtish joyiga amal qiling; rulda telefondan foydalanmang va tez yordam mashinalariga doim yoʻl bering.',
       'Piyoda yoʻlaklari, nogironlar turargohi, favqulodda yoʻlak va bino kirishlarini boʻsh saqlang.',

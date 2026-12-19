@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     neden:
         'Eindeloze korte video\'s en voortdurende meldingen slokken dagelijks uren op, verkorten de aandachtsspanne en belasten ogen en houding. Schermlicht in de avond onderdrukt slaaphormonen, wat leidt tot slechte rust, vermoeidheid en minder echte gesprekken thuis. Dagelijkse schermlimieten herstellen snel focus, slaapkwaliteit en twee tot drie nuttige uren per dag.\n\n'
         'Tijd en gezondheid zijn twee zegeningen die veel mensen ongemerkt verspillen. Apparaten horen nuttige hulpmiddelen te blijven en mogen aanbidding, lezen, werk en gezinstijd niet verdringen.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Hadith: "Er zijn twee zegeningen waarin veel mensen tekortschieten (en die zij verspillen): goede gezondheid en vrije tijd." (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Sahih al-Bukhari, Riqaq 1',
+        'Koranvers: "Bij de tijd! Voorwaar, de mens lijdt verlies, behalve degenen die geloven en goede werken verrichten en elkaar aansporen tot de waarheid en elkaar aansporen tot geduld." (Soera Al-Asr 103:1-3)\n\nHadith: "Er zijn twee zegeningen waarin veel mensen tekortschieten (en die zij verspillen): goede gezondheid en vrije tijd." (Sahih al-Bukhari, Riqaq 1)',
+    delilKaynagi: 'Soera Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       'Schakel niet-essentiële meldingen uit en stel strakke dagelijkse app-limieten in voor sociale media, korte video\'s en games.',
       'Laat je telefoon minstens een uur voor het slapen buiten de slaapkamer en gebruik een eenvoudige wekker.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
         'Je lichaam heeft een duidelijk recht op jou naast je plichten tegenover Allah en je gezin. Zorgen voor je gezondheid vóórdat ziekte toeslaat is praktische dankbaarheid.',
     delilTuru: 'Hadith',
     delilMetni:
-        'Hadith: "Voorwaar, jouw Heer heeft een recht op jou, jouw eigen lichaam heeft een recht op jou en jouw gezin heeft een recht op jou; geef dus iedereen het recht dat hem toekomt." (Sahih al-Bukhari, Sawm 51)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51',
+        'Hadith: "Voorwaar, jouw Heer heeft een recht op jou, jouw eigen lichaam heeft een recht op jou en jouw gezin heeft een recht op jou; geef dus iedereen het recht dat hem toekomt." (Sahih al-Bukhari, Sawm 51)\n\nHadith: "De sterke gelovige is beter en geliefder bij Allah dan de zwakke gelovige, al zit er in beiden iets goeds." (Sahih Muslim, Qadar 34)',
+    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       'Houd vaste slaap- en opstaantijden aan en begin de ochtend met een glas water en kort rekken.',
       'Wandel stevig of sport minstens 30 minuten op vijf dagen per week.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
         'De aarde is ons toevertrouwd om te verzorgen, niet om te vervuilen. De islam noemt reinheid de helft van het geloof en rekent het wegnemen van gevaar op de weg of het planten van een boom als doorlopende liefdadigheid.',
     delilTuru: 'Hadith',
     delilMetni:
-        'Hadith: "Reinheid is de helft van het geloof." (Sahih Muslim, Taharah 1)\n\nHadith: "Elk gewricht van een mens is elke dag dat de zon opkomt liefdadigheid verschuldigd: rechtvaardig oordelen tussen twee mensen is liefdadigheid, iemand helpen met zijn rijdier of bagage is liefdadigheid, een goed woord is liefdadigheid, elke stap naar het gebed is liefdadigheid en iets schadelijks van de weg verwijderen is liefdadigheid." (Sahih al-Bukhari, Jihad 128)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128',
+        'Hadith: "Reinheid is de helft van het geloof." (Sahih Muslim, Taharah 1)\n\nHadith: "Elk gewricht van een mens is elke dag dat de zon opkomt liefdadigheid verschuldigd: rechtvaardig oordelen tussen twee mensen is liefdadigheid, iemand helpen met zijn rijdier of bagage is liefdadigheid, een goed woord is liefdadigheid, elke stap naar het gebed is liefdadigheid en iets schadelijks van de weg verwijderen is liefdadigheid." (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadith: "Er is geen moslim die een boom plant of gewassen zaait waarvan een vogel, een mens of een dier eet, of het wordt voor hem als liefdadigheid gerekend." (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
+    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
     adimlar: [
       'Gooi nooit verpakkingen, flessen of peuken op de grond; houd afval bij je tot een prullenbak.',
       'Scheid papier, glas, metaal en plastic thuis en gooi frituurolie of batterijen nooit bij het restafval.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     neden:
         'Plotselinge woede verhoogt stresshormonen, vertroebelt het oordeel en verandert korte ergernis in harde woorden of fysiek geweld. Uitbarstingen laten blijvende littekens achter bij partner en kinderen en kunnen relaties of loopbanen in seconden verwoesten. 15 tot 20 seconden rustig ademhalen brengt helder denken terug.\n\n'
         'Volgens profetische leer ligt ware kracht in zelfbeheersing bij boosheid, niet in anderen overmeesteren. Een kalme stem en een stap terug voorkomen levenslange spijt.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Hadith: "Sterk is niet degene die anderen bij het worstelen overwint; sterk is degene die zichzelf beheerst wanneer hij boos is." (Sahih al-Bukhari, Adab 76)\n\nHadith: "Een man zei tegen de Profeet (vrede zij met hem): \'Geef mij advies.\' Hij zei: \'Word niet boos.\' De man herhaalde zijn verzoek enkele keren en telkens zei hij: \'Word niet boos.\'" (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Sahih al-Bukhari, Adab 76 • Sahih Muslim, Birr 107',
+        'Koranvers: "Degenen die in voorspoed en tegenspoed uitgeven, hun woede inhouden en de mensen vergeven. En Allah heeft de weldoeners lief." (Soera Ali Imran 3:134)\n\nHadith: "Sterk is niet degene die anderen bij het worstelen overwint; sterk is degene die zichzelf beheerst wanneer hij boos is." (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadith: "Een man zei tegen de Profeet (vrede zij met hem): \'Geef mij advies.\' Hij zei: \'Word niet boos.\' De man herhaalde zijn verzoek enkele keren en telkens zei hij: \'Word niet boos.\'" (Sahih al-Bukhari, Adab 76)',
+    delilKaynagi: 'Soera Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
     adimlar: [
       'Zwijg bij opkomende woede minstens 10 seconden en adem langzaam voordat je antwoordt.',
       'Verander van houding — ga zitten als je staat, ga liggen als je zit — of loop even naar een andere kamer.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
         'De Koran plaatst goedheid voor ouders direct na het aanbidden van Allah alleen en verbiedt zelfs een zucht van ongeduld ("oef"). Zorgen voor ouders en ouderen is een levenslange plicht van dankbaarheid.',
     delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Koranvers: "En jouw Heer heeft bepaald dat jullie niets dan Hem aanbidden en goed zijn voor de ouders. Als één van hen of beiden bij jou de ouderdom bereikt, zeg dan geen \'oef\' tegen hen en snauw hen niet af, maar spreek tot hen met eerbiedige woorden." (Soera Al-Isra 17:23)\n\nHadith: "Een man vroeg aan de Boodschapper van Allah (vrede zij met hem): \'Wie verdient het meest mijn goede gezelschap?\' Hij zei: \'Je moeder.\' \'En daarna wie?\' \'Je moeder.\' \'En daarna wie?\' \'Je moeder.\' \'En daarna wie?\' \'Daarna je vader.\'" (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Soera Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Koranvers: "En jouw Heer heeft bepaald dat jullie niets dan Hem aanbidden en goed zijn voor de ouders. Als één van hen of beiden bij jou de ouderdom bereikt, zeg dan geen \'oef\' tegen hen en snauw hen niet af, maar spreek tot hen met eerbiedige woorden. En spreid uit barmhartigheid de vleugel van nederigheid over hen uit en zeg: \'Mijn Heer, wees hen genadig zoals zij mij hebben opgevoed toen ik klein was.\'" (Soera Al-Isra 17:23-24)\n\nHadith: "Een man vroeg aan de Boodschapper van Allah (vrede zij met hem): \'Wie verdient het meest mijn goede gezelschap?\' Hij zei: \'Je moeder.\' \'En daarna wie?\' \'Je moeder.\' \'En daarna wie?\' \'Je moeder.\' \'En daarna wie?\' \'Daarna je vader.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Soera Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Bel of bezoek je ouders en oudere familieleden op een vast wekelijks ritme in plaats van te wachten op feestdagen.',
       'Spreek zacht, leg je telefoon weg en luister geduldig, ook als verhalen of vragen zich herhalen.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikNl = {
     neden:
         'Rechten van anderen respecteren zit in alledaags gedrag: snelheidslimieten naleven, voorrang geven bij zebrapaden, vluchtstroken vrijhouden, op je beurt wachten en eerlijk werken. Roekeloos rijden, voordringen of stoepen blokkeren steelt andermans tijd en brengt onschuldige levens in gevaar.\n\n'
         'In de islam vereisen rechten van mensen rechtstreeks herstel of vergeving door de benadeelde. Eerlijkheid in verkeer, wachtrijen en werk bouwt een veiligere, rustigere samenleving.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Hadith: "Een moslim is degene voor wiens tong en hand de moslims (en mensen) veilig zijn, en de emigrant (muhajir) is degene die verlaat wat Allah heeft verboden." (Sahih al-Bukhari, Iman 4)',
-    delilKaynagi: 'Sahih al-Bukhari, Iman 4 • Sahih Muslim, Iman 64',
+        'Koranvers: "Voorwaar, Allah beveelt jullie toevertrouwde zaken terug te geven aan hun rechthebbenden en rechtvaardig te oordelen wanneer jullie tussen de mensen oordelen. Hoe uitmuntend is datgene waartoe Allah jullie aanspoort! Voorwaar, Allah is Alhorend, Alziend." (Soera An-Nisa 4:58)\n\nHadith: "Een moslim is degene voor wiens tong en hand de moslims (en mensen) veilig zijn." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadith: "De gelovige is degene die de mensen vertrouwen wat betreft hun leven en bezittingen." (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
+    delilKaynagi: 'Soera An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
     adimlar: [
       'Houd je aan snelheidslimieten, rode lichten en zebrapaden; gebruik geen telefoon achter het stuur en geef hulpdiensten altijd ruimte.',
       'Houd stoepen, gehandicaptenparkeerplaatsen, vluchtstroken en gebouw-ingangen vrij.',

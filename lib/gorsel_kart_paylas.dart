@@ -484,25 +484,23 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
     return ValueListenableBuilder<String>(
       valueListenable: LanguageManager.activeLanguage,
       builder: (context, _, _) {
-        return Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: RepaintBoundary(
-                  key: _boundaryKey,
-                  child: GorselPaylasimKarti(
-                    kategori: widget.kategori,
-                    baslik: widget.baslik,
-                    baslikYonu: widget.baslikYonu,
-                    metin: widget.metin,
-                    arapca: widget.arapca,
-                    kaynak: widget.kaynak,
-                  ),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final kartBolumu = Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: RepaintBoundary(
+                key: _boundaryKey,
+                child: GorselPaylasimKarti(
+                  kategori: widget.kategori,
+                  baslik: widget.baslik,
+                  baslikYonu: widget.baslikYonu,
+                  metin: widget.metin,
+                  arapca: widget.arapca,
+                  kaynak: widget.kaynak,
                 ),
               ),
-            ),
-            Padding(
+            );
+            final aksiyonBolumu = Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -599,8 +597,24 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
                   ),
                 ],
               ),
-            ),
-          ],
+            );
+            if (constraints.maxHeight.isFinite && constraints.maxHeight < 360) {
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [kartBolumu, aksiyonBolumu],
+                ),
+              );
+            }
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(child: kartBolumu),
+                ),
+                aksiyonBolumu,
+              ],
+            );
+          },
         );
       },
     );

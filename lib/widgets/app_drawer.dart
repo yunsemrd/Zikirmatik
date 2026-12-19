@@ -3,12 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../build_config.dart';
 import '../cities.dart';
 import '../esmaul_husna_page.dart';
-import '../guncelleme_diyalogu.dart';
-import '../guncelleme_metinleri.dart';
-import '../guncelleme_servisi.dart';
 import '../kamu_spotu_page.dart';
 import '../kaynaklar_page.dart';
 import '../languages.dart';
@@ -62,7 +58,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.57';
+  static const String _surum = '1.3.58';
 
   static String get mevcutSurum => _surum;
 
@@ -272,71 +268,6 @@ class AppDrawer extends StatelessWidget {
     }
   }
 
-  void _guncellemeyeBasla(BuildContext context, GuncellemeBilgisi bilgi) {
-    final navigator = Navigator.of(context);
-    _kapat(context);
-    GuncellemeDiyalogu.ac(navigator.context, bilgi);
-  }
-
-  Widget _guncellemeSatiri(
-    BuildContext context,
-    GuncellemeBilgisi bilgi,
-  ) {
-    final dil = LanguageManager.current;
-    final etiket =
-        '${GuncellemeMetinleri.ceviri(dil, 'guncelle')} • v${bilgi.surum}';
-
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: const Key('drawer_guncelleme_satiri'),
-          borderRadius: _butonRadius,
-          onTap: () => _guncellemeyeBasla(context, bilgi),
-          splashColor: AppColors.gold.withAlpha(20),
-          highlightColor: Colors.transparent,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 32),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.system_update_alt_rounded,
-                    size: 18,
-                    color: AppColors.gold,
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      etiket,
-                      textDirection: metinYonu,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: AppColors.gold.withAlpha(170),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   List<_DrawerGrup> _gruplariHazirla(
     BuildContext context,
     String aktifDil,
@@ -517,16 +448,6 @@ class AppDrawer extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!fdroidDerlemesi)
-              ValueListenableBuilder<GuncellemeBilgisi?>(
-                valueListenable: GuncellemeServisi.guncellemeNotifier,
-                builder: (context, bilgi, _) {
-                  if (bilgi == null || !dahaYeniSurumMu(_surum, bilgi.surum)) {
-                    return const SizedBox.shrink();
-                  }
-                  return _guncellemeSatiri(context, bilgi);
-                },
-              ),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Material(

@@ -77,6 +77,7 @@ class StorageService {
           prefs.containsKey(_kEzanSesModu) ||
           prefs.containsKey(_kHesaplamaYontemi) ||
           prefs.containsKey(_kMezhep) ||
+          prefs.containsKey(_kYuksekEnlem) ||
           prefs.containsKey(_kHicriKaydirma);
       for (final anahtar in _kaldirilanNisAnahtarlar) {
         if (prefs.containsKey(anahtar)) {
@@ -263,10 +264,11 @@ class StorageService {
     return _zikirSiradaYaz(() async {
       final temiz = counter < 0 ? 0 : counter;
       final prefs = _prefs ?? await _getPrefs();
+      final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
       final harita = zikirSayaclariSync();
       harita[zikir] = temiz;
       await Future.wait([
-        prefs.setInt('Zikir Sayisi', temiz),
+        if (zikir == aktifZikir) prefs.setInt('Zikir Sayisi', temiz),
         prefs.setString(_kZikirSayaclari, jsonEncode(harita)),
       ]);
     });
@@ -297,10 +299,18 @@ class StorageService {
     });
   }
 
-  static Future<void> saveCounter(int counter) async {
-    final prefs = await _getPrefs();
-    final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
-    await saveZikirSayaci(aktifZikir, counter);
+  static Future<void> saveCounter(int counter) {
+    return _zikirSiradaYaz(() async {
+      final temiz = counter < 0 ? 0 : counter;
+      final prefs = _prefs ?? await _getPrefs();
+      final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
+      final harita = zikirSayaclariSync();
+      harita[aktifZikir] = temiz;
+      await Future.wait([
+        prefs.setInt('Zikir Sayisi', temiz),
+        prefs.setString(_kZikirSayaclari, jsonEncode(harita)),
+      ]);
+    });
   }
 
   static ({int adimIndex, List<int> sayaclar, int zamanMs})?
@@ -645,16 +655,26 @@ class StorageService {
 
   static const String _kResmiHicri = 'resmi_hicri_tarih';
 
-  static ({String iso, int gun, int ay, int yil})? resmiHicri() {
+  static ({String iso, int gun, int ay, int yil, String? sehir})?
+  resmiHicri() {
     final ham = _prefs?.getString(_kResmiHicri);
     if (ham == null || ham.isEmpty) return null;
     final parca = ham.split('|');
-    if (parca.length != 4 || parca[0].length != 10) return null;
+    if ((parca.length != 4 && parca.length != 5) || parca[0].length != 10) {
+      return null;
+    }
     final gun = int.tryParse(parca[1]);
     final ay = int.tryParse(parca[2]);
     final yil = int.tryParse(parca[3]);
     if (!_gecerliHicriParcasi(gun, ay, yil)) return null;
-    return (iso: parca[0], gun: gun!, ay: ay!, yil: yil!);
+    final sehirHam = parca.length == 5 ? parca[4].trim() : '';
+    return (
+      iso: parca[0],
+      gun: gun!,
+      ay: ay!,
+      yil: yil!,
+      sehir: sehirHam.isEmpty ? null : sehirHam,
+    );
   }
 
   static Future<void> saveResmiHicri({
@@ -662,10 +682,15 @@ class StorageService {
     required int gun,
     required int ay,
     required int yil,
+    String? sehir,
   }) async {
     if (iso.length != 10 || !_gecerliHicriParcasi(gun, ay, yil)) return;
     final prefs = await _getPrefs();
-    await prefs.setString(_kResmiHicri, '$iso|$gun|$ay|$yil');
+    final temizSehir = sehir?.replaceAll('|', ' ').trim() ?? '';
+    final deger = temizSehir.isEmpty
+        ? '$iso|$gun|$ay|$yil'
+        : '$iso|$gun|$ay|$yil|$temizSehir';
+    await prefs.setString(_kResmiHicri, deger);
   }
 
   static bool _gecerliHicriParcasi(int? gun, int? ay, int? yil) {
@@ -707,10 +732,12 @@ class StorageService {
 
   static int yuksekEnlem() => _prefs?.getInt(_kYuksekEnlem) ?? 0;
 
-  static Set<int> bugunSessizVakitler() {
+  static Set<int> bugunSessizVakitler({String? gunIso}) {
     final ham = _prefs?.getStringList(_kBugunSessiz);
     if (ham == null || ham.isEmpty) return <int>{};
-    final bugun = gunAnahtari(DateTime.now());
+    final bugun = (gunIso != null && gunIso.isNotEmpty)
+        ? gunIso
+        : gunAnahtari(DateTime.now());
     final sonuc = <int>{};
     for (final kayit in ham) {
       final parca = kayit.split(':');
@@ -721,11 +748,13 @@ class StorageService {
     return sonuc;
   }
 
-  static Future<void> vakitSessizeAl(int index) async {
+  static Future<void> vakitSessizeAl(int index, {String? gunIso}) async {
     if (index < 0 || index >= 6) return;
     final prefs = await _getPrefs();
-    final bugun = gunAnahtari(DateTime.now());
-    final sessiz = bugunSessizVakitler()..add(index);
+    final bugun = (gunIso != null && gunIso.isNotEmpty)
+        ? gunIso
+        : gunAnahtari(DateTime.now());
+    final sessiz = bugunSessizVakitler(gunIso: bugun)..add(index);
     await prefs.setStringList(
       _kBugunSessiz,
       [for (final e in sessiz) '$bugun:$e'],
@@ -779,6 +808,7 @@ class StorageService {
   }
 
   static Future<void> saveVakitHatirlatmaFor(int index, int dakika) async {
+    await _getPrefs();
     final degerler = vakitHatirlatmalariSync();
     degerler[index] = dakika.clamp(0, 120);
     await saveVakitHatirlatmalari(degerler);
@@ -827,6 +857,7 @@ class StorageService {
     String anahtar,
     int sayfa,
   ) async {
+    await _getPrefs();
     final liste = _yerImleriSyncAnahtarla(anahtar);
     final vardi = liste.remove(sayfa);
     if (!vardi) liste.add(sayfa);

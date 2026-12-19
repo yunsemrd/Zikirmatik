@@ -77,11 +77,39 @@ HicriTarih kaydirmaliHicriTariheCevir(DateTime miladi) {
   return hicriTariheCevir(tarih);
 }
 
-HicriTarih bugunHicri() {
-  final bugun = DateTime.now();
+String _sehirNormalle(String deger) => deger
+    .replaceAll('İ', 'I')
+    .replaceAll('ı', 'i')
+    .replaceAll('Ş', 'S')
+    .replaceAll('ş', 's')
+    .replaceAll('Ğ', 'G')
+    .replaceAll('ğ', 'g')
+    .replaceAll('Ü', 'U')
+    .replaceAll('ü', 'u')
+    .replaceAll('Ö', 'O')
+    .replaceAll('ö', 'o')
+    .replaceAll('Ç', 'C')
+    .replaceAll('ç', 'c')
+    .trim()
+    .toUpperCase();
+
+HicriTarih bugunHicri({DateTime? referansTarih, String? sehir}) {
+  final bugun = referansTarih ?? DateTime.now();
   final resmi = StorageService.resmiHicri();
   if (resmi != null && resmi.iso == StorageService.gunAnahtari(bugun)) {
-    return HicriTarih(gun: resmi.gun, ay: resmi.ay, yil: resmi.yil);
+    final resmiSehir = resmi.sehir;
+    final hedefSehir =
+        (sehir ?? StorageService.loadAllSync()['city'] as String?)?.trim();
+    final sehirUyumlu =
+        resmiSehir == null ||
+        resmiSehir.isEmpty ||
+        hedefSehir == null ||
+        hedefSehir.isEmpty ||
+        hedefSehir == StorageService.varsayilanSehir ||
+        _sehirNormalle(resmiSehir) == _sehirNormalle(hedefSehir);
+    if (sehirUyumlu) {
+      return HicriTarih(gun: resmi.gun, ay: resmi.ay, yil: resmi.yil);
+    }
   }
   return kaydirmaliHicriTariheCevir(bugun);
 }

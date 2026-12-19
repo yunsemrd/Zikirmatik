@@ -470,8 +470,9 @@ class _QiblaPageState extends State<QiblaPage>
     }
     _sonMagIslenmeMs = simdiMs;
 
-    if (!_sensorVerisiGeldi) {
+    if (!_sensorVerisiGeldi || _sensorHatasi) {
       _sensorVerisiGeldi = true;
+      _sensorHatasi = false;
       _sensorZamanAsimi?.cancel();
       _sensorZamanAsimi = null;
       if (mounted) setState(() {});
@@ -607,20 +608,29 @@ class _QiblaPageState extends State<QiblaPage>
     });
     _ilkYonAlindi = false;
     _sonMetinGuncellemeMs = 0;
-    _startSensors();
+    final yasamDurumu = WidgetsBinding.instance.lifecycleState;
+    if (yasamDurumu == null || yasamDurumu == AppLifecycleState.resumed) {
+      _startSensors();
+    }
   }
 
-  Future<void> _sehirYedegindenYukle() async {
+  int _konumIstekId = 0;
+
+  Future<void> _sehirYedegindenYukle({int? mevcutIstekId}) async {
+    final istekId = mevcutIstekId ?? ++_konumIstekId;
     final String sehirAdi = _kayitliSehirAdi();
     if (sehirAdi.isEmpty) {
       _hataGoster(ceviri('izin_ver'));
       return;
     }
+    if (mounted && !_yukleniyor) {
+      setState(() => _yukleniyor = true);
+    }
     ({double lat, double lon})? bulunan = sehirKoordinatiBul(sehirAdi);
     if (bulunan == null) {
       final Map<String, dynamic>? onbellek =
           await PrayerService.cachedPrayerTimes(sehirAdi, anyDate: true);
-      if (!mounted) return;
+      if (!mounted || istekId != _konumIstekId) return;
       if (onbellek != null) {
         final dynamic hamLat = onbellek['_lat'];
         final dynamic hamLon = onbellek['_lon'];
@@ -638,7 +648,7 @@ class _QiblaPageState extends State<QiblaPage>
         }
       }
     }
-    if (!mounted) return;
+    if (!mounted || istekId != _konumIstekId) return;
     if (bulunan == null) {
       _hataGoster(ceviri('izin_ver'));
       return;
@@ -652,10 +662,11 @@ class _QiblaPageState extends State<QiblaPage>
   }
 
   Future<void> _konumVeKibleHesapla() async {
+    final istekId = ++_konumIstekId;
     if (widget.konumSaglayici != null) {
       try {
         final konum = await widget.konumSaglayici!();
-        if (!mounted) return;
+        if (!mounted || istekId != _konumIstekId) return;
         _uygulaKonum(
           lat: konum.lat,
           lon: konum.lon,
@@ -663,7 +674,7 @@ class _QiblaPageState extends State<QiblaPage>
           sehirAdi: konum.sehirYedegi ? _kayitliSehirAdi() : null,
         );
       } catch (e) {
-        if (!mounted) return;
+        if (!mounted || istekId != _konumIstekId) return;
         debugPrint("Kıble sağlayıcı hatası: $e");
         _hataGoster(_konumHataMesaji());
       }
@@ -672,31 +683,31 @@ class _QiblaPageState extends State<QiblaPage>
 
     try {
       final bool servisEtkin = await KonumServisi.servisEtkinMi();
-      if (!mounted) return;
+      if (!mounted || istekId != _konumIstekId) return;
       if (!servisEtkin) {
-        await _sehirYedegindenYukle();
+        await _sehirYedegindenYukle(mevcutIstekId: istekId);
         return;
       }
 
       KonumIzni izin = await KonumServisi.izinDurumu();
-      if (!mounted) return;
+      if (!mounted || istekId != _konumIstekId) return;
       if (izin == KonumIzni.reddedildi) {
         izin = await KonumServisi.izinIste();
-        if (!mounted) return;
+        if (!mounted || istekId != _konumIstekId) return;
         if (izin == KonumIzni.reddedildi) {
-          await _sehirYedegindenYukle();
+          await _sehirYedegindenYukle(mevcutIstekId: istekId);
           return;
         }
       }
       if (izin == KonumIzni.kaliciRed) {
-        await _sehirYedegindenYukle();
+        await _sehirYedegindenYukle(mevcutIstekId: istekId);
         return;
       }
 
       final KonumBilgisi? bilgi = await _getSmartPosition();
-      if (!mounted) return;
+      if (!mounted || istekId != _konumIstekId) return;
       if (bilgi == null) {
-        await _sehirYedegindenYukle();
+        await _sehirYedegindenYukle(mevcutIstekId: istekId);
         return;
       }
 
@@ -706,16 +717,16 @@ class _QiblaPageState extends State<QiblaPage>
         sehirYedegi: false,
       );
     } on TimeoutException {
-      if (!mounted) return;
-      await _sehirYedegindenYukle();
+      if (!mounted || istekId != _konumIstekId) return;
+      await _sehirYedegindenYukle(mevcutIstekId: istekId);
     } on KonumServisiKapali {
-      if (!mounted) return;
-      await _sehirYedegindenYukle();
+      if (!mounted || istekId != _konumIstekId) return;
+      await _sehirYedegindenYukle(mevcutIstekId: istekId);
     } on KonumIzniYok {
-      if (!mounted) return;
-      await _sehirYedegindenYukle();
+      if (!mounted || istekId != _konumIstekId) return;
+      await _sehirYedegindenYukle(mevcutIstekId: istekId);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || istekId != _konumIstekId) return;
       debugPrint("Kıble genel hata: $e");
       _hataGoster(_konumHataMesaji());
     }
@@ -723,9 +734,11 @@ class _QiblaPageState extends State<QiblaPage>
 
   Future<KonumBilgisi?> _getSmartPosition() async {
     final KonumBilgisi? sonKonum = await KonumServisi.sonBilinenKonum();
+    final fark = sonKonum == null
+        ? null
+        : DateTime.now().difference(sonKonum.zaman);
     final bool sonKonumTaze =
-        sonKonum != null &&
-        DateTime.now().difference(sonKonum.zaman).inMinutes <= 10;
+        fark != null && !fark.isNegative && fark.inMinutes <= 10;
     if (sonKonumTaze) return sonKonum;
 
     try {

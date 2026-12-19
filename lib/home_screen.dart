@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'languages.dart';
 import 'notification_service.dart';
 import 'prayer_service.dart';
+import 'sonraki_vakit.dart';
 import 'storage_service.dart';
 import 'timezone_service.dart';
 import 'kerahat_service.dart';
@@ -69,6 +70,26 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   int _vakitIstekId = 0;
 
   Timer? _sehirUyariTimer;
+  late final ValueNotifier<VakitSheetDurumu> _vakitDurumNotifier =
+      ValueNotifier<VakitSheetDurumu>(
+        VakitSheetDurumu(
+          seciliSehir: _seciliSehir,
+          yukleniyor: _yukleniyor,
+          hataMesaji: _hataMesaji,
+          vakitler: _vakitler,
+          kerahat: _kerahat,
+        ),
+      );
+
+  void _vakitDurumuEsitle() {
+    _vakitDurumNotifier.value = VakitSheetDurumu(
+      seciliSehir: _seciliSehir,
+      yukleniyor: _yukleniyor,
+      hataMesaji: _hataMesaji,
+      vakitler: _vakitler,
+      kerahat: _kerahat,
+    );
+  }
 
   @override
   void initState() {
@@ -125,6 +146,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     _sehirUyariTimer?.cancel();
     _bekleyenSayaclariFlushEt();
     _counterNotifier.dispose();
+    _vakitDurumNotifier.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -135,7 +157,12 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   void _gorunumTercihleriniYenile() {
-    _hicriMetin = bugunHicri().metin;
+    _hicriMetin = _vakitler.isNotEmpty
+        ? bugunHicri(
+            referansTarih: sehirDuvarSaati(_vakitler),
+            sehir: _seciliSehir,
+          ).metin
+        : bugunHicri(sehir: _seciliSehir).metin;
   }
 
   Future<void> _tumSayaclariKaydet() async {
@@ -196,7 +223,11 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     _geceYenilemeTimer?.cancel();
     final simdi = DateTime.now();
     final yarin = DateTime(simdi.year, simdi.month, simdi.day + 1);
-    _geceYenilemeTimer = Timer(yarin.difference(simdi), () async {
+    final hamFark = yarin.difference(simdi);
+    final bekleme = hamFark.isNegative
+        ? const Duration(seconds: 1)
+        : hamFark + const Duration(seconds: 1);
+    _geceYenilemeTimer = Timer(bekleme, () async {
       if (!mounted) return;
       setState(_gorunumTercihleriniYenile);
       await _fetchPrayerTimes();
@@ -294,6 +325,15 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _zikirSec(String yeniZikir) async {
+    if (!_baslangicYuklendi) {
+      final data = StorageService.hazir
+          ? StorageService.loadAllSync()
+          : await StorageService.loadAll();
+      if (!mounted) return;
+      if (!_baslangicYuklendi) {
+        _baslangicVerileriniUygula(data);
+      }
+    }
     _sayacKaydetTimer?.cancel();
     _sayacKaydetTimer = null;
     _bekleyenSayacKaydi = false;
@@ -333,10 +373,14 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(_gorunumTercihleriniYenile);
     if (_vakitler.isNotEmpty) {
-      await NotificationService.schedulePrayerNotifications(
-        _vakitler,
-        force: true,
-      );
+      try {
+        await NotificationService.schedulePrayerNotifications(
+          _vakitler,
+          force: true,
+        );
+      } catch (e) {
+        debugPrint('Dil değişiminde bildirimler yenilenemedi: $e');
+      }
     }
   }
 
@@ -391,6 +435,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           _yukleniyor = false;
           _hataMesaji = "";
         });
+        _vakitDurumuEsitle();
       }
       return;
     }
@@ -416,8 +461,10 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           _hataMesaji = "";
         });
       }
+      _vakitDurumuEsitle();
     } else if (_hataMesaji.isNotEmpty) {
       setState(() => _hataMesaji = "");
+      _vakitDurumuEsitle();
     }
 
     try {
@@ -432,8 +479,9 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         _kerahat = KerahatVakitleri.hesapla(vakitler);
         _yukleniyor = false;
         _hataMesaji = "";
-        _hicriMetin = bugunHicri().metin;
+        _gorunumTercihleriniYenile();
       });
+      _vakitDurumuEsitle();
 
       unawaited(
         NotificationService.schedulePrayerNotifications(
@@ -450,6 +498,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         _yukleniyor = false;
         if (_vakitler.isEmpty) _hataMesaji = ceviri('hata_vakit');
       });
+      _vakitDurumuEsitle();
       if (_vakitler.isNotEmpty) {
         unawaited(
           NotificationService.schedulePrayerNotifications(
@@ -474,6 +523,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       _hataMesaji = "";
       _yukleniyor = true;
     });
+    _vakitDurumuEsitle();
     await StorageService.saveCity(yeniSehir);
     if (!mounted || _seciliSehir != yeniSehir) return;
     await _fetchPrayerTimes();
@@ -519,6 +569,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       _sehirSec();
       return;
     }
+    _vakitDurumuEsitle();
     AppDialogs.vakitPenceresiAc(
       context: context,
       seciliSehir: _seciliSehir,
@@ -526,6 +577,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       hataMesaji: _hataMesaji,
       vakitler: _vakitler,
       kerahat: _kerahat,
+      durumListenable: _vakitDurumNotifier,
     );
   }
 

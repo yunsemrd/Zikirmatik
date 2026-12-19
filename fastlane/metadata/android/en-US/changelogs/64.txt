@@ -1,0 +1,1 @@
+Removed the in-app APK updater and REQUEST_INSTALL_PACKAGES permission across all builds, and fixed notification scheduling edge cases, DST/timezone handling, cache race conditions, UI double-tap/disposal guards, public awareness tracking validation, and 18-language translation and evidence consistency issues.

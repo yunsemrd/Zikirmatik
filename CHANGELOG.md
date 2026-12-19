@@ -2,6 +2,21 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.58] - 2026-12-19
+
+### Kaldırıldı
+
+- Uygulama içi APK indirme ve güncelleyici tüm derlemelerden (`play` ve `fdroid`) kaldırıldı; `REQUEST_INSTALL_PACKAGES` izni, `FileProvider` ve sürüm kontrolü gizlilik maddesi temizlendi.
+
+### Düzeltildi
+
+- Bildirim planlamada async gecikme sonrası geçmişe düşen tek seferlik alarmların hata vermesi, eski tarihli verinin bugüne etiketlenmesi, boş saat tutarlılığı, negatif saat farkı ve şehir tarihine göre sessize alma düzeltildi.
+- `PrayerService` disk önbelleği atomik JSON kayıt ve şehir nesil kontrolüyle yarış durumlarına karşı korundu; eski parçalı anahtarlarla geri uyumluluk korundu; takvim geçerliliği (`2026-02-31` gibi) ve `Retry-After` üst sınırı eklendi.
+- `sehirDuvarSaati` DST ofsetini koruyacak şekilde `tz.TZDateTime` döndürüyor; `NextPrayerHero`, `KerahatSummary`, `vakitPenceresiAc` ve `RamazanPage` gece yarısı/DST kenar durumları düzeltildi.
+- `AppDrawerHost`, `AppDialogs`, `EsmaulHusnaPage`, `QuranPage`, `QiblaPage`, `GorselKartPaylas` ve `HomeScreen` içindeki çift dokunma, yarış durumu, wakelock dispose, taşma ve Arapça hizalama sorunları giderildi.
+- Kamu spotu maliyet girişinde `Infinity`/`NaN` ve binlik/ondalık ayraç hataları düzeltildi; `gununSpotu` ay/yıl geçişi, Farsça/Urduca `ی`/`ک` araması ve 17 dildeki delil/ayet/hadis seti TR ile eşitlendi.
+- 18 dilde `v_geldi` bildirimi `{vakit}` yer tutuculu doğal cümlelere çevrildi; `imsak_geri_sayim`, `sahur_alarmi_alt`, `az`/`ur`/`bs`/`sq`/`uz` çeviri ve yazım hataları düzeltildi.
+
 ## [1.3.57] - 2026-12-15
 
 ### Düzeltildi

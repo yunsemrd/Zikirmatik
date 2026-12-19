@@ -94,12 +94,11 @@ missing, the release APK is produced unsigned (F-Droid signs the APK itself);
 for local testing only, the debug signature can be used with the
 `-PallowDebugSigning=true` parameter.
 
-There are two distribution channels (Gradle flavors):
+There are two distribution channels (Gradle flavors). The in-app APK updater
+and the `REQUEST_INSTALL_PACKAGES` permission have been removed from all builds:
 
-- `play`: GitHub / Google Play distribution; the in-app updater is enabled.
-- `fdroid`: F-Droid build; no Google Play Services, in-app updater disabled and
-  the `REQUEST_INSTALL_PACKAGES` permission removed. Built with
-  `--dart-define=FDROID=true`.
+- `play`: GitHub / Google Play distribution.
+- `fdroid`: F-Droid build with no Google Play Services.
 
 ```bash
 flutter build appbundle --release --flavor play
@@ -115,7 +114,7 @@ flutter build apk --release --flavor play --target-platform android-arm64
 To verify the F-Droid build locally:
 
 ```bash
-flutter build apk --release --flavor fdroid --dart-define=FDROID=true
+flutter build apk --release --flavor fdroid
 ```
 
 > Split APKs (`--split-per-abi`) are not used; a single arm64 file is enough for

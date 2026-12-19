@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../clock_service.dart';
 import '../../languages.dart';
@@ -133,35 +134,41 @@ class _NextPrayerHeroState extends State<NextPrayerHero>
     final iftarDk =
         dakikaDegeri(widget.vakitler['Maghrib'] ?? widget.vakitler['aksam']);
     if (imsakDk != null && iftarDk != null) {
-      final imsakZaman = DateTime(
-        simdi.year,
-        simdi.month,
-        simdi.day,
-        imsakDk ~/ 60,
-        imsakDk % 60,
-      );
-      final iftarZaman = DateTime(
-        simdi.year,
-        simdi.month,
-        simdi.day,
-        iftarDk ~/ 60,
-        iftarDk % 60,
-      );
-      if (simdi.isBefore(imsakZaman)) {
-        ramazanHedef = imsakZaman;
-        ramazanAnahtar = 'sahur';
-      } else if (simdi.isBefore(iftarZaman)) {
-        ramazanHedef = iftarZaman;
-        ramazanAnahtar = 'iftar';
-      } else {
-        ramazanHedef = DateTime(
+      DateTime tarihOlustur(int gunOfset, int toplamDk) {
+        final saat = toplamDk ~/ 60;
+        final dakika = toplamDk % 60;
+        if (simdi is tz.TZDateTime) {
+          return tz.TZDateTime(
+            simdi.location,
+            simdi.year,
+            simdi.month,
+            simdi.day + gunOfset,
+            saat,
+            dakika,
+          );
+        }
+        return DateTime(
           simdi.year,
           simdi.month,
-          simdi.day + 1,
-          imsakDk ~/ 60,
-          imsakDk % 60,
+          simdi.day + gunOfset,
+          saat,
+          dakika,
         );
-        ramazanAnahtar = 'sahur';
+      }
+
+      final adaylar = <(DateTime zaman, String anahtar)>[
+        (tarihOlustur(0, imsakDk), 'sahur'),
+        (tarihOlustur(0, iftarDk), 'iftar'),
+        (tarihOlustur(1, imsakDk), 'sahur'),
+        (tarihOlustur(1, iftarDk), 'iftar'),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+
+      for (final aday in adaylar) {
+        if (aday.$1.isAfter(simdi)) {
+          ramazanHedef = aday.$1;
+          ramazanAnahtar = aday.$2;
+          break;
+        }
       }
     }
 

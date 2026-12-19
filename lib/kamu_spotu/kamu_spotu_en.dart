@@ -16,7 +16,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'When a craving hits, drink a glass of water, take slow breaths, and step away from the trigger—most acute urges fade in 3 to 5 minutes.',
       'Set aside the daily money you spent on cigarettes in a separate jar or account so your real savings stay visible.',
       'Replace coffee-and-smoke breaks with a brisk walk, herbal tea, miswak, or sugar-free gum.',
-      'Share your plan with family and use free cessation counseling or medical guidance (such as ALO 171 or YEDAM 115) when withdrawal feels tough.',
+      'Share your plan with family and use free cessation counseling or medical guidance (such as ALO 171 or YEDAM 115 in Türkiye) when withdrawal feels tough.',
     ],
     destekHatti:
         'Contact your local free Quitline or health support service (e.g., ALO 171 or YEDAM 115 in Türkiye).',
@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
     neden:
         'Unchecked short-video feeds and constant notifications consume hours each day, shorten attention spans, and strain eyes and posture. Late-night screen light suppresses sleep hormones, leading to poor rest, morning fatigue, and less real conversation at home. Limiting daily screen time quickly restores focus, sleep quality, and two or three hours of usable time every day.\n\n'
         'Time and health are two blessings many people waste without noticing. Devices should remain useful tools rather than replacing worship, reading, work, and family presence.',
-    delilTuru: 'Prophetic Hadith',
+    delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Prophetic Hadith: "There are two blessings which many people lose (and are deceived into wasting): good health and free time." (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Sahih al-Bukhari, Riqaq 1',
+        'Quranic Verse: "By time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience." (Surah Al-Asr 103:1-3)\n\nProphetic Hadith: "There are two blessings which many people lose (and are deceived into wasting): good health and free time." (Sahih al-Bukhari, Riqaq 1)',
+    delilKaynagi: 'Surah Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       'Turn off non-essential notifications and set firm daily app timers on social media, short-video, and gaming apps.',
       'Leave phones outside the bedroom at least an hour before sleep and use a simple alarm clock instead.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'Your body is a trust with clear rights over you, alongside your duties to Allah and your family. Caring for your health before illness strikes is practical gratitude.',
     delilTuru: 'Prophetic Hadith',
     delilMetni:
-        'Prophetic Hadith: "Indeed, your Lord has a right over you, your own self (your body) has a right over you, and your family has a right over you; so give everyone who has a right their due right." (Sahih al-Bukhari, Sawm 51)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51',
+        'Prophetic Hadith: "Indeed, your Lord has a right over you, your own self (your body) has a right over you, and your family has a right over you; so give everyone who has a right their due right." (Sahih al-Bukhari, Sawm 51)\n\nProphetic Hadith: "The strong believer is better and more beloved to Allah than the weak believer, while there is good in both." (Sahih Muslim, Qadar 34)',
+    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       'Keep a steady sleep and wake schedule, starting the morning with a glass of water and brief stretching.',
       'Walk briskly or exercise for at least 30 minutes five days a week.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'The earth is entrusted to us to care for, not spoil. Islam treats cleanliness as half of faith and counts removing a hazard from a path or planting a tree as ongoing charity.',
     delilTuru: 'Prophetic Hadith',
     delilMetni:
-        'Prophetic Hadith: "Cleanliness is half of faith." (Sahih Muslim, Taharah 1)\n\nProphetic Hadith: "Every joint of a person must perform a charity each day that the sun rises: to judge justly between two people is charity, to help a man with his mount and lift him onto it or hoist his belongings onto it is charity, a good word is charity, every step taken toward prayer is charity, and removing a harmful thing from the road is charity." (Sahih al-Bukhari, Jihad 128)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128',
+        'Prophetic Hadith: "Cleanliness is half of faith." (Sahih Muslim, Taharah 1)\n\nProphetic Hadith: "Every joint of a person must perform a charity each day that the sun rises: to judge justly between two people is charity, to help a man with his mount and lift him onto it or hoist his belongings onto it is charity, a good word is charity, every step taken toward prayer is charity, and removing a harmful thing from the road is charity." (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nProphetic Hadith: "There is no Muslim who plants a tree or sows seeds, and then a bird, a person, or an animal eats from it, except that it is regarded as a charitable gift for him." (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
+    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
     adimlar: [
       'Never throw wrappers, bottles, or cigarette butts on the ground; hold onto waste until you reach a bin.',
       'Separate paper, glass, metal, and plastics at home, and never pour used cooking oil or toss batteries into regular trash.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
     neden:
         'Sudden anger spikes stress hormones, clouds judgment, and turns brief frustration into harsh words or physical violence. Outbursts leave lasting trauma on spouses and children and can ruin relationships or careers in seconds. Pausing for 15 to 20 seconds to breathe lets rational thought return.\n\n'
         'In Prophetic teaching, true strength is self-restraint during anger, not overpowering others. Keeping your voice calm and stepping back prevents lifelong regret.',
-    delilTuru: 'Prophetic Hadith',
+    delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Prophetic Hadith: "The strong person is not the one who overcomes others in wrestling; rather, the strong person is the one who controls himself when he is angry." (Sahih al-Bukhari, Adab 76)\n\nProphetic Hadith: "A man said to the Prophet (peace be upon him), \'Advise me.\' He said, \'Do not become angry.\' The man repeated his request several times, and each time he said, \'Do not become angry.\'" (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Sahih al-Bukhari, Adab 76 • Sahih Muslim, Birr 107',
+        'Quranic Verse: "Those who spend [in the cause of Allah] during ease and hardship and who restrain anger and who pardon the people—and Allah loves the doers of good." (Surah Ali Imran 3:134)\n\nProphetic Hadith: "The strong person is not the one who overcomes others in wrestling; rather, the strong person is the one who controls himself when he is angry." (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nProphetic Hadith: "A man said to the Prophet (peace be upon him), \'Advise me.\' He said, \'Do not become angry.\' The man repeated his request several times, and each time he said, \'Do not become angry.\'" (Sahih al-Bukhari, Adab 76)',
+    delilKaynagi: 'Surah Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
     adimlar: [
       'When anger rises, stay silent for at least 10 seconds and take a slow breath before replying.',
       'Change your posture—sit if standing, lie down if sitting—or step into another room until tension cools.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'The Quran places kindness to parents right after worshipping Allah alone and forbids even a sigh of impatience ("uff"). Caring for parents and elders is a lifelong duty of gratitude.',
     delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Quranic Verse: "And your Lord has decreed that you not worship except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], \'uff,\' and do not repel them but speak to them a noble word." (Surah Al-Isra 17:23)\n\nProphetic Hadith: "A man came to the Messenger of Allah (peace be upon him) and asked, \'O Messenger of Allah, who among the people is most deserving of my good companionship?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Then your father.\'" (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Surah Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Quranic Verse: "And your Lord has decreed that you not worship except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], \'uff,\' and do not repel them but speak to them a noble word. And lower to them the wing of humility out of mercy and say, \'My Lord, have mercy upon them as they brought me up [when I was] small.\'" (Surah Al-Isra 17:23-24)\n\nProphetic Hadith: "A man came to the Messenger of Allah (peace be upon him) and asked, \'O Messenger of Allah, who among the people is most deserving of my good companionship?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Then your father.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Surah Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Call or visit your parents and older relatives on a steady weekly rhythm rather than waiting for holidays.',
       'Lower your voice, put your phone aside, and listen patiently even when stories or questions are repeated.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
     neden:
         'Respecting others\' rights includes everyday conduct: following speed limits, yielding at crosswalks, keeping emergency lanes clear, waiting in line, and doing honest work. Reckless driving, cutting queues, or blocking sidewalks steals others\' time and puts innocent lives at risk.\n\n'
         'In Islam, people\'s rights (huquq al-\'ibad) require direct restitution or forgiveness from the person wronged. Practicing fairness in traffic, queues, and daily work builds a safer, calmer community.',
-    delilTuru: 'Prophetic Hadith',
+    delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Prophetic Hadith: "A Muslim is the one from whose tongue and hand the Muslims (and people) are safe, and the emigrant (muhajir) is the one who abandons what Allah has forbidden." (Sahih al-Bukhari, Iman 4)',
-    delilKaynagi: 'Sahih al-Bukhari, Iman 4 • Sahih Muslim, Iman 64',
+        'Quranic Verse: "Indeed, Allah commands you to render trusts to whom they are due and when you judge between people to judge with justice. Excellent is that which Allah instructs you. Indeed, Allah is ever Hearing and Seeing." (Surah An-Nisa 4:58)\n\nProphetic Hadith: "A Muslim is the one from whose tongue and hand the Muslims (and people) are safe." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nProphetic Hadith: "The believer is the one whom people trust with their lives and wealth." (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
+    delilKaynagi: 'Surah An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
     adimlar: [
       'Obey speed limits, red lights, and crosswalks; never use your phone while driving and always yield to emergency vehicles.',
       'Keep sidewalks, accessible parking spaces, emergency shoulders, and building entrances clear.',

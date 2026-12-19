@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'gorsel_kart_paylas.dart';
 import 'kamu_spotu/kamu_spotu_en.dart';
@@ -639,13 +640,43 @@ String _sayiMetniniNormalle(String ham) {
       buffer.writeCharCode(0x0030 + (rune - 0x0660));
     } else if (rune >= 0x06F0 && rune <= 0x06F9) {
       buffer.writeCharCode(0x0030 + (rune - 0x06F0));
-    } else if (rune == 0x066B || rune == 0x002C) {
-      buffer.write('.');
+    } else if (rune == 0x066B) {
+      buffer.write(',');
+    } else if (rune == 0x066C || rune == 0x0020 || rune == 0x00A0) {
+      continue;
     } else {
       buffer.writeCharCode(rune);
     }
   }
-  return buffer.toString();
+  final s = buffer.toString();
+  final sonNokta = s.lastIndexOf('.');
+  final sonVirgul = s.lastIndexOf(',');
+  if (sonNokta >= 0 && sonVirgul >= 0) {
+    final sonIndex = sonNokta > sonVirgul ? sonNokta : sonVirgul;
+    final tam = s.substring(0, sonIndex).replaceAll('.', '').replaceAll(',', '');
+    final kesir = s
+        .substring(sonIndex + 1)
+        .replaceAll('.', '')
+        .replaceAll(',', '');
+    return '$tam.$kesir';
+  }
+  final ayrac = sonNokta >= 0 ? '.' : (sonVirgul >= 0 ? ',' : null);
+  if (ayrac == null) return s;
+  final parcalar = s.split(ayrac);
+  if (parcalar.length > 2) {
+    return parcalar.join();
+  }
+  final sol = parcalar[0];
+  final sag = parcalar[1];
+  if (sag.length == 3 &&
+      sol.isNotEmpty &&
+      sol.length <= 3 &&
+      sol != '0' &&
+      RegExp(r'^\d+$').hasMatch(sol) &&
+      RegExp(r'^\d{3}$').hasMatch(sag)) {
+    return '$sol$sag';
+  }
+  return '$sol.$sag';
 }
 
 String _tasarrufMetni(double tutar) {
@@ -889,6 +920,12 @@ class _KamuSpotuDetaySheetIcerigiState
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'[0-9\u0660-\u0669\u06F0-\u06F9.,\u066B\u066C ]'),
+                    ),
+                    LengthLimitingTextInputFormatter(16),
+                  ],
                   style: const TextStyle(
                     fontSize: 13.5,
                     color: AppColors.textPrimary,
@@ -925,10 +962,13 @@ class _KamuSpotuDetaySheetIcerigiState
                   key: Key('kamu_spotu_takip_baslat_${spot.id}'),
                   onPressed: () {
                     final ham = _sayiMetniniNormalle(_maliyetController.text);
-                    final maliyet = double.tryParse(ham) ?? 0;
+                    final parsed = double.tryParse(ham) ?? 0;
+                    final maliyet = (!parsed.isFinite || parsed < 0)
+                        ? 0.0
+                        : parsed;
                     KamuSpotuTakipServisi.takipBaslat(
                       spot.id,
-                      gunlukMaliyet: maliyet < 0 ? 0 : maliyet,
+                      gunlukMaliyet: maliyet,
                     );
                   },
                   style: FilledButton.styleFrom(

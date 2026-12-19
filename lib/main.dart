@@ -5,12 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'app.dart';
-import 'build_config.dart';
-import 'guncelleme_servisi.dart';
 import 'languages.dart';
 import 'notification_service.dart';
 import 'storage_service.dart';
-import 'widgets/app_drawer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,14 +41,6 @@ Future<void> main() async {
   runApp(const MyApp());
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
-    if (!fdroidDerlemesi) {
-      unawaited(
-        GuncellemeServisi.arkaPlandaKontrolEt(
-          mevcutSurum: AppDrawer.mevcutSurum,
-        ),
-      );
-    }
-
     try {
       await NotificationService.init();
 
@@ -66,9 +55,7 @@ Future<void> main() async {
       if (durum == IzinDurumu.tamam) return;
 
       final messenger = appMessengerKey.currentState;
-      if (messenger == null) return;
-      await StorageService.setFlag('izin_uyarisi_gosterildi', true);
-      if (!messenger.mounted) return;
+      if (messenger == null || !messenger.mounted) return;
 
       final controller = messenger.showSnackBar(
         SnackBar(
@@ -91,6 +78,7 @@ Future<void> main() async {
           ),
         ),
       );
+      await StorageService.setFlag('izin_uyarisi_gosterildi', true);
       Future<void>.delayed(const Duration(seconds: 10), () {
         try {
           controller.close();

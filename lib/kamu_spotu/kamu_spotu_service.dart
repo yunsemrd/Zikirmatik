@@ -97,8 +97,13 @@ class KamuSpotuService {
     final liste = tumu;
     if (liste.isEmpty) return null;
     final t = tarih ?? DateTime.now();
-    final gun = t.year * 366 + t.month * 31 + t.day;
-    return liste[gun % liste.length];
+    final gunFarki = DateTime.utc(
+      t.year,
+      t.month,
+      t.day,
+    ).difference(DateTime.utc(2020, 1, 1)).inDays;
+    final index = ((gunFarki % liste.length) + liste.length) % liste.length;
+    return liste[index];
   }
 
   static KamuSpotu? sonrakiSpot(String mevcutId) {
@@ -153,7 +158,10 @@ class KamuSpotuService {
         case 0x0629:
           buffer.write('ه');
         case 0x0649:
+        case 0x06CC:
           buffer.write('ي');
+        case 0x06A9:
+          buffer.write('ك');
         case 0x0307:
           break;
         default:

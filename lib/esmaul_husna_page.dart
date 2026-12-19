@@ -918,6 +918,8 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
     }
   }
 
+  Future<void> _favoriYazmaSirasi = Future<void>.value();
+
   Future<bool> _favoriDegistir(int sira) async {
     await _favoriYuklemeFuture;
     if (!mounted) return false;
@@ -932,12 +934,15 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
     if (_sadeceFavorilerNotifier.value) {
       _listeyiGuncelle();
     }
-    final prefs = await SharedPreferences.getInstance();
-    final sirali = yeni.toList()..sort();
-    await prefs.setStringList(
-      favoriEsmalarKey,
-      sirali.map((e) => e.toString()).toList(),
-    );
+    _favoriYazmaSirasi = _favoriYazmaSirasi.catchError((_) {}).then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      final sirali = _favorilerNotifier.value.toList()..sort();
+      await prefs.setStringList(
+        favoriEsmalarKey,
+        sirali.map((e) => e.toString()).toList(),
+      );
+    });
+    await _favoriYazmaSirasi;
     return eklendi;
   }
 
@@ -1083,6 +1088,7 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
       subtitle: '${esma.sira} / 99 — ${ceviri('esma_baslik')}',
       heightFactor: 0.72,
       builder: (sheetContext) {
+        var kapandi = false;
         return _EsmaDetaySheetIcerigi(
           esma: esma,
           dilKodu: _dilKodu,
@@ -1091,7 +1097,11 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
           onZikreBasla: secimCallback == null
               ? null
               : () {
-                  Navigator.of(sheetContext).pop();
+                  if (kapandi) return;
+                  kapandi = true;
+                  if (sheetContext.mounted) {
+                    Navigator.of(sheetContext).pop();
+                  }
                   if (mounted && Navigator.of(context).canPop()) {
                     Navigator.of(context).pop();
                   }
@@ -1506,7 +1516,7 @@ class _EsmaSatirKarti extends StatelessWidget {
                       child: Text(
                         esma.arapca,
                         textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.end,
+                        textAlign: TextAlign.start,
                         style: _EsmaKartStilleri.arapcaYaziStili,
                       ),
                     ),
@@ -1873,7 +1883,7 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
               child: Text(
                 widget.esma.arapca,
                 textDirection: TextDirection.rtl,
-                textAlign: TextAlign.end,
+                textAlign: TextAlign.start,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

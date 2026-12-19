@@ -484,6 +484,8 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   bool _pdfDesteklenmiyor = false;
   Future<bool>? _pdfDestekFuture;
   bool _okumaModu = false;
+  bool _sistemArayuzuGizli = false;
+  int _yuklemeNesli = 0;
   bool _kaldiginYerUyarisiBekliyor = false;
   int? _kullaniciSeciliSureIndex;
   int _drawerSekme = 0;
@@ -626,16 +628,45 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.pdfAsset != widget.pdfAsset ||
         oldWidget.surum != widget.surum) {
-      _sayfaKaydetTimer?.cancel();
-      _aktifDokumaniKapat();
+      if (_sayfaKaydetTimer?.isActive ?? false) {
+        _sayfaKaydetTimer?.cancel();
+        _sayfaKaydetTimer = null;
+        final eskiSayfa = _currentPage;
+        final eskiSurum = oldWidget.surum;
+        unawaited(_surumIcinSayfaKaydet(eskiSurum, eskiSayfa));
+      } else {
+        _sayfaKaydetTimer?.cancel();
+      }
+      _yuklemeNesli++;
       _yerImleri = _yerImleriSync().toSet();
       _kullaniciSeciliSureIndex = null;
       _suruklenenSayfa = null;
       _pdfHatasi = false;
       _pdfYukleniyor = true;
       _totalPages = 0;
-      _sonSayfadanAc();
+      _pdfDesteginiHazirlaVeAc();
     }
+  }
+
+  Future<void> _surumIcinSayfaKaydet(QuranSurum surum, int sayfa) async {
+    try {
+      switch (surum) {
+        case QuranSurum.turkce:
+          await StorageService.saveKuranSayfa(sayfa);
+        case QuranSurum.ingilizce:
+          await StorageService.saveIngilizceKuranSayfa(sayfa);
+        case QuranSurum.arapca:
+          await StorageService.saveArapcaKuranSayfa(sayfa);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _pdfDesteginiHazirlaVeAc() async {
+    final nesil = _yuklemeNesli;
+    final destek = await _pdfDestekVarMi();
+    if (!mounted || nesil != _yuklemeNesli) return;
+    _pdfDesteklenmiyor = !destek;
+    await _sonSayfadanAc();
   }
 
   @override
@@ -663,13 +694,14 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   Future<void> _sonSayfadanAc() async {
+    final nesil = _yuklemeNesli;
     var kayitli = 0;
     try {
       kayitli = await _loadSonSayfa();
     } catch (e) {
       debugPrint('Kur\'an son sayfası okunamadı: $e');
     }
-    if (!mounted) return;
+    if (!mounted || nesil != _yuklemeNesli) return;
 
     final baslangic =
         kayitli > 0 ? kayitli : QuranPage.baslangicSayfasi;
@@ -684,9 +716,10 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
   Future<void> _bastanBasla() async {
     if (!mounted) return;
+    final nesil = ++_yuklemeNesli;
     _sayfaKaydetTimer?.cancel();
     await _saveSonSayfa(0);
-    if (!mounted) return;
+    if (!mounted || nesil != _yuklemeNesli) return;
     setState(() {
       _kaldiginYerUyarisiBekliyor = false;
       _kullaniciSeciliSureIndex = null;
@@ -773,8 +806,8 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     _pdfController = null;
     _aktifDokumaniKapat();
     _scrollController.dispose();
-    if (_okumaModu) {
-      unawaited(WakelockPlus.disable().catchError((_) {}));
+    unawaited(WakelockPlus.disable().catchError((_) {}));
+    if (_okumaModu || _sistemArayuzuGizli) {
       unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
       );
@@ -806,6 +839,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   Future<void> _okumaModuDegistir() async {
     final yeni = !_okumaModu;
     setState(() => _okumaModu = yeni);
+    _sistemArayuzuGizli = yeni;
     if (yeni) {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     } else {
@@ -882,7 +916,12 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   void _onSureSelected(int sayfaNo, {int? sureIndex}) {
-    if (_totalPages <= 0) return;
+    if (_pdfController == null ||
+        _totalPages <= 0 ||
+        sayfaNo < 1 ||
+        sayfaNo > _totalPages) {
+      return;
+    }
     setState(() => _kullaniciSeciliSureIndex = sureIndex);
     _goToPage(sayfaNo);
     Navigator.pop(context);
@@ -1088,20 +1127,21 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   Widget _pdfAlani() {
+    final aktifController = _pdfController;
     return ColoredBox(
       color: AppColors.backgroundSoft,
       child: _pdfHatasi
           ? _hataGorunumu()
-          : _pdfController == null
+          : aktifController == null
               ? const Center(child: CircularProgressIndicator())
               : PdfView(
-                  key: ObjectKey(_pdfController),
-                  controller: _pdfController!,
+                  key: ObjectKey(aktifController),
+                  controller: aktifController,
                   renderer: _yuksekCozunurlukRender,
                   scrollDirection: Axis.horizontal,
                   pageSnapping: true,
                   onDocumentLoaded: (document) {
-                    if (!mounted) {
+                    if (!mounted || !identical(_pdfController, aktifController)) {
                       unawaited(document.close().catchError((_) {}));
                       return;
                     }
@@ -1473,7 +1513,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
           child: ListView.builder(
             controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(10, 6, 10, 16),
-            itemExtent: 48.0,
+            itemExtent: MediaQuery.textScalerOf(context).scale(1.0) > 1.15
+                ? null
+                : 48.0,
             itemCount: gorunenKayitlar.length,
             itemBuilder: (context, index) {
               final trAdi = gorunenKayitlar[index].key;

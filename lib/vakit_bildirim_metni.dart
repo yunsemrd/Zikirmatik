@@ -8,7 +8,12 @@ String vakitBildirimBasligi(int index) {
     case 1:
       return ceviri('bildirim_gunes');
     default:
-      return '${ceviri(vakitCeviriAnahtarlari[index])} ${ceviri('v_geldi')}';
+      final vakit = ceviri(vakitCeviriAnahtarlari[index]);
+      final sablon = ceviri('v_geldi');
+      if (sablon.contains('{vakit}')) {
+        return sablon.replaceAll('{vakit}', vakit);
+      }
+      return '$vakit $sablon';
   }
 }
 

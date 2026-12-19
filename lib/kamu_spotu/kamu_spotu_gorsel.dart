@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../languages.dart';
 import '../theme/app_theme.dart';
 import 'kamu_spotu_en.dart';
 import 'kamu_spotu_model.dart';
@@ -9,7 +8,7 @@ TextDirection _kamuSpotuYon(String dil) {
   if (dil == 'ar' || dil == 'fa' || dil == 'ur') {
     return TextDirection.rtl;
   }
-  return metinYonu;
+  return TextDirection.ltr;
 }
 
 String _sakinBaslik(String metin, String dil) {

@@ -191,18 +191,27 @@ class AppDrawerHostState extends State<AppDrawerHost>
               hiz: d.velocity.pixelsPerSecond.dx,
               sag: sag,
             ),
+            onHorizontalDragCancel: () => _surukleBitti(
+              kontrol: kontrol,
+              hiz: 0,
+              sag: sag,
+            ),
             child: child,
           ),
           builder: (context, panel) {
             return Offstage(
               offstage: kontrol.isDismissed,
-              child: FractionalTranslation(
-                translation: Offset(
-                  baslangicX *
-                      (1 - Curves.easeOutCubic.transform(kontrol.value)),
-                  0,
+              child: IgnorePointer(
+                ignoring: kontrol.status == AnimationStatus.reverse ||
+                    kontrol.isDismissed,
+                child: FractionalTranslation(
+                  translation: Offset(
+                    baslangicX *
+                        (1 - Curves.easeOutCubic.transform(kontrol.value)),
+                    0,
+                  ),
+                  child: panel,
                 ),
-                child: panel,
               ),
             );
           },
@@ -237,6 +246,11 @@ class AppDrawerHostState extends State<AppDrawerHost>
           hiz: d.velocity.pixelsPerSecond.dx,
           sag: sag,
         ),
+        onHorizontalDragCancel: () => _surukleBitti(
+          kontrol: kontrol,
+          hiz: 0,
+          sag: sag,
+        ),
       ),
     );
   }
@@ -247,6 +261,7 @@ class AppDrawerHostState extends State<AppDrawerHost>
     required bool sag,
     required double genislik,
   }) {
+    if (genislik <= 0) return;
     if (sag ? !_bas.isDismissed : !_bit.isDismissed) return;
     final yon = sag ? -1.0 : 1.0;
     final yeni = kontrol.value + (dx / genislik) * yon;
@@ -258,6 +273,7 @@ class AppDrawerHostState extends State<AppDrawerHost>
     required double hiz,
     required bool sag,
   }) {
+    if (sag ? !_bas.isDismissed : !_bit.isDismissed) return;
     final acilmaYonu = sag ? -1.0 : 1.0;
     final etkinHiz = hiz * acilmaYonu;
     if (etkinHiz.abs() >= _hizEsigi) {

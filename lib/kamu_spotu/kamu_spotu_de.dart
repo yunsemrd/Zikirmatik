@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikDe = {
     neden:
         'Unkontrollierte Kurzvideo-Feeds und ständige Benachrichtigungen verschlingen täglich Stunden, verkürzen die Aufmerksamkeitsspanne und belasten Augen sowie Haltung. Spätes Bildschirmlicht hemmt Schlafhormone und führt zu Müdigkeit und weniger echten Gesprächen zu Hause. Feste Zeitlimits stellen Konzentration, Schlafqualität und täglich zwei bis drei nutzbare Stunden rasch wieder her.\n\n'
         'Zeit und Gesundheit sind zwei Gaben, die viele Menschen unbemerkt vergeuden. Geräte sollten nützliche Werkzeuge bleiben und nicht Gebet, Lesen, Arbeit und familiäre Nähe verdrängen.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Hadith: „Es gibt zwei Gnaden, um die viele Menschen betrogen werden (die sie leichtfertig vergeuden): Gesundheit und freie Zeit.“ (Sahih al-Buchari, Riqaq 1)',
-    delilKaynagi: 'Sahih al-Buchari, Riqaq 1',
+        'Koranvers: „Bei der Zeit! Der Mensch befindet sich wahrlich im Verlust, außer denjenigen, die glauben und rechtschaffene Werke tun und einander die Wahrheit ans Herz legen und einander die Geduld ans Herz legen.“ (Sure Al-Asr 103:1-3)\n\nHadith: „Es gibt zwei Gnaden, um die viele Menschen betrogen werden (die sie leichtfertig vergeuden): Gesundheit und freie Zeit.“ (Sahih al-Buchari, Riqaq 1)',
+    delilKaynagi: 'Sure Al-Asr 103:1-3 • Sahih al-Buchari, Riqaq 1',
     adimlar: [
       'Schalte unwichtige Benachrichtigungen aus und setze feste tägliche App-Limits für soziale Medien, Kurzvideos und Spiele.',
       'Lasse das Smartphone mindestens eine Stunde vor dem Schlafengehen außerhalb des Schlafzimmers und nutze einen einfachen Wecker.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikDe = {
         'Dein Körper hat ein klares Recht über dich, neben deinen Pflichten gegenüber Allah und deiner Familie. Für die Gesundheit zu sorgen, bevor Krankheit eintritt, ist gelebte Dankbarkeit.',
     delilTuru: 'Hadith',
     delilMetni:
-        'Hadith: „Wahrlich, dein Herr hat ein Recht über dich, dein eigener Körper hat ein Recht über dich, und deine Familie hat ein Recht über dich; so gib jedem Berechtigten sein Recht.“ (Sahih al-Buchari, Saum 51)',
-    delilKaynagi: 'Sahih al-Buchari, Saum 51',
+        'Hadith: „Wahrlich, dein Herr hat ein Recht über dich, dein eigener Körper hat ein Recht über dich, und deine Familie hat ein Recht über dich; so gib jedem Berechtigten sein Recht.“ (Sahih al-Buchari, Saum 51)\n\nHadith: „Der starke Gläubige ist besser und Allah lieber als der schwache Gläubige, doch in beiden ist Gutes.“ (Sahih Muslim, Qadar 34)',
+    delilKaynagi: 'Sahih al-Buchari, Saum 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       'Halte feste Schlaf- und Aufstehzeiten ein und beginne den Morgen mit einem Glas Wasser und kurzem Dehnen.',
       'Gehe an mindestens fünf Tagen pro Woche 30 Minuten flott spazieren oder treibe Sport.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikDe = {
         'Die Erde ist uns zur Bewahrung anvertraut, nicht zur Zerstörung. Der Islam zählt Reinheit zur Hälfte des Glaubens und wertet das Beseitigen von Hindernissen oder das Pflanzen eines Baumes als fortlaufende Wohltat.',
     delilTuru: 'Hadith',
     delilMetni:
-        'Hadith: „Reinheit ist die Hälfte des Glaubens.“ (Sahih Muslim, Tahara 1)\n\nHadith: „Jedes Gelenk des Menschen schuldet an jedem Tag, an dem die Sonne aufgeht, eine Wohltat: Zwischen zwei Menschen gerecht zu urteilen ist eine Wohltat, jemandem beim Aufsteigen auf sein Reittier oder beim Aufladen zu helfen ist eine Wohltat, ein gutes Wort ist eine Wohltat, jeder Schritt zum Gebet ist eine Wohltat, und etwas Schädliches vom Weg zu entfernen ist eine Wohltat.“ (Sahih al-Buchari, Dschihad 128)',
-    delilKaynagi: 'Sahih Muslim, Tahara 1 • Sahih al-Buchari, Dschihad 128',
+        'Hadith: „Reinheit ist die Hälfte des Glaubens.“ (Sahih Muslim, Tahara 1)\n\nHadith: „Jedes Gelenk des Menschen schuldet an jedem Tag, an dem die Sonne aufgeht, eine Wohltat: Zwischen zwei Menschen gerecht zu urteilen ist eine Wohltat, jemandem beim Aufsteigen auf sein Reittier oder beim Aufladen zu helfen ist eine Wohltat, ein gutes Wort ist eine Wohltat, jeder Schritt zum Gebet ist eine Wohltat, und etwas Schädliches vom Weg zu entfernen ist eine Wohltat.“ (Sahih al-Buchari, Dschihad 128; Sahih Muslim, Zakat 56)\n\nHadith: „Kein Muslim pflanzt einen Baum oder sät Saat, von der dann ein Vogel, ein Mensch oder ein Tier isst, ohne dass es für ihn als Wohltat zählt.“ (Sahih al-Buchari, Harth 1; Sahih Muslim, Musaqat 12)',
+    delilKaynagi: 'Sahih Muslim, Tahara 1 • Sahih al-Buchari, Dschihad 128 • Sahih al-Buchari, Harth 1',
     adimlar: [
       'Wirf niemals Verpackungen, Flaschen oder Zigarettenstummel auf den Boden; behalte Abfall bis zum nächsten Mülleimer bei dir.',
       'Trenne Papier, Glas, Metall und Kunststoff zu Hause und entsorge Altöl sowie Batterien niemals im Hausmüll.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikDe = {
     neden:
         'Plötzlicher Zorn lässt Stresshormone hochschnellen, trübt das Urteilsvermögen und verwandelt kurzen Ärger in verletzende Worte oder Gewalt. Ausbrüche hinterlassen tiefe seelische Spuren bei Ehepartnern und Kindern und können Beziehungen oder Karrieren in Sekunden zerstören. 15 bis 20 Sekunden ruhiges Durchatmen bringen klares Denken zurück.\n\n'
         'Nach prophetischer Lehre zeigt sich wahre Stärke in der Selbstbeherrschung im Zorn, nicht im Überwältigen anderer. Eine ruhige Stimme und ein Schritt zurück bewahren vor lebenslanger Reue.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Hadith: „Stark ist nicht, wer andere im Ringkampf besiegt; stark ist vielmehr, wer sich selbst im Zorn beherrscht.“ (Sahih al-Buchari, Adab 76)\n\nHadith: „Ein Mann sagte zum Propheten (Friede sei mit ihm): ‚Gib mir einen Rat.‘ Er sagte: ‚Werde nicht zornig.‘ Der Mann wiederholte seine Bitte mehrmals, und jedes Mal sagte er: ‚Werde nicht zornig.‘“ (Sahih al-Buchari, Adab 76)',
-    delilKaynagi: 'Sahih al-Buchari, Adab 76 • Sahih Muslim, Birr 107',
+        'Koranvers: „Diejenigen, die in guten und in schlechten Zeiten spenden, den Groll unterdrücken und den Menschen verzeihen. Und Allah liebt die Gutes Tuenden.“ (Sure Ali Imran 3:134)\n\nHadith: „Stark ist nicht, wer andere im Ringkampf besiegt; stark ist vielmehr, wer sich selbst im Zorn beherrscht.“ (Sahih al-Buchari, Adab 76; Sahih Muslim, Birr 107)\n\nHadith: „Ein Mann sagte zum Propheten (Friede sei mit ihm): ‚Gib mir einen Rat.‘ Er sagte: ‚Werde nicht zornig.‘ Der Mann wiederholte seine Bitte mehrmals, und jedes Mal sagte er: ‚Werde nicht zornig.‘“ (Sahih al-Buchari, Adab 76)',
+    delilKaynagi: 'Sure Ali Imran 3:134 • Sahih al-Buchari, Adab 76',
     adimlar: [
       'Schweige bei aufsteigendem Ärger mindestens 10 Sekunden und atme ruhig durch, bevor du antwortest.',
       'Ändere deine Körperhaltung – setze dich im Stehen, lege dich im Sitzen – oder wechsle kurz den Raum, bis sich die Spannung legt.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikDe = {
         'Der Koran stellt die Güte gegen die Eltern direkt neben die Anbetung Allahs und verbietet selbst einen Seufzer der Ungeduld („Uff“). Eltern und Ältere zu umsorgen ist eine lebenslange Pflicht der Dankbarkeit.',
     delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Koranvers: „Und dein Herr hat bestimmt, dass ihr nur Ihm dienen und zu den Eltern gütig sein sollt. Wenn nun einer von ihnen oder beide bei dir ein hohes Alter erreichen, so sag nicht ‚Pfui‘ zu ihnen und fahre sie nicht an, sondern sprich zu ihnen in ehrerbietiger Weise.“ (Sure Al-Isra 17:23)\n\nHadith: „Ein Mann kam zum Gesandten Allahs (Friede sei mit ihm) und fragte: ‚Wer unter den Menschen hat das größte Anrecht auf meine gute Gesellschaft?‘ Er sagte: ‚Deine Mutter.‘ Er fragte: ‚Und danach wer?‘ Er sagte: ‚Deine Mutter.‘ Er fragte: ‚Und danach wer?‘ Er sagte: ‚Deine Mutter.‘ Er fragte: ‚Und danach wer?‘ Er sagte: ‚Danach dein Vater.‘“ (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Sure Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Koranvers: „Und dein Herr hat bestimmt, dass ihr nur Ihm dienen und zu den Eltern gütig sein sollt. Wenn nun einer von ihnen oder beide bei dir ein hohes Alter erreichen, so sag nicht ‚Pfui‘ zu ihnen und fahre sie nicht an, sondern sprich zu ihnen in ehrerbietiger Weise. Und senke für sie aus Barmherzigkeit den Flügel der Demut und sprich: ‚Mein Herr, erbarme Dich ihrer, so wie sie mich aufgezogen haben, als ich klein war.‘“ (Sure Al-Isra 17:23-24)\n\nHadith: „Ein Mann kam zum Gesandten Allahs (Friede sei mit ihm) und fragte: ‚Wer unter den Menschen hat das größte Anrecht auf meine gute Gesellschaft?‘ Er sagte: ‚Deine Mutter.‘ Er fragte: ‚Und danach wer?‘ Er sagte: ‚Deine Mutter.‘ Er fragte: ‚Und danach wer?‘ Er sagte: ‚Deine Mutter.‘ Er fragte: ‚Und danach wer?‘ Er sagte: ‚Danach dein Vater.‘“ (Sahih al-Buchari, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Sure Al-Isra 17:23-24 • Sahih al-Buchari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Rufe deine Eltern und älteren Verwandten in einem festen wöchentlichen Rhythmus an oder besuche sie, statt auf Feiertage zu warten.',
       'Senke die Stimme, lege das Telefon weg und höre geduldig zu, auch wenn Geschichten oder Fragen sich wiederholen.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikDe = {
     neden:
         'Die Achtung fremder Rechte zeigt sich im Alltag: Tempolimits einhalten, am Zebrastreifen anhalten, Rettungsgassen freihalten, in der Schlange warten und ehrlich arbeiten. Rücksichtsloses Fahren, Vordrängeln oder zugeparkte Gehwege stehlen anderen Zeit und gefährden unschuldige Menschenleben.\n\n'
         'Im Islam erfordern Rechte der Mitmenschen direkten Ausgleich oder Vergebung durch die Betroffenen. Fairness im Verkehr, in Warteschlangen und im Beruf schafft eine sicherere, ruhigere Gemeinschaft.',
-    delilTuru: 'Hadith',
+    delilTuru: 'Koran & Hadith',
     delilMetni:
-        'Hadith: „Ein Muslim ist derjenige, vor dessen Zunge und Hand die Muslime (und Menschen) sicher sind, und der Auswanderer (Muhadschir) ist derjenige, der meidet, was Allah verboten hat.“ (Sahih al-Buchari, Iman 4)',
-    delilKaynagi: 'Sahih al-Buchari, Iman 4 • Sahih Muslim, Iman 64',
+        'Koranvers: „Gewiss, Allah befiehlt euch, die anvertrauten Güter an ihre Eigentümer zurückzugeben, und wenn ihr zwischen Menschen richtet, gerecht zu richten. Wie gut ist das, wozu Allah euch ermahnt! Gewiss, Allah ist Allhörend und Allsehend.“ (Sure An-Nisa 4:58)\n\nHadith: „Ein Muslim ist derjenige, vor dessen Zunge und Hand die Muslime (und Menschen) sicher sind.“ (Sahih al-Buchari, Iman 4; Sahih Muslim, Iman 64)\n\nHadith: „Der Gläubige ist derjenige, dem die Menschen hinsichtlich ihres Lebens und ihres Vermögens vertrauen.“ (Dschami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
+    delilKaynagi: 'Sure An-Nisa 4:58 • Sahih al-Buchari, Iman 4 • Dschami at-Tirmidhi, Iman 12',
     adimlar: [
       'Halte Tempolimits, rote Ampeln und Fußgängerüberwege ein; nutze kein Handy am Steuer und mache Einsatzfahrzeugen stets Platz.',
       'Halte Gehwege, Behindertenparkplätze, Standstreifen und Hauseingänge frei.',

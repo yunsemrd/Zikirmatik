@@ -98,7 +98,9 @@ class _KerahatSummaryState extends State<KerahatSummary> {
     if (baslangic == null || bitis == null || simdiDakika == null) {
       return false;
     }
-    return simdiDakika >= baslangic && simdiDakika < bitis;
+    return baslangic <= bitis
+        ? (simdiDakika >= baslangic && simdiDakika < bitis)
+        : (simdiDakika >= baslangic || simdiDakika < bitis);
   }
 
   @override

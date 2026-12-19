@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikId = {
     neden:
         'Tontonan video pendek tanpa batas dan notifikasi terus-menerus menghabiskan berjam-jam setiap hari, memperpendek rentang perhatian, serta melelahkan mata dan postur tubuh. Cahaya layar di malam hari menekan hormon tidur, menyebabkan kurang istirahat, lelah di pagi hari, dan berkurangnya obrolan nyata di rumah. Membatasi waktu layar harian cepat mengembalikan fokus, kualitas tidur, dan dua hingga tiga jam produktif setiap hari.\n\n'
         'Waktu dan kesehatan adalah dua nikmat yang sering disia-siakan tanpa sadar. Gawai seharusnya tetap menjadi alat bantu, bukan menggantikan ibadah, membaca, bekerja, dan kehadiran bersama keluarga.',
-    delilTuru: 'Hadis Nabi',
+    delilTuru: "Al-Qur'an & Hadis",
     delilMetni:
-        'Hadis Nabi: "Ada dua nikmat yang banyak manusia tertipu (dan melalaikannya): kesehatan dan waktu luang." (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Sahih al-Bukhari, Riqaq 1',
+        'Ayat Al-Qur\'an: "Demi masa. Sesungguhnya manusia itu benar-benar dalam kerugian, kecuali orang-orang yang beriman dan mengerjakan amal saleh dan nasihat-menasihati supaya menaati kebenaran dan nasihat-menasihati supaya menetapi kesabaran." (QS. Al-Asr 103:1-3)\n\nHadis Nabi: "Ada dua nikmat yang banyak manusia tertipu (dan melalaikannya): kesehatan dan waktu luang." (Sahih al-Bukhari, Riqaq 1)',
+    delilKaynagi: 'QS. Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       'Matikan notifikasi yang tidak penting dan pasang batas waktu harian ketat untuk media sosial, video pendek, dan gim.',
       'Letakkan ponsel di luar kamar tidur minimal satu jam sebelum tidur dan gunakan jam weker sederhana.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikId = {
         'Tubuh Anda adalah amanah yang memiliki hak atas diri Anda di samping kewajiban kepada Allah dan keluarga. Merawat kesehatan sebelum sakit datang adalah wujud syukur nyata.',
     delilTuru: 'Hadis Nabi',
     delilMetni:
-        'Hadis Nabi: "Sesungguhnya Tuhanmu memiliki hak atas dirimu, dirimu (tubuhmu) memiliki hak atasmu, dan keluargamu memiliki hak atasmu; maka berikanlah kepada setiap pemilik hak akan haknya." (Sahih al-Bukhari, Sawm 51)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51',
+        'Hadis Nabi: "Sesungguhnya Tuhanmu memiliki hak atas dirimu, dirimu (tubuhmu) memiliki hak atasmu, dan keluargamu memiliki hak atasmu; maka berikanlah kepada setiap pemilik hak akan haknya." (Sahih al-Bukhari, Sawm 51)\n\nHadis Nabi: "Mukmin yang kuat lebih baik dan lebih dicintai Allah daripada mukmin yang lemah, namun pada masing-masing terdapat kebaikan." (Sahih Muslim, Qadar 34)',
+    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       'Jaga jadwal tidur dan bangun yang konsisten, awali pagi dengan segelas air dan peregangan singkat.',
       'Berjalan cepat atau berolahraga minimal 30 menit lima hari dalam seminggu.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikId = {
         'Bumi diamanahkan untuk dirawat, bukan dirusak. Islam menempatkan kebersihan sebagai separuh iman serta menilai menyingkirkan gangguan di jalan atau menanam pohon sebagai sedekah berkelanjutan.',
     delilTuru: 'Hadis Nabi',
     delilMetni:
-        'Hadis Nabi: "Kebersihan adalah sebagian dari iman." (Sahih Muslim, Taharah 1)\n\nHadis Nabi: "Setiap persendian manusia wajib bersedekah setiap hari saat matahari terbit: berlaku adil antara dua orang adalah sedekah, membantu seseorang menaiki kendaraannya atau mengangkat barangnya adalah sedekah, ucapan yang baik adalah sedekah, setiap langkah menuju salat adalah sedekah, dan menyingkirkan gangguan dari jalan adalah sedekah." (Sahih al-Bukhari, Jihad 128)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128',
+        'Hadis Nabi: "Kebersihan adalah sebagian dari iman." (Sahih Muslim, Taharah 1)\n\nHadis Nabi: "Setiap persendian manusia wajib bersedekah setiap hari saat matahari terbit: berlaku adil antara dua orang adalah sedekah, membantu seseorang menaiki kendaraannya atau mengangkat barangnya adalah sedekah, ucapan yang baik adalah sedekah, setiap langkah menuju salat adalah sedekah, dan menyingkirkan gangguan dari jalan adalah sedekah." (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadis Nabi: "Tidaklah seorang muslim menanam pohon atau menabur benih lalu dimakan oleh burung, manusia, atau hewan, melainkan hal itu menjadi sedekah baginya." (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
+    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
     adimlar: [
       'Jangan pernah membuang bungkus, botol, atau puntung rokok ke tanah; simpan sampah hingga menemukan tempat sampah.',
       'Pilah kertas, kaca, logam, dan plastik di rumah, serta jangan membuang minyak jelantah atau baterai ke sampah biasa.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikId = {
     neden:
         'Amarah mendadak memicu lonjakan hormon stres, mengaburkan akal sehat, dan mengubah kekesalan sesaat menjadi kata-kata kasar atau kekerasan fisik. Ledakan emosi meninggalkan trauma panjang bagi pasangan dan anak serta bisa menghancurkan hubungan atau karier dalam sekejap. Berhenti 15 hingga 20 detik untuk bernapas mengembalikan pikiran jernih.\n\n'
         'Dalam ajaran Nabi, kekuatan sejati adalah menguasai diri saat marah, bukan mengalahkan orang lain. Menjaga suara tetap tenang dan mundur sejenak menghindarkan penyesalan seumur hidup.',
-    delilTuru: 'Hadis Nabi',
+    delilTuru: "Al-Qur'an & Hadis",
     delilMetni:
-        'Hadis Nabi: "Orang yang kuat bukanlah yang menang dalam bergulat, melainkan orang yang mampu menahan dirinya ketika marah." (Sahih al-Bukhari, Adab 76)\n\nHadis Nabi: "Seorang lelaki berkata kepada Nabi ﷺ, \'Berilah aku nasihat.\' Beliau bersabda, \'Jangan marah.\' Orang itu mengulanginya beberapa kali, dan setiap kali beliau bersabda, \'Jangan marah.\'" (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Sahih al-Bukhari, Adab 76 • Sahih Muslim, Birr 107',
+        'Ayat Al-Qur\'an: "(Yaitu) orang-orang yang menafkahkan (hartanya), baik di waktu lapang maupun sempit, dan orang-orang yang menahan amarahnya dan memaafkan (kesalahan) orang. Allah menyukai orang-orang yang berbuat kebajikan." (QS. Ali Imran 3:134)\n\nHadis Nabi: "Orang yang kuat bukanlah yang menang dalam bergulat, melainkan orang yang mampu menahan dirinya ketika marah." (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadis Nabi: "Seorang lelaki berkata kepada Nabi ﷺ, \'Berilah aku nasihat.\' Beliau bersabda, \'Jangan marah.\' Orang itu mengulanginya beberapa kali, dan setiap kali beliau bersabda, \'Jangan marah.\'" (Sahih al-Bukhari, Adab 76)',
+    delilKaynagi: 'QS. Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
     adimlar: [
       'Saat amarah naik, diamlah setidaknya 10 detik dan tarik napas perlahan sebelum menjawab.',
       'Ubah posisi tubuh—duduklah jika berdiri, berbaringlah jika duduk—atau pindah ke ruangan lain hingga ketegangan reda.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikId = {
         'Al-Qur\'an menempatkan berbakti kepada orang tua tepat setelah menyembah Allah semata dan melarang ucapan kasar sekecil "ah". Merawat orang tua dan lansia adalah kewajiban syukur sepanjang hayat.',
     delilTuru: "Al-Qur'an & Hadis",
     delilMetni:
-        'Ayat Al-Qur\'an: "Dan Tuhanmu telah memerintahkan agar kamu jangan menyembah selain Dia dan hendaklah berbuat baik kepada ibu bapak. Jika salah seorang di antara keduanya atau kedua-duanya sampai berusia lanjut dalam pemeliharaanmu, maka sekali-kali janganlah engkau mengatakan kepada keduanya perkataan \'ah\' dan janganlah engkau membentak keduanya, dan ucapkanlah kepada keduanya perkataan yang baik." (QS. Al-Isra 17:23)\n\nHadis Nabi: "Seorang lelaki bertanya kepada Rasulullah ﷺ, \'Siapakah orang yang paling berhak kuperlakukan dengan baik?\' Beliau menjawab, \'Ibumu.\' Ia bertanya, \'Lalu siapa?\' \'Ibumu.\' \'Lalu siapa?\' \'Ibumu.\' \'Lalu siapa?\' \'Lalu ayahmu.\'" (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'QS. Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Ayat Al-Qur\'an: "Dan Tuhanmu telah memerintahkan agar kamu jangan menyembah selain Dia dan hendaklah berbuat baik kepada ibu bapak. Jika salah seorang di antara keduanya atau kedua-duanya sampai berusia lanjut dalam pemeliharaanmu, maka sekali-kali janganlah engkau mengatakan kepada keduanya perkataan \'ah\' dan janganlah engkau membentak keduanya, dan ucapkanlah kepada keduanya perkataan yang baik. Dan rendahkanlah dirimu terhadap keduanya dengan penuh kasih sayang dan ucapkanlah, \'Wahai Tuhanku, sayangilah keduanya sebagaimana mereka berdua telah mendidik aku pada waktu kecil.\'" (QS. Al-Isra 17:23-24)\n\nHadis Nabi: "Seorang lelaki bertanya kepada Rasulullah ﷺ, \'Siapakah orang yang paling berhak kuperlakukan dengan baik?\' Beliau menjawab, \'Ibumu.\' Ia bertanya, \'Lalu siapa?\' \'Ibumu.\' \'Lalu siapa?\' \'Ibumu.\' \'Lalu siapa?\' \'Lalu ayahmu.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'QS. Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Telepon atau kunjungi orang tua dan kerabat lansia secara rutin setiap pekan tanpa menunggu hari raya.',
       'Rendahkan suara, singkirkan ponsel, dan dengarkan dengan sabar meski cerita atau pertanyaan diulang.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikId = {
     neden:
         'Menghormati hak sesama tercermin dari tindakan sehari-hari: mematuhi batas kecepatan, mendahulukan pejalan kaki, mengosongkan jalur darurat, menunggu antrean, dan bekerja jujur. Berkendara ugal-ugalan, menyerobot antrean, atau memblokir trotoar merampas waktu orang lain dan membahayakan nyawa tak bersalah.\n\n'
         'Dalam Islam, hak sesama manusia menuntut pengembalian hak atau kerelaan dari pihak yang dirugikan. Berlaku adil di jalan, antrean, dan pekerjaan membangun masyarakat yang aman dan tenteram.',
-    delilTuru: 'Hadis Nabi',
+    delilTuru: "Al-Qur'an & Hadis",
     delilMetni:
-        'Hadis Nabi: "Seorang muslim adalah orang yang kaum muslimin (dan manusia) selamat dari lisan dan tangannya, dan seorang muhajir adalah orang yang meninggalkan apa yang Allah larang." (Sahih al-Bukhari, Iman 4)',
-    delilKaynagi: 'Sahih al-Bukhari, Iman 4 • Sahih Muslim, Iman 64',
+        'Ayat Al-Qur\'an: "Sesungguhnya Allah menyuruh kamu menyampaikan amanat kepada yang berhak menerimanya, dan apabila kamu menetapkan hukum di antara manusia hendaklah kamu menetapkannya dengan adil. Sesungguhnya Allah adalah sebaik-baik yang memberi pengajaran kepadamu. Sesungguhnya Allah Maha Mendengar lagi Maha Melihat." (QS. An-Nisa 4:58)\n\nHadis Nabi: "Seorang muslim adalah orang yang kaum muslimin (dan manusia) selamat dari lisan dan tangannya." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadis Nabi: "Seorang mukmin adalah orang yang dipercaya manusia atas jiwa dan harta mereka." (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
+    delilKaynagi: 'QS. An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
     adimlar: [
       'Patuhi batas kecepatan, lampu merah, dan zebra cross; jangan memakai ponsel saat berkendara dan selalu beri jalan bagi kendaraan darurat.',
       'Pastikan trotoar, parkir disabilitas, bahu jalan darurat, dan pintu masuk bangunan tetap kosong.',

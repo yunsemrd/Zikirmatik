@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
     neden:
         'Beskrajni kratki videi i stalne obavijesti troše sate svakog dana, skraćuju pažnju i zamaraju oči i kičmu. Večernje svjetlo ekrana potiskuje hormon sna, uzrokujući slab odmor, jutarnji umor i manje stvarnog razgovora u kući. Ograničenje dnevnog vremena pred ekranom brzo vraća fokus, kvalitetan san i dva do tri korisna sata dnevno.\n\n'
         'Vrijeme i zdravlje su dvije blagodati koje mnogi ljudi neprimjetno protraće. Uređaji trebaju ostati korisni alati, a ne zamjena za ibadet, čitanje, rad i prisutnost s porodicom.',
-    delilTuru: 'Hadis',
+    delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Hadis: „Dvije su blagodati u kojima su mnogi ljudi obmanuti (i olako ih gube): zdravlje i slobodno vrijeme.“ (Sahih el-Buhari, Rikak 1)',
-    delilKaynagi: 'Sahih el-Buhari, Rikak 1',
+        'Kur\'anski ajet: „Tako mi vremena, čovjek je, doista, na gubitku, osim onih koji vjeruju i dobra djela čine, i koji jedni drugima istinu preporučuju i koji jedni drugima strpljenje preporučuju.“ (Sura El-Asr 103:1-3)\n\nHadis: „Dvije su blagodati u kojima su mnogi ljudi obmanuti (i olako ih gube): zdravlje i slobodno vrijeme.“ (Sahih el-Buhari, Rikak 1)',
+    delilKaynagi: 'Sura El-Asr 103:1-3 • Sahih el-Buhari, Rikak 1',
     adimlar: [
       'Isključi nevažne obavijesti i postavi stroga dnevna ograničenja za društvene mreže, kratke videe i igre.',
       'Ostavi telefon izvan spavaće sobe barem sat prije spavanja i koristi obični budilnik.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
         'Tvoje tijelo ima jasno pravo kod tebe, uz obaveze prema Allahu i porodici. Briga o zdravlju prije pojave bolesti praktična je zahvalnost.',
     delilTuru: 'Hadis',
     delilMetni:
-        'Hadis: „Zaista tvoj Gospodar ima pravo kod tebe, tvoje tijelo ima pravo kod tebe i tvoja porodica ima pravo kod tebe; pa daj svakome ko ima pravo ono što mu pripada.“ (Sahih el-Buhari, Savm 51)',
-    delilKaynagi: 'Sahih el-Buhari, Savm 51',
+        'Hadis: „Zaista tvoj Gospodar ima pravo kod tebe, tvoje tijelo ima pravo kod tebe i tvoja porodica ima pravo kod tebe; pa daj svakome ko ima pravo ono što mu pripada.“ (Sahih el-Buhari, Savm 51)\n\nHadis: „Snažan vjernik je bolji i Allahu draži od slabog vjernika, a u obojici je dobro.“ (Sahih Muslim, Kader 34)',
+    delilKaynagi: 'Sahih el-Buhari, Savm 51 • Sahih Muslim, Kader 34',
     adimlar: [
       'Održavaj stalan raspored spavanja i buđenja, započinjući jutro čašom vode i kratkim istezanjem.',
       'Brzo hodaj ili vježbaj najmanje 30 minuta pet dana u sedmici.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
         'Zemlja nam je povjerena na čuvanje, a ne na uništavanje. Islam čistoću smatra polovinom vjere, a uklanjanje prepreke s puta ili sadnju drveta ubraja u trajnu sadaku.',
     delilTuru: 'Hadis',
     delilMetni:
-        'Hadis: „Čistoća je pola vjere.“ (Sahih Muslim, Tahara 1)\n\nHadis: „Svaki zglob čovjeka dužan je dati sadaku svakog dana kad sunce izađe: pravedno presuditi među dvojicom je sadaka, pomoći čovjeku da uzjaše ili podigne tovar je sadaka, lijepa riječ je sadaka, svaki korak prema namazu je sadaka, i ukloniti ono što smeta s puta je sadaka.“ (Sahih el-Buhari, Džihad 128)',
-    delilKaynagi: 'Sahih Muslim, Tahara 1 • Sahih el-Buhari, Džihad 128',
+        'Hadis: „Čistoća je pola vjere.“ (Sahih Muslim, Tahara 1)\n\nHadis: „Svaki zglob čovjeka dužan je dati sadaku svakog dana kad sunce izađe: pravedno presuditi među dvojicom je sadaka, pomoći čovjeku da uzjaše ili podigne tovar je sadaka, lijepa riječ je sadaka, svaki korak prema namazu je sadaka, i ukloniti ono što smeta s puta je sadaka.“ (Sahih el-Buhari, Džihad 128; Sahih Muslim, Zekat 56)\n\nHadis: „Nema muslimana koji zasadi drvo ili posije usjev, pa od toga pojede ptica, čovjek ili životinja, a da mu to ne bude sadaka.“ (Sahih el-Buhari, Hars 1; Sahih Muslim, Musakat 12)',
+    delilKaynagi: 'Sahih Muslim, Tahara 1 • Sahih el-Buhari, Džihad 128 • Sahih el-Buhari, Hars 1',
     adimlar: [
       'Nikada ne bacaj omote, flaše ni opuške na tlo; zadrži otpad dok ne dođeš do kante.',
       'Razdvajaj papir, staklo, metal i plastiku kod kuće i nikada ne bacaj staro ulje ni baterije u obični otpad.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
     neden:
         'Nagla ljutnja podiže hormone stresa, zamućuje rasuđivanje i pretvara kratku nervozu u grube riječi ili fizičko nasilje. Ispadi ostavljaju trajne traume na supružniku i djeci te mogu u sekundama uništiti odnose ili karijeru. Pauza od 15 do 20 sekundi za disanje vraća trezvenu misao.\n\n'
         'Po poslaničkom učenju, prava snaga je vladanje sobom u srdžbi, a ne savladavanje drugih. Smiren glas i korak unazad čuvaju od doživotnog kajanja.',
-    delilTuru: 'Hadis',
+    delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Hadis: „Nije snažan onaj ko pobjeđuje u hrvanju, već je snažan onaj ko savlada sebe kada se rasrdi.“ (Sahih el-Buhari, Edeb 76)\n\nHadis: „Jedan čovjek reče Poslaniku (alejhis-selam): ‚Posavjetuj me.‘ On reče: ‚Ne srdi se.‘ Čovjek ponovi zahtjev nekoliko puta, a on svaki put reče: ‚Ne srdi se.‘“ (Sahih el-Buhari, Edeb 76)',
-    delilKaynagi: 'Sahih el-Buhari, Edeb 76 • Sahih Muslim, Birr 107',
+        'Kur\'anski ajet: „Za one koji udjeljuju i u blagostanju i u oskudici, koji srdžbu savlađuju i ljudima praštaju; a Allah voli one koji dobra djela čine.“ (Sura Ali Imran 3:134)\n\nHadis: „Nije snažan onaj ko pobjeđuje u hrvanju, već je snažan onaj ko savlada sebe kada se rasrdi.“ (Sahih el-Buhari, Edeb 76; Sahih Muslim, Birr 107)\n\nHadis: „Jedan čovjek reče Poslaniku (alejhis-selam): ‚Posavjetuj me.‘ On reče: ‚Ne srdi se.‘ Čovjek ponovi zahtjev nekoliko puta, a on svaki put reče: ‚Ne srdi se.‘“ (Sahih el-Buhari, Edeb 76)',
+    delilKaynagi: 'Sura Ali Imran 3:134 • Sahih el-Buhari, Edeb 76',
     adimlar: [
       'Kad srdžba raste, šuti barem 10 sekundi i polako udahni prije nego što odgovoriš.',
       'Promijeni položaj — sjedi ako stojiš, lezi ako sjediš — ili izađi u drugu sobu dok se napetost ne smiri.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
         'Kur\'an stavlja dobročinstvo roditeljima odmah nakon robovanja jedinom Allahu i zabranjuje čak i uzdah negodovanja („uh“). Briga o roditeljima i starijima cjeloživotna je dužnost zahvalnosti.',
     delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Kur\'anski ajet: „Gospodar tvoj zapovijeda da se samo Njemu klanjate i da roditeljima dobročinstvo činite. Kad jedno od njih dvoje, ili oboje, kod tebe starost dožive, ne reci im ni: ‚Uh!‘ — i ne podvikni na njih, i obraćaj im se riječima poštovanja punim.“ (Sura El-Isra 17:23)\n\nHadis: „Došao je čovjek Allahovom Poslaniku (alejhis-selam) i upitao: ‚Ko je najpreči za moje lijepo druženje?‘ Reče: ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Zatim tvoj otac.‘“ (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Sura El-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Kur\'anski ajet: „Gospodar tvoj zapovijeda da se samo Njemu klanjate i da roditeljima dobročinstvo činite. Kad jedno od njih dvoje, ili oboje, kod tebe starost dožive, ne reci im ni: ‚Uh!‘ — i ne podvikni na njih, i obraćaj im se riječima poštovanja punim. Budi prema njima pažljiv i ponizan i reci: ‚Gospodaru moj, smiluj im se, oni su mene, kad sam dijete bio, njegovali!‘“ (Sura El-Isra 17:23-24)\n\nHadis: „Došao je čovjek Allahovom Poslaniku (alejhis-selam) i upitao: ‚Ko je najpreči za moje lijepo druženje?‘ Reče: ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Zatim tvoj otac.‘“ (Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Sura El-Isra 17:23-24 • Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Zovi ili posjećuj roditelje i stariju rodbinu svake sedmice redovno, ne čekajući praznike.',
       'Spusti glas, odloži telefon i strpljivo slušaj čak i kad se priče ili pitanja ponavljaju.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
     neden:
         'Poštovanje tuđeg prava vidi se u svakodnevici: poštovanju brzine, propuštanju pješaka, slobodnoj traci za hitnu pomoć, čekanju reda i poštenom radu. Bahata vožnja, ubacivanje preko reda ili blokiranje trotoara kradu tuđe vrijeme i ugrožavaju nedužne živote.\n\n'
         'U islamu ljudska prava (hakovi) traže izravnu nadoknadu ili halal od oštećenog. Pravednost u saobraćaju, redovima i radu gradi sigurnije i mirnije društvo.',
-    delilTuru: 'Hadis',
+    delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Hadis: „Musliman je onaj od čijeg su jezika i ruku mirni drugi muslimani (i ljudi), a muhadžir je onaj ko napusti ono što je Allah zabranio.“ (Sahih el-Buhari, Iman 4)',
-    delilKaynagi: 'Sahih el-Buhari, Iman 4 • Sahih Muslim, Iman 64',
+        'Kur\'anski ajet: „Allah vam zapovijeda da odgovorne službe onima koji su ih dostojni povjeravate i kada ljudima sudite da pravično sudite. Kako je divan Allahov savjet! Allah doista sve čuje i sve vidi.“ (Sura En-Nisa 4:58)\n\nHadis: „Musliman je onaj od čijeg su jezika i ruku mirni drugi muslimani (i ljudi).“ (Sahih el-Buhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadis: „Vjernik je onaj od kojeg su ljudi sigurni za svoje živote i imetke.“ (Tirmizi, Iman 12; Nesai, Iman 8)',
+    delilKaynagi: 'Sura En-Nisa 4:58 • Sahih el-Buhari, Iman 4 • Tirmizi, Iman 12',
     adimlar: [
       'Poštuj ograničenja brzine, crveno svjetlo i pješačke prelaze; ne koristi telefon u vožnji i uvijek propusti vozila hitne pomoći.',
       'Ostavi slobodnima trotoare, mjesta za osobe s invaliditetom, zaustavne trake i ulaze u zgrade.',

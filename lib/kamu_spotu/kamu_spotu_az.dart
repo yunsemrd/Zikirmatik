@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
     neden:
         'Nəzarətsiz qısa video lentləri və fasiləsiz bildirişlər hər gün saatlarla vaxt aparır, diqqət müddətini qısaldır, göz və qaməti yorur. Gecə ekran işığı yuxu hormonunu azaldaraq səhər yorğunluğuna və evdə canlı ünsiyyətin zəifləməsinə səbəb olur. Gündəlik ekran vaxtını məhdudlaşdırmaq diqqəti, yuxunu və gündə 2–3 saat faydalı vaxtı geri qaytarır.\n\n'
         'Vaxt və sağlamlıq insanların çoxunun fərqinə varmadan israf etdiyi iki nemətdir. Cihazlar ibadətin, mütaliənin, işin və ailənin yerini tutmamalı, yalnız faydalı alət olaraq qalmalıdır.',
-    delilTuru: 'Hədisi-şərif',
+    delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Hədisi-şərif: «İki nemət vardır ki, insanların çoxu onların qədrini bilməkdə aldanır: sağlamlıq və boş vaxt.» (Səhih Buxari, Riqaq 1)',
-    delilKaynagi: 'Səhih Buxari, Riqaq 1',
+        'Quran ayəsi: «Əsrə and olsun ki, insan həqiqətən ziyan içindədir. Ancaq iman gətirib saleh əməllər edənlər, bir-birinə haqqı tövsiyə edənlər və bir-birinə səbri tövsiyə edənlər müstəsnadır.» (Əsr surəsi 103:1-3)\n\nHədisi-şərif: «İki nemət vardır ki, insanların çoxu onların qədrini bilməkdə aldanır: sağlamlıq və boş vaxt.» (Səhih Buxari, Riqaq 1)',
+    delilKaynagi: 'Əsr surəsi 103:1-3 • Səhih Buxari, Riqaq 1',
     adimlar: [
       'Vacib olmayan bildirişləri söndür və sosial şəbəkə, qısa video və oyun tətbiqlərinə gündəlik vaxt limiti qoy.',
       'Yatmazdan ən azı bir saat əvvəl telefonu yataq otağından kənarda qoy və sadə zəngli saatdan istifadə et.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'Rəbbinə və ailənə olan borclarla yanaşı, bədəninin də sənin üzərində haqqı var. Xəstəlik gəlməzdən əvvəl sağlamlığa qulluq etmək əməli şükürdür.',
     delilTuru: 'Hədisi-şərif',
     delilMetni:
-        'Hədisi-şərif: «Şübhəsiz, Rəbbinin sənin üzərində haqqı var, nəfsinin (bədəninin) sənin üzərində haqqı var, ailənin də sənin üzərində haqqı var; hər haqq sahibinə haqqını ver.» (Səhih Buxari, Savm 51)',
-    delilKaynagi: 'Səhih Buxari, Savm 51',
+        'Hədisi-şərif: «Şübhəsiz, Rəbbinin sənin üzərində haqqı var, nəfsinin (bədəninin) sənin üzərində haqqı var, ailənin də sənin üzərində haqqı var; hər haqq sahibinə haqqını ver.» (Səhih Buxari, Savm 51)\n\nHədisi-şərif: «Güclü mömin Allah qatında zəif mömindən daha xeyirli və daha sevimlidir; bununla belə, hər ikisində də xeyir vardır.» (Səhih Müslim, Qədər 34)',
+    delilKaynagi: 'Səhih Buxari, Savm 51 • Səhih Müslim, Qədər 34',
     adimlar: [
       'Sabit yatma və oyanma rejimi saxla, səhəri bir stəkan su və qısa dartınma hərəkətləri ilə başla.',
       'Həftədə beş gün ən azı 30 dəqiqə sürətli gəz və ya idman et.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'Yer üzü bizə korlamaq üçün deyil, qorumaq üçün əmanət edilib. İslam təmizliyi imanın yarısı sayır, yoldan əziyyət verən şeyi götürməyi və ağac əkməyi davamlı sədəqə hesab edir.',
     delilTuru: 'Hədisi-şərif',
     delilMetni:
-        'Hədisi-şərif: «Təmizlik imanın yarısıdır.» (Səhih Müslim, Təharət 1)\n\nHədisi-şərif: «Günəşin doğduğu hər gün insanın hər oynağı üçün sədəqə düşür: iki nəfər arasında ədalətlə hökm vermək sədəqədir, birinə miniyinə minməkdə və ya yükünü qaldırmaqda kömək etmək sədəqədir, gözəl söz sədəqədir, namaza atılan hər addım sədəqədir və yoldan zərərli şeyi götürmək sədəqədir.» (Səhih Buxari, Cihad 128)',
-    delilKaynagi: 'Səhih Müslim, Təharət 1 • Səhih Buxari, Cihad 128',
+        'Hədisi-şərif: «Təmizlik imanın yarısıdır.» (Səhih Müslim, Təharət 1)\n\nHədisi-şərif: «Günəşin doğduğu hər gün insanın hər oynağı üçün sədəqə düşür: iki nəfər arasında ədalətlə hökm vermək sədəqədir, birinə miniyinə minməkdə və ya yükünü qaldırmaqda kömək etmək sədəqədir, gözəl söz sədəqədir, namaza atılan hər addım sədəqədir və yoldan zərərli şeyi götürmək sədəqədir.» (Səhih Buxari, Cihad 128; Səhih Müslim, Zəkat 56)\n\nHədisi-şərif: «Bir müsəlman bir ağac əkərsə və ya əkin biçərsə, ondan bir insan, quş ya heyvan yeyərsə, bu onun üçün mütləq bir sədəqə olar.» (Səhih Buxari, Hərs 1; Səhih Müslim, Müsaqat 12)',
+    delilKaynagi: 'Səhih Müslim, Təharət 1 • Səhih Buxari, Cihad 128 • Səhih Buxari, Hərs 1',
     adimlar: [
       'Heç vaxt qablaşdırma, şüşə və ya siqaret kötüyünü yerə atma; zibil qutusuna çatana qədər yanında saxla.',
       'Evdə kağız, şüşə, metal və plastiki ayır; işlənmiş yağ və batareyaları adi zibilə atma.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
     neden:
         'Ani qəzəb stress hormonlarını yüksəldir, sağlam düşüncəni örtür və qısa əsəbiliyi sərt sözlərə və ya fiziki zorakılığa çevirir. Qəzəb partlayışları həyat yoldaşı və uşaqlarda qalıcı travma buraxır, münasibətləri və karyeranı saniyələr içində dağıda bilir. 15–20 saniyə dayanıb nəfəs almaq ağıllı düşüncəni geri qaytarır.\n\n'
         'Peyğəmbər təlimində əsl güc başqalarını yıxmaq deyil, qəzəb anında özünə sahib çıxmaqdır. Səsi sakit saxlamaq və bir addım geri çəkilmək ömürlük peşmanlığın qarşısını alır.',
-    delilTuru: 'Hədisi-şərif',
+    delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Hədisi-şərif: «Güclü adam güləşdə qalib gələn deyil; əsl güclü qəzəb anında özünə hakim olandır.» (Səhih Buxari, Ədəb 76)\n\nHədisi-şərif: «Bir nəfər Peyğəmbərə (s.ə.s.) dedi: "Mənə nəsihət ver." Buyurdu: "Qəzəblənmə." Adam xahişini bir neçə dəfə təkrarladı, hər dəfə buyurdu: "Qəzəblənmə."» (Səhih Buxari, Ədəb 76)',
-    delilKaynagi: 'Səhih Buxari, Ədəb 76 • Səhih Müslim, Birr 107',
+        'Quran ayəsi: «O kəslər ki, bolluqda da, darlıqda da Allah yolunda xərcləyir, qəzəblərini udur və insanları bağışlayırlar. Allah yaxşılıq edənləri sevir.» (Ali-İmran surəsi 3:134)\n\nHədisi-şərif: «Güclü adam güləşdə qalib gələn deyil; əsl güclü qəzəb anında özünə hakim olandır.» (Səhih Buxari, Ədəb 76; Səhih Müslim, Birr 107)\n\nHədisi-şərif: «Bir nəfər Peyğəmbərə (s.ə.s.) dedi: "Mənə nəsihət ver." Buyurdu: "Qəzəblənmə." Adam xahişini bir neçə dəfə təkrarladı, hər dəfə buyurdu: "Qəzəblənmə."» (Səhih Buxari, Ədəb 76)',
+    delilKaynagi: 'Ali-İmran surəsi 3:134 • Səhih Buxari, Ədəb 76',
     adimlar: [
       'Qəzəb yüksələndə cavab verməzdən əvvəl ən azı 10 saniyə sus və yavaş nəfəs al.',
       'Vəziyyətini dəyiş — ayaqüstəsənsə otur, oturmusansa uzan, yaxud gərginlik azalana qədər başqa otağa keç.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'Quran valideynlərə yaxşılığı Allaha ibadətdən dərhal sonra gətirir və hətta «uf» deməyi belə qadağan edir. Valideynlərə və böyüklərə qayğı ömür boyu davam edən şükran borcudur.',
     delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Quran ayəsi: «Rəbbin yalnız Ona ibadət etməyi və valideynlərə yaxşılıq etməyi buyurdu. Əgər onlardan biri və ya hər ikisi sənin yanında qocalığa çatsa, onlara "uf" belə demə, onları qovma və onlara xoş söz söylə.» (İsra surəsi 17:23)\n\nHədisi-şərif: «Bir nəfər Allah Rəsulunun (s.ə.s.) yanına gəlib soruşdu: "İnsanlar arasında gözəl rəftarıma ən layiq kimdir?" Buyurdu: "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Sonra atan."» (Səhih Müslim, Birr 2)',
-    delilKaynagi: 'İsra surəsi 17:23 • Səhih Müslim, Birr 2',
+        'Quran ayəsi: «Rəbbin yalnız Ona ibadət etməyi və valideynlərə yaxşılıq etməyi buyurdu. Əgər onlardan biri və ya hər ikisi sənin yanında qocalığa çatsa, onlara "uf" belə demə, onları qovma və onlara xoş söz söylə. Onlara mərhəmət və təvazökarlıqla qanad açaraq: "Rəbbim! Kiçik ikən məni mərhəmətlə böyütdükləri kimi Sən də onlara rəhm et!" – de.» (İsra surəsi 17:23-24)\n\nHədisi-şərif: «Bir nəfər Allah Rəsulunun (s.ə.s.) yanına gəlib soruşdu: "İnsanlar arasında gözəl rəftarıma ən layiq kimdir?" Buyurdu: "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Sonra atan."» (Səhih Buxari, Ədəb 2; Səhih Müslim, Birr 2)',
+    delilKaynagi: 'İsra surəsi 17:23-24 • Səhih Buxari, Ədəb 2; Səhih Müslim, Birr 2',
     adimlar: [
       'Bayramları gözləmədən hər həftə müntəzəm olaraq valideynlərinə və yaşlı qohumlarına zəng et və ya baş çək.',
       'Səsini alçalt, telefonu kənara qoy və hekayələr və ya suallar təkrarlansa belə səbirlə dinlə.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
     neden:
         'Başqalarının haqqına hörmət gündəlik davranışlardan başlayır: sürət həddinə əməl etmək, piyada keçidində yol vermək, təcili zolağı boş saxlamaq, növbə gözləmək və dürüst işləmək. Ehtiyatsız sürmək, növbəni pozmaq və ya səkiləri bağlamaq başqalarının vaxtını oğurlayır və günahsız həyatları təhlükəyə atır.\n\n'
         'İslamda qul haqqı zərər çəkən şəxslə halallaşmağı və ya haqqı bərpa etməyi tələb edir. Yolda, növbədə və işdə ədalətli olmaq daha təhlükəsiz və sakit cəmiyyət qurur.',
-    delilTuru: 'Hədisi-şərif',
+    delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Hədisi-şərif: «Müsəlman o kəsdir ki, müsəlmanlar (və insanlar) onun dilindən və əlindən əmin-amanlıqda olsunlar; mühacir isə Allahın qadağan etdiklərini tərk edəndir.» (Səhih Buxari, İman 4)',
-    delilKaynagi: 'Səhih Buxari, İman 4 • Səhih Müslim, İman 64',
+        'Quran ayəsi: «Şübhəsiz ki, Allah sizə əmanətləri sahiblərinə qaytarmağı və insanlar arasında hökm verdiyiniz zaman ədalətlə hökm verməyi əmr edir. Allah bununla sizə necə də gözəl öyüd verir! Şübhəsiz ki, Allah Eşidəndir, Görəndir.» (Nisa surəsi 4:58)\n\nHədisi-şərif: «Müsəlman o kəsdir ki, müsəlmanlar (və insanlar) onun dilindən və əlindən əmin-amanlıqda olsunlar.» (Səhih Buxari, İman 4; Səhih Müslim, İman 64)\n\nHədisi-şərif: «Mömin, insanların canları və malları barədə özündən əmin olduğu kimsədir.» (Tirmizi, İman 12; Nəsai, İman 8)',
+    delilKaynagi: 'Nisa surəsi 4:58 • Səhih Buxari, İman 4 • Tirmizi, İman 12',
     adimlar: [
       'Sürət həddinə, qırmızı işığa və piyada keçidlərinə əməl et; sükan arxasında telefondan istifadə etmə və təcili yardım maşınlarına yol ver.',
       'Səkiləri, əlillər üçün dayanacaqları, təcili zolaqları və bina girişlərini boş saxla.',

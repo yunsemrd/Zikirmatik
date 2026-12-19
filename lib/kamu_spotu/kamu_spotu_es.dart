@@ -87,10 +87,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     neden:
         'Los videos cortos sin límite y las notificaciones constantes consumen horas al día, acortan la atención y fatigan ojos y postura. La luz nocturna de las pantallas inhibe la hormona del sueño, generando cansancio matutino y menos conversación real en casa. Limitar el tiempo diario de pantalla devuelve pronto la concentración, el buen descanso y dos o tres horas útiles cada día.\n\n'
         'El tiempo y la salud son dos bendiciones que muchos desperdician sin notarlo. Los dispositivos deben seguir siendo herramientas útiles sin reemplazar la adoración, la lectura, el trabajo ni la convivencia familiar.',
-    delilTuru: 'Hadiz',
+    delilTuru: 'Corán y Hadiz',
     delilMetni:
-        'Hadiz: «Hay dos bendiciones en las que muchas personas salen perdiendo (al desperdiciarlas): la salud y el tiempo libre.» (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Sahih al-Bukhari, Riqaq 1',
+        'Versículo coránico: «¡Por el tiempo! En verdad el ser humano está en perdición, excepto quienes creen, obran el bien y se recomiendan mutuamente la verdad y la paciencia.» (Sura Al-Asr 103:1-3)\n\nHadiz: «Hay dos bendiciones en las que muchas personas salen perdiendo (al desperdiciarlas): la salud y el tiempo libre.» (Sahih al-Bukhari, Riqaq 1)',
+    delilKaynagi: 'Sura Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       'Desactiva las notificaciones innecesarias y fija límites diarios estrictos para redes sociales, videos cortos y juegos.',
       'Deja el teléfono fuera del dormitorio al menos una hora antes de dormir y usa un despertador sencillo.',
@@ -127,8 +127,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
         'Tu cuerpo tiene un derecho claro sobre ti junto con tus deberes hacia Allah y tu familia. Cuidar tu salud antes de que llegue la enfermedad es gratitud práctica.',
     delilTuru: 'Hadiz',
     delilMetni:
-        'Hadiz: «Ciertamente tu Señor tiene un derecho sobre ti, tu propio cuerpo tiene un derecho sobre ti y tu familia tiene un derecho sobre ti; dale a cada cual el derecho que le corresponde.» (Sahih al-Bukhari, Sawm 51)',
-    delilKaynagi: 'Sahih al-Bukhari, Sawm 51',
+        'Hadiz: «Ciertamente tu Señor tiene un derecho sobre ti, tu propio cuerpo tiene un derecho sobre ti y tu familia tiene un derecho sobre ti; dale a cada cual el derecho que le corresponde.» (Sahih al-Bukhari, Sawm 51)\n\nHadiz: «El creyente fuerte es mejor y más amado por Allah que el creyente débil, aunque en ambos hay bien.» (Sahih Muslim, Qadar 34)',
+    delilKaynagi: 'Sahih al-Bukhari, Sawm 51 • Sahih Muslim, Qadar 34',
     adimlar: [
       'Mantén un horario estable de sueño y vigilia, iniciando la mañana con un vaso de agua y estiramientos breves.',
       'Camina a paso ligero o haz ejercicio al menos 30 minutos cinco días a la semana.',
@@ -163,8 +163,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
         'La tierra nos fue confiada para cuidarla, no para dañarla. El Islam considera la limpieza mitad de la fe y cuenta retirar un peligro del camino o plantar un árbol como caridad continua.',
     delilTuru: 'Hadiz',
     delilMetni:
-        'Hadiz: «La limpieza es la mitad de la fe.» (Sahih Muslim, Taharah 1)\n\nHadiz: «Cada articulación de la persona debe dar una caridad cada día que sale el sol: juzgar con justicia entre dos personas es caridad, ayudar a alguien con su montura o a cargar sus pertenencias es caridad, una buena palabra es caridad, cada paso hacia la oración es caridad, y retirar algo dañino del camino es caridad.» (Sahih al-Bukhari, Jihad 128)',
-    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128',
+        'Hadiz: «La limpieza es la mitad de la fe.» (Sahih Muslim, Taharah 1)\n\nHadiz: «Cada articulación de la persona debe dar una caridad cada día que sale el sol: juzgar con justicia entre dos personas es caridad, ayudar a alguien con su montura o a cargar sus pertenencias es caridad, una buena palabra es caridad, cada paso hacia la oración es caridad, y retirar algo dañino del camino es caridad.» (Sahih al-Bukhari, Jihad 128; Sahih Muslim, Zakat 56)\n\nHadiz: «Ningún musulmán planta un árbol ni siembra un cultivo del que luego coma un ave, una persona o un animal sin que eso sea una caridad para él.» (Sahih al-Bukhari, Harth 1; Sahih Muslim, Musaqat 12)',
+    delilKaynagi: 'Sahih Muslim, Taharah 1 • Sahih al-Bukhari, Jihad 128 • Sahih al-Bukhari, Harth 1',
     adimlar: [
       'Nunca tires envoltorios, botellas ni colillas al suelo; guarda los residuos hasta llegar a una papelera.',
       'Separa papel, vidrio, metal y plástico en casa, y nunca arrojes aceite usado ni pilas a la basura común.',
@@ -197,10 +197,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     neden:
         'La ira repentina dispara las hormonas del estrés, nubla el juicio y convierte una molestia pasajera en palabras duras o violencia física. Los arrebatos dejan heridas profundas en pareja e hijos y pueden arruinar relaciones o carreras en segundos. Pausar 15 a 20 segundos para respirar devuelve la serenidad.\n\n'
         'En la enseñanza profética, la auténtica fortaleza consiste en dominarse en el enojo, no en vencer a otros. Bajar el tono y dar un paso atrás evita arrepentimientos de por vida.',
-    delilTuru: 'Hadiz',
+    delilTuru: 'Corán y Hadiz',
     delilMetni:
-        'Hadiz: «El fuerte no es quien vence a otros en la lucha, sino quien se domina a sí mismo cuando está enojado.» (Sahih al-Bukhari, Adab 76)\n\nHadiz: «Un hombre dijo al Profeta (la paz sea con él): "Aconséjame." Él dijo: "No te enojes." El hombre repitió su petición varias veces y cada vez respondió: "No te enojes."» (Sahih al-Bukhari, Adab 76)',
-    delilKaynagi: 'Sahih al-Bukhari, Adab 76 • Sahih Muslim, Birr 107',
+        'Versículo coránico: «Quienes dan en caridad en la prosperidad y en la adversidad, contienen su ira y perdonan a la gente. Y Allah ama a quienes hacen el bien.» (Sura Ali Imran 3:134)\n\nHadiz: «El fuerte no es quien vence a otros en la lucha, sino quien se domina a sí mismo cuando está enojado.» (Sahih al-Bukhari, Adab 76; Sahih Muslim, Birr 107)\n\nHadiz: «Un hombre dijo al Profeta (la paz sea con él): "Aconséjame." Él dijo: "No te enojes." El hombre repitió su petición varias veces y cada vez respondió: "No te enojes."» (Sahih al-Bukhari, Adab 76)',
+    delilKaynagi: 'Sura Ali Imran 3:134 • Sahih al-Bukhari, Adab 76',
     adimlar: [
       'Cuando suba el enfado, guarda silencio al menos 10 segundos y respira despacio antes de responder.',
       'Cambia de postura —siéntate si estás de pie, recuéstate si estás sentado— o sal a otra habitación hasta que baje la tensión.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
         'El Corán sitúa la bondad hacia los padres justo después de adorar solo a Allah y prohíbe incluso un suspiro de fastidio («uf»). Cuidar de padres y ancianos es un deber de gratitud para toda la vida.',
     delilTuru: 'Corán y Hadiz',
     delilMetni:
-        'Versículo coránico: «Y tu Señor ha decretado que no adoréis sino a Él y que hagáis el bien a los padres. Si uno de ellos o ambos alcanzan la vejez junto a ti, no les digas ni siquiera "¡Uf!", ni los reprendas, sino háblales con palabras nobles.» (Sura Al-Isra 17:23)\n\nHadiz: «Un hombre preguntó al Mensajero de Allah (la paz sea con él): "¿Quién merece más mi buena compañía?" Respondió: "Tu madre." "¿Luego quién?" "Tu madre." "¿Luego quién?" "Tu madre." "¿Luego quién?" "Luego tu padre."» (Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Sura Al-Isra 17:23 • Sahih Muslim, Birr 2',
+        'Versículo coránico: «Y tu Señor ha decretado que no adoréis sino a Él y que hagáis el bien a los padres. Si uno de ellos o ambos alcanzan la vejez junto a ti, no les digas ni siquiera "¡Uf!", ni los reprendas, sino háblales con palabras nobles. Y cubre a ambos con el ala de la humildad por misericordia y di: "¡Señor mío! Ten misericordia de ellos como ellos me criaron cuando era pequeño."» (Sura Al-Isra 17:23-24)\n\nHadiz: «Un hombre preguntó al Mensajero de Allah (la paz sea con él): "¿Quién merece más mi buena compañía?" Respondió: "Tu madre." "¿Luego quién?" "Tu madre." "¿Luego quién?" "Tu madre." "¿Luego quién?" "Luego tu padre."» (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Sura Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Llama o visita a tus padres y familiares mayores con un ritmo semanal constante sin esperar fechas señaladas.',
       'Baja la voz, deja el teléfono a un lado y escucha con paciencia aunque se repitan historias o preguntas.',
@@ -269,10 +269,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEs = {
     neden:
         'Respetar los derechos de los demás se demuestra a diario: respetar límites de velocidad, ceder el paso en cruces peatonales, dejar libres los carriles de emergencia, esperar turno y trabajar con honradez. Conducir imprudentemente, colarse o bloquear aceras roba tiempo ajeno y pone vidas inocentes en peligro.\n\n'
         'En el Islam, los derechos de las personas requieren restitución directa o perdón del afectado. Practicar justicia en el tráfico, las filas y el trabajo construye una comunidad más segura y serena.',
-    delilTuru: 'Hadiz',
+    delilTuru: 'Corán y Hadiz',
     delilMetni:
-        'Hadiz: «El musulmán es aquel de cuya lengua y mano están a salvo los musulmanes (y la gente), y el emigrante (muhajir) es quien abandona lo que Allah ha prohibido.» (Sahih al-Bukhari, Iman 4)',
-    delilKaynagi: 'Sahih al-Bukhari, Iman 4 • Sahih Muslim, Iman 64',
+        'Versículo coránico: «En verdad, Allah os ordena devolver los depósitos a sus dueños y juzgar con justicia cuando juzguéis entre la gente. ¡Qué excelente es el consejo que Allah os da! Ciertamente Allah todo lo oye y todo lo ve.» (Sura An-Nisa 4:58)\n\nHadiz: «El musulmán es aquel de cuya lengua y mano están a salvo los musulmanes (y la gente).» (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadiz: «El creyente es aquel en quien la gente confía respecto a sus vidas y sus bienes.» (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
+    delilKaynagi: 'Sura An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
     adimlar: [
       'Respeta límites de velocidad, semáforos y pasos de peatones; no uses el teléfono al conducir y cede siempre a emergencias.',
       'Mantén libres aceras, plazas para personas con discapacidad, arcenes de emergencia y accesos a edificios.',

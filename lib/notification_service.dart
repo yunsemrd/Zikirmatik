@@ -85,10 +85,20 @@ Future<void> _arkaPlanSessizeAl(int index) async {
     );
     LanguageManager.init(dil);
     await NotificationService.init();
-    await StorageService.vakitSessizeAl(index);
+    final vakitler = await arkaPlanVakitleriniOku();
+    String? konumBugunIso;
+    if (vakitler != null) {
+      final konumSimdi = tz.TZDateTime.now(
+        NotificationService._vakitKonumu(vakitler),
+      );
+      konumBugunIso =
+          '${konumSimdi.year.toString().padLeft(4, '0')}-'
+          '${konumSimdi.month.toString().padLeft(2, '0')}-'
+          '${konumSimdi.day.toString().padLeft(2, '0')}';
+    }
+    await StorageService.vakitSessizeAl(index, gunIso: konumBugunIso);
     await NotificationService.cancelVakitNotification(index);
 
-    final vakitler = await arkaPlanVakitleriniOku();
     if (vakitler != null) {
       await NotificationService.schedulePrayerNotifications(
         vakitler,
@@ -328,7 +338,18 @@ class NotificationService {
       DateTimeComponents? matchDateTimeComponents,
     })?
     planlayici,
+    DateTime Function()? simdiGetir,
   }) async {
+    if (matchDateTimeComponents == null &&
+        (planlayici == null || simdiGetir != null)) {
+      final an = simdiGetir != null
+          ? tz.TZDateTime.from(simdiGetir(), tz.local)
+          : tz.TZDateTime.now(tz.local);
+      if (!scheduledDate.isAfter(an)) {
+        return androidScheduleMode;
+      }
+    }
+
     Future<void> cagir(AndroidScheduleMode mod) {
       if (planlayici != null) {
         return planlayici(
@@ -394,6 +415,7 @@ class NotificationService {
       DateTimeComponents? matchDateTimeComponents,
     })?
     planlayici,
+    DateTime Function()? simdiGetir,
   }) => _guvenliZonedSchedule(
     id: id,
     title: title,
@@ -404,6 +426,7 @@ class NotificationService {
     payload: payload,
     matchDateTimeComponents: matchDateTimeComponents,
     planlayici: planlayici,
+    simdiGetir: simdiGetir,
   );
 
   static Future<void> _siradaCalistir(Future<void> Function() islem) {
@@ -623,8 +646,9 @@ class NotificationService {
               ..sort((a, b) => a.key.compareTo(b.key)))
             .map((e) => '${e.key}=${e.value}')
             .join(',');
-    final bugunSessiz = (StorageService.bugunSessizVakitler().toList()..sort())
-        .join(',');
+    final bugunSessiz =
+        (StorageService.bugunSessizVakitler(gunIso: tarih).toList()..sort())
+            .join(',');
     final sahur = sahurZamani != null
         ? 'sahur:${sahurZamani.year.toString().padLeft(4, '0')}-'
               '${sahurZamani.month.toString().padLeft(2, '0')}-'
@@ -711,7 +735,26 @@ class NotificationService {
         _saatDakikaCoz(bugunVakitler['ogle']);
     final gOgle =
         _saatDakikaCoz(ilk['Dhuhr']) ?? _saatDakikaCoz(ilk['ogle']);
-    return bImsak == gImsak && bOgle == gOgle;
+    return bImsak != null &&
+        bOgle != null &&
+        bImsak == gImsak &&
+        bOgle == gOgle;
+  }
+
+  static String? _vakitHaritaIsoCoz(Map<String, dynamic> vakitler) {
+    final iso = vakitler['iso']?.toString().trim() ?? '';
+    if (iso.length == 10 && iso[4] == '-' && iso[7] == '-') {
+      return iso;
+    }
+    final tarih = vakitler['tarih']?.toString().trim() ?? '';
+    final parca = tarih.split('.');
+    if (parca.length == 3 &&
+        parca[0].length == 2 &&
+        parca[1].length == 2 &&
+        parca[2].length == 4) {
+      return '${parca[2]}-${parca[1]}-${parca[0]}';
+    }
+    return null;
   }
 
   @visibleForTesting
@@ -723,6 +766,10 @@ class NotificationService {
     if (gunler.isEmpty) return gunler;
     final ilkIso = gunler.first['iso']?.toString().trim() ?? '';
     if (ilkIso.isEmpty || ilkIso.compareTo(konumBugunIso) <= 0) {
+      return gunler;
+    }
+    final vakitIso = _vakitHaritaIsoCoz(bugunVakitler);
+    if (vakitIso != null && vakitIso != konumBugunIso) {
       return gunler;
     }
     return <Map<String, dynamic>>[
@@ -818,11 +865,13 @@ class NotificationService {
     final simdi = tz.TZDateTime.now(tz.local);
     await _gecmisHatirlatmalariTemizle(vakitler, konum, konumSimdi, simdi);
     final kapali = _kapaliVakitler();
-    final bugunSessiz = StorageService.bugunSessizVakitler();
     final konumBugunIso =
         '${konumSimdi.year.toString().padLeft(4, '0')}-'
         '${konumSimdi.month.toString().padLeft(2, '0')}-'
         '${konumSimdi.day.toString().padLeft(2, '0')}';
+    final bugunSessiz = StorageService.bugunSessizVakitler(
+      gunIso: konumBugunIso,
+    );
 
     final planGunSayisi = _varsayilanPlanGunSayisi();
     var adayGunler = gunlukVakitler;
@@ -873,8 +922,9 @@ class NotificationService {
       if (!force && prefs.getString('son_bildirim_imzasi') == imza) {
         final simdiKontrol = DateTime.now();
         final son = _sonAlarmDogrulama;
+        final fark = son == null ? null : simdiKontrol.difference(son);
         final yeniDogrulandi =
-            son != null && simdiKontrol.difference(son) < _dogrulamaAraligi;
+            fark != null && !fark.isNegative && fark < _dogrulamaAraligi;
         if (yeniDogrulandi ||
             await _planlarKuruluMu(cokGunlukPlan.beklenenIdler)) {
           if (!yeniDogrulandi) {
@@ -959,8 +1009,9 @@ class NotificationService {
     if (!force && prefs.getString('son_bildirim_imzasi') == imza) {
       final simdiKontrol = DateTime.now();
       final son = _sonAlarmDogrulama;
+      final fark = son == null ? null : simdiKontrol.difference(son);
       final yeniDogrulandi =
-          son != null && simdiKontrol.difference(son) < _dogrulamaAraligi;
+          fark != null && !fark.isNegative && fark < _dogrulamaAraligi;
       if (yeniDogrulandi ||
           await _planlarKuruluMu(bildirimPlani.beklenenIdler)) {
         if (!yeniDogrulandi) {
@@ -1116,7 +1167,13 @@ class NotificationService {
     Set<int>? bugunSessiz,
   }) {
     final kapaliVakitler = kapali ?? _kapaliVakitler();
-    final sessizVakitler = bugunSessiz ?? StorageService.bugunSessizVakitler();
+    final konumBugunIso =
+        '${konumSimdi.year.toString().padLeft(4, '0')}-'
+        '${konumSimdi.month.toString().padLeft(2, '0')}-'
+        '${konumSimdi.day.toString().padLeft(2, '0')}';
+    final sessizVakitler =
+        bugunSessiz ??
+        StorageService.bugunSessizVakitler(gunIso: konumBugunIso);
 
     final planlar = vakitPlanlariniHesapla(
       vakitler,
@@ -1154,7 +1211,7 @@ class NotificationService {
           );
           var kaynak = kaynakImsak.subtract(const Duration(minutes: 30));
           var zaman = tz.TZDateTime.from(kaynak, tz.local);
-          if (zaman.isBefore(simdi)) {
+          if (!zaman.isAfter(simdi)) {
             kaynakImsak = tz.TZDateTime(
               konum,
               konumSimdi.year,
@@ -1245,7 +1302,7 @@ class NotificationService {
           plan.kaynakDakika,
         ).subtract(Duration(minutes: hatirlatmaDk));
         var hatirlatmaZamani = tz.TZDateTime.from(hatirlatmaKaynak, tz.local);
-        if (hatirlatmaZamani.isBefore(simdi)) {
+        if (!hatirlatmaZamani.isAfter(simdi)) {
           hatirlatmaKaynak = tz.TZDateTime(
             konum,
             planKaynak.year,
@@ -1370,7 +1427,13 @@ class NotificationService {
     int maksGun = 7,
   }) {
     final kapaliVakitler = kapali ?? _kapaliVakitler();
-    final sessizVakitler = bugunSessiz ?? StorageService.bugunSessizVakitler();
+    final konumBugunIso =
+        '${konumSimdi.year.toString().padLeft(4, '0')}-'
+        '${konumSimdi.month.toString().padLeft(2, '0')}-'
+        '${konumSimdi.day.toString().padLeft(2, '0')}';
+    final sessizVakitler =
+        bugunSessiz ??
+        StorageService.bugunSessizVakitler(gunIso: konumBugunIso);
     final cumaAcik =
         StorageService.cumaBildirimi() && !kapaliVakitler.contains(2);
     final sahurAcik = StorageService.sahurAlarmi();
@@ -1438,7 +1501,7 @@ class NotificationService {
         );
         final yerelZaman = tz.TZDateTime.from(kaynakZaman, tz.local);
 
-        if (!yerelZaman.isBefore(simdi) && !_sessizAralikta(yerelZaman)) {
+        if (yerelZaman.isAfter(simdi) && !_sessizAralikta(yerelZaman)) {
           if (i == 2 && cumaAcik && kaynakZaman.weekday == DateTime.friday) {
             alarmlar.add(
               PlanliAlarm(
@@ -1473,7 +1536,7 @@ class NotificationService {
             kaynakZaman.subtract(Duration(minutes: hatirlatmaDk)),
             tz.local,
           );
-          if (!hatirlatmaYerel.isBefore(simdi) &&
+          if (hatirlatmaYerel.isAfter(simdi) &&
               !_sessizAralikta(hatirlatmaYerel)) {
             alarmlar.add(
               PlanliAlarm(
@@ -1495,40 +1558,46 @@ class NotificationService {
         }
       }
 
+      var ramazanGunu = false;
       if (sahurAcik) {
         final imsakSaat =
             _saatDakikaCoz(gunMap['Fajr']) ?? _saatDakikaCoz(gunMap['imsak']);
-        if (imsakSaat != null && _ramazanGunuMu(tarih, gunMap['hicri'])) {
-          final kaynakImsak = tz.TZDateTime(
-            konum,
-            tarih.year,
-            tarih.month,
-            tarih.day,
-            imsakSaat.saat,
-            imsakSaat.dakika,
-          );
-          final sahurYerel = tz.TZDateTime.from(
-            kaynakImsak.subtract(const Duration(minutes: 30)),
-            tz.local,
-          );
-          if (!sahurYerel.isBefore(simdi) && !_sessizAralikta(sahurYerel)) {
-            alarmlar.add(
-              PlanliAlarm(
-                id: cokGunlukSahurId(g),
-                vakitIndeksi: 0,
-                title: ceviri('sahur'),
-                body: ceviri('sahur_hatirlatma'),
-                zaman: sahurYerel,
-                aksiyonlu: false,
-                sahurMu: true,
-                kaynakHaftaGunu: kaynakImsak.weekday,
-              ),
+        if (imsakSaat != null) {
+          ramazanGunu = _ramazanGunuMu(tarih, gunMap['hicri']);
+          if (ramazanGunu) {
+            final kaynakImsak = tz.TZDateTime(
+              konum,
+              tarih.year,
+              tarih.month,
+              tarih.day,
+              imsakSaat.saat,
+              imsakSaat.dakika,
             );
+            final sahurYerel = tz.TZDateTime.from(
+              kaynakImsak.subtract(const Duration(minutes: 30)),
+              tz.local,
+            );
+            if (sahurYerel.isAfter(simdi) && !_sessizAralikta(sahurYerel)) {
+              alarmlar.add(
+                PlanliAlarm(
+                  id: cokGunlukSahurId(g),
+                  vakitIndeksi: 0,
+                  title: ceviri('sahur'),
+                  body: ceviri('sahur_hatirlatma'),
+                  zaman: sahurYerel,
+                  aksiyonlu: false,
+                  sahurMu: true,
+                  kaynakHaftaGunu: kaynakImsak.weekday,
+                ),
+              );
+            }
           }
         }
       }
 
-      imzaParcalari.add('$iso:${gunSaatleri.join(",")}');
+      imzaParcalari.add(
+        '$iso:${gunSaatleri.join(",")}${sahurAcik ? ":r${ramazanGunu ? 1 : 0}" : ""}',
+      );
     }
 
     final beklenenIdler = {for (final alarm in alarmlar) alarm.id};
@@ -1590,7 +1659,7 @@ class NotificationService {
         );
         var planlananVakit = tz.TZDateTime.from(kaynakZaman, tz.local);
 
-        if (planlananVakit.isBefore(simdi) || bugunSessiz.contains(i)) {
+        if (!planlananVakit.isAfter(simdi) || bugunSessiz.contains(i)) {
           final yarinKaynak = tz.TZDateTime(
             konum,
             konumSimdi.year,
@@ -1639,7 +1708,7 @@ class NotificationService {
       var zaman = tz.TZDateTime.from(kaynak, tz.local);
       var deneme = 0;
       while ((kaynak.weekday != DateTime.friday ||
-              zaman.isBefore(simdi) ||
+              !zaman.isAfter(simdi) ||
               (bugunOgleSessiz &&
                   kaynak.year == konumSimdi.year &&
                   kaynak.month == konumSimdi.month &&

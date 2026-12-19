@@ -28,7 +28,9 @@ DateTime sehirDuvarSaati(Map<String, dynamic> vakitler, {DateTime? simdi}) {
     final t = simdi == null
         ? tz.TZDateTime.now(location)
         : tz.TZDateTime.from(simdi, location);
-    return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);
+    return t.subtract(
+      Duration(milliseconds: t.millisecond, microseconds: t.microsecond),
+    );
   }
 
   final n = simdi ?? DateTime.now();

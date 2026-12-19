@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'cities.dart';
 import 'clock_service.dart';
@@ -114,6 +115,10 @@ class _RamazanPageState extends State<RamazanPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.sehir != widget.sehir ||
         oldWidget.veriYukleyici != widget.veriYukleyici) {
+      setState(() {
+        _gunler = const [];
+        _imsakiyeHata = null;
+      });
       if (_imsakiyeBaslatildi) {
         _imsakiyeYukle();
       }
@@ -173,10 +178,17 @@ class _RamazanPageState extends State<RamazanPage> {
       _buguneKaydir();
     } catch (e) {
       if (!mounted || gecerliIstek != _istekId) return;
+      final hata = ceviri('hata_vakit');
+      final doluIdiyse = _gunler.isNotEmpty;
       setState(() {
-        _imsakiyeHata = ceviri('hata_vakit');
+        _imsakiyeHata = hata;
         _imsakiyeYukleniyor = false;
       });
+      if (doluIdiyse) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(hata, textDirection: metinYonu)),
+        );
+      }
     }
   }
 
@@ -1111,7 +1123,7 @@ class _ImsakiyeSatiri extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     tarihMetni,
                     textDirection: TextDirection.ltr,
@@ -1272,17 +1284,79 @@ DateTime? _vakitZamani(String ham, DateTime simdi) {
   if (parca.length < 2) return null;
   final saat = int.tryParse(parca[0].trim());
   final dakika = int.tryParse(parca[1].trim().split(' ').first);
-  if (saat == null || dakika == null) return null;
-  var zaman = DateTime(simdi.year, simdi.month, simdi.day, saat, dakika);
-  if (zaman.isBefore(simdi)) {
-    zaman = DateTime(simdi.year, simdi.month, simdi.day + 1, saat, dakika);
+  if (saat == null ||
+      dakika == null ||
+      saat < 0 ||
+      saat > 23 ||
+      dakika < 0 ||
+      dakika > 59) {
+    return null;
   }
-  return zaman;
+  if (simdi is tz.TZDateTime) {
+    var zaman = tz.TZDateTime(
+      simdi.location,
+      simdi.year,
+      simdi.month,
+      simdi.day,
+      saat,
+      dakika,
+    );
+    if (!zaman.isAfter(simdi)) {
+      zaman = tz.TZDateTime(
+        simdi.location,
+        simdi.year,
+        simdi.month,
+        simdi.day + 1,
+        saat,
+        dakika,
+      );
+    }
+    return zaman;
+  }
+  final simdiDuvar = DateTime.utc(
+    simdi.year,
+    simdi.month,
+    simdi.day,
+    simdi.hour,
+    simdi.minute,
+    simdi.second,
+    simdi.millisecond,
+    simdi.microsecond,
+  );
+  var zamanDuvar = DateTime.utc(
+    simdi.year,
+    simdi.month,
+    simdi.day,
+    saat,
+    dakika,
+  );
+  if (!zamanDuvar.isAfter(simdiDuvar)) {
+    zamanDuvar = DateTime.utc(
+      simdi.year,
+      simdi.month,
+      simdi.day + 1,
+      saat,
+      dakika,
+    );
+  }
+  return zamanDuvar;
 }
 
 String _kalanMetni(DateTime? hedef, DateTime simdi) {
   if (hedef == null) return '--:--';
-  var kalan = hedef.difference(simdi);
+  final ref = (hedef.isUtc && !simdi.isUtc)
+      ? DateTime.utc(
+          simdi.year,
+          simdi.month,
+          simdi.day,
+          simdi.hour,
+          simdi.minute,
+          simdi.second,
+          simdi.millisecond,
+          simdi.microsecond,
+        )
+      : simdi;
+  var kalan = hedef.difference(ref);
   if (kalan.isNegative) kalan = Duration.zero;
   final saat = kalan.inHours.toString().padLeft(2, '0');
   final dakika = (kalan.inMinutes % 60).toString().padLeft(2, '0');
