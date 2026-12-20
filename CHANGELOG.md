@@ -2,6 +2,22 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.62] - 2026-12-20
+
+### Performans
+
+- Çekmece animasyonları `FadeTransition` ve `SlideTransition` ile GPU katmanına taşındı; `DhikrRing`, `QuranPage` sayfa/slider geçişleri, `RamazanPage` geri sayımı ve `EsmaulHusnaPage` favori yıldızı yaprak düzeyinde izole edildi.
+- `AppTheme.olustur` önbelleklendi, Kâbe arka plan görseli açılışta `precacheImage` ile önbelleğe alındı ve Kur'an PDF render tavanı ekran çözünürlüğüne göre dinamik hale getirildi.
+- `DhikrRing` içinde `ScaleTransition` ve tek `FittedBox` kullanıldı; İmsakiye ve Kur'an çekmece listeleri `cacheExtent: 480` ve `addAutomaticKeepAlives: false` ile iyileştirildi.
+
+### Düzeltildi
+
+- `NotificationService` Android bildirim detaylarına alarm kategorisi/görünürlüğü/ses özniteliği eklendi; `AndroidManifest.xml` alıcısına `directBootAware`, `LOCKED_BOOT_COMPLETED` ve `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` eklendi.
+- `StorageService` içinde `init()` memoize edildi, `reload()` sırası, `v7` migrasyonu (`_kYuksekEnlem` ve silme doğrulaması), sıralı toplam zikir yazımı, `saveKapaliVakitler` kopya güvenliği, sessiz aralık/hatırlatma sınırları, `resmiHicri` ISO doğrulaması ve `saveTemaRengi` yazma kontrolü düzeltildi.
+- `PrayerService` takvim doğrulamaları `DateTime.utc` ile yapıldı; koordinat doğrulaması ve `-0.0` normalizasyonu eklendi; `ClockService` gözlemci temizliği ve korumasız `unawaited` hata yakalamaları tamamlandı.
+- WCAG AA kontrastı (`textMuted`, `onError`), 48dp dokunma hedefleri (`DhikrRing`, `QiblaPage`), Kur'an ikon `tooltip`'leri ve Farsça/Urduca arama normalizasyonu iyileştirildi; `QuranPage` aktif sure vurgusu, `AppDrawerHost` `endDrawer` durum dinleyicisi, `sehirSeciciAc` çift seçim kilidi, ana ekran sıfırlama çift diyalog kilidi ve `RamazanPage` gün değişimi yenilemesi düzeltildi.
+- `kamu_spotu_fa`, `kamu_spotu_az`, `kamu_spotu_en` metin düzeltmeleri, `BirakmaTakibi` UTC/maliyet temizliği, `_sakinBaslik` rune-güvenli dilimlemesi, `tesbihat_page` güvenli metin yedeklemesi ile `PRIVACY_POLICY.md` / `privacy_page.dart` temizliği ve tarih güncellemesi yapıldı.
+
 ## [1.3.59] - 2026-12-20
 
 ### Düzeltildi
