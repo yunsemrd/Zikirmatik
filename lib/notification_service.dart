@@ -88,7 +88,7 @@ void bildirimAksiyonu(NotificationResponse response) {
   final parca = (response.payload ?? '').split(':');
   final index = int.tryParse(parca.isEmpty ? '' : parca.last);
   if (index == null || index < 0 || index >= 6) return;
-  unawaited(_arkaPlanSessizeAl(index));
+  unawaited(_arkaPlanSessizeAl(index).catchError((Object _) {}));
 }
 
 @visibleForTesting
@@ -186,6 +186,9 @@ class NotificationService {
         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
         importance: Importance.max,
         priority: Priority.high,
+        category: AndroidNotificationCategory.alarm,
+        visibility: NotificationVisibility.public,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
         playSound: true,
         enableVibration: true,
         silent: false,

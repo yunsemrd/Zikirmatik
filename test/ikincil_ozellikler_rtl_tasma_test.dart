@@ -31,7 +31,7 @@ Widget _rtlDarApp(Widget child) {
 }
 
 List<Map<String, String>> _ornekAylikListe() {
-  final bugun = DateTime.now();
+  final bugun = DateTime(2026, 3, 15);
   String iki(int v) => v.toString().padLeft(2, '0');
   return List.generate(30, (i) {
     final gun = bugun.add(Duration(days: i));

@@ -71,9 +71,19 @@ Future<void> main() async {
             label: ceviri('ayarlar'),
             onPressed: () {
               if (durum == IzinDurumu.tamAlarmYok) {
-                unawaited(NotificationService.tamAlarmIzniIste());
+                unawaited(
+                  NotificationService.tamAlarmIzniIste().then<void>(
+                    (_) {},
+                    onError: (Object _) {},
+                  ),
+                );
               } else {
-                unawaited(openAppSettings());
+                unawaited(
+                  openAppSettings().then<void>(
+                    (_) {},
+                    onError: (Object _) {},
+                  ),
+                );
               }
             },
           ),

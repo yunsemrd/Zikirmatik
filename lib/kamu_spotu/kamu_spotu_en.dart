@@ -76,7 +76,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'Disable online wagering transactions on your bank cards and ask a trusted family member to help review household spending.',
       'Accept past losses as closed and resist the urge to "win it back," which only increases debt.',
       'Set up a realistic monthly debt-repayment plan based strictly on lawful income and modest expenses.',
-      'Reach out to a behavioral addiction counselor or support line (such as YEDAM 115) when urges return.',
+      'Reach out to a behavioral addiction counselor or support line (such as YEDAM 115 in Türkiye) when urges return.',
     ],
     destekHatti:
         'Free, confidential behavioral addiction counseling is available through local support services (e.g., YEDAM 115 in Türkiye).',

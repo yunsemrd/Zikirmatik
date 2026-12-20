@@ -289,8 +289,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'Quran ticarəti halal, faizi (ribanı) isə qəti haram edib. Peyğəmbərimiz (s.ə.s.) də ödəmək niyyəti ilə borc alana Allahın kömək edəcəyini bildirib, məsuliyyətsiz borclanmadan çəkindirib.',
     delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Quran ayəsi: «...Allah ticarəti halal, faizi isə haram etmişdir...» (Bəqərə surəsi 2:275)\n\nHədisi-şərif: «Kim insanların malını ödəmək niyyəti ilə alarsa, Allah ona ödəməkdə kömək edər; kim də onu tələf etmək (qaytarmamaq) niyyəti ilə alarsa, Allah onu həlak edər.» (Səhih Buxari, İstiqlaz 2)',
-    delilKaynagi: 'Bəqərə surəsi 2:275 • Səhih Buxari, İstiqlaz 2',
+        'Quran ayəsi: «...Allah ticarəti halal, faizi isə haram etmişdir...» (Bəqərə surəsi 2:275)\n\nHədisi-şərif: «Kim insanların malını ödəmək niyyəti ilə alarsa, Allah ona ödəməkdə kömək edər; kim də onu tələf etmək (qaytarmamaq) niyyəti ilə alarsa, Allah onu həlak edər.» (Səhih Buxari, İstiqraz 2)',
+    delilKaynagi: 'Bəqərə surəsi 2:275 • Səhih Buxari, İstiqraz 2',
     adimlar: [
       'Aylıq gəlir və xərclərini yaz və zəruri olmayan nümayişkaranə və ya ani alışları kəs.',
       'Yüksək faizli kreditlərdən, ağır taksitlərdən və köhnə borcu yeni borcla bağlamaqdan uzaq dur.',

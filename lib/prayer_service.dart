@@ -72,7 +72,7 @@ _trVakitPaketiniCozVeFiltrele(
         gunNum > 31) {
       throw const FormatException('Geçersiz tarih aralığı');
     }
-    final kontrol = DateTime(y, ayNum, gunNum);
+    final kontrol = DateTime.utc(y, ayNum, gunNum);
     if (kontrol.year != y || kontrol.month != ayNum || kontrol.day != gunNum) {
       throw const FormatException('Geçersiz takvim tarihi');
     }
@@ -1353,7 +1353,7 @@ class PrayerService {
           gunNum > 31) {
         continue;
       }
-      final kontrol = DateTime(yNum, ayNum, gunNum);
+      final kontrol = DateTime.utc(yNum, ayNum, gunNum);
       if (kontrol.year != yNum ||
           kontrol.month != ayNum ||
           kontrol.day != gunNum) {
@@ -1877,6 +1877,30 @@ class PrayerService {
     );
   }
 
+  static ({double lat, double lon}) _koordinatlariDogrulaVeNormalizeEt(
+    double latitude,
+    double longitude,
+  ) {
+    if (!latitude.isFinite || latitude < -90 || latitude > 90) {
+      throw ArgumentError.value(
+        latitude,
+        'latitude',
+        'Enlem -90 ile 90 arasında sonlu bir değer olmalıdır',
+      );
+    }
+    if (!longitude.isFinite || longitude < -180 || longitude > 180) {
+      throw ArgumentError.value(
+        longitude,
+        'longitude',
+        'Boylam -180 ile 180 arasında sonlu bir değer olmalıdır',
+      );
+    }
+    return (
+      lat: latitude == 0 ? 0.0 : latitude,
+      lon: longitude == 0 ? 0.0 : longitude,
+    );
+  }
+
   static Future<({List<Map<String, String>> aylik, String? timezone})>
   _fetchAladhanMonthlyByCoordinates(
     double lat,
@@ -1885,11 +1909,14 @@ class PrayerService {
     int? yil,
     int? ay,
   }) async {
+    final norm = _koordinatlariDogrulaVeNormalizeEt(lat, lon);
+    final normLat = norm.lat;
+    final normLon = norm.lon;
     final now = _sehirSimdi(timezone: timezone);
     final hedefYil = yil ?? now.year;
     final yolEk = ay == null ? '$hedefYil' : '$hedefYil/$ay';
     final url =
-        "https://api.aladhan.com/v1/calendar/$yolEk?latitude=$lat&longitude=$lon${_aladhanAyarParametreleri()}";
+        "https://api.aladhan.com/v1/calendar/$yolEk?latitude=$normLat&longitude=$normLon${_aladhanAyarParametreleri()}";
 
     final response = await httpClient
         .get(Uri.parse(url))
@@ -1905,8 +1932,8 @@ class PrayerService {
         if (gercekYil != hedefYil) {
           try {
             final ek = await _fetchAladhanMonthlyByCoordinates(
-              lat,
-              lon,
+              normLat,
+              normLon,
               timezone: donenTz,
               yil: gercekYil,
               ay: ay,
@@ -2048,14 +2075,15 @@ class PrayerService {
     double longitude, {
     String? cacheKey,
   }) {
+    final norm = _koordinatlariDogrulaVeNormalizeEt(latitude, longitude);
     final anahtar =
-        '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}|${_ayarImzasi()}|${cacheKey ?? ''}';
+        '${norm.lat.toStringAsFixed(4)},${norm.lon.toStringAsFixed(4)}|${_ayarImzasi()}|${cacheKey ?? ''}';
     final ucan = _ucanKoordinatIstekler[anahtar];
     if (ucan != null) return ucan;
 
     final istek = _fetchPrayerTimesByCoordinatesInternal(
-      latitude,
-      longitude,
+      norm.lat,
+      norm.lon,
       cacheKey: cacheKey,
     );
     _ucanKoordinatIstekler[anahtar] = istek;

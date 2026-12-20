@@ -71,10 +71,9 @@ class _DhikrRingState extends State<DhikrRing>
   Widget build(BuildContext context) {
     final butonStili = TextButton.styleFrom(
       foregroundColor: AppColors.textSecondary,
-      visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      minimumSize: const Size(0, 32),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      minimumSize: const Size(48, 48),
+      tapTargetSize: MaterialTapTargetSize.padded,
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
@@ -83,7 +82,7 @@ class _DhikrRingState extends State<DhikrRing>
     return LayoutBuilder(
       builder: (context, constraints) {
         final genislikSiniri = constraints.maxWidth - 8;
-        const altSatirPayi = 72.0;
+        const altSatirPayi = 88.0;
         final yukseklikSiniri = constraints.hasBoundedHeight
             ? constraints.maxHeight - altSatirPayi
             : double.infinity;
@@ -127,10 +126,8 @@ class _DhikrRingState extends State<DhikrRing>
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _tap,
-                  child: AnimatedBuilder(
-                    animation: _scale,
-                    builder: (context, child) =>
-                        Transform.scale(scale: _scale.value, child: child),
+                  child: ScaleTransition(
+                    scale: _scale,
                     child: SizedBox(
                       width: size,
                       height: size,
@@ -160,41 +157,38 @@ class _DhikrRingState extends State<DhikrRing>
                             ),
                           ),
                           Positioned.fill(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: size * 0.74,
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        '${widget.counter}',
-                                        textDirection: TextDirection.ltr,
-                                        maxLines: 1,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displayLarge
-                                            ?.copyWith(
-                                          fontSize: 62,
-                                          height: 1,
-                                          color: AppColors.textPrimary,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
+                            child: Padding(
+                              padding: EdgeInsets.all(size * 0.13),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '${widget.counter}',
+                                      textDirection: TextDirection.ltr,
+                                      maxLines: 1,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .displayLarge
+                                          ?.copyWith(
+                                        fontSize: 62,
+                                        height: 1,
+                                        color: AppColors.textPrimary,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Icon(
-                                    Icons.add_rounded,
-                                    color: AppColors.textMuted
-                                        .withValues(alpha: 0.8),
-                                    size: 18,
-                                  ),
-                                ],
+                                    const SizedBox(height: 10),
+                                    Icon(
+                                      Icons.add_rounded,
+                                      color: AppColors.textMuted
+                                          .withValues(alpha: 0.8),
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

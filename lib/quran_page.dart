@@ -422,9 +422,14 @@ class QuranPage extends StatefulWidget {
         case 0x0671:
           buffer.write('ا');
         case 0x0629:
+        case 0x06C1:
+        case 0x06D5:
           buffer.write('ه');
         case 0x0649:
+        case 0x06CC:
           buffer.write('ي');
+        case 0x06A9:
+          buffer.write('ك');
         case 0x0130:
         case 0x0049:
         case 0x0131:
@@ -466,6 +471,16 @@ class QuranPage extends StatefulWidget {
     return buffer.toString();
   }
 
+  @visibleForTesting
+  static double renderMaxBoyutHesapla(
+    double mantiksalGenislik,
+    double pixelOrani,
+  ) {
+    final fiziksel = mantiksalGenislik * pixelOrani;
+    if (!fiziksel.isFinite || fiziksel <= 0) return 1800.0;
+    return (fiziksel * 1.5).clamp(1600.0, 2400.0);
+  }
+
   @override
   State<QuranPage> createState() => _QuranPageState();
 }
@@ -486,6 +501,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   bool _okumaModu = false;
   bool _sistemArayuzuGizli = false;
   int _yuklemeNesli = 0;
+  double _renderMaxBoyut = 1800.0;
   bool _kaldiginYerUyarisiBekliyor = false;
   int? _kullaniciSeciliSureIndex;
   int _drawerSekme = 0;
@@ -599,6 +615,14 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _yerImleri = _yerImleriSync().toSet();
     unawaited(_pdfDesteginiHazirla());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    _renderMaxBoyut = QuranPage.renderMaxBoyutHesapla(size.width, dpr);
   }
 
   Future<void> _pdfDesteginiHazirla() async {
@@ -764,8 +788,8 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   Future<PdfPageImage?> _yuksekCozunurlukRender(PdfPage page) {
-    const double hedefOlcek = 2.5;
-    const double maxBoyut = 2400.0;
+    const double hedefOlcek = 2.0;
+    final double maxBoyut = _renderMaxBoyut;
     final double enUzun = math.max(page.width, page.height);
     final double olcek =
         enUzun > 0 ? math.min(hedefOlcek, maxBoyut / enUzun) : hedefOlcek;
@@ -774,7 +798,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
       height: page.height * olcek,
       format: PdfPageImageFormat.jpeg,
       backgroundColor: '#FFFFFF',
-      quality: 92,
+      quality: 85,
     );
   }
 
@@ -979,9 +1003,11 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
   Widget _sayfaButonu({
     required IconData icon,
+    required String tooltip,
     required VoidCallback? onTap,
   }) {
     return IconButton(
+      tooltip: tooltip,
       onPressed: onTap,
       style: IconButton.styleFrom(
         backgroundColor: AppColors.surfaceElevated,
@@ -1258,6 +1284,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
             children: [
               _sayfaButonu(
                 icon: Icons.arrow_back_ios_new_rounded,
+                tooltip: ceviri('geri'),
                 onTap:
                     _currentPage > 1 ? () => _goToPage(_currentPage - 1) : null,
               ),
@@ -1298,6 +1325,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
               ),
               _sayfaButonu(
                 icon: Icons.arrow_forward_ios_rounded,
+                tooltip: ceviri('tesbihat_sonraki'),
                 onTap: _currentPage < _totalPages
                     ? () => _goToPage(_currentPage + 1)
                     : null,
@@ -1374,6 +1402,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                     ),
                   ),
                   IconButton(
+                    tooltip: ceviri('kapat'),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.close_rounded,
@@ -1484,6 +1513,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
               ),
               suffixIcon: _sureArama.isNotEmpty
                   ? IconButton(
+                      tooltip: ceviri('temizle'),
                       icon: const Icon(
                         Icons.close_rounded,
                         size: 16,

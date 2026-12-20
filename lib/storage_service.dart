@@ -8,6 +8,8 @@ import 'theme/app_theme.dart';
 
 class StorageService {
   static SharedPreferences? _prefs;
+  static Future<void>? _initFuture;
+  static bool _initTamamlandi = false;
 
   static const String _kToplamZikir = 'toplam_zikir';
   static const String _kKapaliVakitler = 'kapali_vakitler';
@@ -61,10 +63,28 @@ class StorageService {
   static const int varsayilanSessizBaslangic = 23 * 60;
   static const int varsayilanSessizBitis = 6 * 60;
 
-  static Future<void> init() async {
-    _prefs ??= await SharedPreferences.getInstance();
-    await _ayarSadelestirmeMigrasyonuUygula(_prefs!);
-    _gorunumNotifierlariGuncelle();
+  static Future<void> init() {
+    if (_initTamamlandi && _prefs != null) {
+      return Future<void>.value();
+    }
+    final mevcut = _initFuture;
+    if (mevcut != null) return mevcut;
+    late final Future<void> gelecek;
+    gelecek = () async {
+      try {
+        _prefs ??= await SharedPreferences.getInstance();
+        await _ayarSadelestirmeMigrasyonuUygula(_prefs!);
+        _gorunumNotifierlariGuncelle();
+        _initTamamlandi = true;
+      } catch (e, st) {
+        if (identical(_initFuture, gelecek)) {
+          _initFuture = null;
+        }
+        Error.throwWithStackTrace(e, st);
+      }
+    }();
+    _initFuture = gelecek;
+    return gelecek;
   }
 
   static Future<void> _ayarSadelestirmeMigrasyonuUygula(
@@ -139,20 +159,37 @@ class StorageService {
     if (prefs.getBool(_kAyarSadelestirmeMigrasyonV7) != true) {
       final vakitAyariDegisti = prefs.containsKey(_kHesaplamaYontemi) ||
           prefs.containsKey(_kMezhep) ||
+          prefs.containsKey(_kYuksekEnlem) ||
           prefs.containsKey(_kHicriKaydirma);
-      await prefs.remove(_kHesaplamaYontemi);
-      await prefs.remove(_kMezhep);
-      await prefs.remove(_kHicriKaydirma);
-      if (vakitAyariDegisti) {
-        await prefs.remove('son_bildirim_imzasi');
+      var tumSilindi = true;
+      for (final anahtar in const [
+        _kHesaplamaYontemi,
+        _kMezhep,
+        _kYuksekEnlem,
+        _kHicriKaydirma,
+      ]) {
+        if (prefs.containsKey(anahtar) && !await prefs.remove(anahtar)) {
+          tumSilindi = false;
+        }
       }
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV7, true);
+      if (vakitAyariDegisti &&
+          prefs.containsKey('son_bildirim_imzasi') &&
+          !await prefs.remove('son_bildirim_imzasi')) {
+        tumSilindi = false;
+      }
+      if (tumSilindi) {
+        await prefs.setBool(_kAyarSadelestirmeMigrasyonV7, true);
+      }
     }
   }
 
   static Future<void> reload() async {
-    await init();
+    if (_prefs == null) {
+      await init();
+      return;
+    }
     await _prefs!.reload();
+    await _ayarSadelestirmeMigrasyonuUygula(_prefs!);
     _gorunumNotifierlariGuncelle();
   }
 
@@ -167,6 +204,8 @@ class StorageService {
   @visibleForTesting
   static void debugReset() {
     _prefs = null;
+    _initFuture = null;
+    _initTamamlandi = false;
     _aktifZikirYazma = null;
     _depolamaYazmaSirasi = null;
     _gorunumNotifierlariGuncelle();
@@ -467,9 +506,11 @@ class StorageService {
     return mevcut;
   }
 
-  static Future<void> saveToplamZikir(int toplam) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kToplamZikir, toplam < 0 ? 0 : toplam);
+  static Future<void> saveToplamZikir(int toplam) {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      await prefs.setInt(_kToplamZikir, toplam < 0 ? 0 : toplam);
+    });
   }
 
   static Set<int> kapaliVakitlerSync() {
@@ -484,11 +525,11 @@ class StorageService {
   }
 
   static Future<void> saveKapaliVakitler(Set<int> kapali) async {
-    final prefs = await _getPrefs();
     final liste = [
-      for (final i in kapali)
+      for (final i in Set<int>.of(kapali))
         if (i >= 0 && i < 6) i,
     ]..sort();
+    final prefs = await _getPrefs();
     await prefs.setStringList(
       _kKapaliVakitler,
       [for (final e in liste) '$e'],
@@ -503,15 +544,16 @@ class StorageService {
   }
 
   static int sessizBaslangicDakika() =>
-      _prefs?.getInt(_kSessizBaslangic) ?? varsayilanSessizBaslangic;
+      (_prefs?.getInt(_kSessizBaslangic) ?? varsayilanSessizBaslangic)
+          .clamp(0, 1439);
 
   static int sessizBitisDakika() =>
-      _prefs?.getInt(_kSessizBitis) ?? varsayilanSessizBitis;
+      (_prefs?.getInt(_kSessizBitis) ?? varsayilanSessizBitis).clamp(0, 1439);
 
   static Future<void> saveSessizAraligi(int baslangic, int bitis) async {
     final prefs = await _getPrefs();
-    await prefs.setInt(_kSessizBaslangic, baslangic);
-    await prefs.setInt(_kSessizBitis, bitis);
+    await prefs.setInt(_kSessizBaslangic, baslangic.clamp(0, 1439));
+    await prefs.setInt(_kSessizBitis, bitis.clamp(0, 1439));
   }
 
   static const String _kSehirTurkiyeKapali = 'sehir_turkiye_kapali';
@@ -588,7 +630,8 @@ class StorageService {
         ? anahtar
         : AppColors.varsayilanTemaRengi;
     final prefs = await _getPrefs();
-    await prefs.setString(_kTemaRengi, temiz);
+    final kaydedildi = await prefs.setString(_kTemaRengi, temiz);
+    if (!kaydedildi) return;
     AppColors.temaRengiUygula(temiz);
     temaRengiNotifier.value = temiz;
   }
@@ -688,12 +731,26 @@ class StorageService {
 
   static const String _kResmiHicri = 'resmi_hicri_tarih';
 
+  static final RegExp _isoTarihRegex = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+  static bool _gecerliIsoTarihi(String iso) {
+    final eslesme = _isoTarihRegex.firstMatch(iso);
+    if (eslesme == null) return false;
+    final y = int.parse(eslesme.group(1)!);
+    final m = int.parse(eslesme.group(2)!);
+    final d = int.parse(eslesme.group(3)!);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    final tarih = DateTime.utc(y, m, d);
+    return tarih.year == y && tarih.month == m && tarih.day == d;
+  }
+
   static ({String iso, int gun, int ay, int yil, String? sehir})?
   resmiHicri() {
     final ham = _prefs?.getString(_kResmiHicri);
     if (ham == null || ham.isEmpty) return null;
     final parca = ham.split('|');
-    if ((parca.length != 4 && parca.length != 5) || parca[0].length != 10) {
+    if ((parca.length != 4 && parca.length != 5) ||
+        !_gecerliIsoTarihi(parca[0])) {
       return null;
     }
     final gun = int.tryParse(parca[1]);
@@ -717,7 +774,7 @@ class StorageService {
     required int yil,
     String? sehir,
   }) async {
-    if (iso.length != 10 || !_gecerliHicriParcasi(gun, ay, yil)) return;
+    if (!_gecerliIsoTarihi(iso) || !_gecerliHicriParcasi(gun, ay, yil)) return;
     final prefs = await _getPrefs();
     final temizSehir = sehir?.replaceAll('|', ' ').trim() ?? '';
     final deger = temizSehir.isEmpty
@@ -742,11 +799,12 @@ class StorageService {
   static const String _kYuksekEnlem = 'hesaplama_yuksek_enlem';
   static const String _kBugunSessiz = 'bugun_sessiz_vakitler';
 
-  static int vakitHatirlatmaDakika() => _prefs?.getInt(_kVakitHatirlatma) ?? 10;
+  static int vakitHatirlatmaDakika() =>
+      (_prefs?.getInt(_kVakitHatirlatma) ?? 10).clamp(0, 120);
 
   static Future<void> saveVakitHatirlatmaDakika(int dakika) async {
     final prefs = await _getPrefs();
-    await prefs.setInt(_kVakitHatirlatma, dakika);
+    await prefs.setInt(_kVakitHatirlatma, dakika.clamp(0, 120));
   }
 
   static int hesaplamaYontemi() => _prefs?.getInt(_kHesaplamaYontemi) ?? 13;
@@ -848,6 +906,7 @@ class StorageService {
   }
 
   static Future<void> saveVakitHatirlatmaFor(int index, int dakika) {
+    if (index < 0 || index >= 6) return Future<void>.value();
     return _siradaYaz(() async {
       await _getPrefs();
       final degerler = vakitHatirlatmalariSync();

@@ -193,7 +193,7 @@ class _TesbihatPageState extends State<TesbihatPage> {
         StorageService.tesbihatDurumuSync(adimSayisi: tesbihatAdimlari.length),
       );
     } else {
-      unawaited(_durumuYukle());
+      unawaited(_durumuYukle().catchError((Object _) {}));
     }
   }
 
@@ -224,7 +224,7 @@ class _TesbihatPageState extends State<TesbihatPage> {
         _tamamlananAdimSayisi == tesbihatAdimlari.length;
     if ((_tamamlandi && tumAdimlarTamam) ||
         (_aktifAdimIndex == 0 && _adimSayaclari.every((s) => s == 0))) {
-      unawaited(StorageService.clearTesbihatDurumu());
+      unawaited(StorageService.clearTesbihatDurumu().catchError((Object _) {}));
       return;
     }
     final kaydedilecekIndex =
@@ -233,7 +233,7 @@ class _TesbihatPageState extends State<TesbihatPage> {
       StorageService.saveTesbihatDurumu(
         adimIndex: kaydedilecekIndex < 0 ? _aktifAdimIndex : kaydedilecekIndex,
         sayaclar: List<int>.from(_adimSayaclari),
-      ),
+      ).catchError((Object _) {}),
     );
   }
 
@@ -414,8 +414,9 @@ class _TesbihatPageState extends State<TesbihatPage> {
   static String _metin(String anahtar) {
     final dil = LanguageManager.current;
     return _metinler[dil]?[anahtar] ??
-        _metinler['en']![anahtar] ??
-        _metinler['tr']![anahtar]!;
+        _metinler['en']?[anahtar] ??
+        _metinler['tr']?[anahtar] ??
+        anahtar;
   }
 
   void _oncekiAdim() {

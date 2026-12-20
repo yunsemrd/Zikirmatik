@@ -29,6 +29,10 @@ class ClockService with WidgetsBindingObserver {
 
   void _dinleyiciCikarildi() {
     _zamanlayiciyiGuncelle();
+    if (_gozlemciKayitli && !_simdi.dinleniyor && !_dakika.dinleniyor) {
+      WidgetsBinding.instance.removeObserver(this);
+      _gozlemciKayitli = false;
+    }
   }
 
   bool _dakikaDegisti(DateTime an, DateTime onceki) {

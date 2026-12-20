@@ -39,7 +39,7 @@ class AppColors {
 
   static const Color textPrimary = Color(0xFFF2F1EE);
   static const Color textSecondary = Color(0xFFA6A6A6);
-  static const Color textMuted = Color(0xFF737373);
+  static const Color textMuted = Color(0xFF8E8E8E);
 
   static const Color border = Color(0x14FFFFFF);
   static const Color borderStrong = Color(0x24FFFFFF);
@@ -173,11 +173,16 @@ class AppTheme {
     ),
   );
 
+  static final Map<String, ThemeData> _temaOnbellegi = {};
+
   static ThemeData olustur({
     String temaRengi = AppColors.varsayilanTemaRengi,
   }) {
-    AppColors.temaRengiUygula(temaRengi);
-    return _darkOlustur();
+    final anahtar = AppColors.temaRenkleri.containsKey(temaRengi)
+        ? temaRengi
+        : AppColors.varsayilanTemaRengi;
+    AppColors.temaRengiUygula(anahtar);
+    return _temaOnbellegi.putIfAbsent(anahtar, _darkOlustur);
   }
 
   static ThemeData get dark => _darkOlustur();
@@ -195,7 +200,7 @@ class AppTheme {
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
       error: AppColors.error,
-      onError: Colors.white,
+      onError: AppColors.background,
       outline: AppColors.textMuted,
       outlineVariant: AppColors.border,
     );

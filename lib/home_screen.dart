@@ -178,13 +178,13 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     _sayacKaydetTimer = null;
     if (!_baslangicYuklendi || !_bekleyenSayacKaydi) return;
     _bekleyenSayacKaydi = false;
-    unawaited(_tumSayaclariKaydet());
+    unawaited(_tumSayaclariKaydet().catchError((Object _) {}));
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(_uygulamaOneGeldi());
+      unawaited(_uygulamaOneGeldi().catchError((Object _) {}));
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached ||

@@ -23,11 +23,13 @@ String _sakinBaslik(String metin, String dil) {
       : metin.toLowerCase();
   return kucuk.split(' ').map((kelime) {
     if (kelime.isEmpty) return kelime;
-    final ilk = kelime[0];
+    final runes = kelime.runes.toList();
+    final ilk = String.fromCharCode(runes.first);
+    final kalan = String.fromCharCodes(runes.skip(1));
     final buyukIlk = turkce && ilk == 'i'
         ? 'İ'
         : (turkce && ilk == 'ı' ? 'I' : ilk.toUpperCase());
-    return '$buyukIlk${kelime.substring(1)}';
+    return '$buyukIlk$kalan';
   }).join(' ');
 }
 

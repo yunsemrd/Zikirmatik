@@ -10,11 +10,11 @@ class BirakmaTakibi {
   final DateTime baslangicZamani;
   final double gunlukMaliyet;
 
-  const BirakmaTakibi({
+  BirakmaTakibi({
     required this.spotId,
     required this.baslangicZamani,
-    this.gunlukMaliyet = 0,
-  });
+    double gunlukMaliyet = 0,
+  }) : gunlukMaliyet = _guvenliMaliyet(gunlukMaliyet);
 
   Duration gecenSure(DateTime simdi) {
     if (!simdi.isAfter(baslangicZamani)) return Duration.zero;
@@ -61,13 +61,13 @@ class BirakmaTakibi {
     return BirakmaTakibi(
       spotId: spotId,
       baslangicZamani: baslangicZamani ?? this.baslangicZamani,
-      gunlukMaliyet: gunlukMaliyet ?? this.gunlukMaliyet,
+      gunlukMaliyet: _guvenliMaliyet(gunlukMaliyet ?? this.gunlukMaliyet),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'baslangicZamani': baslangicZamani.toIso8601String(),
-        'gunlukMaliyet': gunlukMaliyet,
+        'baslangicZamani': baslangicZamani.toUtc().toIso8601String(),
+        'gunlukMaliyet': _guvenliMaliyet(gunlukMaliyet),
       };
 
   factory BirakmaTakibi.fromJson(String spotId, Map<String, dynamic> json) {
