@@ -251,6 +251,7 @@ class AppDialogs {
     bool konumAraniyor = false;
     String? konumHata;
     bool konumKaliciRed = false;
+    var kapandi = false;
 
     final sonUlke = StorageService.sehirSonUlke();
     String aktifSekme = turkiyeSehirleri.contains(seciliSehir) ? 'turkiye' : 'dunya';
@@ -341,7 +342,6 @@ class AppDialogs {
               }
             }
 
-            var kapandi = false;
             void sec(String sehir) {
               if (kapandi) return;
               kapandi = true;

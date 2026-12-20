@@ -45,12 +45,16 @@ class _MaksimumAnimasyon extends Animation<double> {
       _birlesik.removeListener(listener);
 
   @override
-  void addStatusListener(AnimationStatusListener listener) =>
-      ilk.addStatusListener(listener);
+  void addStatusListener(AnimationStatusListener listener) {
+    ilk.addStatusListener(listener);
+    ikinci.addStatusListener(listener);
+  }
 
   @override
-  void removeStatusListener(AnimationStatusListener listener) =>
-      ilk.removeStatusListener(listener);
+  void removeStatusListener(AnimationStatusListener listener) {
+    ilk.removeStatusListener(listener);
+    ikinci.removeStatusListener(listener);
+  }
 
   @override
   AnimationStatus get status => ilk.isDismissed ? ikinci.status : ilk.status;

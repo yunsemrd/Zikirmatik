@@ -1508,7 +1508,6 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   Widget _sureListesi(String dilKodu) {
     final sorgu = _sureArama.trim().toLowerCase();
     final sureKayitlari = _sureKayitlari;
-    final aktifSureAdi = sureKayitlari[_aktifSureIndex].key;
     final gorunenKayitlar = _gorunenSureKayitlari(dilKodu);
 
     return Column(
@@ -1572,29 +1571,35 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
           ),
         ),
         Expanded(
-          child: ListView.builder(
-            controller: _scrollController,
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 16),
-            itemExtent: MediaQuery.textScalerOf(context).scale(1.0) > 1.15
-                ? null
-                : 48.0,
-            itemCount: gorunenKayitlar.length,
-            itemBuilder: (context, index) {
-              final trAdi = gorunenKayitlar[index].key;
-              final sayfaNo = gorunenKayitlar[index].value;
-              final globalIndex = sorgu.isEmpty
-                  ? index
-                  : _sureKayitlari.indexWhere(
-                      (e) => e.key == trAdi,
-                    );
-              return _drawerSatiri(
-                baslik: QuranPage.sureAdiCevir(trAdi, dilKodu),
-                sayfa: sayfaNo,
-                secili: trAdi == aktifSureAdi,
-                onTap: () => _onSureSelected(
-                  sayfaNo,
-                  sureIndex: globalIndex >= 0 ? globalIndex : null,
-                ),
+          child: ValueListenableBuilder<int>(
+            valueListenable: _sayfaNotifier,
+            builder: (context, _, _) {
+              final aktifSureAdi = sureKayitlari[_aktifSureIndex].key;
+              return ListView.builder(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 16),
+                itemExtent: MediaQuery.textScalerOf(context).scale(1.0) > 1.15
+                    ? null
+                    : 48.0,
+                itemCount: gorunenKayitlar.length,
+                itemBuilder: (context, index) {
+                  final trAdi = gorunenKayitlar[index].key;
+                  final sayfaNo = gorunenKayitlar[index].value;
+                  final globalIndex = sorgu.isEmpty
+                      ? index
+                      : _sureKayitlari.indexWhere(
+                          (e) => e.key == trAdi,
+                        );
+                  return _drawerSatiri(
+                    baslik: QuranPage.sureAdiCevir(trAdi, dilKodu),
+                    sayfa: sayfaNo,
+                    secili: trAdi == aktifSureAdi,
+                    onTap: () => _onSureSelected(
+                      sayfaNo,
+                      sureIndex: globalIndex >= 0 ? globalIndex : null,
+                    ),
+                  );
+                },
               );
             },
           ),

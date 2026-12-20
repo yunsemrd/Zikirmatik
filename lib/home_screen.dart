@@ -66,6 +66,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   bool _baslangicYuklendi = false;
   bool _bekleyenSayacKaydi = false;
+  bool _sifirlamaIsleniyor = false;
   int _baslangicOncesiArtis = 0;
   int _vakitIstekId = 0;
 
@@ -272,52 +273,61 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   Future<bool> _sifirla() async {
-    if (_counter > 0 && StorageService.sifirlamaOnayi()) {
-      final onay = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: AppColors.surface,
-          title: Text(ceviri('sifirla'), textDirection: metinYonu),
-          content: Text(
-            ceviri('sifirla_onay_mesaji'),
-            textDirection: metinYonu,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(ceviri('kapat'), textDirection: metinYonu),
+    if (_sifirlamaIsleniyor) return false;
+    _sifirlamaIsleniyor = true;
+    try {
+      final hedefZikir = _zikiradi;
+      if (_counter > 0 && StorageService.sifirlamaOnayi()) {
+        final onay = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: Text(ceviri('sifirla'), textDirection: metinYonu),
+            content: Text(
+              ceviri('sifirla_onay_mesaji'),
+              textDirection: metinYonu,
             ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.gold,
-                foregroundColor: Colors.black,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(ceviri('kapat'), textDirection: metinYonu),
               ),
-              child: Text(ceviri('sifirla_onayla'), textDirection: metinYonu),
-            ),
-          ],
-        ),
-      );
-      if (onay != true || !mounted) return false;
-    }
-    if (StorageService.titreximAcik()) {
-      HapticFeedback.mediumImpact();
-    }
-    _sayacKaydetTimer?.cancel();
-    _sayacKaydetTimer = null;
-    _counter = 0;
-    _zikirSayaclari[_zikiradi] = 0;
-    _counterNotifier.value = 0;
-    if (_bekleyenSayacKaydi) {
-      _bekleyenSayacKaydi = false;
-      await _tumSayaclariKaydet();
-    } else {
-      if (_toplamSayac > 0) {
-        await StorageService.saveToplamZikir(_toplamSayac);
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.gold,
+                  foregroundColor: Colors.black,
+                ),
+                child: Text(ceviri('sifirla_onayla'), textDirection: metinYonu),
+              ),
+            ],
+          ),
+        );
+        if (onay != true || !mounted) return false;
       }
-      await StorageService.saveZikirSayaci(_zikiradi, 0);
+      if (StorageService.titreximAcik()) {
+        HapticFeedback.mediumImpact();
+      }
+      _sayacKaydetTimer?.cancel();
+      _sayacKaydetTimer = null;
+      _zikirSayaclari[hedefZikir] = 0;
+      if (_zikiradi == hedefZikir) {
+        _counter = 0;
+        _counterNotifier.value = 0;
+      }
+      if (_bekleyenSayacKaydi) {
+        _bekleyenSayacKaydi = false;
+        await _tumSayaclariKaydet();
+      } else {
+        if (_toplamSayac > 0) {
+          await StorageService.saveToplamZikir(_toplamSayac);
+        }
+        await StorageService.saveZikirSayaci(hedefZikir, 0);
+      }
+      return true;
+    } finally {
+      _sifirlamaIsleniyor = false;
     }
-    return true;
   }
 
   bool _gecerliZikirMi(String zikir) =>

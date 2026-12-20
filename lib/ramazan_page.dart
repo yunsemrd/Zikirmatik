@@ -85,12 +85,14 @@ class RamazanPage extends StatefulWidget {
   State<RamazanPage> createState() => _RamazanPageState();
 }
 
-class _RamazanPageState extends State<RamazanPage> {
+class _RamazanPageState extends State<RamazanPage>
+    with WidgetsBindingObserver {
   final ScrollController _imsakiyeScrollController = ScrollController();
 
   late int _aktifSekme;
   late bool _sahurAlarmi;
   late Set<String> _orucGunleri;
+  late String _sonGunAnahtari;
 
   List<Map<String, String>> _gunler = const [];
   bool _imsakiyeYukleniyor = false;
@@ -98,15 +100,44 @@ class _RamazanPageState extends State<RamazanPage> {
   int _istekId = 0;
   bool _imsakiyeBaslatildi = false;
 
+  String _guncelGunAnahtari() {
+    final referans = widget.vakitler.isNotEmpty
+        ? sehirDuvarSaati(widget.vakitler)
+        : DateTime.now();
+    return StorageService.gunAnahtari(referans);
+  }
+
+  void _gunDegisimiKontrolEt({bool zorla = false}) {
+    if (!mounted) return;
+    final yeniGun = _guncelGunAnahtari();
+    if (!zorla && yeniGun == _sonGunAnahtari) return;
+    setState(() {
+      _sonGunAnahtari = yeniGun;
+      _orucGunleri = StorageService.orucGunleriSync();
+    });
+  }
+
+  void _dakikaDinleyici() => _gunDegisimiKontrolEt();
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _aktifSekme = widget.baslangicSekme.clamp(0, 1);
     _sahurAlarmi = StorageService.sahurAlarmi();
     _orucGunleri = StorageService.orucGunleriSync();
+    _sonGunAnahtari = _guncelGunAnahtari();
+    ClockService.instance.dakika.addListener(_dakikaDinleyici);
     if (_aktifSekme == 1) {
       _imsakiyeBaslatildi = true;
       _imsakiyeYukle();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _gunDegisimiKontrolEt(zorla: true);
     }
   }
 
@@ -127,6 +158,8 @@ class _RamazanPageState extends State<RamazanPage> {
 
   @override
   void dispose() {
+    ClockService.instance.dakika.removeListener(_dakikaDinleyici);
+    WidgetsBinding.instance.removeObserver(this);
     _imsakiyeScrollController.dispose();
     super.dispose();
   }

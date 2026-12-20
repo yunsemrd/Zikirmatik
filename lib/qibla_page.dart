@@ -354,7 +354,7 @@ class _QiblaPageState extends State<QiblaPage>
     unawaited(
       SystemChrome.setPreferredOrientations(const [
         DeviceOrientation.portraitUp,
-      ]),
+      ]).catchError((Object _) {}),
     );
     WidgetsBinding.instance.addObserver(this);
     _yonTicker = createTicker(_onYonTick);
@@ -420,7 +420,9 @@ class _QiblaPageState extends State<QiblaPage>
 
   @override
   void dispose() {
-    unawaited(SystemChrome.setPreferredOrientations(const []));
+    unawaited(
+      SystemChrome.setPreferredOrientations(const []).catchError((Object _) {}),
+    );
     WidgetsBinding.instance.removeObserver(this);
     _stopSensors();
     _yonTicker.dispose();
