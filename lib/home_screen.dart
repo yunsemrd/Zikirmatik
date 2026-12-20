@@ -639,6 +639,9 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
                 final ustBaslik = RepaintBoundary(
                   child: HomeHeader(
                     sehir: _seciliSehir,
+                    referansTarih: _vakitler.isNotEmpty
+                        ? sehirDuvarSaati(_vakitler)
+                        : null,
                     onMenu: () => _drawerKey.currentState?.openDrawer(),
                     onCityTap: _sehirSec,
                   ),

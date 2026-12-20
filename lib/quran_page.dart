@@ -1434,7 +1434,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                   ),
                   IconButton(
                     tooltip: ceviri('kapat'),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => _scaffoldKey.currentState?.closeEndDrawer(),
                     icon: const Icon(
                       Icons.close_rounded,
                       color: AppColors.textMuted,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -95,10 +97,15 @@ class _RamazanPageState extends State<RamazanPage>
   late String _sonGunAnahtari;
 
   List<Map<String, String>> _gunler = const [];
+  Map<String, dynamic> _yedekVakitler = const {};
   bool _imsakiyeYukleniyor = false;
   String? _imsakiyeHata;
   int _istekId = 0;
+  int _yedekIstekId = 0;
   bool _imsakiyeBaslatildi = false;
+
+  Map<String, dynamic> get _etkinVakitler =>
+      widget.vakitler.isNotEmpty ? widget.vakitler : _yedekVakitler;
 
   String _guncelGunAnahtari() {
     return StorageService.gunAnahtari(_sehirSimdi());
@@ -125,9 +132,30 @@ class _RamazanPageState extends State<RamazanPage>
     _orucGunleri = StorageService.orucGunleriSync();
     _sonGunAnahtari = _guncelGunAnahtari();
     ClockService.instance.dakika.addListener(_dakikaDinleyici);
+    if (widget.vakitler.isEmpty && !_sehirSecilmedi) {
+      unawaited(_yedekVakitleriYukle());
+    }
     if (_aktifSekme == 1) {
       _imsakiyeBaslatildi = true;
       _imsakiyeYukle();
+    }
+  }
+
+  Future<void> _yedekVakitleriYukle() async {
+    final gecerli = ++_yedekIstekId;
+    if (_sehirSecilmedi || widget.vakitler.isNotEmpty) return;
+    final onbellek = await PrayerService.cachedPrayerTimes(
+      widget.sehir,
+      anyDate: true,
+    );
+    if (!mounted || gecerli != _yedekIstekId || widget.vakitler.isNotEmpty) {
+      return;
+    }
+    if (onbellek != null && onbellek.isNotEmpty) {
+      setState(() {
+        _yedekVakitler = onbellek;
+        _sonGunAnahtari = _guncelGunAnahtari();
+      });
     }
   }
 
@@ -143,13 +171,22 @@ class _RamazanPageState extends State<RamazanPage>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.sehir != widget.sehir ||
         oldWidget.veriYukleyici != widget.veriYukleyici) {
+      _yedekIstekId++;
       setState(() {
         _gunler = const [];
+        _yedekVakitler = const {};
         _imsakiyeHata = null;
       });
+      if (widget.vakitler.isEmpty && !_sehirSecilmedi) {
+        unawaited(_yedekVakitleriYukle());
+      }
       if (_imsakiyeBaslatildi) {
         _imsakiyeYukle();
       }
+    } else if (oldWidget.vakitler.isNotEmpty &&
+        widget.vakitler.isEmpty &&
+        !_sehirSecilmedi) {
+      unawaited(_yedekVakitleriYukle());
     }
   }
 
@@ -311,9 +348,10 @@ class _RamazanPageState extends State<RamazanPage>
   }
 
   DateTime _sehirSimdi() {
-    final timezone = widget.vakitler['_timezone']?.toString().trim();
+    final vakitler = _etkinVakitler;
+    final timezone = vakitler['_timezone']?.toString().trim();
     if (timezone != null && timezone.isNotEmpty) {
-      return sehirDuvarSaati(widget.vakitler);
+      return sehirDuvarSaati(vakitler);
     }
     final sehirAnahtari = aramaAnahtari(widget.sehir);
     final turkiyeSehriMi =
@@ -338,7 +376,7 @@ class _RamazanPageState extends State<RamazanPage>
   }
 
   String _saatMetni(String anahtar, String yedek) {
-    final ham = widget.vakitler[anahtar]?.toString().trim();
+    final ham = _etkinVakitler[anahtar]?.toString().trim();
     final secilen = (ham == null || ham.isEmpty) ? yedek : ham;
     return secilen.trim().split(' ').first;
   }
@@ -350,8 +388,8 @@ class _RamazanPageState extends State<RamazanPage>
       if (!acik) {
         await NotificationService.cancelSahurNotification();
       }
-      Map<String, dynamic>? hedefVakitler = widget.vakitler.isNotEmpty
-          ? Map<String, dynamic>.from(widget.vakitler)
+      Map<String, dynamic>? hedefVakitler = _etkinVakitler.isNotEmpty
+          ? Map<String, dynamic>.from(_etkinVakitler)
           : null;
       if (hedefVakitler == null && !_sehirSecilmedi) {
         hedefVakitler = await PrayerService.cachedPrayerTimes(
@@ -516,7 +554,7 @@ class _RamazanPageState extends State<RamazanPage>
                   baslik: ceviri('sahur'),
                   saat: saatGoster(imsak),
                   vakit: imsak,
-                  vakitler: widget.vakitler,
+                  vakitler: _etkinVakitler,
                   altBaslik: ceviri('imsak_geri_sayim'),
                 ),
               ),
@@ -532,7 +570,7 @@ class _RamazanPageState extends State<RamazanPage>
                     baslik: ceviri('iftar'),
                     saat: saatGoster(iftar),
                     vakit: iftar,
-                    vakitler: widget.vakitler,
+                    vakitler: _etkinVakitler,
                     altBaslik: ceviri('iftar_geri_sayim'),
                   ),
                 ),
@@ -734,12 +772,17 @@ class _RamazanPageState extends State<RamazanPage>
                   child: FilledButton.icon(
                     onPressed: () async {
                       final simdi = _sehirSimdi();
-                      final anahtar = StorageService.gunAnahtari(simdi);
-                      if (simdi.isBefore(ramazanBaslangic) ||
-                          !simdi.isBefore(bayram)) {
+                      final simdiGun = DateTime(
+                        simdi.year,
+                        simdi.month,
+                        simdi.day,
+                      );
+                      final anahtar = StorageService.gunAnahtari(simdiGun);
+                      if (simdiGun.isBefore(ramazanBaslangic) ||
+                          !simdiGun.isBefore(bayram)) {
                         return;
                       }
-                      await _orucDegistir(simdi);
+                      await _orucDegistir(simdiGun);
                       if (!context.mounted) return;
                       if (_orucGunleri.contains(anahtar)) {
                         ScaffoldMessenger.of(context).showSnackBar(

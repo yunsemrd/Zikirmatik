@@ -6,19 +6,23 @@ import '../../theme/app_theme.dart';
 
 class HomeHeader extends StatelessWidget {
   final String sehir;
+  final DateTime? referansTarih;
   final VoidCallback onMenu;
   final VoidCallback onCityTap;
 
   const HomeHeader({
     super.key,
     required this.sehir,
+    this.referansTarih,
     required this.onMenu,
     required this.onCityTap,
   });
 
   String _tarih(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
-    return batiRakamlari(localizations.formatFullDate(DateTime.now()));
+    final ham = referansTarih ?? DateTime.now();
+    final takvimGunu = DateTime(ham.year, ham.month, ham.day);
+    return batiRakamlari(localizations.formatFullDate(takvimGunu));
   }
 
   @override

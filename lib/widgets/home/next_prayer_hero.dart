@@ -147,8 +147,16 @@ class _NextPrayerHeroState extends State<NextPrayerHero>
     }
 
     final cihazSimdi = DateTime.now();
-    final simdi = sehirDuvarSaati(widget.vakitler, simdi: cihazSimdi);
-    _sehirOfset = simdi.difference(cihazSimdi);
+    final cihazSaniye = DateTime(
+      cihazSimdi.year,
+      cihazSimdi.month,
+      cihazSimdi.day,
+      cihazSimdi.hour,
+      cihazSimdi.minute,
+      cihazSimdi.second,
+    );
+    final simdi = sehirDuvarSaati(widget.vakitler, simdi: cihazSaniye);
+    _sehirOfset = simdi.difference(cihazSaniye);
 
     final sonraki = sonrakiVakitHesapla(widget.vakitler, simdi);
     DateTime? oncekiZaman;

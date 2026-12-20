@@ -85,7 +85,7 @@ void main() {
 
     final atomik = json.encode({
       'sehir': 'TOKYO',
-      'ayar': '13|0',
+      'ayar': '13-1-0',
       'tarih': tokyoTarih,
       'timezone': 'Asia/Tokyo',
       'veri': {
@@ -102,7 +102,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({
       'secili sehir': 'TOKYO',
-      'vakit_onbellek_tek_v1': atomik,
+      'cache_vakitler_atomik_v1': atomik,
     });
     StorageService.debugReset();
     await StorageService.init();

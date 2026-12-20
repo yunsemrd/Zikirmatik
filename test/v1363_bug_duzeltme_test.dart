@@ -286,8 +286,8 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     const yeniSehirOnbellek =
-        '{"sehir":"ANKARA","ayar":"13|0","tarih":"2026-12-20","veri":{"imsak":"06:00"}}';
-    await prefs.setString('vakit_onbellek_tek_v1', yeniSehirOnbellek);
+        '{"sehir":"ANKARA","ayar":"13-1-0","tarih":"2026-12-20","veri":{"imsak":"06:00"}}';
+    await prefs.setString('cache_vakitler_atomik_v1', yeniSehirOnbellek);
     await StorageService.saveResmiHicri(
       iso: '2026-12-20',
       gun: 10,
@@ -322,7 +322,7 @@ void main() {
     yanitTamamlayici.complete(http.Response(gecYanitGovde, 200));
     await istek;
 
-    expect(prefs.getString('vakit_onbellek_tek_v1'), yeniSehirOnbellek);
+    expect(prefs.getString('cache_vakitler_atomik_v1'), yeniSehirOnbellek);
     final hicri = StorageService.resmiHicri();
     expect(hicri?.gun, 10);
     expect(hicri?.ay, 7);

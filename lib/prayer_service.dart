@@ -125,12 +125,14 @@ class PrayerService {
   static http.Client httpClient = http.Client();
 
   static final Map<String, Future<Map<String, dynamic>>> _ucanIstekler = {};
+  static final Map<String, int> _ucanIstekNesilleri = {};
 
   static final Map<String, Future<List<Map<String, String>>>>
   _ucanAylikIstekler = {};
 
   static final Map<String, Future<Map<String, dynamic>>>
   _ucanKoordinatIstekler = {};
+  static final Map<String, int?> _ucanKoordinatNesilleri = {};
 
   static final Map<String, DateTime> _sonHatalar = {};
 
@@ -198,8 +200,10 @@ class PrayerService {
   @visibleForTesting
   static void debugResetCaches() {
     _ucanIstekler.clear();
+    _ucanIstekNesilleri.clear();
     _ucanAylikIstekler.clear();
     _ucanKoordinatIstekler.clear();
+    _ucanKoordinatNesilleri.clear();
     _sonHatalar.clear();
     _aylikOnbellek.clear();
     _aylikOnbellekZamani.clear();
@@ -434,8 +438,17 @@ class PrayerService {
     _aktifSehirIsaretle(city);
     final istekNesli = _aktifSehirNesli;
 
-    final ucan = _ucanIstekler[anahtar];
-    if (ucan != null) return ucan;
+    final forceAnahtar = '$anahtar|force';
+    final ucanForce = _ucanIstekler[forceAnahtar];
+    if (ucanForce != null && _ucanIstekNesilleri[forceAnahtar] == istekNesli) {
+      return ucanForce;
+    }
+    if (!force) {
+      final ucan = _ucanIstekler[anahtar];
+      if (ucan != null && _ucanIstekNesilleri[anahtar] == istekNesli) {
+        return ucan;
+      }
+    }
 
     final sonHata = _sonHatalar[anahtar];
     if (!force && sonHata != null) {
@@ -445,6 +458,7 @@ class PrayerService {
       }
     }
 
+    final ucusAnahtari = force ? forceAnahtar : anahtar;
     final istek = _fetchPrayerTimesInternal(
       city,
       force: force,
@@ -456,15 +470,17 @@ class PrayerService {
         beklenenNesil: istekNesli,
       ),
     );
-    _ucanIstekler[anahtar] = istek;
+    _ucanIstekler[ucusAnahtari] = istek;
+    _ucanIstekNesilleri[ucusAnahtari] = istekNesli;
     istek
         .then(
           (_) => _sonHatalar.remove(anahtar),
           onError: (_) => _sonHatalar[anahtar] = DateTime.now(),
         )
         .whenComplete(() {
-          if (identical(_ucanIstekler[anahtar], istek)) {
-            _ucanIstekler.remove(anahtar);
+          if (identical(_ucanIstekler[ucusAnahtari], istek)) {
+            _ucanIstekler.remove(ucusAnahtari);
+            _ucanIstekNesilleri.remove(ucusAnahtari);
           }
         });
 
@@ -2093,7 +2109,9 @@ class PrayerService {
     final anahtar =
         '${norm.lat.toStringAsFixed(4)},${norm.lon.toStringAsFixed(4)}|${_ayarImzasi()}|${cacheKey ?? ''}';
     final ucan = _ucanKoordinatIstekler[anahtar];
-    if (ucan != null) return ucan;
+    if (ucan != null && _ucanKoordinatNesilleri[anahtar] == beklenenNesil) {
+      return ucan;
+    }
 
     final istek = _fetchPrayerTimesByCoordinatesInternal(
       norm.lat,
@@ -2102,9 +2120,11 @@ class PrayerService {
       beklenenNesil: beklenenNesil,
     );
     _ucanKoordinatIstekler[anahtar] = istek;
+    _ucanKoordinatNesilleri[anahtar] = beklenenNesil;
     istek.then<void>((_) {}, onError: (_) {}).whenComplete(() {
       if (identical(_ucanKoordinatIstekler[anahtar], istek)) {
         _ucanKoordinatIstekler.remove(anahtar);
+        _ucanKoordinatNesilleri.remove(anahtar);
       }
     });
     return istek;
