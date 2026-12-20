@@ -458,6 +458,7 @@ class _RamazanPageState extends State<RamazanPage> {
     final orucGunSayisi = donem.gunSayisi;
 
     return ListView(
+      addAutomaticKeepAlives: false,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.sm,
@@ -906,6 +907,9 @@ class _RamazanPageState extends State<RamazanPage> {
 
     return ListView.builder(
       controller: _imsakiyeScrollController,
+      cacheExtent: 480,
+      addAutomaticKeepAlives: false,
+      addRepaintBoundaries: true,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.xs,
@@ -916,12 +920,10 @@ class _RamazanPageState extends State<RamazanPage> {
       itemBuilder: (context, index) {
         final gun = _gunler[index];
         final bugunMu = _bugunSatiriMi(gun, bugun);
-        return RepaintBoundary(
-          child: _ImsakiyeSatiri(
-            key: bugunMu ? const Key('imsakiye_bugun_satiri') : null,
-            gun: gun,
-            bugunMu: bugunMu,
-          ),
+        return _ImsakiyeSatiri(
+          key: bugunMu ? const Key('imsakiye_bugun_satiri') : null,
+          gun: gun,
+          bugunMu: bugunMu,
         );
       },
     );
@@ -1226,7 +1228,9 @@ class _GeriSayimBolumu extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          _GeriSayim(vakit: vakit, vakitler: vakitler),
+          RepaintBoundary(
+            child: _GeriSayim(vakit: vakit, vakitler: vakitler),
+          ),
           const SizedBox(height: 2),
           Text(
             altBaslik,

@@ -26,6 +26,39 @@ class AppDrawerHost extends StatefulWidget {
   State<AppDrawerHost> createState() => AppDrawerHostState();
 }
 
+class _MaksimumAnimasyon extends Animation<double> {
+  final Animation<double> ilk;
+  final Animation<double> ikinci;
+  final Listenable _birlesik;
+
+  _MaksimumAnimasyon({
+    required this.ilk,
+    required this.ikinci,
+    required Listenable birlesik,
+  }) : _birlesik = birlesik;
+
+  @override
+  void addListener(VoidCallback listener) => _birlesik.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) =>
+      _birlesik.removeListener(listener);
+
+  @override
+  void addStatusListener(AnimationStatusListener listener) =>
+      ilk.addStatusListener(listener);
+
+  @override
+  void removeStatusListener(AnimationStatusListener listener) =>
+      ilk.removeStatusListener(listener);
+
+  @override
+  AnimationStatus get status => ilk.isDismissed ? ikinci.status : ilk.status;
+
+  @override
+  double get value => math.max(ilk.value, ikinci.value);
+}
+
 class AppDrawerHostState extends State<AppDrawerHost>
     with TickerProviderStateMixin {
   static const Duration _animasyonSuresi = Duration(milliseconds: 260);
@@ -34,7 +67,12 @@ class AppDrawerHostState extends State<AppDrawerHost>
 
   late final AnimationController _bas;
   late final AnimationController _bit;
+  late final CurvedAnimation _basEgri;
+  late final CurvedAnimation _bitEgri;
+  late final Animation<Offset> _basKaydirma;
+  late final Animation<Offset> _bitKaydirma;
   late final Listenable _birlesik;
+  late final _MaksimumAnimasyon _perdeAnimasyonu;
 
   bool _monteEdildi = false;
 
@@ -45,7 +83,22 @@ class AppDrawerHostState extends State<AppDrawerHost>
       ..addStatusListener(_durumDegisti);
     _bit = AnimationController(vsync: this, duration: _animasyonSuresi)
       ..addStatusListener(_durumDegisti);
+    _basEgri = CurvedAnimation(parent: _bas, curve: Curves.easeOutCubic);
+    _bitEgri = CurvedAnimation(parent: _bit, curve: Curves.easeOutCubic);
+    _basKaydirma = Tween<Offset>(
+      begin: const Offset(-1, 0),
+      end: Offset.zero,
+    ).animate(_basEgri);
+    _bitKaydirma = Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(_bitEgri);
     _birlesik = Listenable.merge([_bas, _bit]);
+    _perdeAnimasyonu = _MaksimumAnimasyon(
+      ilk: _bas,
+      ikinci: _bit,
+      birlesik: _birlesik,
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _monteEdildi = true);
@@ -54,6 +107,8 @@ class AppDrawerHostState extends State<AppDrawerHost>
 
   @override
   void dispose() {
+    _basEgri.dispose();
+    _bitEgri.dispose();
     _bas.dispose();
     _bit.dispose();
     super.dispose();
@@ -130,6 +185,7 @@ class AppDrawerHostState extends State<AppDrawerHost>
           if (_monteEdildi)
             _panel(
               kontrol: _bas,
+              kaydirma: _basKaydirma,
               sag: false,
               genislik: genislik,
               child: widget.drawer,
@@ -137,6 +193,7 @@ class AppDrawerHostState extends State<AppDrawerHost>
           if (_monteEdildi && widget.endDrawer != null)
             _panel(
               kontrol: _bit,
+              kaydirma: _bitKaydirma,
               sag: true,
               genislik: genislik,
               child: widget.endDrawer!,
@@ -152,18 +209,15 @@ class AppDrawerHostState extends State<AppDrawerHost>
         offstage: kapali,
         child: IgnorePointer(
           ignoring: kapali,
-          child: AnimatedBuilder(
-            animation: _birlesik,
-            builder: (context, _) {
-              final deger = math.max(_bas.value, _bit.value);
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: closeAll,
-                child: ColoredBox(
-                  color: widget.scrimColor.withAlpha((deger * 122).round()),
-                ),
-              );
-            },
+          child: FadeTransition(
+            opacity: _perdeAnimasyonu,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: closeAll,
+              child: ColoredBox(
+                color: widget.scrimColor.withAlpha(122),
+              ),
+            ),
           ),
         ),
       ),
@@ -172,11 +226,13 @@ class AppDrawerHostState extends State<AppDrawerHost>
 
   Widget _panel({
     required AnimationController kontrol,
+    required Animation<Offset> kaydirma,
     required bool sag,
     required double genislik,
     required Widget child,
   }) {
-    final baslangicX = sag ? 1.0 : -1.0;
+    final kapali = kontrol.isDismissed;
+    final etkilemez = kontrol.status == AnimationStatus.reverse || kapali;
 
     return Positioned(
       top: 0,
@@ -185,46 +241,35 @@ class AppDrawerHostState extends State<AppDrawerHost>
       right: sag ? 0 : null,
       width: genislik,
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: kontrol,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (_) => kontrol.stop(),
-            onHorizontalDragUpdate: (d) => _surukle(
-              kontrol: kontrol,
-              dx: d.delta.dx,
-              sag: sag,
-              genislik: genislik,
-            ),
-            onHorizontalDragEnd: (d) => _surukleBitti(
-              kontrol: kontrol,
-              hiz: d.velocity.pixelsPerSecond.dx,
-              sag: sag,
-            ),
-            onHorizontalDragCancel: () => _surukleBitti(
-              kontrol: kontrol,
-              hiz: 0,
-              sag: sag,
-            ),
-            child: child,
-          ),
-          builder: (context, panel) {
-            return Offstage(
-              offstage: kontrol.isDismissed,
-              child: IgnorePointer(
-                ignoring: kontrol.status == AnimationStatus.reverse ||
-                    kontrol.isDismissed,
-                child: FractionalTranslation(
-                  translation: Offset(
-                    baslangicX *
-                        (1 - Curves.easeOutCubic.transform(kontrol.value)),
-                    0,
-                  ),
-                  child: panel,
+        child: Offstage(
+          offstage: kapali,
+          child: IgnorePointer(
+            ignoring: etkilemez,
+            child: SlideTransition(
+              position: kaydirma,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => kontrol.stop(),
+                onHorizontalDragUpdate: (d) => _surukle(
+                  kontrol: kontrol,
+                  dx: d.delta.dx,
+                  sag: sag,
+                  genislik: genislik,
                 ),
+                onHorizontalDragEnd: (d) => _surukleBitti(
+                  kontrol: kontrol,
+                  hiz: d.velocity.pixelsPerSecond.dx,
+                  sag: sag,
+                ),
+                onHorizontalDragCancel: () => _surukleBitti(
+                  kontrol: kontrol,
+                  hiz: 0,
+                  sag: sag,
+                ),
+                child: child,
               ),
-            );
-          },
+            ),
+          ),
         ),
       ),
     );
@@ -273,9 +318,13 @@ class AppDrawerHostState extends State<AppDrawerHost>
   }) {
     if (genislik <= 0) return;
     if (sag ? !_bas.isDismissed : !_bit.isDismissed) return;
+    final onceKapali = kontrol.isDismissed;
     final yon = sag ? -1.0 : 1.0;
     final yeni = kontrol.value + (dx / genislik) * yon;
     kontrol.value = math.min(1.0, math.max(0.0, yeni));
+    if (onceKapali != kontrol.isDismissed && mounted) {
+      setState(() {});
+    }
   }
 
   void _surukleBitti({

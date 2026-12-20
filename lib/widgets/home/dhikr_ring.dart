@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../languages.dart';
@@ -8,6 +9,7 @@ import '../../theme/app_theme.dart';
 class DhikrRing extends StatefulWidget {
   final String zikir;
   final int counter;
+  final ValueListenable<int>? counterListenable;
 
   final double maxBoyut;
   final VoidCallback onTap;
@@ -17,7 +19,8 @@ class DhikrRing extends StatefulWidget {
   const DhikrRing({
     super.key,
     required this.zikir,
-    required this.counter,
+    this.counter = 0,
+    this.counterListenable,
     required this.onTap,
     required this.onReset,
     required this.onChange,
@@ -66,6 +69,21 @@ class _DhikrRingState extends State<DhikrRing>
   }
 
   String _zikirBasligi() => zikirAdiCevir(widget.zikir);
+
+  Widget _sayaclaOlustur(
+    Widget Function(BuildContext context, int sayac, Widget? child) builder, {
+    Widget? child,
+  }) {
+    final dinleyici = widget.counterListenable;
+    if (dinleyici == null) {
+      return builder(context, widget.counter, child);
+    }
+    return ValueListenableBuilder<int>(
+      valueListenable: dinleyici,
+      builder: builder,
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,12 +135,15 @@ class _DhikrRingState extends State<DhikrRing>
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Semantics(
-                button: true,
-                excludeSemantics: true,
-                label: ceviri('zikir_arttir'),
-                value: '${widget.counter}',
-                hint: ceviri('zikir_arttir_ipucu'),
+              _sayaclaOlustur(
+                (context, sayac, child) => Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: ceviri('zikir_arttir'),
+                  value: '$sayac',
+                  hint: ceviri('zikir_arttir_ipucu'),
+                  child: child,
+                ),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _tap,
@@ -144,14 +165,16 @@ class _DhikrRingState extends State<DhikrRing>
                           ),
                           Positioned.fill(
                             child: RepaintBoundary(
-                              child: CustomPaint(
-                                painter: _RingPainter(
-                                  accentColor: AppColors.gold,
-                                  progress: widget.counter <= 0
-                                      ? 0.0
-                                      : (widget.counter % 33 == 0
-                                          ? 1.0
-                                          : (widget.counter % 33) / 33.0),
+                              child: _sayaclaOlustur(
+                                (context, sayac, _) => CustomPaint(
+                                  painter: _RingPainter(
+                                    accentColor: AppColors.gold,
+                                    progress: sayac <= 0
+                                        ? 0.0
+                                        : (sayac % 33 == 0
+                                            ? 1.0
+                                            : (sayac % 33) / 33.0),
+                                  ),
                                 ),
                               ),
                             ),
@@ -164,20 +187,22 @@ class _DhikrRingState extends State<DhikrRing>
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
-                                      '${widget.counter}',
-                                      textDirection: TextDirection.ltr,
-                                      maxLines: 1,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge
-                                          ?.copyWith(
-                                        fontSize: 62,
-                                        height: 1,
-                                        color: AppColors.textPrimary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
+                                    _sayaclaOlustur(
+                                      (context, sayac, _) => Text(
+                                        '$sayac',
+                                        textDirection: TextDirection.ltr,
+                                        maxLines: 1,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displayLarge
+                                            ?.copyWith(
+                                          fontSize: 62,
+                                          height: 1,
+                                          color: AppColors.textPrimary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 10),

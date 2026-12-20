@@ -1603,28 +1603,30 @@ class _FavoriYildizButonu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<int>>(
-      valueListenable: favorilerNotifier,
-      builder: (context, favoriler, _) {
-        final favori = favoriler.contains(sira);
-        return Semantics(
-          button: true,
-          label: favori ? favoriCikarEtiketi : favoriEkleEtiketi,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _dokunuldu,
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                favori ? Icons.star_rounded : Icons.star_border_rounded,
-                size: 21,
-                color: favori ? gold : AppColors.textMuted,
+    return RepaintBoundary(
+      child: ValueListenableBuilder<Set<int>>(
+        valueListenable: favorilerNotifier,
+        builder: (context, favoriler, _) {
+          final favori = favoriler.contains(sira);
+          return Semantics(
+            button: true,
+            label: favori ? favoriCikarEtiketi : favoriEkleEtiketi,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _dokunuldu,
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  favori ? Icons.star_rounded : Icons.star_border_rounded,
+                  size: 21,
+                  color: favori ? gold : AppColors.textMuted,
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

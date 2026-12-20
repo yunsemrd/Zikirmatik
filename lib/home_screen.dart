@@ -140,6 +140,12 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    AppBackground.onbellekle(context);
+  }
+
+  @override
   void dispose() {
     LanguageManager.activeLanguage.removeListener(_aktifDilDinleyici);
     _geceYenilemeTimer?.cancel();
@@ -635,18 +641,13 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   Widget _zikirHalkasi(double maxBoyut) {
     return RepaintBoundary(
-      child: ValueListenableBuilder<int>(
-        valueListenable: _counterNotifier,
-        builder: (context, counter, _) {
-          return DhikrRing(
-            zikir: _zikiradi,
-            counter: counter,
-            maxBoyut: maxBoyut,
-            onTap: _incrementCounter,
-            onReset: _sifirla,
-            onChange: _zikirDegistir,
-          );
-        },
+      child: DhikrRing(
+        zikir: _zikiradi,
+        counterListenable: _counterNotifier,
+        maxBoyut: maxBoyut,
+        onTap: _incrementCounter,
+        onReset: _sifirla,
+        onChange: _zikirDegistir,
       ),
     );
   }
