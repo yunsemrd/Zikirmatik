@@ -482,14 +482,17 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           _kerahat = KerahatVakitleri.hesapla(onbellek);
           _yukleniyor = false;
           _hataMesaji = "";
+          _gorunumTercihleriniYenile();
         });
+        _vakitDurumuEsitle();
+        _geceYenilemePlanla();
       } else {
         setState(() {
           _yukleniyor = true;
           _hataMesaji = "";
         });
+        _vakitDurumuEsitle();
       }
-      _vakitDurumuEsitle();
     } else if (_hataMesaji.isNotEmpty) {
       setState(() => _hataMesaji = "");
       _vakitDurumuEsitle();
@@ -510,6 +513,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         _gorunumTercihleriniYenile();
       });
       _vakitDurumuEsitle();
+      _geceYenilemePlanla();
 
       unawaited(
         NotificationService.schedulePrayerNotifications(

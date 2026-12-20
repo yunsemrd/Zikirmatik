@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -94,6 +95,7 @@ class KamuSpotuTakipServisi {
 
   static SharedPreferences? _prefs;
   static Future<void>? _initFuture;
+  static Future<void>? _yazmaSirasi;
   static int _nesil = 0;
   static Set<String>? _kaydedilenlerCache;
   static Map<String, Set<int>>? _adimlarCache;
@@ -131,12 +133,35 @@ class KamuSpotuTakipServisi {
     _onbellegiYukle();
   }
 
-  static Future<void> reload() async {
-    await init();
-    await _prefs!.reload();
-    _onbellegiSifirla();
-    _onbellegiYukle();
-    degisimNotifier.value++;
+  static Future<T> _siradaYaz<T>(Future<T> Function() islem) async {
+    final onceki = _yazmaSirasi;
+    final tamamlayici = Completer<void>();
+    _yazmaSirasi = tamamlayici.future;
+    if (onceki != null) {
+      try {
+        await onceki;
+      } catch (_) {}
+    }
+    try {
+      return await islem();
+    } finally {
+      if (identical(_yazmaSirasi, tamamlayici.future)) {
+        _yazmaSirasi = null;
+      }
+      if (!tamamlayici.isCompleted) {
+        tamamlayici.complete();
+      }
+    }
+  }
+
+  static Future<void> reload() {
+    return _siradaYaz(() async {
+      await init();
+      await _prefs!.reload();
+      _onbellegiSifirla();
+      _onbellegiYukle();
+      degisimNotifier.value++;
+    });
   }
 
   @visibleForTesting
@@ -144,6 +169,7 @@ class KamuSpotuTakipServisi {
     _nesil++;
     _prefs = null;
     _initFuture = null;
+    _yazmaSirasi = null;
     _onbellegiSifirla();
     degisimNotifier.value = 0;
   }
@@ -236,18 +262,20 @@ class KamuSpotuTakipServisi {
     return _kaydedilenlerCache?.contains(spotId) ?? false;
   }
 
-  static Future<bool> kayitDegistir(String spotId) async {
-    final prefs = await _getPrefs();
-    final set = _kaydedilenlerCache ??= <String>{};
-    final eklendi = !set.contains(spotId);
-    if (eklendi) {
-      set.add(spotId);
-    } else {
-      set.remove(spotId);
-    }
-    await prefs.setStringList(_kKaydedilenler, set.toList()..sort());
-    degisimNotifier.value++;
-    return eklendi;
+  static Future<bool> kayitDegistir(String spotId) {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final set = _kaydedilenlerCache ??= <String>{};
+      final eklendi = !set.contains(spotId);
+      if (eklendi) {
+        set.add(spotId);
+      } else {
+        set.remove(spotId);
+      }
+      await prefs.setStringList(_kKaydedilenler, set.toList()..sort());
+      degisimNotifier.value++;
+      return eklendi;
+    });
   }
 
   static Set<int> tamamlananAdimlar(String spotId) {
@@ -257,23 +285,25 @@ class KamuSpotuTakipServisi {
     return Set<int>.unmodifiable(set);
   }
 
-  static Future<bool> adimDegistir(String spotId, int adimIndex) async {
-    if (adimIndex < 0) return false;
-    final prefs = await _getPrefs();
-    final harita = _adimlarCache ??= <String, Set<int>>{};
-    final set = harita.putIfAbsent(spotId, () => <int>{});
-    final tamamlandi = !set.contains(adimIndex);
-    if (tamamlandi) {
-      set.add(adimIndex);
-    } else {
-      set.remove(adimIndex);
-      if (set.isEmpty) {
-        harita.remove(spotId);
+  static Future<bool> adimDegistir(String spotId, int adimIndex) {
+    if (adimIndex < 0) return Future<bool>.value(false);
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final harita = _adimlarCache ??= <String, Set<int>>{};
+      final set = harita.putIfAbsent(spotId, () => <int>{});
+      final tamamlandi = !set.contains(adimIndex);
+      if (tamamlandi) {
+        set.add(adimIndex);
+      } else {
+        set.remove(adimIndex);
+        if (set.isEmpty) {
+          harita.remove(spotId);
+        }
       }
-    }
-    await _adimlariKaydet(prefs, harita);
-    degisimNotifier.value++;
-    return tamamlandi;
+      await _adimlariKaydet(prefs, harita);
+      degisimNotifier.value++;
+      return tamamlandi;
+    });
   }
 
   static Future<void> _adimlariKaydet(
@@ -306,47 +336,53 @@ class KamuSpotuTakipServisi {
   static Future<void> takipBaslat(
     String spotId, {
     double gunlukMaliyet = 0,
-  }) async {
-    final prefs = await _getPrefs();
-    final yeniHarita = Map<String, BirakmaTakibi>.from(
-      _takiplerCache ?? const <String, BirakmaTakibi>{},
-    );
-    yeniHarita[spotId] = BirakmaTakibi(
-      spotId: spotId,
-      baslangicZamani: DateTime.now(),
-      gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(gunlukMaliyet),
-    );
-    await _takipleriKaydet(prefs, yeniHarita);
-    _takiplerCache = yeniHarita;
-    degisimNotifier.value++;
-  }
-
-  static Future<void> takipSifirla(String spotId) async {
-    final prefs = await _getPrefs();
-    final yeniHarita = Map<String, BirakmaTakibi>.from(
-      _takiplerCache ?? const <String, BirakmaTakibi>{},
-    );
-    final mevcut = yeniHarita[spotId];
-    yeniHarita[spotId] = BirakmaTakibi(
-      spotId: spotId,
-      baslangicZamani: DateTime.now(),
-      gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(mevcut?.gunlukMaliyet ?? 0),
-    );
-    await _takipleriKaydet(prefs, yeniHarita);
-    _takiplerCache = yeniHarita;
-    degisimNotifier.value++;
-  }
-
-  static Future<void> takipKaldir(String spotId) async {
-    final prefs = await _getPrefs();
-    final yeniHarita = Map<String, BirakmaTakibi>.from(
-      _takiplerCache ?? const <String, BirakmaTakibi>{},
-    );
-    if (yeniHarita.remove(spotId) != null) {
+  }) {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final yeniHarita = Map<String, BirakmaTakibi>.from(
+        _takiplerCache ?? const <String, BirakmaTakibi>{},
+      );
+      yeniHarita[spotId] = BirakmaTakibi(
+        spotId: spotId,
+        baslangicZamani: DateTime.now(),
+        gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(gunlukMaliyet),
+      );
       await _takipleriKaydet(prefs, yeniHarita);
       _takiplerCache = yeniHarita;
       degisimNotifier.value++;
-    }
+    });
+  }
+
+  static Future<void> takipSifirla(String spotId) {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final yeniHarita = Map<String, BirakmaTakibi>.from(
+        _takiplerCache ?? const <String, BirakmaTakibi>{},
+      );
+      final mevcut = yeniHarita[spotId];
+      yeniHarita[spotId] = BirakmaTakibi(
+        spotId: spotId,
+        baslangicZamani: DateTime.now(),
+        gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(mevcut?.gunlukMaliyet ?? 0),
+      );
+      await _takipleriKaydet(prefs, yeniHarita);
+      _takiplerCache = yeniHarita;
+      degisimNotifier.value++;
+    });
+  }
+
+  static Future<void> takipKaldir(String spotId) {
+    return _siradaYaz(() async {
+      final prefs = await _getPrefs();
+      final yeniHarita = Map<String, BirakmaTakibi>.from(
+        _takiplerCache ?? const <String, BirakmaTakibi>{},
+      );
+      if (yeniHarita.remove(spotId) != null) {
+        await _takipleriKaydet(prefs, yeniHarita);
+        _takiplerCache = yeniHarita;
+        degisimNotifier.value++;
+      }
+    });
   }
 
   static Future<void> _takipleriKaydet(

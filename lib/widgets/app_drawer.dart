@@ -59,7 +59,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.63';
+  static const String _surum = '1.3.64';
 
   static String get mevcutSurum => _surum;
 

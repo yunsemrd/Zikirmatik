@@ -733,16 +733,21 @@ class StorageService {
 
   static final RegExp _isoTarihRegex = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
-  static bool _gecerliIsoTarihi(String iso) {
+  static DateTime? _isoTarihCoz(String iso) {
     final eslesme = _isoTarihRegex.firstMatch(iso);
-    if (eslesme == null) return false;
+    if (eslesme == null) return null;
     final y = int.parse(eslesme.group(1)!);
     final m = int.parse(eslesme.group(2)!);
     final d = int.parse(eslesme.group(3)!);
-    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
     final tarih = DateTime.utc(y, m, d);
-    return tarih.year == y && tarih.month == m && tarih.day == d;
+    if (tarih.year != y || tarih.month != m || tarih.day != d) {
+      return null;
+    }
+    return tarih;
   }
+
+  static bool _gecerliIsoTarihi(String iso) => _isoTarihCoz(iso) != null;
 
   static ({String iso, int gun, int ay, int yil, String? sehir})?
   resmiHicri() {
@@ -843,13 +848,35 @@ class StorageService {
     if (index < 0 || index >= 6) return Future<void>.value();
     return _siradaYaz(() async {
       final prefs = await _getPrefs();
-      final bugun = (gunIso != null && gunIso.isNotEmpty)
+      final hedef = (gunIso != null && gunIso.isNotEmpty)
           ? gunIso
           : gunAnahtari(DateTime.now());
-      final sessiz = bugunSessizVakitler(gunIso: bugun)..add(index);
+      final hedefTarih = _isoTarihCoz(hedef);
+      final altSinirIso = hedefTarih == null
+          ? hedef
+          : gunAnahtari(
+              DateTime.utc(
+                hedefTarih.year,
+                hedefTarih.month,
+                hedefTarih.day - 1,
+              ),
+            );
+      final kayitlar = <String>{};
+      final mevcutListe = prefs.getStringList(_kBugunSessiz) ?? const [];
+      for (final kayit in mevcutListe) {
+        final parca = kayit.split(':');
+        if (parca.length != 2) continue;
+        final tarih = parca[0];
+        final vakit = int.tryParse(parca[1]);
+        if (vakit == null || vakit < 0 || vakit >= 6) continue;
+        if (!_gecerliIsoTarihi(tarih)) continue;
+        if (tarih.compareTo(altSinirIso) < 0) continue;
+        kayitlar.add('$tarih:$vakit');
+      }
+      kayitlar.add('$hedef:$index');
       await prefs.setStringList(
         _kBugunSessiz,
-        [for (final e in sessiz) '$bugun:$e'],
+        kayitlar.toList()..sort(),
       );
     });
   }
