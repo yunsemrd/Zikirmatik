@@ -940,10 +940,10 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
     if (_sadeceFavorilerNotifier.value) {
       _listeyiGuncelle();
     }
+    final sirali = yeni.toList()..sort();
     _favoriYazmaSirasi = _favoriYazmaSirasi.then((_) async {
       try {
         final prefs = await SharedPreferences.getInstance();
-        final sirali = _favorilerNotifier.value.toList()..sort();
         await prefs.setStringList(
           favoriEsmalarKey,
           sirali.map((e) => e.toString()).toList(),

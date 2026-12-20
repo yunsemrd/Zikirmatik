@@ -61,7 +61,7 @@ void bildirimArkaPlanYenilemeGorevi() {
       }
       Map<String, dynamic>? vakitler;
       try {
-        vakitler = await PrayerService.fetchPrayerTimes(sehir, force: true);
+        vakitler = await PrayerService.fetchPrayerTimes(sehir);
       } catch (e) {
         debugPrint('Arka plan vakit yenileme başarısız: $e');
       }
@@ -70,10 +70,7 @@ void bildirimArkaPlanYenilemeGorevi() {
         anyDate: true,
       );
       if (vakitler == null || vakitler.isEmpty) return true;
-      await NotificationService.schedulePrayerNotifications(
-        vakitler,
-        force: true,
-      );
+      await NotificationService.schedulePrayerNotifications(vakitler);
       return true;
     } catch (e) {
       debugPrint('Arka plan bildirim yenileme hatası: $e');
@@ -82,13 +79,40 @@ void bildirimArkaPlanYenilemeGorevi() {
   });
 }
 
+@visibleForTesting
+({int index, String? hedefIso})? bildirimPayloadCoz(String? payload) {
+  final temiz = payload?.trim() ?? '';
+  if (temiz.isEmpty) return null;
+  final parca = temiz.split(':');
+  if (parca.length != 2 && parca.length != 3) return null;
+  if (parca[0] != 'vakit') return null;
+  final index = int.tryParse(parca[1]);
+  if (index == null || index < 0 || index >= vakitAnahtarlari.length) {
+    return null;
+  }
+  String? hedefIso;
+  if (parca.length == 3) {
+    final aday = parca[2].trim();
+    if (aday.length == 10 && aday[4] == '-' && aday[7] == '-') {
+      hedefIso = aday;
+    } else {
+      return null;
+    }
+  }
+  return (index: index, hedefIso: hedefIso);
+}
+
 @pragma('vm:entry-point')
 void bildirimAksiyonu(NotificationResponse response) {
   if (response.actionId != 'sessize_al') return;
-  final parca = (response.payload ?? '').split(':');
-  final index = int.tryParse(parca.isEmpty ? '' : parca.last);
-  if (index == null || index < 0 || index >= 6) return;
-  unawaited(_arkaPlanSessizeAl(index).catchError((Object _) {}));
+  final cozulmus = bildirimPayloadCoz(response.payload);
+  if (cozulmus == null) return;
+  unawaited(
+    _arkaPlanSessizeAl(
+      cozulmus.index,
+      hedefIso: cozulmus.hedefIso,
+    ).catchError((Object _) {}),
+  );
 }
 
 @visibleForTesting
@@ -120,7 +144,7 @@ Future<Map<String, dynamic>?> arkaPlanVakitleriniOku() async {
   return vakitler;
 }
 
-Future<void> _arkaPlanSessizeAl(int index) async {
+Future<void> _arkaPlanSessizeAl(int index, {String? hedefIso}) async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
     await StorageService.init();
@@ -134,8 +158,8 @@ Future<void> _arkaPlanSessizeAl(int index) async {
     LanguageManager.init(dil);
     await NotificationService.init();
     final vakitler = await arkaPlanVakitleriniOku();
-    String? konumBugunIso;
-    if (vakitler != null) {
+    String? konumBugunIso = hedefIso;
+    if (konumBugunIso == null && vakitler != null) {
       final konumSimdi = tz.TZDateTime.now(
         NotificationService._vakitKonumu(vakitler),
       );
@@ -306,6 +330,10 @@ class NotificationService {
     debugAyarlariAc = null;
   }
 
+  static Future<bool> ayarlariAc() {
+    return debugAyarlariAc?.call() ?? openAppSettings();
+  }
+
   static Future<IzinDurumu> izinDurumu() async {
     final ozel = debugIzinDurumuGetir;
     if (ozel != null) return ozel();
@@ -343,7 +371,7 @@ class NotificationService {
             ?.requestExactAlarmsPermission();
         if (izinVerildi == true) return true;
       } catch (_) {}
-      await (debugAyarlariAc?.call() ?? openAppSettings());
+      await ayarlariAc();
       return false;
     }
   }
@@ -857,7 +885,11 @@ class NotificationService {
     ];
   }
 
-  static int? _cokGunlukHatirlatmaVakitIndeksi(int id) {
+  static int? _hatirlatmaVakitIndeksi(int id) {
+    if (id >= _hatirlatmaIdBaslangic &&
+        id < _hatirlatmaIdBaslangic + _vakitAnahtarlari.length) {
+      return id - _hatirlatmaIdBaslangic;
+    }
     if (id < _cokGunlukIdBaslangic ||
         id >=
             _cokGunlukIdBaslangic +
@@ -880,7 +912,7 @@ class NotificationService {
     required tz.TZDateTime simdi,
     int? hatirlatmaDakika,
   }) {
-    final vakitIndeksi = _cokGunlukHatirlatmaVakitIndeksi(id);
+    final vakitIndeksi = _hatirlatmaVakitIndeksi(id);
     if (vakitIndeksi == null) return false;
     final hatirlatmaDk =
         hatirlatmaDakika ?? StorageService.vakitHatirlatmaDakikaFor(vakitIndeksi);
@@ -986,7 +1018,6 @@ class NotificationService {
         konumSimdi: konumSimdi,
         simdi: simdi,
         kapali: kapali,
-        bugunSessiz: bugunSessiz,
         maksGun: planGunSayisi,
       );
 
@@ -1011,10 +1042,7 @@ class NotificationService {
           }
           if (tarihiKaydet) {
             try {
-              await prefs.setString(
-                'son_bildirim_tarihi',
-                DateTime.now().toIso8601String().substring(0, 10),
-              );
+              await prefs.setString('son_bildirim_tarihi', konumBugunIso);
             } catch (_) {}
           }
           return;
@@ -1055,10 +1083,7 @@ class NotificationService {
           );
           await prefs.setString('son_bildirim_imzasi', kaydedilenImza);
           if (tarihiKaydet) {
-            await prefs.setString(
-              'son_bildirim_tarihi',
-              DateTime.now().toIso8601String().substring(0, 10),
-            );
+            await prefs.setString('son_bildirim_tarihi', konumBugunIso);
           }
           _sonAlarmDogrulama = DateTime.now();
         } else {
@@ -1098,10 +1123,7 @@ class NotificationService {
         }
         if (tarihiKaydet) {
           try {
-            await prefs.setString(
-              'son_bildirim_tarihi',
-              DateTime.now().toIso8601String().substring(0, 10),
-            );
+            await prefs.setString('son_bildirim_tarihi', konumBugunIso);
           } catch (_) {}
         }
         return;
@@ -1229,10 +1251,7 @@ class NotificationService {
         );
         await prefs.setString('son_bildirim_imzasi', kaydedilenImza);
         if (tarihiKaydet) {
-          await prefs.setString(
-            'son_bildirim_tarihi',
-            DateTime.now().toIso8601String().substring(0, 10),
-          );
+          await prefs.setString('son_bildirim_tarihi', konumBugunIso);
         }
         _sonAlarmDogrulama = DateTime.now();
       } else {
@@ -1541,13 +1560,6 @@ class NotificationService {
     int maksGun = 7,
   }) {
     final kapaliVakitler = kapali ?? _kapaliVakitler();
-    final konumBugunIso =
-        '${konumSimdi.year.toString().padLeft(4, '0')}-'
-        '${konumSimdi.month.toString().padLeft(2, '0')}-'
-        '${konumSimdi.day.toString().padLeft(2, '0')}';
-    final sessizVakitler =
-        bugunSessiz ??
-        StorageService.bugunSessizVakitler(gunIso: konumBugunIso);
     final cumaAcik =
         StorageService.cumaBildirimi() && !kapaliVakitler.contains(2);
     final sahurAcik = StorageService.sahurAlarmi();
@@ -1585,6 +1597,9 @@ class NotificationService {
           tarih.year == konumSimdi.year &&
           tarih.month == konumSimdi.month &&
           tarih.day == konumSimdi.day;
+      final gunSessiz = bugunSessiz != null
+          ? (bugunMu ? bugunSessiz : const <int>{})
+          : StorageService.bugunSessizVakitler(gunIso: iso);
       final gunSaatleri = <String>[];
 
       for (var i = 0; i < _vakitAnahtarlari.length; i++) {
@@ -1600,8 +1615,7 @@ class NotificationService {
             .toString();
         gunSaatleri.add(saatMetni);
 
-        if (kapaliVakitler.contains(i) ||
-            (bugunMu && sessizVakitler.contains(i))) {
+        if (kapaliVakitler.contains(i) || gunSessiz.contains(i)) {
           continue;
         }
 
@@ -1662,7 +1676,7 @@ class NotificationService {
                     '${saatGoster(saatMetni)}',
                 zaman: hatirlatmaYerel,
                 aksiyonlu: true,
-                payload: 'vakit:$i',
+                payload: 'vakit:$i:$iso',
                 hatirlatmaMi: true,
                 kaynakHaftaGunu: kaynakZaman.weekday,
                 hatirlatmaDakika: hatirlatmaDk,
@@ -1709,8 +1723,13 @@ class NotificationService {
         }
       }
 
+      final sessizEki = gunSessiz.isEmpty
+          ? ''
+          : ':s${(gunSessiz.toList()..sort()).join(",")}';
       imzaParcalari.add(
-        '$iso:${gunSaatleri.join(",")}${sahurAcik ? ":r${ramazanGunu ? 1 : 0}" : ""}',
+        '$iso:${gunSaatleri.join(",")}'
+        '${sahurAcik ? ":r${ramazanGunu ? 1 : 0}" : ""}'
+        '$sessizEki',
       );
     }
 
@@ -1846,11 +1865,22 @@ class NotificationService {
     }
   }
 
-  static Future<bool> shouldRefreshNotifications() async {
+  static Future<bool> shouldRefreshNotifications({
+    Map<String, dynamic>? vakitler,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final sonTarih = prefs.getString('son_bildirim_tarihi');
-      final bugun = DateTime.now().toIso8601String().substring(0, 10);
+      DateTime referans = DateTime.now();
+      if (vakitler != null &&
+          vakitler.isNotEmpty &&
+          tz.timeZoneDatabase.isInitialized) {
+        referans = tz.TZDateTime.now(_vakitKonumu(vakitler));
+      }
+      final bugun =
+          '${referans.year.toString().padLeft(4, '0')}-'
+          '${referans.month.toString().padLeft(2, '0')}-'
+          '${referans.day.toString().padLeft(2, '0')}';
       return sonTarih != bugun;
     } catch (_) {
       return true;

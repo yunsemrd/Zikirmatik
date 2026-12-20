@@ -24,6 +24,10 @@ class ClockService with WidgetsBindingObserver {
       WidgetsBinding.instance.addObserver(this);
       _gozlemciKayitli = true;
     }
+    final durum = WidgetsBinding.instance.lifecycleState;
+    if (durum != null) {
+      _duraklatildi = durum != AppLifecycleState.resumed;
+    }
     _zamanlayiciyiGuncelle();
   }
 
@@ -32,6 +36,7 @@ class ClockService with WidgetsBindingObserver {
     if (_gozlemciKayitli && !_simdi.dinleniyor && !_dakika.dinleniyor) {
       WidgetsBinding.instance.removeObserver(this);
       _gozlemciKayitli = false;
+      _duraklatildi = false;
     }
   }
 

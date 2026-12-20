@@ -17,9 +17,11 @@ final RegExp _paketSaatRegex = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
 _trVakitPaketiniCozVeFiltrele(
   ({Uint8List bytes, int beklenenYil, String ilceIdStr, String bugunIso}) girdi,
 ) {
+  if (girdi.bytes.length > 12 * 1024 * 1024) {
+    throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
+  }
   final acilmis = gzip.decode(girdi.bytes);
-  if (girdi.bytes.length > 12 * 1024 * 1024 ||
-      acilmis.length > 32 * 1024 * 1024) {
+  if (acilmis.length > 32 * 1024 * 1024) {
     throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
   }
   final metin = utf8.decode(acilmis);
@@ -447,7 +449,13 @@ class PrayerService {
       city,
       force: force,
       beklenenNesil: istekNesli,
-    ).then((v) => _resmiHicriyiKaydetVeDondur(v, city: city));
+    ).then(
+      (v) => _resmiHicriyiKaydetVeDondur(
+        v,
+        city: city,
+        beklenenNesil: istekNesli,
+      ),
+    );
     _ucanIstekler[anahtar] = istek;
     istek
         .then(
@@ -527,6 +535,7 @@ class PrayerService {
           koordinat.lat,
           koordinat.lon,
           cacheKey: city,
+          beklenenNesil: beklenenNesil,
         );
       } catch (e) {
         debugPrint("Koordinat vakitleri alınamadı: $e");
@@ -1170,7 +1179,11 @@ class PrayerService {
   static Future<Map<String, dynamic>> _resmiHicriyiKaydetVeDondur(
     Map<String, dynamic> vakitler, {
     String? city,
+    int? beklenenNesil,
   }) async {
+    if (beklenenNesil != null && beklenenNesil != _aktifSehirNesli) {
+      return vakitler;
+    }
     try {
       final hicri = (vakitler['hicri'] ?? '').toString().trim();
       final iso = (vakitler['iso'] ?? '').toString().trim();
@@ -2074,6 +2087,7 @@ class PrayerService {
     double latitude,
     double longitude, {
     String? cacheKey,
+    int? beklenenNesil,
   }) {
     final norm = _koordinatlariDogrulaVeNormalizeEt(latitude, longitude);
     final anahtar =
@@ -2085,6 +2099,7 @@ class PrayerService {
       norm.lat,
       norm.lon,
       cacheKey: cacheKey,
+      beklenenNesil: beklenenNesil,
     );
     _ucanKoordinatIstekler[anahtar] = istek;
     istek.then<void>((_) {}, onError: (_) {}).whenComplete(() {
@@ -2099,6 +2114,7 @@ class PrayerService {
     double latitude,
     double longitude, {
     String? cacheKey,
+    int? beklenenNesil,
   }) async {
     String? cachedTz;
     if (cacheKey != null) {
@@ -2141,9 +2157,17 @@ class PrayerService {
           } catch (_) {}
         }
       }
-      await _resmiHicriyiKaydetVeDondur(sonuc, city: cacheKey);
+      await _resmiHicriyiKaydetVeDondur(
+        sonuc,
+        city: cacheKey,
+        beklenenNesil: beklenenNesil,
+      );
       if (cacheKey != null) {
-        await _cacheLastPrayerTimes(cacheKey, sonuc);
+        await _cacheLastPrayerTimes(
+          cacheKey,
+          sonuc,
+          beklenenNesil: beklenenNesil,
+        );
       }
       return sonuc;
     } else {

@@ -101,10 +101,7 @@ class _RamazanPageState extends State<RamazanPage>
   bool _imsakiyeBaslatildi = false;
 
   String _guncelGunAnahtari() {
-    final referans = widget.vakitler.isNotEmpty
-        ? sehirDuvarSaati(widget.vakitler)
-        : DateTime.now();
-    return StorageService.gunAnahtari(referans);
+    return StorageService.gunAnahtari(_sehirSimdi());
   }
 
   void _gunDegisimiKontrolEt({bool zorla = false}) {
@@ -353,9 +350,18 @@ class _RamazanPageState extends State<RamazanPage>
       if (!acik) {
         await NotificationService.cancelSahurNotification();
       }
-      if (widget.vakitler.isNotEmpty) {
+      Map<String, dynamic>? hedefVakitler = widget.vakitler.isNotEmpty
+          ? Map<String, dynamic>.from(widget.vakitler)
+          : null;
+      if (hedefVakitler == null && !_sehirSecilmedi) {
+        hedefVakitler = await PrayerService.cachedPrayerTimes(
+          widget.sehir,
+          anyDate: true,
+        );
+      }
+      if (hedefVakitler != null && hedefVakitler.isNotEmpty) {
         await NotificationService.schedulePrayerNotifications(
-          Map<String, dynamic>.from(widget.vakitler),
+          hedefVakitler,
           force: true,
         );
       }

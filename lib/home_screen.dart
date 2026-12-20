@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'languages.dart';
 import 'notification_service.dart';
@@ -204,11 +205,18 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     await StorageService.reload();
     await refreshLocalTimezone();
     if (!mounted) return;
-    if (bugunHicri().metin != _hicriMetin) {
+    final guncelHicri = _vakitler.isNotEmpty
+        ? bugunHicri(
+            referansTarih: sehirDuvarSaati(_vakitler),
+            sehir: _seciliSehir,
+          ).metin
+        : bugunHicri(sehir: _seciliSehir).metin;
+    if (guncelHicri != _hicriMetin) {
       setState(_gorunumTercihleriniYenile);
     }
-    final yenileGerekli =
-        await NotificationService.shouldRefreshNotifications();
+    final yenileGerekli = await NotificationService.shouldRefreshNotifications(
+      vakitler: _vakitler,
+    );
     if (!mounted) return;
     if (yenileGerekli) {
       await _fetchPrayerTimes();
@@ -228,8 +236,12 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   void _geceYenilemePlanla() {
     _geceYenilemeTimer?.cancel();
-    final simdi = DateTime.now();
-    final yarin = DateTime(simdi.year, simdi.month, simdi.day + 1);
+    final simdi = _vakitler.isNotEmpty
+        ? sehirDuvarSaati(_vakitler)
+        : DateTime.now();
+    final yarin = simdi is tz.TZDateTime
+        ? tz.TZDateTime(simdi.location, simdi.year, simdi.month, simdi.day + 1)
+        : DateTime(simdi.year, simdi.month, simdi.day + 1);
     final hamFark = yarin.difference(simdi);
     final bekleme = hamFark.isNegative
         ? const Duration(seconds: 1)

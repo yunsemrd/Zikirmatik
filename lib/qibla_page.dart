@@ -27,6 +27,79 @@ const double _gurultuEsigiDerece = 0.15;
 const double _durmaEsigiDerece = 0.05;
 const double _yumusatmaHizi = 14.0;
 
+@visibleForTesting
+double? pusulaYonuHesapla({
+  required double ax,
+  required double ay,
+  required double az,
+  required double mx,
+  required double my,
+  required double mz,
+}) {
+  if (!ax.isFinite ||
+      !ay.isFinite ||
+      !az.isFinite ||
+      !mx.isFinite ||
+      !my.isFinite ||
+      !mz.isFinite) {
+    return null;
+  }
+  final double norm = math.sqrt(ax * ax + ay * ay + az * az);
+  if (!norm.isFinite) return null;
+  if (norm < 0.1) {
+    final double magHoriz = math.sqrt(mx * mx + my * my);
+    if (!magHoriz.isFinite || magHoriz < 0.1) return null;
+    final double raw = math.atan2(-mx, my) * 180 / math.pi;
+    if (!raw.isFinite) return null;
+    return (raw + 360) % 360;
+  }
+
+  final double ux = ax / norm;
+  final double uy = ay / norm;
+  final double uz = az / norm;
+
+  final double dot = mx * ux + my * uy + mz * uz;
+  final double hx = mx - dot * ux;
+  final double hy = my - dot * uy;
+  final double hz = mz - dot * uz;
+  final double hNorm = math.sqrt(hx * hx + hy * hy + hz * hz);
+  if (!hNorm.isFinite || hNorm < 0.1) return null;
+
+  final double nx = hx / hNorm;
+  final double ny = hy / hNorm;
+  final double nz = hz / hNorm;
+
+  final double ex = ny * uz - nz * uy;
+  final double ey = nz * ux - nx * uz;
+  final double ez = nx * uy - ny * ux;
+
+  final double yhx = -uy * ux;
+  final double yhy = 1 - uy * uy;
+  final double yhz = -uy * uz;
+  final double yHorizNorm = math.sqrt(yhx * yhx + yhy * yhy + yhz * yhz);
+
+  final double zhx = uz * ux;
+  final double zhy = uz * uy;
+  final double zhz = uz * uz - 1;
+  final double zHorizNorm = math.sqrt(zhx * zhx + zhy * zhy + zhz * zhz);
+
+  final double kuzeyBilesen;
+  final double doguBilesen;
+  if (yHorizNorm.isFinite && yHorizNorm >= 0.25) {
+    kuzeyBilesen = yhx * nx + yhy * ny + yhz * nz;
+    doguBilesen = yhx * ex + yhy * ey + yhz * ez;
+  } else if (zHorizNorm.isFinite && zHorizNorm >= 0.1) {
+    kuzeyBilesen = zhx * nx + zhy * ny + zhz * nz;
+    doguBilesen = zhx * ex + zhy * ey + zhz * ez;
+  } else {
+    return null;
+  }
+
+  final double heading = math.atan2(doguBilesen, kuzeyBilesen) * 180 / math.pi;
+  if (!heading.isFinite) return null;
+  return (heading + 360) % 360;
+}
+
 double kisaAciFarki(double hedef, double mevcut) {
   if (!hedef.isFinite || !mevcut.isFinite) return 0.0;
   double fark = (hedef - mevcut) % 360.0;
@@ -768,69 +841,14 @@ class _QiblaPageState extends State<QiblaPage>
   }
 
   double? _calculateHeading(MagnetometerEvent mag) {
-    if (!_ax.isFinite ||
-        !_ay.isFinite ||
-        !_az.isFinite ||
-        !mag.x.isFinite ||
-        !mag.y.isFinite ||
-        !mag.z.isFinite) {
-      return null;
-    }
-    final double norm = math.sqrt(_ax * _ax + _ay * _ay + _az * _az);
-    if (!norm.isFinite) return null;
-    if (norm < 0.1) {
-      final double magHoriz = math.sqrt(mag.x * mag.x + mag.y * mag.y);
-      if (!magHoriz.isFinite || magHoriz < 0.1) return null;
-      final double raw = math.atan2(-mag.x, mag.y) * 180 / math.pi;
-      if (!raw.isFinite) return null;
-      return (raw + 360) % 360;
-    }
-
-    final double ux = _ax / norm;
-    final double uy = _ay / norm;
-    final double uz = _az / norm;
-
-    final double dot = mag.x * ux + mag.y * uy + mag.z * uz;
-    final double hx = mag.x - dot * ux;
-    final double hy = mag.y - dot * uy;
-    final double hz = mag.z - dot * uz;
-    final double hNorm = math.sqrt(hx * hx + hy * hy + hz * hz);
-    if (!hNorm.isFinite || hNorm < 0.1) return null;
-
-    final double nx = hx / hNorm;
-    final double ny = hy / hNorm;
-    final double nz = hz / hNorm;
-
-    final double ex = ny * uz - nz * uy;
-    final double ey = nz * ux - nx * uz;
-    final double ez = nx * uy - ny * ux;
-
-    final double yhx = -uy * ux;
-    final double yhy = 1 - uy * uy;
-    final double yhz = -uy * uz;
-    final double yHorizNorm = math.sqrt(yhx * yhx + yhy * yhy + yhz * yhz);
-
-    final double zhx = uz * ux;
-    final double zhy = uz * uy;
-    final double zhz = uz * uz - 1;
-    final double zHorizNorm = math.sqrt(zhx * zhx + zhy * zhy + zhz * zhz);
-
-    final double kuzeyBilesen;
-    final double doguBilesen;
-    if (zHorizNorm.isFinite && zHorizNorm >= 0.25) {
-      kuzeyBilesen = zhx * nx + zhy * ny + zhz * nz;
-      doguBilesen = zhx * ex + zhy * ey + zhz * ez;
-    } else if (yHorizNorm.isFinite && yHorizNorm >= 0.1) {
-      kuzeyBilesen = yhx * nx + yhy * ny + yhz * nz;
-      doguBilesen = yhx * ex + yhy * ey + yhz * ez;
-    } else {
-      return null;
-    }
-
-    final double heading =
-        math.atan2(doguBilesen, kuzeyBilesen) * 180 / math.pi;
-    if (!heading.isFinite) return null;
-    return (heading + 360) % 360;
+    return pusulaYonuHesapla(
+      ax: _ax,
+      ay: _ay,
+      az: _az,
+      mx: mag.x,
+      my: mag.y,
+      mz: mag.z,
+    );
   }
 
   void _tekrarDene() {

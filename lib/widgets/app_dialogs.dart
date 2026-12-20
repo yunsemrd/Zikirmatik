@@ -280,68 +280,6 @@ class AppDialogs {
             final ozelVar =
                 !aramaBos && !indeks.tamEslesmeler.contains(aramaAnahtar);
 
-            Future<void> konumBul() async {
-              setSheetState(() {
-                konumAraniyor = true;
-                konumHata = null;
-                konumKaliciRed = false;
-              });
-              try {
-                final servisAcik = await KonumServisi.servisEtkinMi();
-                if (!sheetContext.mounted) return;
-                if (!servisAcik) {
-                  setSheetState(() => konumHata = ceviri('izin_ver'));
-                  return;
-                }
-                KonumIzni izin = await KonumServisi.izinDurumu();
-                if (!sheetContext.mounted) return;
-                if (izin == KonumIzni.reddedildi) {
-                  izin = await KonumServisi.izinIste();
-                  if (!sheetContext.mounted) return;
-                }
-                if (izin == KonumIzni.izinli) {
-                  final KonumBilgisi? pos = await KonumServisi.guncelKonum();
-                  if (!sheetContext.mounted) return;
-                  if (pos != null) {
-                    onSehirSecildi(
-                      '${pos.lat.toStringAsFixed(2)}, '
-                      '${pos.lon.toStringAsFixed(2)}',
-                    );
-                    Navigator.of(sheetContext).pop();
-                    return;
-                  }
-                  setSheetState(() => konumHata = ceviri('izin_ver'));
-                } else {
-                  if (sheetContext.mounted) {
-                    setSheetState(() {
-                      konumKaliciRed = izin == KonumIzni.kaliciRed;
-                      konumHata = ceviri('izin_ver');
-                    });
-                  }
-                }
-              } on TimeoutException {
-                if (sheetContext.mounted) {
-                  setSheetState(() => konumHata = ceviri('izin_ver'));
-                }
-              } on KonumServisiKapali {
-                if (sheetContext.mounted) {
-                  setSheetState(() => konumHata = ceviri('izin_ver'));
-                }
-              } on KonumIzniYok {
-                if (sheetContext.mounted) {
-                  setSheetState(() => konumHata = ceviri('izin_ver'));
-                }
-              } catch (_) {
-                if (sheetContext.mounted) {
-                  setSheetState(() => konumHata = ceviri('hata_baglanti'));
-                }
-              } finally {
-                if (sheetContext.mounted) {
-                  setSheetState(() => konumAraniyor = false);
-                }
-              }
-            }
-
             void sec(String sehir) {
               if (kapandi) return;
               kapandi = true;
@@ -352,6 +290,68 @@ class AppDialogs {
               onSehirSecildi(sehir);
               if (sheetContext.mounted) {
                 Navigator.of(sheetContext).pop();
+              }
+            }
+
+            Future<void> konumBul() async {
+              if (kapandi) return;
+              setSheetState(() {
+                konumAraniyor = true;
+                konumHata = null;
+                konumKaliciRed = false;
+              });
+              try {
+                final servisAcik = await KonumServisi.servisEtkinMi();
+                if (kapandi || !sheetContext.mounted) return;
+                if (!servisAcik) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                  return;
+                }
+                KonumIzni izin = await KonumServisi.izinDurumu();
+                if (kapandi || !sheetContext.mounted) return;
+                if (izin == KonumIzni.reddedildi) {
+                  izin = await KonumServisi.izinIste();
+                  if (kapandi || !sheetContext.mounted) return;
+                }
+                if (izin == KonumIzni.izinli) {
+                  final KonumBilgisi? pos = await KonumServisi.guncelKonum();
+                  if (kapandi || !sheetContext.mounted) return;
+                  if (pos != null) {
+                    sec(
+                      '${pos.lat.toStringAsFixed(2)}, '
+                      '${pos.lon.toStringAsFixed(2)}',
+                    );
+                    return;
+                  }
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                } else {
+                  if (!kapandi && sheetContext.mounted) {
+                    setSheetState(() {
+                      konumKaliciRed = izin == KonumIzni.kaliciRed;
+                      konumHata = ceviri('izin_ver');
+                    });
+                  }
+                }
+              } on TimeoutException {
+                if (!kapandi && sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                }
+              } on KonumServisiKapali {
+                if (!kapandi && sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                }
+              } on KonumIzniYok {
+                if (!kapandi && sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('izin_ver'));
+                }
+              } catch (_) {
+                if (!kapandi && sheetContext.mounted) {
+                  setSheetState(() => konumHata = ceviri('hata_baglanti'));
+                }
+              } finally {
+                if (!kapandi && sheetContext.mounted) {
+                  setSheetState(() => konumAraniyor = false);
+                }
               }
             }
 
@@ -757,7 +757,7 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
       setState(() => _izinDurumu = yeni);
     }
     if (yenidenPlanlaGerekirse &&
-        onceki == IzinDurumu.tamAlarmYok &&
+        onceki != IzinDurumu.tamam &&
         yeni == IzinDurumu.tamam &&
         _vakitVarMi) {
       await _yenidenPlanla();
@@ -787,6 +787,7 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
   Widget build(BuildContext context) {
     final vakitlerYerel = widget.vakitler;
     final cuma = vakitlerYerel == null ? false : cumaMi(vakitlerYerel);
+    final bildirimEksik = _izinDurumu == IzinDurumu.bildirimYok;
     final tamAlarmEksik = _izinDurumu == IzinDurumu.tamAlarmYok;
 
     return ListView(
@@ -854,14 +855,33 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
                 onBaslangicSec: () => _sessizSaatSec(true),
                 onBitisSec: () => _sessizSaatSec(false),
               ),
+            if (bildirimEksik)
+              _GrupAksiyonSatiri(
+                key: const Key('bildirim_izni_satiri'),
+                icon: Icons.notifications_off_outlined,
+                baslik: ceviri('bildirim_izni_yok'),
+                altBaslik: ceviri('izin_aciklama'),
+                vurgulu: true,
+                onTap: () async {
+                  await NotificationService.requestPermissions();
+                  if (!mounted) return;
+                  await _izinDurumunuYenile(yenidenPlanlaGerekirse: true);
+                  if (!mounted) return;
+                  if (_izinDurumu == IzinDurumu.bildirimYok) {
+                    await NotificationService.ayarlariAc();
+                  }
+                },
+              ),
             _GrupAksiyonSatiri(
               key: const Key('bildirim_tam_alarm_satiri'),
               icon: Icons.alarm_on_outlined,
               baslik: ceviri('tam_alarm_izni'),
-              altBaslik: tamAlarmEksik
-                  ? ceviri('tam_alarm_izni_yok')
-                  : ceviri('tam_alarm_izni_acik'),
-              vurgulu: tamAlarmEksik,
+              altBaslik: bildirimEksik
+                  ? ceviri('bildirim_izni_yok')
+                  : tamAlarmEksik
+                      ? ceviri('tam_alarm_izni_yok')
+                      : ceviri('tam_alarm_izni_acik'),
+              vurgulu: bildirimEksik || tamAlarmEksik,
               onTap: () async {
                 final acildi = await NotificationService.tamAlarmIzniIste();
                 if (!mounted) return;

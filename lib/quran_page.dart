@@ -962,7 +962,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     }
     setState(() => _kullaniciSeciliSureIndex = sureIndex);
     _goToPage(sayfaNo);
-    Navigator.pop(context);
+    _scaffoldKey.currentState?.closeEndDrawer();
   }
 
   Widget _hataGorunumu() {
@@ -1261,7 +1261,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                     _sayfaKaydet(_currentPage);
                   },
                   onDocumentError: (error) {
-                    if (!mounted) return;
+                    if (!mounted || !identical(_pdfController, aktifController)) {
+                      return;
+                    }
                     debugPrint('Kur\'an PDF yüklenemedi: $error');
                     setState(() {
                       _pdfHatasi = true;
@@ -1270,7 +1272,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                     });
                   },
                   onPageChanged: (page) {
-                    if (!mounted) return;
+                    if (!mounted || !identical(_pdfController, aktifController)) {
+                      return;
+                    }
                     if (_kullaniciSeciliSureIndex != null &&
                         _kullaniciSeciliSureIndex! < _sureKayitlari.length &&
                         _sureKayitlari[_kullaniciSeciliSureIndex!].value !=

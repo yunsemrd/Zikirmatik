@@ -9,7 +9,7 @@
 -dontwarn io.flutter.embedding.**
 
 -keep class com.dexterous.flutterlocalnotifications.** { *; }
--keep class be.tramckrijte.workmanager.** { *; }
+-keep class dev.fluttercommunity.workmanager.** { *; }
 
 -keep,allowobfuscation class com.google.gson.reflect.TypeToken { *; }
 -keep class * extends com.google.gson.reflect.TypeToken

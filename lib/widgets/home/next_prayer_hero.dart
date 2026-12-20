@@ -12,6 +12,54 @@ import '../../theme/app_theme.dart';
 import '../common/app_card.dart';
 import 'prayer_display.dart';
 
+@visibleForTesting
+DateTime oncekiVakitZamaniHesapla(
+  DateTime simdi,
+  DateTime sonrakiZaman,
+  int oncekiDakika,
+) {
+  final saat = oncekiDakika ~/ 60;
+  final dakika = oncekiDakika % 60;
+  if (simdi is tz.TZDateTime) {
+    final aday = tz.TZDateTime(
+      simdi.location,
+      simdi.year,
+      simdi.month,
+      simdi.day,
+      saat,
+      dakika,
+    );
+    if (!aday.isBefore(sonrakiZaman)) {
+      return tz.TZDateTime(
+        simdi.location,
+        simdi.year,
+        simdi.month,
+        simdi.day - 1,
+        saat,
+        dakika,
+      );
+    }
+    return aday;
+  }
+  final aday = DateTime(
+    simdi.year,
+    simdi.month,
+    simdi.day,
+    saat,
+    dakika,
+  );
+  if (!aday.isBefore(sonrakiZaman)) {
+    return DateTime(
+      simdi.year,
+      simdi.month,
+      simdi.day - 1,
+      saat,
+      dakika,
+    );
+  }
+  return aday;
+}
+
 class NextPrayerHero extends StatefulWidget {
   final Map<String, dynamic> vakitler;
   final bool yukleniyor;
@@ -113,17 +161,11 @@ class _NextPrayerHeroState extends State<NextPrayerHero>
             widget.vakitler[vakitYedekAnahtarlari[oncekiIndex]],
       );
       if (oncekiDakika != null) {
-        var aday = DateTime(
-          simdi.year,
-          simdi.month,
-          simdi.day,
-          oncekiDakika ~/ 60,
-          oncekiDakika % 60,
+        oncekiZaman = oncekiVakitZamaniHesapla(
+          simdi,
+          sonraki.zaman,
+          oncekiDakika,
         );
-        if (!aday.isBefore(sonraki.zaman)) {
-          aday = aday.subtract(const Duration(days: 1));
-        }
-        oncekiZaman = aday;
       }
     }
 
