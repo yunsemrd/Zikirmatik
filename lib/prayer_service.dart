@@ -54,6 +54,7 @@ _trVakitPaketiniCozVeFiltrele(
 
   final gunHaritasi = <String, Map<String, String>>{};
   var gecerliSatirSayisi = 0;
+  var beklenenYilSatirSayisi = 0;
 
   for (final row in satirlarRaw) {
     if (row is! List || row.length < 7) {
@@ -67,11 +68,9 @@ _trVakitPaketiniCozVeFiltrele(
     final y = int.parse(m.group(1)!);
     final ayNum = int.parse(m.group(2)!);
     final gunNum = int.parse(m.group(3)!);
-    if (y != girdi.beklenenYil ||
-        ayNum < 1 ||
-        ayNum > 12 ||
-        gunNum < 1 ||
-        gunNum > 31) {
+    final gecerliYil =
+        y == girdi.beklenenYil || (y == girdi.beklenenYil + 1 && ayNum == 1);
+    if (!gecerliYil || ayNum < 1 || ayNum > 12 || gunNum < 1 || gunNum > 31) {
       throw const FormatException('Geçersiz tarih aralığı');
     }
     final kontrol = DateTime.utc(y, ayNum, gunNum);
@@ -96,6 +95,9 @@ _trVakitPaketiniCozVeFiltrele(
     }
 
     gecerliSatirSayisi++;
+    if (y == girdi.beklenenYil) {
+      beklenenYilSatirSayisi++;
+    }
     if (girdi.bugunIso.isEmpty || iso.compareTo(girdi.bugunIso) >= 0) {
       final ay = m.group(2)!;
       final gun = m.group(3)!;
@@ -112,7 +114,7 @@ _trVakitPaketiniCozVeFiltrele(
     }
   }
 
-  if (gecerliSatirSayisi == 0) {
+  if (gecerliSatirSayisi == 0 || beklenenYilSatirSayisi == 0) {
     throw const FormatException('Vakit paketinde geçerli gün yok');
   }
 

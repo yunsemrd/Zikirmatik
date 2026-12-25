@@ -146,8 +146,10 @@ void main() {
   });
 
   test('Aynı şehir için eşzamanlı çağrılar tek istek yapar', () async {
+    PrayerService.debugSunniSimdi = DateTime(2026, 6, 15, 12);
+    addTearDown(() => PrayerService.debugSunniSimdi = null);
     var istekSayisi = 0;
-    final now = PrayerService.turkiyeSimdi();
+    final now = DateTime(2026, 6, 15, 12);
     String p(int v) => v.toString().padLeft(2, '0');
     final gunler = List.generate(10, (i) {
       final gun = now.add(Duration(days: i));

@@ -59,35 +59,42 @@ int _gunFarki(DateTime once, DateTime sonra) => DateTime.utc(
         .difference(DateTime.utc(once.year, once.month, once.day))
         .inDays;
 
-int _resmiHicriGunFarki(DateTime miladi) {
-  final gun = DateTime(miladi.year, miladi.month, miladi.day);
+HicriTarih hicriTariheCevir(DateTime miladi) {
   for (final donem in resmiRamazanDonemleri.values) {
-    final taberiBaslangic = _taberiMiladiTariheCevir(
-      HicriTarih(gun: 1, ay: 9, yil: donem.hicriYil),
+    final sabanBaslangic = _taberiMiladiTariheCevir(
+      HicriTarih(gun: 1, ay: 8, yil: donem.hicriYil),
     );
-    final taberiBayram = _taberiMiladiTariheCevir(
-      HicriTarih(gun: 1, ay: 10, yil: donem.hicriYil),
-    );
-    if (gun.isBefore(taberiBaslangic)) continue;
-    final ramazanKaymasi = _gunFarki(donem.baslangic, taberiBaslangic);
-    if (gun.isBefore(donem.baslangic)) return ramazanKaymasi;
+    final resmiBaslangic = donem.baslangic;
     final resmiBayram = donem.bayram;
-    if (gun.isBefore(resmiBayram)) return ramazanKaymasi;
-    final sonrakiTaberiAy = _taberiMiladiTariheCevir(
+    final zilkadeBaslangic = _taberiMiladiTariheCevir(
       HicriTarih(gun: 1, ay: 11, yil: donem.hicriYil),
     );
-    if (gun.isBefore(sonrakiTaberiAy)) {
-      return _gunFarki(resmiBayram, taberiBayram);
+    if (_gunFarki(sabanBaslangic, miladi) >= 0 &&
+        _gunFarki(miladi, resmiBaslangic) > 0) {
+      return HicriTarih(
+        gun: _gunFarki(sabanBaslangic, miladi) + 1,
+        ay: 8,
+        yil: donem.hicriYil,
+      );
+    }
+    if (_gunFarki(resmiBaslangic, miladi) >= 0 &&
+        _gunFarki(miladi, resmiBayram) > 0) {
+      return HicriTarih(
+        gun: _gunFarki(resmiBaslangic, miladi) + 1,
+        ay: 9,
+        yil: donem.hicriYil,
+      );
+    }
+    if (_gunFarki(resmiBayram, miladi) >= 0 &&
+        _gunFarki(miladi, zilkadeBaslangic) > 0) {
+      return HicriTarih(
+        gun: _gunFarki(resmiBayram, miladi) + 1,
+        ay: 10,
+        yil: donem.hicriYil,
+      );
     }
   }
-  return 0;
-}
-
-HicriTarih hicriTariheCevir(DateTime miladi) {
-  final temel = _taberiHicriTariheCevir(miladi);
-  final duzeltme = _resmiHicriGunFarki(miladi);
-  if (duzeltme == 0) return temel;
-  return _hicriJdnDenCevir(_hicriJdn(temel) + duzeltme);
+  return _taberiHicriTariheCevir(miladi);
 }
 
 HicriTarih _taberiHicriTariheCevir(DateTime miladi) =>
@@ -120,8 +127,6 @@ int _hicriJdn(HicriTarih hicri) => (11 * hicri.yil + 3) ~/ 30 +
     hicri.gun +
     1948440 -
     385;
-
-HicriTarih _hicriJdnDenCevir(int jdn) => _jdnHicriTariheCevir(jdn);
 
 DateTime miladiTariheCevir(HicriTarih hicri) {
   final baz = _taberiMiladiTariheCevir(hicri);

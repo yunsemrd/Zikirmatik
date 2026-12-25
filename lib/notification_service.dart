@@ -70,6 +70,15 @@ void bildirimArkaPlanYenilemeGorevi() {
         anyDate: true,
       );
       if (vakitler == null || vakitler.isEmpty) return true;
+      if ((await PrayerService.cachedUpcomingPrayerDays(sehir, gunSayisi: 2))
+              .length <
+          2) {
+        try {
+          await PrayerService.fetchMonthlyPrayerTimes(sehir);
+        } catch (e) {
+          debugPrint('Arka plan aylık vakit önbelleği hazırlanamadı: $e');
+        }
+      }
       await NotificationService.schedulePrayerNotifications(vakitler);
       return true;
     } catch (e) {
@@ -726,6 +735,11 @@ class NotificationService {
   static int _varsayilanPlanGunSayisi() =>
       defaultTargetPlatform == TargetPlatform.iOS ? 4 : 7;
 
+  static String _isoTarihMetni(DateTime tarih) =>
+      '${tarih.year.toString().padLeft(4, '0')}-'
+      '${tarih.month.toString().padLeft(2, '0')}-'
+      '${tarih.day.toString().padLeft(2, '0')}';
+
   static String _bildirimImzasi(
     Map<String, dynamic> vakitler,
     tz.TZDateTime gun, {
@@ -738,10 +752,7 @@ class NotificationService {
         .join('|');
     final bolge = vakitler['_timezone']?.toString() ?? '';
     final yerelBolge = tz.local.name;
-    final tarih =
-        '${gun.year.toString().padLeft(4, '0')}-'
-        '${gun.month.toString().padLeft(2, '0')}-'
-        '${gun.day.toString().padLeft(2, '0')}';
+    final tarih = _isoTarihMetni(gun);
     final kapali = (_kapaliVakitler().toList()..sort()).join(',');
     final sessiz = StorageService.sessizSaatlerAcik()
         ? '${StorageService.sessizBaslangicDakika()}-'
@@ -756,10 +767,21 @@ class NotificationService {
     final bugunSessiz =
         (StorageService.bugunSessizVakitler(gunIso: tarih).toList()..sort())
             .join(',');
+    final yarinGun = tz.TZDateTime(
+      gun.location,
+      gun.year,
+      gun.month,
+      gun.day + 1,
+    );
+    final yarinSessiz =
+        (StorageService.bugunSessizVakitler(
+              gunIso: _isoTarihMetni(yarinGun),
+            ).toList()
+              ..sort())
+            .join(',');
+    final yarinSessizEki = yarinSessiz.isNotEmpty ? '|y:$yarinSessiz' : '';
     final sahur = sahurZamani != null
-        ? 'sahur:${sahurZamani.year.toString().padLeft(4, '0')}-'
-              '${sahurZamani.month.toString().padLeft(2, '0')}-'
-              '${sahurZamani.day.toString().padLeft(2, '0')}'
+        ? 'sahur:${_isoTarihMetni(sahurZamani)}'
         : 'yok';
     const ses = '0';
     final cuma = StorageService.cumaBildirimi() ? 'cuma' : 'yok';
@@ -772,7 +794,7 @@ class NotificationService {
             ? '|$cokGunlukImza'
             : '';
     return 'v2|$tarih|$bolge|$yerelBolge|$saatler|$kapali|$sessiz|$hatirlatma|'
-        '$vakitHatirlatmalari|$bugunSessiz|$sahur|$ses|$cuma|'
+        '$vakitHatirlatmalari|$bugunSessiz$yarinSessizEki|$sahur|$ses|$cuma|'
         '$dil$cokGunluk|$modEtiketi';
   }
 
@@ -976,12 +998,18 @@ class NotificationService {
     final simdi = tz.TZDateTime.now(tz.local);
     await _gecmisHatirlatmalariTemizle(vakitler, konum, konumSimdi, simdi);
     final kapali = _kapaliVakitler();
-    final konumBugunIso =
-        '${konumSimdi.year.toString().padLeft(4, '0')}-'
-        '${konumSimdi.month.toString().padLeft(2, '0')}-'
-        '${konumSimdi.day.toString().padLeft(2, '0')}';
+    final konumBugunIso = _isoTarihMetni(konumSimdi);
     final bugunSessiz = StorageService.bugunSessizVakitler(
       gunIso: konumBugunIso,
+    );
+    final konumYarin = tz.TZDateTime(
+      konum,
+      konumSimdi.year,
+      konumSimdi.month,
+      konumSimdi.day + 1,
+    );
+    final yarinSessiz = StorageService.bugunSessizVakitler(
+      gunIso: _isoTarihMetni(konumYarin),
     );
 
     final planGunSayisi = _varsayilanPlanGunSayisi();
@@ -1100,6 +1128,7 @@ class NotificationService {
       simdi: simdi,
       kapali: kapali,
       bugunSessiz: bugunSessiz,
+      yarinSessiz: yarinSessiz,
     );
 
     final prefs = await SharedPreferences.getInstance();
@@ -1197,6 +1226,7 @@ class NotificationService {
       final hatirlatmaDk = bildirimPlani.hatirlatmalar[index] ?? 0;
       final hatirlatmaId = _hatirlatmaIdBaslangic + index;
       final saatMetni = bildirimPlani.hatirlatmaSaatleri[index] ?? '';
+      final hedefIso = bildirimPlani.hatirlatmaHedefIsolari[index];
       await planla(
         id: hatirlatmaId,
         title: vakitHatirlatmaBasligi(index),
@@ -1205,7 +1235,7 @@ class NotificationService {
             '${saatGoster(saatMetni)}',
         scheduledDate: hatirlatmaZamani,
         notificationDetails: _hatirlatmaDetaylari(hatirlatmaDk: hatirlatmaDk),
-        payload: 'vakit:$index',
+        payload: hedefIso != null ? 'vakit:$index:$hedefIso' : 'vakit:$index',
         matchDateTimeComponents: tekSeferlik.contains(hatirlatmaId)
             ? null
             : DateTimeComponents.time,
@@ -1268,15 +1298,25 @@ class NotificationService {
     required tz.TZDateTime simdi,
     Set<int>? kapali,
     Set<int>? bugunSessiz,
+    Set<int>? yarinSessiz,
   }) {
     final kapaliVakitler = kapali ?? _kapaliVakitler();
-    final konumBugunIso =
-        '${konumSimdi.year.toString().padLeft(4, '0')}-'
-        '${konumSimdi.month.toString().padLeft(2, '0')}-'
-        '${konumSimdi.day.toString().padLeft(2, '0')}';
+    final konumBugunIso = _isoTarihMetni(konumSimdi);
+    final konumYarin = tz.TZDateTime(
+      konum,
+      konumSimdi.year,
+      konumSimdi.month,
+      konumSimdi.day + 1,
+    );
+    final konumYarinIso = _isoTarihMetni(konumYarin);
     final sessizVakitler =
         bugunSessiz ??
         StorageService.bugunSessizVakitler(gunIso: konumBugunIso);
+    final yarinSessizVakitler =
+        yarinSessiz ??
+        (bugunSessiz == null
+            ? StorageService.bugunSessizVakitler(gunIso: konumYarinIso)
+            : const <int>{});
 
     final vakitIso = _vakitHaritaIsoCoz(vakitler);
     final veriBayat = vakitIso != null && vakitIso != konumBugunIso;
@@ -1286,6 +1326,7 @@ class NotificationService {
       konumSimdi: konumSimdi,
       simdi: simdi,
       bugunSessiz: sessizVakitler,
+      yarinSessiz: yarinSessizVakitler,
     );
 
     final hatirlatmalar = {
@@ -1371,6 +1412,7 @@ class NotificationService {
           kaynakSaat: ogle.first.kaynakSaat,
           kaynakDakika: ogle.first.kaynakDakika,
           bugunOgleSessiz: sessizVakitler.contains(2),
+          yarinOgleSessiz: yarinSessizVakitler.contains(2),
         );
         if (aday != null && !_sessizAralikta(aday)) {
           cumaZamani = aday;
@@ -1381,6 +1423,7 @@ class NotificationService {
     final vakitPlanlari = <VakitPlani>[];
     final hatirlatmaZamanlari = <int, tz.TZDateTime>{};
     final hatirlatmaSaatleri = <int, String>{};
+    final hatirlatmaHedefIsolari = <int, String>{};
     for (final plan in kurulacaklar) {
       final planKaynak = tz.TZDateTime.from(plan.zaman, konum);
       if (plan.index == 2 &&
@@ -1412,29 +1455,36 @@ class NotificationService {
 
       final hatirlatmaDk = hatirlatmalar[plan.index] ?? 0;
       if (hatirlatmaDk > 0) {
-        var hatirlatmaKaynak = tz.TZDateTime(
+        var hedefKaynak = tz.TZDateTime(
           konum,
           planKaynak.year,
           planKaynak.month,
           planKaynak.day,
           plan.kaynakSaat,
           plan.kaynakDakika,
-        ).subtract(Duration(minutes: hatirlatmaDk));
+        );
+        var hatirlatmaKaynak = hedefKaynak.subtract(
+          Duration(minutes: hatirlatmaDk),
+        );
         var hatirlatmaZamani = tz.TZDateTime.from(hatirlatmaKaynak, tz.local);
         if (!hatirlatmaZamani.isAfter(simdi)) {
-          hatirlatmaKaynak = tz.TZDateTime(
+          hedefKaynak = tz.TZDateTime(
             konum,
             planKaynak.year,
             planKaynak.month,
             planKaynak.day + 1,
             plan.kaynakSaat,
             plan.kaynakDakika,
-          ).subtract(Duration(minutes: hatirlatmaDk));
+          );
+          hatirlatmaKaynak = hedefKaynak.subtract(
+            Duration(minutes: hatirlatmaDk),
+          );
           hatirlatmaZamani = tz.TZDateTime.from(hatirlatmaKaynak, tz.local);
         }
         if (!_sessizAralikta(hatirlatmaZamani)) {
           hatirlatmaZamanlari[plan.index] = hatirlatmaZamani;
           hatirlatmaSaatleri[plan.index] = plan.saat;
+          hatirlatmaHedefIsolari[plan.index] = _isoTarihMetni(hedefKaynak);
         }
       }
     }
@@ -1462,8 +1512,12 @@ class NotificationService {
               ? oglePlani.index
               : _ogleHaftalikIdBaslangic + hedefKaynak.weekday;
           ogleHaftalikPlanlar[hedefId] = hedefYerel;
-          if (sessizVakitler.contains(2) &&
-              hedefKaynak.weekday == konumSimdi.weekday) {
+          if ((sessizVakitler.contains(2) &&
+                  hedefKaynak.weekday == konumSimdi.weekday) ||
+              (yarinSessizVakitler.contains(2) &&
+                  hedefKaynak.year == konumYarin.year &&
+                  hedefKaynak.month == konumYarin.month &&
+                  hedefKaynak.day == konumYarin.day)) {
             tekSeferlikIdler.add(hedefId);
           }
         }
@@ -1482,7 +1536,10 @@ class NotificationService {
       tekSeferlikIdler.add(_sahurId);
     }
     for (final plan in vakitPlanlari) {
-      if (!veriBayat && !sessizVakitler.contains(plan.index)) continue;
+      final sessiz =
+          sessizVakitler.contains(plan.index) ||
+          yarinSessizVakitler.contains(plan.index);
+      if (!veriBayat && !sessiz) continue;
       if (!(plan.index == 2 && cumaZamani != null)) {
         tekSeferlikIdler.add(plan.index);
       }
@@ -1491,8 +1548,10 @@ class NotificationService {
       }
     }
     if (cumaZamani != null &&
-        sessizVakitler.contains(2) &&
-        konumSimdi.weekday == DateTime.friday) {
+        ((sessizVakitler.contains(2) &&
+                konumSimdi.weekday == DateTime.friday) ||
+            (yarinSessizVakitler.contains(2) &&
+                konumYarin.weekday == DateTime.friday))) {
       tekSeferlikIdler.add(_cumaId);
     }
 
@@ -1514,6 +1573,7 @@ class NotificationService {
       beklenenIdler: beklenenIdler,
       ogleHaftalikPlanlar: ogleHaftalikPlanlar,
       hatirlatmaSaatleri: hatirlatmaSaatleri,
+      hatirlatmaHedefIsolari: hatirlatmaHedefIsolari,
       tekSeferlikIdler: tekSeferlikIdler,
       sahurTekrarlanir: sahurTekrarlanir,
     );
@@ -1767,6 +1827,7 @@ class NotificationService {
     required tz.TZDateTime konumSimdi,
     required tz.TZDateTime simdi,
     Set<int> bugunSessiz = const {},
+    Set<int> yarinSessiz = const {},
   }) {
     final planlar = <VakitPlani>[];
     for (var i = 0; i < _vakitAnahtarlari.length; i++) {
@@ -1793,15 +1854,16 @@ class NotificationService {
         var planlananVakit = tz.TZDateTime.from(kaynakZaman, tz.local);
 
         if (!planlananVakit.isAfter(simdi) || bugunSessiz.contains(i)) {
-          final yarinKaynak = tz.TZDateTime(
+          final hedefGunOfset = yarinSessiz.contains(i) ? 2 : 1;
+          final hedefKaynak = tz.TZDateTime(
             konum,
             konumSimdi.year,
             konumSimdi.month,
-            konumSimdi.day + 1,
+            konumSimdi.day + hedefGunOfset,
             saat,
             dakika,
           );
-          planlananVakit = tz.TZDateTime.from(yarinKaynak, tz.local);
+          planlananVakit = tz.TZDateTime.from(hedefKaynak, tz.local);
         }
 
         planlar.add(
@@ -1828,8 +1890,15 @@ class NotificationService {
     required int kaynakSaat,
     required int kaynakDakika,
     bool bugunOgleSessiz = false,
+    bool yarinOgleSessiz = false,
   }) {
     try {
+      final yarinKaynak = tz.TZDateTime(
+        konum,
+        konumSimdi.year,
+        konumSimdi.month,
+        konumSimdi.day + 1,
+      );
       var kaynak = tz.TZDateTime(
         konum,
         konumSimdi.year,
@@ -1845,7 +1914,11 @@ class NotificationService {
               (bugunOgleSessiz &&
                   kaynak.year == konumSimdi.year &&
                   kaynak.month == konumSimdi.month &&
-                  kaynak.day == konumSimdi.day)) &&
+                  kaynak.day == konumSimdi.day) ||
+              (yarinOgleSessiz &&
+                  kaynak.year == yarinKaynak.year &&
+                  kaynak.month == yarinKaynak.month &&
+                  kaynak.day == yarinKaynak.day)) &&
           deneme < 8) {
         kaynak = tz.TZDateTime(
           konum,
@@ -1915,6 +1988,7 @@ class BildirimPlani {
   final Set<int> beklenenIdler;
   final Map<int, tz.TZDateTime> ogleHaftalikPlanlar;
   final Map<int, String> hatirlatmaSaatleri;
+  final Map<int, String> hatirlatmaHedefIsolari;
   final Set<int> tekSeferlikIdler;
   final bool sahurTekrarlanir;
 
@@ -1927,6 +2001,7 @@ class BildirimPlani {
     required this.beklenenIdler,
     this.ogleHaftalikPlanlar = const {},
     this.hatirlatmaSaatleri = const {},
+    this.hatirlatmaHedefIsolari = const {},
     this.tekSeferlikIdler = const {},
     this.sahurTekrarlanir = false,
   });

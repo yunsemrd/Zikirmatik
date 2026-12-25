@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zikirmatik/languages.dart';
 import 'package:zikirmatik/quran_page.dart';
@@ -15,6 +17,7 @@ void main() {
   });
 
   tearDown(() {
+    QuranPage.debugPdfDestekKontrolu = hasPdfSupport;
     LanguageManager.init('tr');
   });
 
@@ -145,5 +148,36 @@ void main() {
         QuranPage.sureAramaNormalize('muminun'),
       );
     });
+  });
+
+  group('Yaşam döngüsü sayfa kaydı flush', () {
+    testWidgets(
+      'Uygulama paused durumuna geçtiğinde bekleyen sayfa kaydı hemen diske yazılır ve zamanlayıcı iptal edilir',
+      (tester) async {
+        QuranPage.debugPdfDestekKontrolu = () async => false;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: QuranPage.dilIcin('tr'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final dynamic state = tester.state(find.byType(QuranPage));
+        state.debugBekleyenSayfaKaydiBaslat(42, toplamSayfa: 664);
+
+        expect(await StorageService.loadKuranSayfa(), 0);
+
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump();
+
+        expect(await StorageService.loadKuranSayfa(), 42);
+
+        await StorageService.saveKuranSayfa(99);
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(await StorageService.loadKuranSayfa(), 99);
+      },
+    );
   });
 }

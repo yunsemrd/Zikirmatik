@@ -707,6 +707,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden) {
+      _bekleyenSayfaKaydiniFlushEt();
       unawaited(WakelockPlus.disable().catchError((_) {}));
     } else if (state == AppLifecycleState.resumed && _okumaModu) {
       unawaited(WakelockPlus.enable().catchError((_) {}));
@@ -827,13 +828,30 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     });
   }
 
+  void _bekleyenSayfaKaydiniFlushEt() {
+    if (_sayfaKaydetTimer?.isActive ?? false) {
+      _sayfaKaydetTimer?.cancel();
+      _sayfaKaydetTimer = null;
+      if (_totalPages > 0) {
+        unawaited(_saveSonSayfa(_currentPage).catchError((Object _) {}));
+      }
+    }
+  }
+
+  @visibleForTesting
+  void debugBekleyenSayfaKaydiBaslat(int sayfa, {int toplamSayfa = 664}) {
+    _totalPages = toplamSayfa;
+    _currentPage = sayfa;
+    _sayfaKaydet(sayfa);
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sayfaKaydetTimer?.cancel();
     _sureAramaDebounce?.cancel();
     if (_totalPages > 0) {
-      _saveSonSayfa(_currentPage);
+      unawaited(_saveSonSayfa(_currentPage).catchError((Object _) {}));
     }
     _pageInputController.dispose();
     _sureAramaController.dispose();

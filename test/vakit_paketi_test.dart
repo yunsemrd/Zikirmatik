@@ -374,4 +374,86 @@ void main() {
       expect(sonuclar[1]['imsak'], '04:05');
     },
   );
+
+  test(
+    'Yıl sonu geçiş satırları (2026-12-26..2027-01-04) içeren tr_2026.json.gz dosyası silinmeden okunur',
+    () async {
+      final simdi = DateTime(2026, 12, 26, 12);
+      PrayerService.debugSunniSimdi = simdi;
+      addTearDown(() => PrayerService.debugSunniSimdi = null);
+
+      final dosya = File(
+        '${geciciDizin.path}${Platform.pathSeparator}tr_2026.json.gz',
+      );
+      dosya.writeAsBytesSync(
+        _paketOlustur(
+          yil: 2026,
+          iller: {'9541': _gunSatirlari(simdi, 10, imsakSaat: '06:50')},
+        ),
+      );
+
+      var agIstegi = 0;
+      PrayerService.httpClient = MockClient((request) async {
+        agIstegi++;
+        return http.Response('unexpected', 500);
+      });
+
+      final liste = await PrayerService.fetchMonthlyPrayerTimes('İSTANBUL');
+      expect(liste.length, 10);
+      expect(liste.first['iso'], '2026-12-26');
+      expect(liste.last['iso'], '2027-01-04');
+      expect(dosya.existsSync(), isTrue);
+      expect(agIstegi, 0);
+    },
+  );
+
+  test(
+    'Tüm satırları sonraki yıl Ocak ayına ait tr_2026.json.gz dosyası geçersiz sayılıp silinir',
+    () async {
+      final simdi = DateTime(2026, 12, 26, 12);
+      PrayerService.debugSunniSimdi = simdi;
+      addTearDown(() => PrayerService.debugSunniSimdi = null);
+
+      final dosya = File(
+        '${geciciDizin.path}${Platform.pathSeparator}tr_2026.json.gz',
+      );
+      dosya.writeAsBytesSync(
+        _paketOlustur(
+          yil: 2026,
+          iller: {
+            '9541': _gunSatirlari(
+              DateTime(2027, 1, 1),
+              5,
+              imsakSaat: '06:51',
+            ),
+          },
+        ),
+      );
+
+      final cagrilanHostlar = <String>[];
+      PrayerService.httpClient = MockClient((request) async {
+        cagrilanHostlar.add(request.url.host);
+        if (request.url.host.contains('github.com')) {
+          return http.Response('not found', 404);
+        }
+        if (request.url.host.contains('imsakiyem.com')) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'code': 200,
+              'data': _imsakiyemGunleri(simdi, 10, imsakSaat: '06:48'),
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('hata', 500);
+      });
+
+      final sonuc = await PrayerService.fetchPrayerTimes('İSTANBUL');
+      expect(sonuc['imsak'], '06:48');
+      expect(dosya.existsSync(), isFalse);
+      expect(cagrilanHostlar, ['github.com', 'ezanvakti.imsakiyem.com']);
+    },
+  );
 }

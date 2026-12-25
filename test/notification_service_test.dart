@@ -1132,5 +1132,58 @@ void main() {
         isFalse,
       );
     });
+
+    test(
+        'Gece yarısı sonrası imsak hatırlatması hedef ISO olarak ertesi günü yazar ve yarın sessize alınırsa bir sonraki güne kaydırır',
+        () async {
+      final istanbul = tz.getLocation('Europe/Istanbul');
+      tz.setLocalLocation(istanbul);
+      await StorageService.saveVakitHatirlatmaDakika(30);
+
+      final vakitler = <String, dynamic>{
+        'Fajr': '00:20',
+        'Sunrise': '05:30',
+        'Dhuhr': '13:00',
+        'Asr': '16:30',
+        'Maghrib': '20:00',
+        'Isha': '21:30',
+        '_timezone': 'Europe/Istanbul',
+      };
+
+      final oncekiAn = tz.TZDateTime(istanbul, 2026, 6, 15, 23, 45);
+      final oncekiPlan = NotificationService.bildirimPlaniniHesapla(
+        vakitler,
+        konum: istanbul,
+        konumSimdi: oncekiAn,
+        simdi: oncekiAn,
+      );
+      final oncekiImza = NotificationService.bildirimImzasi(
+        vakitler,
+        oncekiAn,
+        planlamaModu: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+
+      expect(oncekiPlan.hatirlatmaHedefIsolari[0], '2026-06-16');
+
+      await StorageService.vakitSessizeAl(0, gunIso: '2026-06-16');
+
+      final sessizAn = tz.TZDateTime(istanbul, 2026, 6, 15, 23, 55);
+      final sessizPlan = NotificationService.bildirimPlaniniHesapla(
+        vakitler,
+        konum: istanbul,
+        konumSimdi: sessizAn,
+        simdi: sessizAn,
+      );
+      final sessizImza = NotificationService.bildirimImzasi(
+        vakitler,
+        sessizAn,
+        planlamaModu: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+
+      final imsakPlani = sessizPlan.vakitPlanlari.singleWhere((p) => p.index == 0);
+      expect(imsakPlani.zaman, tz.TZDateTime(istanbul, 2026, 6, 17, 0, 20));
+      expect(sessizPlan.tekSeferlikIdler, contains(0));
+      expect(sessizImza, isNot(equals(oncekiImza)));
+    });
   });
 }

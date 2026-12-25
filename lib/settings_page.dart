@@ -28,6 +28,10 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage>
     with WidgetsBindingObserver {
   static const List<int> _hatirlatmaSecenekleri = [0, 5, 10, 15, 20, 30];
+  static final Listenable _sayfaListenable = Listenable.merge([
+    LanguageManager.activeLanguage,
+    StorageService.temaRengiNotifier,
+  ]);
 
   late bool _titrexim;
   late bool _sifirlamaOnayi;
@@ -84,6 +88,9 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _temaRengiDegistir(String deger) async {
     setState(() => _temaRengi = deger);
     await StorageService.saveTemaRengi(deger);
+    if (mounted) {
+      setState(() => _temaRengi = StorageService.temaRengi());
+    }
     widget.onGorunumDegisti();
   }
 
@@ -160,9 +167,9 @@ class _SettingsPageState extends State<SettingsPage>
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<String>(
-      valueListenable: LanguageManager.activeLanguage,
-      builder: (context, _, _) {
+    return ListenableBuilder(
+      listenable: _sayfaListenable,
+      builder: (context, _) {
         final bolumler = <Widget>[
           _bolum(
             baslik: ceviri('gorunum'),

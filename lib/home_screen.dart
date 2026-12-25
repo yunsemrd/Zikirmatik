@@ -521,6 +521,14 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           force: force,
         ).catchError((_) {}),
       );
+      unawaited(
+        _cokGunlukOnbellegiHazirla(
+          hedefSehir: hedefSehir,
+          istekId: istekId,
+          vakitler: Map<String, dynamic>.from(vakitler),
+          force: force,
+        ),
+      );
     } catch (e) {
       debugPrint('Vakitler alınamadı: $e');
       if (!mounted || istekId != _vakitIstekId || hedefSehir != _seciliSehir) {
@@ -541,6 +549,36 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         );
       }
     }
+  }
+
+  Future<void> _cokGunlukOnbellegiHazirla({
+    required String hedefSehir,
+    required int istekId,
+    required Map<String, dynamic> vakitler,
+    required bool force,
+  }) async {
+    final mevcut = await PrayerService.cachedUpcomingPrayerDays(
+      hedefSehir,
+      gunSayisi: 2,
+    );
+    if (mevcut.length >= 2) return;
+    List<Map<String, String>> aylik;
+    try {
+      aylik = await PrayerService.fetchMonthlyPrayerTimes(hedefSehir);
+    } catch (e) {
+      debugPrint('Çok günlük vakit önbelleği hazırlanamadı: $e');
+      return;
+    }
+    if (!mounted ||
+        istekId != _vakitIstekId ||
+        hedefSehir != _seciliSehir ||
+        aylik.length < 2) {
+      return;
+    }
+    await NotificationService.schedulePrayerNotifications(
+      vakitler,
+      force: force,
+    ).catchError((_) {});
   }
 
   Future<void> _sehirDegistir(String yeniSehir) async {

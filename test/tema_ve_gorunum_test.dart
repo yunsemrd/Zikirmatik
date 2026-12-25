@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zikirmatik/languages.dart';
+import 'package:zikirmatik/settings_page.dart';
 import 'package:zikirmatik/storage_service.dart';
 import 'package:zikirmatik/theme/app_theme.dart';
 
@@ -153,5 +155,58 @@ void main() {
       );
       expect(StorageService.kerahatGizle(), isFalse);
     });
+  });
+
+  group('SettingsPage tema rengi guncellemesi', () {
+    testWidgets(
+      'Tema rengi degistiginde anahtarlar yeni vurgu rengini hemen alir',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        StorageService.debugReset();
+        await StorageService.init();
+        LanguageManager.init('tr');
+        AppColors.temaRengiUygula(AppColors.varsayilanTemaRengi);
+        addTearDown(() {
+          LanguageManager.init('tr');
+          StorageService.debugReset();
+          AppColors.temaRengiUygula(AppColors.varsayilanTemaRengi);
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            home: SettingsPage(
+              onDilSec: () {},
+              onBildirim: () {},
+              onGorunumDegisti: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final altinVurgu = AppColors.temaRenkleri['altin']!.vurgu;
+        final zumrutVurgu = AppColors.temaRenkleri['zumrut']!.vurgu;
+
+        final ilkAnahtarlar =
+            tester.widgetList<Switch>(find.byType(Switch)).toList();
+        expect(ilkAnahtarlar, isNotEmpty);
+        for (final anahtar in ilkAnahtarlar) {
+          expect(anahtar.activeThumbColor, altinVurgu);
+        }
+
+        await tester.tap(find.text(ceviri('tema_rengi')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ceviri('tema_zumrut')).last);
+        await tester.pumpAndSettle();
+
+        final guncelAnahtarlar =
+            tester.widgetList<Switch>(find.byType(Switch)).toList();
+        expect(guncelAnahtarlar, isNotEmpty);
+        for (final anahtar in guncelAnahtarlar) {
+          expect(anahtar.activeThumbColor, zumrutVurgu);
+          expect(anahtar.activeThumbColor, isNot(altinVurgu));
+        }
+      },
+    );
   });
 }

@@ -117,4 +117,65 @@ void main() {
       hicriTariheCevir(yarin).kisaMetin,
     );
   });
+
+  test('2026-01-01 ile 2027-06-01 arası hicri tarihler benzersiz ve sıralı ilerler',
+      () {
+    final gorulenler = <String>{};
+    HicriTarih? onceki;
+    var gun = DateTime(2026, 1, 1);
+    final bitis = DateTime(2027, 6, 1);
+
+    while (!gun.isAfter(bitis)) {
+      final hicri = hicriTariheCevir(gun);
+      expect(hicri.gun, inInclusiveRange(1, 30));
+      expect(hicri.ay, inInclusiveRange(1, 12));
+      expect(
+        gorulenler.add(hicri.kisaMetin),
+        isTrue,
+        reason: 'Tekrarlanan hicri tarih: ${hicri.kisaMetin} (${gun.toIso8601String()})',
+      );
+      if (onceki != null) {
+        final ayniAySonrakiGun = hicri.yil == onceki.yil &&
+            hicri.ay == onceki.ay &&
+            hicri.gun == onceki.gun + 1;
+        final sonrakiAyIlkGun = hicri.yil == onceki.yil &&
+            hicri.ay == onceki.ay + 1 &&
+            hicri.gun == 1;
+        final sonrakiYilIlkGun = hicri.yil == onceki.yil + 1 &&
+            onceki.ay == 12 &&
+            hicri.ay == 1 &&
+            hicri.gun == 1;
+        expect(
+          ayniAySonrakiGun || sonrakiAyIlkGun || sonrakiYilIlkGun,
+          isTrue,
+          reason:
+              'Beklenmeyen geçiş: ${onceki.metin} -> ${hicri.metin} (${gun.toIso8601String()})',
+        );
+      }
+      onceki = hicri;
+      gun = DateTime(gun.year, gun.month, gun.day + 1);
+    }
+  });
+
+  test('Resmi Ramazan dönemi sınır tarihleri doğru çevrilir ve geri dönüşür', () {
+    LanguageManager.init('tr');
+    final beklenenler = <DateTime, String>{
+      DateTime(2026, 2, 17): '29 Şaban 1447',
+      DateTime(2026, 2, 18): '30 Şaban 1447',
+      DateTime(2026, 2, 19): '1 Ramazan 1447',
+      DateTime(2026, 3, 19): '29 Ramazan 1447',
+      DateTime(2026, 3, 20): '1 Şevval 1447',
+      DateTime(2027, 2, 8): '1 Ramazan 1448',
+      DateTime(2027, 3, 8): '29 Ramazan 1448',
+      DateTime(2027, 3, 9): '1 Şevval 1448',
+      DateTime(2027, 4, 7): '30 Şevval 1448',
+      DateTime(2027, 4, 8): '1 Zilkade 1448',
+    };
+
+    for (final entry in beklenenler.entries) {
+      final hicri = hicriTariheCevir(entry.key);
+      expect(hicri.metin, entry.value);
+      expect(miladiTariheCevir(hicri), entry.key);
+    }
+  });
 }

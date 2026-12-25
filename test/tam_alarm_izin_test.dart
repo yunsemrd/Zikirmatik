@@ -142,4 +142,22 @@ void main() {
       expect(manifest, contains('SCHEDULE_EXACT_ALARM'));
     },
   );
+
+  test(
+    'AndroidManifest directBootAware ve gereksiz receiver actionlarını içermez',
+    () {
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      expect(manifest, isNot(contains('directBootAware')));
+      expect(manifest, isNot(contains('LOCKED_BOOT_COMPLETED')));
+      expect(
+        manifest,
+        isNot(contains('SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED')),
+      );
+      expect(manifest, contains('android.intent.action.BOOT_COMPLETED'));
+      expect(manifest, contains('android.intent.action.MY_PACKAGE_REPLACED'));
+      expect(manifest, contains('android.permission.SCHEDULE_EXACT_ALARM'));
+    },
+  );
 }
