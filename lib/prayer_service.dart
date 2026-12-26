@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'cities.dart';
+import 'metin_normalizasyon.dart';
 import 'storage_service.dart';
 
 final RegExp _paketYmdRegex = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
@@ -388,25 +389,7 @@ class PrayerService {
     "KABIL": "Afghanistan",
   };
 
-  static String _normalize(String input) {
-    return input
-        .replaceAll('İ', 'I')
-        .replaceAll('I', 'I')
-        .replaceAll('ı', 'i')
-        .replaceAll('i', 'i')
-        .replaceAll('Ş', 'S')
-        .replaceAll('ş', 's')
-        .replaceAll('Ğ', 'G')
-        .replaceAll('ğ', 'g')
-        .replaceAll('Ü', 'U')
-        .replaceAll('ü', 'u')
-        .replaceAll('Ö', 'O')
-        .replaceAll('ö', 'o')
-        .replaceAll('Ç', 'C')
-        .replaceAll('ç', 'c')
-        .toUpperCase()
-        .trim();
-  }
+  static String _normalize(String input) => buyukAsciiAnahtar(input);
 
   static String _cleanCityName(String city) {
     final startIndex = city.indexOf('(');
@@ -2366,19 +2349,7 @@ class PrayerService {
       '${StorageService.yuksekEnlem()}';
 
   static String _toAscii(String text) {
-    final ascii = text
-        .replaceAll('İ', 'I')
-        .replaceAll('ı', 'i')
-        .replaceAll('Ş', 'S')
-        .replaceAll('ş', 's')
-        .replaceAll('Ğ', 'G')
-        .replaceAll('ğ', 'g')
-        .replaceAll('Ü', 'U')
-        .replaceAll('ü', 'u')
-        .replaceAll('Ö', 'O')
-        .replaceAll('ö', 'o')
-        .replaceAll('Ç', 'C')
-        .replaceAll('ç', 'c');
+    final ascii = turkceAsciiCevir(text);
     final upper = ascii.trim().toUpperCase();
     if (upper == 'SINGAPUR') return 'Singapore';
     if (upper == 'ISLAMABAD') return 'Islamabad';

@@ -1,3 +1,4 @@
+import '../metin_normalizasyon.dart';
 import 'kamu_spotu_ar.dart';
 import 'kamu_spotu_az.dart';
 import 'kamu_spotu_bs.dart';
@@ -114,62 +115,8 @@ class KamuSpotuService {
     return liste[(indeks + 1) % liste.length];
   }
 
-  static String _normalle(String metin) {
-    final buffer = StringBuffer();
-    for (final rune in metin.runes) {
-      if ((rune >= 0x064B && rune <= 0x065F) ||
-          rune == 0x0670 ||
-          rune == 0x0640) {
-        continue;
-      }
-      switch (rune) {
-        case 0x0130:
-        case 0x0049:
-        case 0x0131:
-        case 0x00CE:
-        case 0x00EE:
-        case 0x0069:
-          buffer.write('i');
-        case 0x015E:
-        case 0x015F:
-          buffer.write('s');
-        case 0x011E:
-        case 0x011F:
-          buffer.write('g');
-        case 0x00DC:
-        case 0x00FC:
-        case 0x00DB:
-        case 0x00FB:
-          buffer.write('u');
-        case 0x00D6:
-        case 0x00F6:
-          buffer.write('o');
-        case 0x00C7:
-        case 0x00E7:
-          buffer.write('c');
-        case 0x00C2:
-        case 0x00E2:
-          buffer.write('a');
-        case 0x0622:
-        case 0x0623:
-        case 0x0625:
-        case 0x0671:
-          buffer.write('ا');
-        case 0x0629:
-          buffer.write('ه');
-        case 0x0649:
-        case 0x06CC:
-          buffer.write('ي');
-        case 0x06A9:
-          buffer.write('ك');
-        case 0x0307:
-          break;
-        default:
-          buffer.write(String.fromCharCode(rune).toLowerCase());
-      }
-    }
-    return buffer.toString();
-  }
+  static String _normalle(String metin) =>
+      aramaMetniNormalize(metin, urduHehEsle: false);
 
   static String _icerikMetni(KamuSpotuIcerik icerik) {
     return '${icerik.baslik}\n${icerik.slogan}\n${icerik.neden}\n'

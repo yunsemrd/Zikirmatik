@@ -7,6 +7,7 @@ import 'package:pdfx/pdfx.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'languages.dart';
+import 'metin_normalizasyon.dart';
 import 'quran_sureler.dart' as quran_sureler;
 import 'storage_service.dart';
 import 'theme/app_theme.dart';
@@ -406,70 +407,12 @@ class QuranPage extends StatefulWidget {
   static String sureAdiCevir(String trSureAdi, [String? dilKodu]) =>
       quran_sureler.sureAdiCevir(trSureAdi, dilKodu);
 
-  static String sureAramaNormalize(String metin) {
-    final buffer = StringBuffer();
-    for (final rune in metin.runes) {
-      if ((rune >= 0x064B && rune <= 0x065F) ||
-          rune == 0x0670 ||
-          rune == 0x0640 ||
-          rune == 0x0307) {
-        continue;
-      }
-      switch (rune) {
-        case 0x0622:
-        case 0x0623:
-        case 0x0625:
-        case 0x0671:
-          buffer.write('ا');
-        case 0x0629:
-        case 0x06C1:
-        case 0x06D5:
-          buffer.write('ه');
-        case 0x0649:
-        case 0x06CC:
-          buffer.write('ي');
-        case 0x06A9:
-          buffer.write('ك');
-        case 0x0130:
-        case 0x0049:
-        case 0x0131:
-        case 0x00CE:
-        case 0x00EE:
-        case 0x0069:
-          buffer.write('i');
-        case 0x00C2:
-        case 0x00E2:
-        case 0x00C1:
-        case 0x00E1:
-        case 0x00C0:
-        case 0x00E0:
-          buffer.write('a');
-        case 0x00DB:
-        case 0x00FB:
-        case 0x00DC:
-        case 0x00FC:
-          buffer.write('u');
-        case 0x00D6:
-        case 0x00F6:
-          buffer.write('o');
-        case 0x011E:
-        case 0x011F:
-          buffer.write('g');
-        case 0x015E:
-        case 0x015F:
-          buffer.write('s');
-        case 0x00C7:
-        case 0x00E7:
-          buffer.write('c');
-        case 0x0027:
-        case 0x2019:
-          break;
-        default:
-          buffer.write(String.fromCharCode(rune).toLowerCase());
-      }
-    }
-    return buffer.toString();
-  }
+  static String sureAramaNormalize(String metin) => aramaMetniNormalize(
+        metin,
+        kesmeIsaretleriniSil: true,
+        aksanliAEsle: true,
+        buyukAksanliAEsle: true,
+      );
 
   @visibleForTesting
   static double renderMaxBoyutHesapla(

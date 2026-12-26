@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import 'baglanti_hata_mesaji.dart';
+import 'dis_baglanti_yardimcisi.dart';
 import 'kaynaklar_icerik.dart';
 import 'languages.dart';
 import 'theme/app_theme.dart';
@@ -14,32 +13,8 @@ class KaynaklarPage extends StatelessWidget {
 
   const KaynaklarPage({super.key, required this.uygulamaSurum, this.urlAcici});
 
-  Future<void> _urlAc(BuildContext context, String rawUrl) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    var acildi = false;
-    try {
-      final uri = Uri.parse(rawUrl);
-      final ozel = urlAcici;
-      if (ozel != null) {
-        await ozel(uri);
-        acildi = true;
-      } else if (await canLaunchUrl(uri)) {
-        acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (e) {
-      debugPrint('Bağlantı açma hatası: $e');
-    }
-    if (!acildi && messenger != null && messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            baglantiAcilamadiMesaji(),
-            textDirection: metinYonu,
-          ),
-        ),
-      );
-    }
-  }
+  Future<void> _urlAc(BuildContext context, String rawUrl) =>
+      disBaglantiAc(context, rawUrl, urlAcici: urlAcici);
 
   Widget _bolumBasligi(String baslik) {
     return Padding(

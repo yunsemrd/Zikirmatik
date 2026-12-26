@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../baglanti_hata_mesaji.dart';
 import '../cities.dart';
+import '../dis_baglanti_yardimcisi.dart';
 import '../esmaul_husna_page.dart';
 import '../kamu_spotu_page.dart';
 import '../kaynaklar_page.dart';
@@ -262,28 +261,8 @@ class AppDrawer extends StatelessWidget {
     navigator.push(MaterialPageRoute(builder: (_) => sayfa));
   }
 
-  Future<void> _githubAc(BuildContext context) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    var acildi = false;
-    try {
-      final uri = Uri.parse('https://github.com/yunsemrd');
-      if (await canLaunchUrl(uri)) {
-        acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (e) {
-      debugPrint('Bağlantı açma hatası: $e');
-    }
-    if (!acildi && messenger != null && messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            baglantiAcilamadiMesaji(),
-            textDirection: metinYonu,
-          ),
-        ),
-      );
-    }
-  }
+  Future<void> _githubAc(BuildContext context) =>
+      disBaglantiAc(context, 'https://github.com/yunsemrd');
 
   List<_DrawerGrup> _gruplariHazirla(
     BuildContext context,

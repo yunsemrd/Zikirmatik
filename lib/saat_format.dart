@@ -10,7 +10,7 @@ String dakikaGoster(int dakika) {
 
 final RegExp _saatRegex = RegExp(r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)');
 
-int? dakikaDegeri(dynamic ham) {
+({int saat, int dakika})? saatDakikaCoz(dynamic ham) {
   if (ham == null) return null;
   final eslesme = _saatRegex.firstMatch(ham.toString().trim());
   if (eslesme == null) return null;
@@ -18,7 +18,13 @@ int? dakikaDegeri(dynamic ham) {
   final dakika = int.tryParse(eslesme.group(2)!);
   if (saat == null || dakika == null) return null;
   if (saat < 0 || saat > 23 || dakika < 0 || dakika > 59) return null;
-  return saat * 60 + dakika;
+  return (saat: saat, dakika: dakika);
+}
+
+int? dakikaDegeri(dynamic ham) {
+  final cozulmus = saatDakikaCoz(ham);
+  if (cozulmus == null) return null;
+  return cozulmus.saat * 60 + cozulmus.dakika;
 }
 
 String hamVakitSaati(

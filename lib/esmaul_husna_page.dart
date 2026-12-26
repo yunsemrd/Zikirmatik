@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'esmaul_husna_ceviriler.dart';
 import 'gorsel_kart_paylas.dart';
 import 'languages.dart';
+import 'metin_normalizasyon.dart';
 import 'storage_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/common/app_background.dart';
@@ -992,75 +993,15 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
     _listeyiGuncelle();
   }
 
-  static String _normalize(String metin) {
-    final sb = StringBuffer();
-    for (final rune in metin.runes) {
-      if ((rune >= 0x064B && rune <= 0x065F) || rune == 0x0670) {
-        continue;
-      }
-      if (rune == 0x27 ||
-          rune == 0x2018 ||
-          rune == 0x2019 ||
-          rune == 0x02BC) {
-        continue;
-      }
-      final ch = String.fromCharCode(rune);
-      switch (ch) {
-        case 'أ':
-        case 'إ':
-        case 'آ':
-        case 'ٱ':
-          sb.write('ا');
-          break;
-        case 'ة':
-          sb.write('ه');
-          break;
-        case 'ى':
-          sb.write('ي');
-          break;
-        case 'İ':
-        case 'I':
-        case 'ı':
-        case 'î':
-        case 'Î':
-          sb.write('i');
-          break;
-        case 'â':
-        case 'Â':
-        case 'á':
-        case 'à':
-          sb.write('a');
-          break;
-        case 'û':
-        case 'Û':
-        case 'ü':
-        case 'Ü':
-          sb.write('u');
-          break;
-        case 'ö':
-        case 'Ö':
-          sb.write('o');
-          break;
-        case 'ğ':
-        case 'Ğ':
-          sb.write('g');
-          break;
-        case 'ş':
-        case 'Ş':
-          sb.write('s');
-          break;
-        case 'ç':
-        case 'Ç':
-          sb.write('c');
-          break;
-        case '\u0307':
-          break;
-        default:
-          sb.write(ch.toLowerCase());
-      }
-    }
-    return sb.toString();
-  }
+  static String _normalize(String metin) => aramaMetniNormalize(
+        metin,
+        tatweelSil: false,
+        kesmeIsaretleriniSil: true,
+        genisKesmeIsaretleri: true,
+        urduHehEsle: false,
+        farscaYehKafEsle: false,
+        aksanliAEsle: true,
+      );
 
   static final List<String> _temelAramaIndeksi = esmaulHusnaListesi
       .map(

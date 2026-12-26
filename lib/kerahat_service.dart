@@ -1,3 +1,5 @@
+import 'saat_format.dart';
+
 class KerahatVakitleri {
   final String sabahBitis;
   final String ogleBaslangic;
@@ -49,29 +51,11 @@ class KerahatVakitleri {
     return b.isNotEmpty ? b : null;
   }
 
-  static final RegExp _saatRegex =
-      RegExp(r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)');
-
   static String saatEkle(String saat, int dakika) {
-    final eslesme = _saatRegex.firstMatch(saat.trim());
-    if (eslesme == null) {
+    final bazDakika = dakikaDegeri(saat);
+    if (bazDakika == null) {
       throw const FormatException('Geçersiz saat biçimi');
     }
-    final saatDegeri = int.parse(eslesme.group(1)!);
-    final dakikaDegeri = int.parse(eslesme.group(2)!);
-    if (saatDegeri < 0 ||
-        saatDegeri > 23 ||
-        dakikaDegeri < 0 ||
-        dakikaDegeri > 59) {
-      throw const FormatException('Geçersiz saat aralığı');
-    }
-
-    var toplamDakika =
-        (saatDegeri * 60 + dakikaDegeri + dakika) % (24 * 60);
-    if (toplamDakika < 0) toplamDakika += 24 * 60;
-
-    final yeniSaat = (toplamDakika ~/ 60).toString().padLeft(2, '0');
-    final yeniDakika = (toplamDakika % 60).toString().padLeft(2, '0');
-    return '$yeniSaat:$yeniDakika';
+    return dakikaGoster(bazDakika + dakika);
   }
 }

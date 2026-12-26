@@ -11,6 +11,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'cities.dart';
 import 'languages.dart';
 import 'location_service.dart';
+import 'metin_normalizasyon.dart';
 import 'prayer_service.dart';
 import 'storage_service.dart';
 import 'theme/app_theme.dart';
@@ -141,29 +142,8 @@ double kabeMesafesiKmHesapla(double enlem, double boylam) {
   return dunyaYaricapiKm * c;
 }
 
-String _sehirAnahtarNormalize(String metin) {
-  return metin
-      .replaceAll('İ', 'I')
-      .replaceAll('ı', 'I')
-      .replaceAll('Ş', 'S')
-      .replaceAll('ş', 'S')
-      .replaceAll('Ğ', 'G')
-      .replaceAll('ğ', 'G')
-      .replaceAll('Ü', 'U')
-      .replaceAll('ü', 'U')
-      .replaceAll('Ö', 'O')
-      .replaceAll('ö', 'O')
-      .replaceAll('Ç', 'C')
-      .replaceAll('ç', 'C')
-      .replaceAll('Â', 'A')
-      .replaceAll('â', 'A')
-      .replaceAll('Î', 'I')
-      .replaceAll('î', 'I')
-      .replaceAll('Û', 'U')
-      .replaceAll('û', 'U')
-      .toUpperCase()
-      .trim();
-}
+String _sehirAnahtarNormalize(String metin) =>
+    buyukAsciiAnahtar(metin, sapkaliAksanlar: true);
 
 const Map<String, ({double lat, double lon})> _sehirKoordinatlari = {
   'ADANA': (lat: 37.0000, lon: 35.3213),

@@ -1,5 +1,6 @@
 import 'package:timezone/timezone.dart' as tz;
 
+import 'saat_format.dart';
 import 'vakit_anahtarlari.dart';
 
 class SonrakiVakit {
@@ -45,8 +46,8 @@ SonrakiVakit? sonrakiVakitHesapla(
   final konum = _sehirKonumu(vakitler);
 
   for (var i = 0; i < vakitAnahtarlari.length; i++) {
-    final toplamDakika = _saatDakika(vakitler[vakitAnahtarlari[i]]) ??
-        _saatDakika(vakitler[vakitYedekAnahtarlari[i]]);
+    final toplamDakika = dakikaDegeri(vakitler[vakitAnahtarlari[i]]) ??
+        dakikaDegeri(vakitler[vakitYedekAnahtarlari[i]]);
     if (toplamDakika == null) continue;
 
     final saat = toplamDakika ~/ 60;
@@ -298,19 +299,4 @@ class _DuvarZamani implements DateTime {
 
   @override
   int get hashCode => _an.hashCode;
-}
-
-final RegExp _saatRegex = RegExp(r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)');
-
-int? _saatDakika(dynamic ham) {
-  if (ham == null) return null;
-  final eslesme = _saatRegex.firstMatch(ham.toString().trim());
-  if (eslesme == null) return null;
-
-  final saat = int.tryParse(eslesme.group(1)!);
-  final dakika = int.tryParse(eslesme.group(2)!);
-  if (saat == null || dakika == null) return null;
-  if (saat < 0 || saat > 23 || dakika < 0 || dakika > 59) return null;
-
-  return saat * 60 + dakika;
 }

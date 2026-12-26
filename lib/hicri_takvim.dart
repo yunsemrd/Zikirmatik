@@ -1,6 +1,7 @@
 library;
 
 import 'languages.dart';
+import 'metin_normalizasyon.dart';
 import 'storage_service.dart';
 
 class HicriTarih {
@@ -171,21 +172,7 @@ HicriTarih kaydirmaliHicriTariheCevir(DateTime miladi) {
   return hicriTariheCevir(tarih);
 }
 
-String _sehirNormalle(String deger) => deger
-    .replaceAll('İ', 'I')
-    .replaceAll('ı', 'i')
-    .replaceAll('Ş', 'S')
-    .replaceAll('ş', 's')
-    .replaceAll('Ğ', 'G')
-    .replaceAll('ğ', 'g')
-    .replaceAll('Ü', 'U')
-    .replaceAll('ü', 'u')
-    .replaceAll('Ö', 'O')
-    .replaceAll('ö', 'o')
-    .replaceAll('Ç', 'C')
-    .replaceAll('ç', 'c')
-    .trim()
-    .toUpperCase();
+String _sehirNormalle(String deger) => buyukAsciiAnahtar(deger);
 
 HicriTarih bugunHicri({DateTime? referansTarih, String? sehir}) {
   final bugun = referansTarih ?? DateTime.now();

@@ -1,4 +1,5 @@
 import 'languages.dart';
+import 'metin_normalizasyon.dart';
 import 'storage_service.dart';
 
 const List<String> turkiyeSehirleri = [
@@ -207,17 +208,7 @@ DunyaUlke? ulkeBul(String sehir) => _sehirUlkeMap[sehir];
 DunyaUlke? ulkeAdBul(String? ad) =>
     (ad == null || ad.isEmpty) ? null : _ulkeAdMap[ad];
 
-String _aramaAnahtariHesapla(String metin) {
-  return metin
-      .toUpperCase()
-      .replaceAll('İ', 'I')
-      .replaceAll('Ş', 'S')
-      .replaceAll('Ğ', 'G')
-      .replaceAll('Ü', 'U')
-      .replaceAll('Ö', 'O')
-      .replaceAll('Ç', 'C')
-      .trim();
-}
+String _aramaAnahtariHesapla(String metin) => buyukAsciiAnahtar(metin);
 
 const int _maxDinamikOnbellek = 512;
 

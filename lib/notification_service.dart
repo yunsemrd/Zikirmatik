@@ -1805,20 +1805,8 @@ class NotificationService {
     );
   }
 
-  static final RegExp _saatRegex = RegExp(
-    r'^(\d{1,2})\s*:\s*(\d{1,2})(?=$|\s|\(|:)',
-  );
-
-  static ({int saat, int dakika})? _saatDakikaCoz(dynamic ham) {
-    if (ham == null) return null;
-    final eslesme = _saatRegex.firstMatch(ham.toString().trim());
-    if (eslesme == null) return null;
-    final saat = int.tryParse(eslesme.group(1)!);
-    final dakika = int.tryParse(eslesme.group(2)!);
-    if (saat == null || dakika == null) return null;
-    if (saat < 0 || saat > 23 || dakika < 0 || dakika > 59) return null;
-    return (saat: saat, dakika: dakika);
-  }
+  static ({int saat, int dakika})? _saatDakikaCoz(dynamic ham) =>
+      saatDakikaCoz(ham);
 
   @visibleForTesting
   static List<VakitPlani> vakitPlanlariniHesapla(
