@@ -6,62 +6,42 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'theme/app_theme.dart';
 
+part 'storage/migrasyon_depolama.dart';
+part 'storage/zikir_depolama.dart';
+part 'storage/ayar_depolama.dart';
+part 'storage/bildirim_depolama.dart';
+part 'storage/kuran_depolama.dart';
+part 'storage/ramazan_hicri_depolama.dart';
+
 class StorageService {
   static SharedPreferences? _prefs;
   static Future<void>? _initFuture;
   static bool _initTamamlandi = false;
-
-  static const String _kToplamZikir = 'toplam_zikir';
-  static const String _kKapaliVakitler = 'kapali_vakitler';
-  static const String _kSessizSaatler = 'sessiz_saatler';
-  static const String _kSessizBaslangic = 'sessiz_baslangic';
-  static const String _kSessizBitis = 'sessiz_bitis';
-  static const String _kAyarSadelestirmeMigrasyon = 'ayar_sadelestirme_v1';
-  static const String _kAyarSadelestirmeMigrasyonV2 = 'ayar_sadelestirme_v2';
-  static const String _kAyarSadelestirmeMigrasyonV3 = 'ayar_sadelestirme_v3';
-  static const String _kAyarSadelestirmeMigrasyonV4 = 'ayar_sadelestirme_v4';
-  static const String _kAyarSadelestirmeMigrasyonV5 = 'ayar_sadelestirme_v5';
-  static const String _kAyarSadelestirmeMigrasyonV6 = 'ayar_sadelestirme_v6';
-  static const String _kAyarSadelestirmeMigrasyonV7 = 'ayar_sadelestirme_v7';
-
-  static const List<String> _kaldirilanNisAnahtarlar = [
-    _kYaziTipi,
-    _kGeriSayimSaniye,
-    _kArkaPlanKabe,
-    _kAnimasyonAzalt,
-    _kTitresimSiddeti,
-    'zikir_varsayilan_hedef',
-    'zikir_gunluk_hedef',
-    'zikir_hedef_otomatik_sifirla',
-    _kKuranDevam,
-    _kHicriKaydirma,
-    _kHesaplamaYontemi,
-    _kMezhep,
-    _kYuksekEnlem,
-    _kSehirTurkiyeKapali,
-    _kSehirSonUlkeAcik,
-    _kCumaBildirimi,
-    _kGununDuasiBildirim,
-    _kGununDuasiSaat,
-    _kVakitHatirlatmalari,
-    _kHizliErisim,
-    _kSaat24,
-    _kTikSesi,
-    _kYaziOlcegi,
-    _kEkranAcik,
-    _kEzanSesModu,
-    'hatim_okunan_cuzler',
-    'hatim_tamamlanan_sayi',
-    'dua_favorileri',
-    'dua_son_okunanlar',
-    _kGununDuasiKart,
-    _kGizliBolumler,
-    _kKerahatGizle,
-    _kBolumSirasi,
-  ];
+  static Future<void>? _aktifZikirYazma;
+  static Future<void>? _depolamaYazmaSirasi;
 
   static const int varsayilanSessizBaslangic = 23 * 60;
   static const int varsayilanSessizBitis = 6 * 60;
+  static const String varsayilanSehir = '__varsayilan_sehir__';
+  static const Duration tesbihatDevamSuresi = Duration(minutes: 30);
+
+  static final ValueNotifier<String> temaRengiNotifier =
+      ValueNotifier<String>(AppColors.varsayilanTemaRengi);
+
+  static const List<String> anaEkranBolumleri = [
+    'vakit_karti',
+    'vakit_seridi',
+    'kerahat_ozeti',
+  ];
+
+  static const String zikirHalkasiBolumu = 'zikir_halkasi';
+
+  static const List<String> varsayilanBolumSirasi = [
+    'vakit_karti',
+    'vakit_seridi',
+    'kerahat_ozeti',
+    zikirHalkasiBolumu,
+  ];
 
   static Future<void> init() {
     if (_initTamamlandi && _prefs != null) {
@@ -85,102 +65,6 @@ class StorageService {
     }();
     _initFuture = gelecek;
     return gelecek;
-  }
-
-  static Future<void> _ayarSadelestirmeMigrasyonuUygula(
-    SharedPreferences prefs,
-  ) async {
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyon) != true) {
-      final bildirimDegisti = prefs.containsKey(_kCumaBildirimi) ||
-          prefs.containsKey(_kGununDuasiBildirim) ||
-          prefs.containsKey(_kGununDuasiSaat) ||
-          prefs.containsKey(_kVakitHatirlatmalari) ||
-          prefs.containsKey(_kEzanSesModu) ||
-          prefs.containsKey(_kHesaplamaYontemi) ||
-          prefs.containsKey(_kMezhep) ||
-          prefs.containsKey(_kYuksekEnlem) ||
-          prefs.containsKey(_kHicriKaydirma);
-      for (final anahtar in _kaldirilanNisAnahtarlar) {
-        if (prefs.containsKey(anahtar)) {
-          await prefs.remove(anahtar);
-        }
-      }
-      if (bildirimDegisti) {
-        await prefs.remove('son_bildirim_imzasi');
-      }
-      await prefs.setBool(_kAyarSadelestirmeMigrasyon, true);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV2, true);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV3, true);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV4, true);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV5, true);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV6, true);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV7, true);
-    }
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV2) != true) {
-      await prefs.remove(_kSaat24);
-      await prefs.remove(_kTikSesi);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV2, true);
-    }
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV3) != true) {
-      final ezanDegisti = prefs.containsKey(_kEzanSesModu);
-      await prefs.remove(_kYaziOlcegi);
-      await prefs.remove(_kEkranAcik);
-      await prefs.remove(_kEzanSesModu);
-      if (ezanDegisti) {
-        await prefs.remove('son_bildirim_imzasi');
-      }
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV3, true);
-    }
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV4) != true) {
-      await prefs.remove('hatim_okunan_cuzler');
-      await prefs.remove('hatim_tamamlanan_sayi');
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV4, true);
-    }
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV5) != true) {
-      final gununDuasiBildirimiVardi =
-          prefs.containsKey(_kGununDuasiBildirim) ||
-              prefs.containsKey(_kGununDuasiSaat);
-      await prefs.remove('dua_favorileri');
-      await prefs.remove('dua_son_okunanlar');
-      await prefs.remove(_kGununDuasiKart);
-      await prefs.remove(_kGununDuasiBildirim);
-      await prefs.remove(_kGununDuasiSaat);
-      if (gununDuasiBildirimiVardi) {
-        await prefs.remove('son_bildirim_imzasi');
-      }
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV5, true);
-    }
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV6) != true) {
-      await prefs.remove(_kGizliBolumler);
-      await prefs.remove(_kKerahatGizle);
-      await prefs.remove(_kBolumSirasi);
-      await prefs.setBool(_kAyarSadelestirmeMigrasyonV6, true);
-    }
-    if (prefs.getBool(_kAyarSadelestirmeMigrasyonV7) != true) {
-      final vakitAyariDegisti = prefs.containsKey(_kHesaplamaYontemi) ||
-          prefs.containsKey(_kMezhep) ||
-          prefs.containsKey(_kYuksekEnlem) ||
-          prefs.containsKey(_kHicriKaydirma);
-      var tumSilindi = true;
-      for (final anahtar in const [
-        _kHesaplamaYontemi,
-        _kMezhep,
-        _kYuksekEnlem,
-        _kHicriKaydirma,
-      ]) {
-        if (prefs.containsKey(anahtar) && !await prefs.remove(anahtar)) {
-          tumSilindi = false;
-        }
-      }
-      if (vakitAyariDegisti &&
-          prefs.containsKey('son_bildirim_imzasi') &&
-          !await prefs.remove('son_bildirim_imzasi')) {
-        tumSilindi = false;
-      }
-      if (tumSilindi) {
-        await prefs.setBool(_kAyarSadelestirmeMigrasyonV7, true);
-      }
-    }
   }
 
   static Future<void> reload() async {
@@ -215,75 +99,6 @@ class StorageService {
     await init();
     return _prefs!;
   }
-
-  static const String varsayilanSehir = '__varsayilan_sehir__';
-
-  static Map<String, dynamic> loadAllSync() {
-    final prefs = _prefs;
-    if (prefs == null) {
-      return {
-        'counter': 0,
-        'zikir': "subhanallah",
-        'city': varsayilanSehir,
-        'language': null,
-      };
-    }
-    return {
-      'counter': prefs.getInt('Zikir Sayisi') ?? 0,
-      'zikir': prefs.getString('zikir tipi') ?? "subhanallah",
-      'city': prefs.getString('secili sehir') ?? varsayilanSehir,
-      'language': prefs.getString('uygulama_dili'),
-    };
-  }
-
-  static Future<Map<String, dynamic>> loadAll() async {
-    await init();
-    return loadAllSync();
-  }
-
-  static const String _kZikirSayaclari = 'zikir_sayaclari';
-  static const String _kTesbihatDurum = 'tesbihat_durum';
-  static const Duration tesbihatDevamSuresi = Duration(minutes: 30);
-
-  static Map<String, int> zikirSayaclariSync() {
-    final prefs = _prefs;
-    if (prefs == null) return <String, int>{};
-    final ham = prefs.getString(_kZikirSayaclari);
-    final sonuc = <String, int>{};
-    if (ham != null && ham.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(ham);
-        if (decoded is Map) {
-          for (final entry in decoded.entries) {
-            final ad = entry.key.toString();
-            final deger = entry.value;
-            if (ad.isNotEmpty && deger is num && deger >= 0) {
-              sonuc[ad] = deger.toInt();
-            }
-          }
-        }
-      } catch (_) {}
-    }
-    if (sonuc.isEmpty) {
-      final eskiSayac = prefs.getInt('Zikir Sayisi') ?? 0;
-      if (eskiSayac > 0) {
-        final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
-        sonuc[aktifZikir] = eskiSayac;
-      }
-    }
-    return sonuc;
-  }
-
-  static int zikirSayaciFor(String zikir) {
-    final harita = zikirSayaclariSync();
-    if (harita.containsKey(zikir)) return harita[zikir]!;
-    final aktifZikir = _prefs?.getString('zikir tipi') ?? 'subhanallah';
-    if (zikir == aktifZikir) return _prefs?.getInt('Zikir Sayisi') ?? 0;
-    return 0;
-  }
-
-  static Future<void>? _aktifZikirYazma;
-  static Future<void>? _depolamaYazmaSirasi;
 
   static Future<T> _siradaYaz<T>(Future<T> Function() islem) async {
     final onceki = _depolamaYazmaSirasi;
@@ -331,164 +146,27 @@ class StorageService {
     }
   }
 
-  static Future<void> saveZikirSayaci(String zikir, int counter) {
-    return _zikirSiradaYaz(() async {
-      final temiz = counter < 0 ? 0 : counter;
-      final prefs = _prefs ?? await _getPrefs();
-      final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
-      final harita = zikirSayaclariSync();
-      harita[zikir] = temiz;
-      await Future.wait([
-        if (zikir == aktifZikir) prefs.setInt('Zikir Sayisi', temiz),
-        prefs.setString(_kZikirSayaclari, jsonEncode(harita)),
-      ]);
-    });
-  }
-
-  static Future<void> saveZikirDurumu({
-    required String aktifZikir,
-    required Map<String, int> sayaclar,
-    int? toplamZikir,
-  }) {
-    return _zikirSiradaYaz(() async {
-      final prefs = _prefs ?? await _getPrefs();
-      final temizHarita = <String, int>{};
-      for (final entry in sayaclar.entries) {
-        if (entry.key.isNotEmpty) {
-          temizHarita[entry.key] = entry.value < 0 ? 0 : entry.value;
-        }
-      }
-      final aktifSayac = temizHarita[aktifZikir] ?? 0;
-      temizHarita[aktifZikir] = aktifSayac;
-      await Future.wait([
-        prefs.setString('zikir tipi', aktifZikir),
-        prefs.setInt('Zikir Sayisi', aktifSayac),
-        prefs.setString(_kZikirSayaclari, jsonEncode(temizHarita)),
-        if (toplamZikir != null)
-          prefs.setInt(_kToplamZikir, toplamZikir < 0 ? 0 : toplamZikir),
-      ]);
-    });
-  }
-
-  static Future<void> saveCounter(int counter) {
-    return _zikirSiradaYaz(() async {
-      final temiz = counter < 0 ? 0 : counter;
-      final prefs = _prefs ?? await _getPrefs();
-      final aktifZikir = prefs.getString('zikir tipi') ?? 'subhanallah';
-      final harita = zikirSayaclariSync();
-      harita[aktifZikir] = temiz;
-      await Future.wait([
-        prefs.setInt('Zikir Sayisi', temiz),
-        prefs.setString(_kZikirSayaclari, jsonEncode(harita)),
-      ]);
-    });
-  }
-
-  static ({int adimIndex, List<int> sayaclar, int zamanMs})?
-  tesbihatDurumuSync({DateTime? simdi, int adimSayisi = 7}) {
-    final ham = _prefs?.getString(_kTesbihatDurum);
-    if (ham == null || ham.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(ham);
-      if (decoded is! Map) return null;
-      final adim = _jsonTamsayi(decoded['adim']);
-      final sayaclarHam = decoded['sayaclar'];
-      final zamanMs = _jsonTamsayi(decoded['zaman']);
-      if (adim == null ||
-          adim < 0 ||
-          adim >= adimSayisi ||
-          sayaclarHam is! List ||
-          sayaclarHam.length != adimSayisi ||
-          zamanMs == null) {
-        return null;
-      }
-      final sayaclar = <int>[];
-      for (final oge in sayaclarHam) {
-        final sayi = _jsonTamsayi(oge);
-        if (sayi == null || sayi < 0) return null;
-        sayaclar.add(sayi);
-      }
-      if (adim == 0 && sayaclar.every((s) => s == 0)) return null;
-      final fark = (simdi ?? DateTime.now()).millisecondsSinceEpoch - zamanMs;
-      if (fark < 0 || fark > tesbihatDevamSuresi.inMilliseconds) {
-        return null;
-      }
-      return (adimIndex: adim, sayaclar: sayaclar, zamanMs: zamanMs);
-    } catch (_) {
-      return null;
+  static Map<String, dynamic> loadAllSync() {
+    final prefs = _prefs;
+    if (prefs == null) {
+      return {
+        'counter': 0,
+        'zikir': "subhanallah",
+        'city': varsayilanSehir,
+        'language': null,
+      };
     }
+    return {
+      'counter': prefs.getInt('Zikir Sayisi') ?? 0,
+      'zikir': prefs.getString('zikir tipi') ?? "subhanallah",
+      'city': prefs.getString('secili sehir') ?? varsayilanSehir,
+      'language': prefs.getString('uygulama_dili'),
+    };
   }
 
-  static Future<void> saveTesbihatDurumu({
-    required int adimIndex,
-    required List<int> sayaclar,
-    DateTime? simdi,
-  }) async {
-    final prefs = await _getPrefs();
-    final zamanMs = (simdi ?? DateTime.now()).millisecondsSinceEpoch;
-    await prefs.setString(
-      _kTesbihatDurum,
-      jsonEncode({
-        'adim': adimIndex,
-        'sayaclar': sayaclar,
-        'zaman': zamanMs,
-      }),
-    );
-  }
-
-  static Future<void> clearTesbihatDurumu() async {
-    final prefs = await _getPrefs();
-    await prefs.remove(_kTesbihatDurum);
-  }
-
-  static Future<void> saveZikir(String zikir) {
-    return _zikirSiradaYaz(() async {
-      final prefs = _prefs ?? await _getPrefs();
-      await prefs.setString('zikir tipi', zikir);
-    });
-  }
-
-  static Future<void> saveCity(String city) async {
-    final prefs = await _getPrefs();
-    await prefs.setString('secili sehir', city);
-  }
-
-  static Future<void> saveLanguage(String languageCode) async {
-    final prefs = await _getPrefs();
-    await prefs.setString('uygulama_dili', languageCode);
-  }
-
-  static const String _kIngilizceKuranSonSayfa = 'ingilizce_kuran_son_sayfa';
-  static const String _kArapcaKuranSonSayfa = 'arapca_kuran_son_sayfa';
-
-  static Future<int> loadKuranSayfa() async {
-    final prefs = await _getPrefs();
-    return prefs.getInt('kuran_son_sayfa') ?? 0;
-  }
-
-  static Future<void> saveKuranSayfa(int sayfa) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt('kuran_son_sayfa', sayfa);
-  }
-
-  static Future<int> loadIngilizceKuranSayfa() async {
-    final prefs = await _getPrefs();
-    return prefs.getInt(_kIngilizceKuranSonSayfa) ?? 0;
-  }
-
-  static Future<void> saveIngilizceKuranSayfa(int sayfa) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kIngilizceKuranSonSayfa, sayfa);
-  }
-
-  static Future<int> loadArapcaKuranSayfa() async {
-    final prefs = await _getPrefs();
-    return prefs.getInt(_kArapcaKuranSonSayfa) ?? 0;
-  }
-
-  static Future<void> saveArapcaKuranSayfa(int sayfa) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kArapcaKuranSonSayfa, sayfa);
+  static Future<Map<String, dynamic>> loadAll() async {
+    await init();
+    return loadAllSync();
   }
 
   static String gunAnahtari(DateTime gun) {
@@ -497,280 +175,125 @@ class StorageService {
     return '${gun.year}-$ay-$g';
   }
 
-  static int toplamZikir() {
-    final prefs = _prefs;
-    if (prefs == null) return 0;
-    final kayitli = prefs.getInt(_kToplamZikir);
-    if (kayitli != null) return kayitli;
-    final mevcut = prefs.getInt('Zikir Sayisi') ?? 0;
-    return mevcut;
-  }
+  static Map<String, int> zikirSayaclariSync() => _zikirSayaclariSync();
 
-  static Future<void> saveToplamZikir(int toplam) {
-    return _siradaYaz(() async {
-      final prefs = await _getPrefs();
-      await prefs.setInt(_kToplamZikir, toplam < 0 ? 0 : toplam);
-    });
-  }
+  static int zikirSayaciFor(String zikir) => _zikirSayaciFor(zikir);
 
-  static Set<int> kapaliVakitlerSync() {
-    final ham = _prefs?.getStringList(_kKapaliVakitler);
-    if (ham == null || ham.isEmpty) return <int>{};
-    final sonuc = <int>{};
-    for (final oge in ham) {
-      final i = int.tryParse(oge);
-      if (i != null && i >= 0 && i < 6) sonuc.add(i);
-    }
-    return sonuc;
-  }
+  static Future<void> saveZikirSayaci(String zikir, int counter) =>
+      _saveZikirSayaci(zikir, counter);
 
-  static Future<void> saveKapaliVakitler(Set<int> kapali) async {
-    final liste = [
-      for (final i in Set<int>.of(kapali))
-        if (i >= 0 && i < 6) i,
-    ]..sort();
-    final prefs = await _getPrefs();
-    await prefs.setStringList(
-      _kKapaliVakitler,
-      [for (final e in liste) '$e'],
-    );
-  }
+  static Future<void> saveZikirDurumu({
+    required String aktifZikir,
+    required Map<String, int> sayaclar,
+    int? toplamZikir,
+  }) =>
+      _saveZikirDurumu(
+        aktifZikir: aktifZikir,
+        sayaclar: sayaclar,
+        toplamZikir: toplamZikir,
+      );
 
-  static bool sessizSaatlerAcik() => _prefs?.getBool(_kSessizSaatler) ?? false;
+  static Future<void> saveCounter(int counter) => _saveCounter(counter);
 
-  static Future<void> saveSessizSaatler(bool acik) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(_kSessizSaatler, acik);
-  }
+  static ({int adimIndex, List<int> sayaclar, int zamanMs})?
+      tesbihatDurumuSync({DateTime? simdi, int adimSayisi = 7}) =>
+          _tesbihatDurumuSync(simdi: simdi, adimSayisi: adimSayisi);
 
-  static int sessizBaslangicDakika() =>
-      (_prefs?.getInt(_kSessizBaslangic) ?? varsayilanSessizBaslangic)
-          .clamp(0, 1439);
+  static Future<void> saveTesbihatDurumu({
+    required int adimIndex,
+    required List<int> sayaclar,
+    DateTime? simdi,
+  }) =>
+      _saveTesbihatDurumu(
+        adimIndex: adimIndex,
+        sayaclar: sayaclar,
+        simdi: simdi,
+      );
 
-  static int sessizBitisDakika() =>
-      (_prefs?.getInt(_kSessizBitis) ?? varsayilanSessizBitis).clamp(0, 1439);
+  static Future<void> clearTesbihatDurumu() => _clearTesbihatDurumu();
 
-  static Future<void> saveSessizAraligi(int baslangic, int bitis) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kSessizBaslangic, baslangic.clamp(0, 1439));
-    await prefs.setInt(_kSessizBitis, bitis.clamp(0, 1439));
-  }
+  static Future<void> saveZikir(String zikir) => _saveZikir(zikir);
 
-  static const String _kSehirTurkiyeKapali = 'sehir_turkiye_kapali';
-  static const String _kSehirSonUlke = 'sehir_son_ulke';
-  static const String _kSehirSonUlkeAcik = 'sehir_son_ulke_acik';
+  static int toplamZikir() => _toplamZikir();
 
-  static String? sehirSonUlke() => _prefs?.getString(_kSehirSonUlke);
+  static Future<void> saveToplamZikir(int toplam) => _saveToplamZikir(toplam);
 
-  static Future<void> saveSehirSonUlke(String? ulke) async {
-    final prefs = await _getPrefs();
-    if (ulke == null || ulke.isEmpty) {
-      await prefs.remove(_kSehirSonUlke);
-    } else {
-      await prefs.setString(_kSehirSonUlke, ulke);
-    }
-  }
+  static Future<void> saveCity(String city) => _saveCity(city);
+
+  static Future<void> saveLanguage(String languageCode) =>
+      _saveLanguage(languageCode);
+
+  static Future<int> loadKuranSayfa() => _loadKuranSayfa();
+
+  static Future<void> saveKuranSayfa(int sayfa) => _saveKuranSayfa(sayfa);
+
+  static Future<int> loadIngilizceKuranSayfa() => _loadIngilizceKuranSayfa();
+
+  static Future<void> saveIngilizceKuranSayfa(int sayfa) =>
+      _saveIngilizceKuranSayfa(sayfa);
+
+  static Future<int> loadArapcaKuranSayfa() => _loadArapcaKuranSayfa();
+
+  static Future<void> saveArapcaKuranSayfa(int sayfa) =>
+      _saveArapcaKuranSayfa(sayfa);
+
+  static Set<int> kapaliVakitlerSync() => _kapaliVakitlerSync();
+
+  static Future<void> saveKapaliVakitler(Set<int> kapali) =>
+      _saveKapaliVakitler(kapali);
+
+  static bool sessizSaatlerAcik() => _sessizSaatlerAcik();
+
+  static Future<void> saveSessizSaatler(bool acik) => _saveSessizSaatler(acik);
+
+  static int sessizBaslangicDakika() => _sessizBaslangicDakika();
+
+  static int sessizBitisDakika() => _sessizBitisDakika();
+
+  static Future<void> saveSessizAraligi(int baslangic, int bitis) =>
+      _saveSessizAraligi(baslangic, bitis);
+
+  static String? sehirSonUlke() => _sehirSonUlke();
+
+  static Future<void> saveSehirSonUlke(String? ulke) => _saveSehirSonUlke(ulke);
 
   static bool flag(String anahtar, {bool varsayilan = false}) =>
-      _prefs?.getBool(anahtar) ?? varsayilan;
+      _flag(anahtar, varsayilan: varsayilan);
 
-  static Future<void> setFlag(String anahtar, bool deger) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(anahtar, deger);
-  }
+  static Future<void> setFlag(String anahtar, bool deger) =>
+      _setFlag(anahtar, deger);
 
-  static const String _kTitrexim = 'zikir_titrexim';
-  static const String _kTikSesi = 'zikir_tik_sesi';
-  static const String _kEkranAcik = 'zikir_ekran_acik';
+  static bool titreximAcik() => _titreximAcik();
 
-  static bool titreximAcik() => _prefs?.getBool(_kTitrexim) ?? true;
+  static Future<void> saveTitreximAcik(bool acik) => _saveTitreximAcik(acik);
 
-  static Future<void> saveTitreximAcik(bool acik) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(_kTitrexim, acik);
-  }
+  static bool sifirlamaOnayi() => _sifirlamaOnayi();
 
-  static const String _kTitresimSiddeti = 'zikir_titresim_siddeti';
+  static Future<void> saveSifirlamaOnayi(bool onayla) =>
+      _saveSifirlamaOnayi(onayla);
 
-  static const String _kSifirlamaOnayi = 'zikir_sifirlama_onayi';
+  static bool kerahatGizle() => _kerahatGizle();
 
-  static bool sifirlamaOnayi() => _prefs?.getBool(_kSifirlamaOnayi) ?? true;
+  static String temaRengi() => _temaRengi();
 
-  static Future<void> saveSifirlamaOnayi(bool onayla) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(_kSifirlamaOnayi, onayla);
-  }
+  static Future<void> saveTemaRengi(String anahtar) => _saveTemaRengi(anahtar);
 
-  static const String _kSaat24 = 'gorunum_saat_24';
-  static const String _kGeriSayimSaniye = 'gorunum_geri_sayim_saniye';
-  static const String _kArkaPlanKabe = 'gorunum_arka_plan_kabe';
-  static const String _kKerahatGizle = 'gorunum_kerahat_gizle';
-  static const String _kYaziOlcegi = 'gorunum_yazi_olcegi';
-  static const String _kAnimasyonAzalt = 'gorunum_animasyon_azalt';
-  static const String _kGununDuasiKart = 'gorunum_gunun_duasi_kart';
+  static Set<String> gizliBolumler() => _gizliBolumler();
 
-  static bool kerahatGizle() => _prefs?.getBool(_kKerahatGizle) ?? false;
+  static Future<void> saveGizliBolumler(Iterable<String> bolumler) =>
+      _saveGizliBolumler(bolumler);
 
-  static const String _kTemaRengi = 'tema_rengi';
-  static const String _kYaziTipi = 'yazi_tipi';
+  static List<String> bolumSirasi() => _bolumSirasi();
 
-  static final ValueNotifier<String> temaRengiNotifier =
-      ValueNotifier<String>(AppColors.varsayilanTemaRengi);
+  static Future<void> saveBolumSirasi(List<String> sira) =>
+      _saveBolumSirasi(sira);
 
-  static String temaRengi() {
-    final secim = _prefs?.getString(_kTemaRengi);
-    if (secim != null && AppColors.temaRenkleri.containsKey(secim)) {
-      return secim;
-    }
-    return AppColors.varsayilanTemaRengi;
-  }
+  static int hicriKaydirma() => _hicriKaydirma();
 
-  static Future<void> saveTemaRengi(String anahtar) async {
-    final temiz = AppColors.temaRenkleri.containsKey(anahtar)
-        ? anahtar
-        : AppColors.varsayilanTemaRengi;
-    final prefs = await _getPrefs();
-    final kaydedildi = await prefs.setString(_kTemaRengi, temiz);
-    if (!kaydedildi) return;
-    AppColors.temaRengiUygula(temiz);
-    temaRengiNotifier.value = temiz;
-  }
-
-  static const String _kGizliBolumler = 'gizli_bolumler';
-
-  static const List<String> anaEkranBolumleri = [
-    'vakit_karti',
-    'vakit_seridi',
-    'kerahat_ozeti',
-  ];
-  static const Set<String> _anaEkranBolumSet = {
-    'vakit_karti',
-    'vakit_seridi',
-    'kerahat_ozeti',
-  };
-
-  static Set<String> gizliBolumler() {
-    final prefs = _prefs;
-    final ham = prefs?.getStringList(_kGizliBolumler);
-    if (ham == null) {
-      final kerahatGizli = prefs?.getBool(_kKerahatGizle) ?? false;
-      if (!kerahatGizli) return const <String>{};
-      return {'kerahat_ozeti'};
-    }
-    if (ham.isEmpty) return const <String>{};
-    return {
-      for (final oge in ham)
-        if (_anaEkranBolumSet.contains(oge)) oge,
-    };
-  }
-
-  static Future<void> saveGizliBolumler(Iterable<String> bolumler) async {
-    final prefs = await _getPrefs();
-    final gizli = bolumler is Set<String> ? bolumler : bolumler.toSet();
-    final temiz = [
-      for (final oge in anaEkranBolumleri)
-        if (gizli.contains(oge)) oge,
-    ];
-    await prefs.setStringList(_kGizliBolumler, temiz);
-    await prefs.setBool(_kKerahatGizle, gizli.contains('kerahat_ozeti'));
-  }
-
-  static const String zikirHalkasiBolumu = 'zikir_halkasi';
-  static const String _kBolumSirasi = 'ana_ekran_bolum_sirasi';
-
-  static const List<String> varsayilanBolumSirasi = [
-    'vakit_karti',
-    'vakit_seridi',
-    'kerahat_ozeti',
-    zikirHalkasiBolumu,
-  ];
-  static const Set<String> _varsayilanBolumSirasiSet = {
-    'vakit_karti',
-    'vakit_seridi',
-    'kerahat_ozeti',
-    zikirHalkasiBolumu,
-  };
-
-  static List<String> _bolumSirasiTemizle(Iterable<String> ham) {
-    final gorulen = <String>{};
-    final temiz = <String>[
-      for (final oge in ham)
-        if (_varsayilanBolumSirasiSet.contains(oge) && gorulen.add(oge)) oge,
-    ];
-    for (final varsayilan in varsayilanBolumSirasi) {
-      if (gorulen.add(varsayilan)) {
-        temiz.add(varsayilan);
-      }
-    }
-    return temiz;
-  }
-
-  static List<String> bolumSirasi() {
-    final ham = _prefs?.getStringList(_kBolumSirasi);
-    if (ham == null) return List<String>.from(varsayilanBolumSirasi);
-    return _bolumSirasiTemizle(ham);
-  }
-
-  static Future<void> saveBolumSirasi(List<String> sira) async {
-    final prefs = await _getPrefs();
-    final temiz = _bolumSirasiTemizle(sira);
-    await prefs.setStringList(_kBolumSirasi, temiz);
-  }
-
-  static const String _kHizliErisim = 'ana_ekran_hizli_erisim';
-
-  static const String _kKuranDevam = 'kuran_devam';
-  static const String _kHicriKaydirma = 'hicri_kaydirma';
-
-  static int hicriKaydirma() => _prefs?.getInt(_kHicriKaydirma) ?? 0;
-
-  static Future<void> saveHicriKaydirma(int gun) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kHicriKaydirma, gun.clamp(-2, 2));
-  }
-
-  static const String _kResmiHicri = 'resmi_hicri_tarih';
-
-  static final RegExp _isoTarihRegex = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
-
-  static DateTime? _isoTarihCoz(String iso) {
-    final eslesme = _isoTarihRegex.firstMatch(iso);
-    if (eslesme == null) return null;
-    final y = int.parse(eslesme.group(1)!);
-    final m = int.parse(eslesme.group(2)!);
-    final d = int.parse(eslesme.group(3)!);
-    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-    final tarih = DateTime.utc(y, m, d);
-    if (tarih.year != y || tarih.month != m || tarih.day != d) {
-      return null;
-    }
-    return tarih;
-  }
-
-  static bool _gecerliIsoTarihi(String iso) => _isoTarihCoz(iso) != null;
+  static Future<void> saveHicriKaydirma(int gun) => _saveHicriKaydirma(gun);
 
   static ({String iso, int gun, int ay, int yil, String? sehir})?
-  resmiHicri() {
-    final ham = _prefs?.getString(_kResmiHicri);
-    if (ham == null || ham.isEmpty) return null;
-    final parca = ham.split('|');
-    if ((parca.length != 4 && parca.length != 5) ||
-        !_gecerliIsoTarihi(parca[0])) {
-      return null;
-    }
-    final gun = int.tryParse(parca[1]);
-    final ay = int.tryParse(parca[2]);
-    final yil = int.tryParse(parca[3]);
-    if (!_gecerliHicriParcasi(gun, ay, yil)) return null;
-    final sehirHam = parca.length == 5 ? parca[4].trim() : '';
-    return (
-      iso: parca[0],
-      gun: gun!,
-      ay: ay!,
-      yil: yil!,
-      sehir: sehirHam.isEmpty ? null : sehirHam,
-    );
-  }
+      resmiHicri() => _resmiHicri();
 
   static Future<void> saveResmiHicri({
     required String iso,
@@ -778,290 +301,85 @@ class StorageService {
     required int ay,
     required int yil,
     String? sehir,
-  }) async {
-    if (!_gecerliIsoTarihi(iso) || !_gecerliHicriParcasi(gun, ay, yil)) return;
-    final prefs = await _getPrefs();
-    final temizSehir = sehir?.replaceAll('|', ' ').trim() ?? '';
-    final deger = temizSehir.isEmpty
-        ? '$iso|$gun|$ay|$yil'
-        : '$iso|$gun|$ay|$yil|$temizSehir';
-    await prefs.setString(_kResmiHicri, deger);
-  }
+  }) =>
+      _saveResmiHicri(iso: iso, gun: gun, ay: ay, yil: yil, sehir: sehir);
 
-  static bool _gecerliHicriParcasi(int? gun, int? ay, int? yil) {
-    if (gun == null || ay == null || yil == null) return false;
-    return gun >= 1 &&
-        gun <= 30 &&
-        ay >= 1 &&
-        ay <= 12 &&
-        yil >= 1300 &&
-        yil <= 1600;
-  }
+  static int vakitHatirlatmaDakika() => _vakitHatirlatmaDakika();
 
-  static const String _kVakitHatirlatma = 'vakit_hatirlatma_dk';
-  static const String _kHesaplamaYontemi = 'hesaplama_yontemi';
-  static const String _kMezhep = 'hesaplama_mezhep';
-  static const String _kYuksekEnlem = 'hesaplama_yuksek_enlem';
-  static const String _kBugunSessiz = 'bugun_sessiz_vakitler';
+  static Future<void> saveVakitHatirlatmaDakika(int dakika) =>
+      _saveVakitHatirlatmaDakika(dakika);
 
-  static int vakitHatirlatmaDakika() =>
-      (_prefs?.getInt(_kVakitHatirlatma) ?? 10).clamp(0, 120);
+  static int hesaplamaYontemi() => _hesaplamaYontemi();
 
-  static Future<void> saveVakitHatirlatmaDakika(int dakika) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kVakitHatirlatma, dakika.clamp(0, 120));
-  }
+  static Future<void> saveHesaplamaYontemi(int yontem) =>
+      _saveHesaplamaYontemi(yontem);
 
-  static int hesaplamaYontemi() => _prefs?.getInt(_kHesaplamaYontemi) ?? 13;
+  static int mezhep() => _mezhep();
 
-  static Future<void> saveHesaplamaYontemi(int yontem) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kHesaplamaYontemi, yontem);
-  }
+  static Future<void> saveMezhep(int mezhep) => _saveMezhep(mezhep);
 
-  static int mezhep() => _prefs?.getInt(_kMezhep) ?? 1;
+  static int yuksekEnlem() => _yuksekEnlem();
 
-  static Future<void> saveMezhep(int mezhep) async {
-    final prefs = await _getPrefs();
-    await prefs.setInt(_kMezhep, mezhep);
-  }
+  static Set<int> bugunSessizVakitler({String? gunIso}) =>
+      _bugunSessizVakitler(gunIso: gunIso);
 
-  static int yuksekEnlem() => _prefs?.getInt(_kYuksekEnlem) ?? 0;
+  static Future<void> vakitSessizeAl(int index, {String? gunIso}) =>
+      _vakitSessizeAl(index, gunIso: gunIso);
 
-  static Set<int> bugunSessizVakitler({String? gunIso}) {
-    final ham = _prefs?.getStringList(_kBugunSessiz);
-    if (ham == null || ham.isEmpty) return <int>{};
-    final bugun = (gunIso != null && gunIso.isNotEmpty)
-        ? gunIso
-        : gunAnahtari(DateTime.now());
-    final sonuc = <int>{};
-    for (final kayit in ham) {
-      final parca = kayit.split(':');
-      if (parca.length != 2 || parca[0] != bugun) continue;
-      final index = int.tryParse(parca[1]);
-      if (index != null && index >= 0 && index < 6) sonuc.add(index);
-    }
-    return sonuc;
-  }
-
-  static Future<void> vakitSessizeAl(int index, {String? gunIso}) {
-    if (index < 0 || index >= 6) return Future<void>.value();
-    return _siradaYaz(() async {
-      final prefs = await _getPrefs();
-      final hedef = (gunIso != null && gunIso.isNotEmpty)
-          ? gunIso
-          : gunAnahtari(DateTime.now());
-      final hedefTarih = _isoTarihCoz(hedef);
-      final altSinirIso = hedefTarih == null
-          ? hedef
-          : gunAnahtari(
-              DateTime.utc(
-                hedefTarih.year,
-                hedefTarih.month,
-                hedefTarih.day - 1,
-              ),
-            );
-      final kayitlar = <String>{};
-      final mevcutListe = prefs.getStringList(_kBugunSessiz) ?? const [];
-      for (final kayit in mevcutListe) {
-        final parca = kayit.split(':');
-        if (parca.length != 2) continue;
-        final tarih = parca[0];
-        final vakit = int.tryParse(parca[1]);
-        if (vakit == null || vakit < 0 || vakit >= 6) continue;
-        if (!_gecerliIsoTarihi(tarih)) continue;
-        if (tarih.compareTo(altSinirIso) < 0) continue;
-        kayitlar.add('$tarih:$vakit');
-      }
-      kayitlar.add('$hedef:$index');
-      await prefs.setStringList(
-        _kBugunSessiz,
-        kayitlar.toList()..sort(),
-      );
-    });
-  }
-
-  static const String _kVakitHatirlatmalari = 'vakit_hatirlatmalari';
-  static const String _kEzanSesModu = 'ezan_ses_modu';
-  static const String _kCumaBildirimi = 'cuma_bildirimi';
-  static const String _kGununDuasiBildirim = 'gunun_duasi_bildirim';
-  static const String _kGununDuasiSaat = 'gunun_duasi_saat';
-
-  static Map<int, int> vakitHatirlatmalariSync() {
-    final ham = _prefs?.getStringList(_kVakitHatirlatmalari);
-    if (ham == null || ham.isEmpty) return <int, int>{};
-    final sonuc = <int, int>{};
-    for (final kayit in ham) {
-      final parca = kayit.split(':');
-      if (parca.length != 2) continue;
-      final index = int.tryParse(parca[0]);
-      final dakika = int.tryParse(parca[1]);
-      if (index == null || dakika == null) continue;
-      if (index < 0 || index >= 6) continue;
-      sonuc[index] = dakika.clamp(0, 120);
-    }
-    return sonuc;
-  }
-
-  static Future<void> _vakitHatirlatmalariniYaz(
-    Map<int, int> degerler,
-  ) async {
-    final prefs = await _getPrefs();
-    final kayitlar = [
-      for (final e in degerler.entries)
-        if (e.key >= 0 && e.key < 6) '${e.key}:${e.value.clamp(0, 120)}',
-    ]..sort();
-    await prefs.setStringList(_kVakitHatirlatmalari, kayitlar);
-  }
+  static Map<int, int> vakitHatirlatmalariSync() =>
+      _vakitHatirlatmalariSync();
 
   static Future<void> saveVakitHatirlatmalari(Map<int, int> degerler) =>
-      _siradaYaz(() => _vakitHatirlatmalariniYaz(degerler));
+      _saveVakitHatirlatmalari(degerler);
 
-  static int vakitHatirlatmaDakikaFor(int index) {
-    if (index < 0 || index >= 6) return vakitHatirlatmaDakika();
-    final ham = _prefs?.getStringList(_kVakitHatirlatmalari);
-    if (ham == null || ham.isEmpty) return vakitHatirlatmaDakika();
-    for (final kayit in ham) {
-      final parca = kayit.split(':');
-      if (parca.length != 2) continue;
-      if (int.tryParse(parca[0]) == index) {
-        final dakika = int.tryParse(parca[1]);
-        if (dakika != null) return dakika.clamp(0, 120);
-      }
-    }
-    return vakitHatirlatmaDakika();
-  }
+  static int vakitHatirlatmaDakikaFor(int index) =>
+      _vakitHatirlatmaDakikaFor(index);
 
-  static Future<void> saveVakitHatirlatmaFor(int index, int dakika) {
-    if (index < 0 || index >= 6) return Future<void>.value();
-    return _siradaYaz(() async {
-      await _getPrefs();
-      final degerler = vakitHatirlatmalariSync();
-      degerler[index] = dakika.clamp(0, 120);
-      await _vakitHatirlatmalariniYaz(degerler);
-    });
-  }
+  static Future<void> saveVakitHatirlatmaFor(int index, int dakika) =>
+      _saveVakitHatirlatmaFor(index, dakika);
 
-  static Future<void> vakitHatirlatmalariniTemizle() {
-    return _siradaYaz(() async {
-      final prefs = await _getPrefs();
-      await prefs.remove(_kVakitHatirlatmalari);
-    });
-  }
+  static Future<void> vakitHatirlatmalariniTemizle() =>
+      _vakitHatirlatmalariniTemizle();
 
-  static bool cumaBildirimi() => _prefs?.getBool(_kCumaBildirimi) ?? true;
+  static bool cumaBildirimi() => _cumaBildirimi();
 
-  static Future<void> saveCumaBildirimi(bool acik) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(_kCumaBildirimi, acik);
-  }
+  static Future<void> saveCumaBildirimi(bool acik) => _saveCumaBildirimi(acik);
 
-  static const String _kKuranYerImleri = 'kuran_yer_imleri';
-  static const String _kIngilizceKuranYerImleri = 'ingilizce_kuran_yer_imleri';
-  static const String _kArapcaKuranYerImleri = 'arapca_kuran_yer_imleri';
-
-  static List<int> _yerImleriSyncAnahtarla(String anahtar) {
-    final ham = _prefs?.getStringList(anahtar);
-    if (ham == null || ham.isEmpty) return <int>[];
-    final benzersiz = <int>{};
-    for (final s in ham) {
-      final deger = int.tryParse(s);
-      if (deger != null) benzersiz.add(deger);
-    }
-    return benzersiz.toList()..sort();
-  }
-
-  static Future<void> _saveYerImleriAnahtarla(
-    String anahtar,
-    List<int> sayfalar,
-  ) async {
-    final prefs = await _getPrefs();
-    final temiz = sayfalar.toSet().toList()..sort();
-    await prefs.setStringList(
-      anahtar,
-      [for (final e in temiz) '$e'],
-    );
-  }
-
-  static Future<bool> _yerImiDegistirAnahtarla(
-    String anahtar,
-    int sayfa,
-  ) {
-    return _siradaYaz(() async {
-      await _getPrefs();
-      final liste = _yerImleriSyncAnahtarla(anahtar);
-      final vardi = liste.remove(sayfa);
-      if (!vardi) liste.add(sayfa);
-      await _saveYerImleriAnahtarla(anahtar, liste);
-      return !vardi;
-    });
-  }
-
-  static List<int> kuranYerImleriSync() =>
-      _yerImleriSyncAnahtarla(_kKuranYerImleri);
+  static List<int> kuranYerImleriSync() => _kuranYerImleriSync();
 
   static Future<void> saveKuranYerImleri(List<int> sayfalar) =>
-      _siradaYaz(() => _saveYerImleriAnahtarla(_kKuranYerImleri, sayfalar));
+      _saveKuranYerImleri(sayfalar);
 
   static Future<bool> kuranYerImiDegistir(int sayfa) =>
-      _yerImiDegistirAnahtarla(_kKuranYerImleri, sayfa);
+      _kuranYerImiDegistir(sayfa);
 
   static List<int> ingilizceKuranYerImleriSync() =>
-      _yerImleriSyncAnahtarla(_kIngilizceKuranYerImleri);
+      _ingilizceKuranYerImleriSync();
 
   static Future<void> saveIngilizceKuranYerImleri(List<int> sayfalar) =>
-      _siradaYaz(
-        () => _saveYerImleriAnahtarla(_kIngilizceKuranYerImleri, sayfalar),
-      );
+      _saveIngilizceKuranYerImleri(sayfalar);
 
   static Future<bool> ingilizceKuranYerImiDegistir(int sayfa) =>
-      _yerImiDegistirAnahtarla(_kIngilizceKuranYerImleri, sayfa);
+      _ingilizceKuranYerImiDegistir(sayfa);
 
-  static List<int> arapcaKuranYerImleriSync() =>
-      _yerImleriSyncAnahtarla(_kArapcaKuranYerImleri);
+  static List<int> arapcaKuranYerImleriSync() => _arapcaKuranYerImleriSync();
 
   static Future<void> saveArapcaKuranYerImleri(List<int> sayfalar) =>
-      _siradaYaz(
-        () => _saveYerImleriAnahtarla(_kArapcaKuranYerImleri, sayfalar),
-      );
+      _saveArapcaKuranYerImleri(sayfalar);
 
   static Future<bool> arapcaKuranYerImiDegistir(int sayfa) =>
-      _yerImiDegistirAnahtarla(_kArapcaKuranYerImleri, sayfa);
+      _arapcaKuranYerImiDegistir(sayfa);
 
-  static const String _kRamazanModu = 'ramazan_modu';
-  static const String _kSahurAlarmi = 'ramazan_sahur_alarmi';
-  static const String _kOrucGunleri = 'ramazan_oruc_gunleri';
+  static bool ramazanModu() => _ramazanModu();
 
-  static bool ramazanModu() => _prefs?.getBool(_kRamazanModu) ?? false;
+  static Future<void> saveRamazanModu(bool acik) => _saveRamazanModu(acik);
 
-  static Future<void> saveRamazanModu(bool acik) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(_kRamazanModu, acik);
-  }
+  static bool sahurAlarmi() => _sahurAlarmi();
 
-  static bool sahurAlarmi() => _prefs?.getBool(_kSahurAlarmi) ?? false;
+  static Future<void> saveSahurAlarmi(bool acik) => _saveSahurAlarmi(acik);
 
-  static Future<void> saveSahurAlarmi(bool acik) async {
-    final prefs = await _getPrefs();
-    await prefs.setBool(_kSahurAlarmi, acik);
-  }
+  static Set<String> orucGunleriSync() => _orucGunleriSync();
 
-  static Set<String> orucGunleriSync() {
-    final ham = _prefs?.getStringList(_kOrucGunleri);
-    if (ham == null || ham.isEmpty) return <String>{};
-    return {
-      for (final e in ham)
-        if (e.isNotEmpty) e,
-    };
-  }
-
-  static Future<void> orucDurumuDegistir(DateTime gun) {
-    return _siradaYaz(() async {
-      final prefs = await _getPrefs();
-      final anahtar = gunAnahtari(gun);
-      final gunler = orucGunleriSync();
-      if (!gunler.remove(anahtar)) gunler.add(anahtar);
-      await prefs.setStringList(_kOrucGunleri, gunler.toList()..sort());
-    });
-  }
+  static Future<void> orucDurumuDegistir(DateTime gun) =>
+      _orucDurumuDegistir(gun);
 }

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'esmaul_husna_ceviriler.dart';
 import 'gorsel_kart_paylas.dart';
 import 'languages.dart';
 import 'metin_normalizasyon.dart';
+import 'storage/esma_favori_depolama.dart';
 import 'storage_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/common/app_background.dart';
@@ -15,7 +15,7 @@ import 'widgets/common/app_card.dart';
 import 'widgets/common/app_sheet.dart';
 import 'widgets/common/kavram_bilgi_sheet.dart';
 
-const String favoriEsmalarKey = 'favori_esmalar';
+export 'storage/esma_favori_depolama.dart' show favoriEsmalarKey;
 
 class EsmaItem {
   final int sira;
@@ -903,27 +903,13 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
   }
 
   Future<void> _favorileriYukle() async {
-    final yuklenen = <int>{};
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final kayitli = prefs.getStringList(favoriEsmalarKey) ?? const <String>[];
-      for (final oge in kayitli) {
-        final sira = int.tryParse(oge);
-        if (sira != null && sira >= 1 && sira <= 99) {
-          yuklenen.add(sira);
-        }
-      }
-    } catch (e) {
-      debugPrint('Esma favorileri yüklenemedi: $e');
-    }
+    final yuklenen = await EsmaFavoriDepolama.yukle();
     if (!mounted) return;
     _favorilerNotifier.value = yuklenen;
     if (_sadeceFavorilerNotifier.value) {
       _listeyiGuncelle();
     }
   }
-
-  Future<void> _favoriYazmaSirasi = Future<void>.value();
 
   Future<bool> _favoriDegistir(int sira) async {
     try {
@@ -941,19 +927,7 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
     if (_sadeceFavorilerNotifier.value) {
       _listeyiGuncelle();
     }
-    final sirali = yeni.toList()..sort();
-    _favoriYazmaSirasi = _favoriYazmaSirasi.then((_) async {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setStringList(
-          favoriEsmalarKey,
-          sirali.map((e) => e.toString()).toList(),
-        );
-      } catch (e) {
-        debugPrint('Esma favorileri kaydedilemedi: $e');
-      }
-    });
-    await _favoriYazmaSirasi;
+    await EsmaFavoriDepolama.kaydet(yeni);
     return eklendi;
   }
 
