@@ -698,11 +698,58 @@ class _QiblaPageState extends State<QiblaPage>
 
   int _konumIstekId = 0;
 
+  void _kullaniciyaHataBildir(
+    String mesaj, {
+    required bool snackBarGoster,
+  }) {
+    _hataGoster(mesaj);
+    if (!snackBarGoster || !mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(mesaj, textDirection: metinYonu),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
+  ({double lat, double lon})? _vakitHaritasindanKoordinat(
+    Map<String, dynamic>? veri,
+  ) {
+    if (veri == null) return null;
+    final dynamic hamLat = veri['_lat'];
+    final dynamic hamLon = veri['_lon'];
+    if (hamLat is num && hamLon is num) {
+      final double lat = hamLat.toDouble();
+      final double lon = hamLon.toDouble();
+      if (lat.isFinite &&
+          lon.isFinite &&
+          lat >= -90 &&
+          lat <= 90 &&
+          lon >= -180 &&
+          lon <= 180) {
+        return (lat: lat, lon: lon);
+      }
+    }
+    return null;
+  }
+
   Future<void> _sehirYedegindenYukle({int? mevcutIstekId}) async {
+    final bool manuelSecim = mevcutIstekId == null;
     final istekId = mevcutIstekId ?? ++_konumIstekId;
     final String sehirAdi = _kayitliSehirAdi();
     if (sehirAdi.isEmpty) {
-      _hataGoster(ceviri('izin_ver'));
+      if (manuelSecim) {
+        _kullaniciyaHataBildir(
+          ceviri('sehir_secin_uyari'),
+          snackBarGoster: true,
+        );
+      } else {
+        _hataGoster(ceviri('izin_ver'));
+      }
       return;
     }
     if (mounted && !_yukleniyor) {
@@ -713,26 +760,23 @@ class _QiblaPageState extends State<QiblaPage>
       final Map<String, dynamic>? onbellek =
           await PrayerService.cachedPrayerTimes(sehirAdi, anyDate: true);
       if (!mounted || istekId != _konumIstekId) return;
-      if (onbellek != null) {
-        final dynamic hamLat = onbellek['_lat'];
-        final dynamic hamLon = onbellek['_lon'];
-        if (hamLat is num && hamLon is num) {
-          final double lat = hamLat.toDouble();
-          final double lon = hamLon.toDouble();
-          if (lat.isFinite &&
-              lon.isFinite &&
-              lat >= -90 &&
-              lat <= 90 &&
-              lon >= -180 &&
-              lon <= 180) {
-            bulunan = (lat: lat, lon: lon);
-          }
-        }
-      }
+      bulunan = _vakitHaritasindanKoordinat(onbellek);
+    }
+    if (bulunan == null && manuelSecim) {
+      try {
+        final Map<String, dynamic> canli =
+            await PrayerService.fetchPrayerTimes(sehirAdi);
+        if (!mounted || istekId != _konumIstekId) return;
+        bulunan = _vakitHaritasindanKoordinat(canli);
+      } catch (_) {}
     }
     if (!mounted || istekId != _konumIstekId) return;
     if (bulunan == null) {
-      _hataGoster(ceviri('izin_ver'));
+      if (manuelSecim) {
+        _kullaniciyaHataBildir(_konumHataMesaji(), snackBarGoster: true);
+      } else {
+        _hataGoster(ceviri('izin_ver'));
+      }
       return;
     }
     _uygulaKonum(

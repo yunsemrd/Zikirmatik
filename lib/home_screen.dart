@@ -201,6 +201,31 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     }
   }
 
+  String? _vakitHaritaIso(Map<String, dynamic> vakitler) {
+    final iso = vakitler['iso']?.toString().trim() ?? '';
+    if (iso.length == 10 && iso[4] == '-' && iso[7] == '-') {
+      return iso;
+    }
+    final tarih = vakitler['tarih']?.toString().trim() ?? '';
+    final parca = tarih.split('.');
+    if (parca.length == 3 &&
+        parca[0].length == 2 &&
+        parca[1].length == 2 &&
+        parca[2].length == 4) {
+      return '${parca[2]}-${parca[1]}-${parca[0]}';
+    }
+    return null;
+  }
+
+  bool _vakitlerYenilenmeliMi() {
+    if (_seciliSehir == StorageService.varsayilanSehir) return false;
+    if (_vakitler.isEmpty) return true;
+    final vakitIso = _vakitHaritaIso(_vakitler);
+    if (vakitIso == null) return false;
+    final bugunIso = StorageService.gunAnahtari(sehirDuvarSaati(_vakitler));
+    return vakitIso != bugunIso;
+  }
+
   Future<void> _uygulamaOneGeldi() async {
     await StorageService.reload();
     await refreshLocalTimezone();
@@ -214,9 +239,12 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     if (guncelHicri != _hicriMetin) {
       setState(_gorunumTercihleriniYenile);
     }
-    final yenileGerekli = await NotificationService.shouldRefreshNotifications(
-      vakitler: _vakitler,
-    );
+    final vakitBayat = _vakitlerYenilenmeliMi();
+    final yenileGerekli =
+        vakitBayat ||
+        await NotificationService.shouldRefreshNotifications(
+          vakitler: _vakitler,
+        );
     if (!mounted) return;
     if (yenileGerekli) {
       await _fetchPrayerTimes();
@@ -424,18 +452,28 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
             ayarlarContext,
             vakitler: _vakitler,
           ),
-          onVakitHatirlatmaDegisti: (dakika) {
-            if (dakika == 0 && _vakitler.isEmpty) {
+          onVakitHatirlatmaDegisti: (dakika) async {
+            var hedefVakitler = _vakitler.isNotEmpty
+                ? Map<String, dynamic>.from(_vakitler)
+                : null;
+            if (hedefVakitler == null &&
+                _seciliSehir != StorageService.varsayilanSehir) {
+              hedefVakitler = await PrayerService.cachedPrayerTimes(
+                _seciliSehir,
+                anyDate: true,
+              );
+            }
+            if (hedefVakitler != null && hedefVakitler.isNotEmpty) {
+              unawaited(
+                NotificationService.schedulePrayerNotifications(
+                  hedefVakitler,
+                  force: true,
+                ).catchError((_) {}),
+              );
+            } else if (dakika == 0) {
               unawaited(
                 NotificationService.cancelHatirlatmaNotifications()
                     .catchError((_) {}),
-              );
-            } else if (_vakitler.isNotEmpty) {
-              unawaited(
-                NotificationService.schedulePrayerNotifications(
-                  Map<String, dynamic>.from(_vakitler),
-                  force: true,
-                ).catchError((_) {}),
               );
             }
           },

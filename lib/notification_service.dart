@@ -539,6 +539,15 @@ class NotificationService {
     _arkaPlanGoreviHazir = false;
   }
 
+  @visibleForTesting
+  static void debugReset() {
+    _initFuture = null;
+    _planlamaSirasi = Future<void>.value();
+    _sonAlarmDogrulama = null;
+    _arkaPlanGoreviHazir = false;
+    debugResetIzinKancalari();
+  }
+
   static Future<void> arkaPlanYenilemeGoreviniKaydet() async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     try {

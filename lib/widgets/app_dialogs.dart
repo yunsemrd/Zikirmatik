@@ -9,6 +9,7 @@ import '../kerahat_service.dart';
 import '../languages.dart';
 import '../location_service.dart';
 import '../notification_service.dart';
+import '../prayer_service.dart';
 import '../saat_format.dart';
 import '../sonraki_vakit.dart';
 import '../storage_service.dart';
@@ -733,7 +734,17 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
   bool _aksiyonKapandi = false;
 
   Future<bool> _yenidenPlanla() async {
-    final vakitler = widget.vakitler;
+    var vakitler = widget.vakitler;
+    if (vakitler == null || vakitler.isEmpty) {
+      final sehir =
+          (StorageService.loadAllSync()['city'] as String?)?.trim() ?? '';
+      if (sehir.isNotEmpty && sehir != StorageService.varsayilanSehir) {
+        vakitler = await PrayerService.cachedPrayerTimes(
+          sehir,
+          anyDate: true,
+        );
+      }
+    }
     if (vakitler == null || vakitler.isEmpty) return true;
     try {
       await NotificationService.schedulePrayerNotifications(

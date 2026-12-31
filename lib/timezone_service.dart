@@ -110,6 +110,11 @@ Future<void> initLocalTimezone() {
   return _initFuture ??= _initLocalTimezone();
 }
 
+@visibleForTesting
+void debugResetLocalTimezone() {
+  _initFuture = null;
+}
+
 Future<void> refreshLocalTimezone() async {
   if (!tz.timeZoneDatabase.isInitialized) {
     tz.initializeTimeZones();

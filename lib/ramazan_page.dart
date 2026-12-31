@@ -90,6 +90,7 @@ class RamazanPage extends StatefulWidget {
 class _RamazanPageState extends State<RamazanPage>
     with WidgetsBindingObserver {
   final ScrollController _imsakiyeScrollController = ScrollController();
+  final GlobalKey _ornekSatirKey = GlobalKey();
 
   late int _aktifSekme;
   late bool _sahurAlarmi;
@@ -270,9 +271,15 @@ class _RamazanPageState extends State<RamazanPage>
       final bugunIndex =
           _gunler.indexWhere((gun) => _bugunSatiriMi(gun, bugun));
       if (bugunIndex > 2) {
+        final kutu = _ornekSatirKey.currentContext?.findRenderObject();
+        final satirBoyu =
+            (kutu is RenderBox && kutu.hasSize && kutu.size.height > 0)
+            ? kutu.size.height
+            : 37.0;
         final maxExtent = _imsakiyeScrollController.position.maxScrollExtent;
-        final hedefOffset =
-            ((bugunIndex - 1) * 44.0).clamp(0.0, maxExtent).toDouble();
+        final hedefOffset = ((bugunIndex - 1) * satirBoyu)
+            .clamp(0.0, maxExtent)
+            .toDouble();
         _imsakiyeScrollController.jumpTo(hedefOffset);
       }
     });
@@ -1003,7 +1010,9 @@ class _RamazanPageState extends State<RamazanPage>
         final gun = _gunler[index];
         final bugunMu = _bugunSatiriMi(gun, bugun);
         return _ImsakiyeSatiri(
-          key: bugunMu ? const Key('imsakiye_bugun_satiri') : null,
+          key: bugunMu
+              ? const Key('imsakiye_bugun_satiri')
+              : (index == 0 ? _ornekSatirKey : null),
           gun: gun,
           bugunMu: bugunMu,
         );

@@ -140,7 +140,12 @@ class PrayerService {
 
   static final Map<
     String,
-    ({List<Map<String, String>> aylik, String? timezone})
+    ({
+      List<Map<String, String>> aylik,
+      String? timezone,
+      double? lat,
+      double? lon,
+    })
   >
   _aylikOnbellek = {};
 
@@ -740,7 +745,14 @@ class PrayerService {
     return liste;
   }
 
-  static Future<({List<Map<String, String>> aylik, String? timezone})>
+  static Future<
+    ({
+      List<Map<String, String>> aylik,
+      String? timezone,
+      double? lat,
+      double? lon,
+    })
+  >
   _fetchAladhanSonrakiYil(
     String city, {
     required int yil,
@@ -773,11 +785,15 @@ class PrayerService {
     String city,
     List<Map<String, String>> aylik, {
     String? timezone,
+    double? lat,
+    double? lon,
     bool aladhanSonrakiYilKontrol = true,
     int? beklenenNesil,
   }) async {
     var birlesik = aylik;
     var tz = timezone;
+    var kayitLat = lat;
+    var kayitLon = lon;
     try {
       final sehirTz = tz ?? _kayitliTimezone(city);
       final sehirSimdi = _sehirSimdi(
@@ -806,6 +822,10 @@ class PrayerService {
         if (sonraki.aylik.isNotEmpty) {
           birlesik = _aylikListeleriBirlestir(birlesik, sonraki.aylik);
           tz ??= sonraki.timezone;
+          if (kayitLat == null || kayitLon == null) {
+            kayitLat = sonraki.lat;
+            kayitLon = sonraki.lon;
+          }
         }
       }
     } catch (e) {
@@ -815,6 +835,8 @@ class PrayerService {
       city,
       birlesik,
       timezone: tz,
+      lat: kayitLat,
+      lon: kayitLon,
       beklenenNesil: beklenenNesil,
     );
     return birlesik;
@@ -932,7 +954,9 @@ class PrayerService {
       final mem = _aylikOnbellek[memKey];
       if (mem != null &&
           _aylikListeGecerliMi(mem.aylik, city, timezone: mem.timezone)) {
-        return Future.value(_listeKopyala(mem.aylik));
+        return Future.value(
+          _gecmisGunleriAyikla(mem.aylik, city, timezone: mem.timezone),
+        );
       }
       final ucanForce = _ucanAylikIstekler['$memKey|force'];
       if (ucanForce != null) {
@@ -980,13 +1004,22 @@ class PrayerService {
         final diskTz =
             atomik?['timezone']?.toString().trim() ??
             prefs.getString('cache_aylik_vakitler_timezone');
+        final efektifTz = _turkiyeSehriMi(city) ? 'Europe/Istanbul' : diskTz;
+        final diskKoord = _atomikKoordinatOku(atomik);
         _aylikOnbellek[memKey] = (
           aylik: _listeKopyala(disk),
-          timezone: _turkiyeSehriMi(city) ? 'Europe/Istanbul' : diskTz,
+          timezone: efektifTz,
+          lat: diskKoord?.lat,
+          lon: diskKoord?.lon,
         );
         _aylikOnbellekZamani[memKey] =
             _disktenAylikZamani(prefs, atomik: atomik) ?? DateTime.now();
-        return disk;
+        return _gecmisGunleriAyikla(
+          disk,
+          city,
+          timezone: efektifTz,
+          prefs: prefs,
+        );
       }
     }
 
@@ -1010,6 +1043,8 @@ class PrayerService {
           city,
           sonuc.aylik,
           timezone: sonuc.timezone,
+          lat: sonuc.lat ?? koordinat.lat,
+          lon: sonuc.lon ?? koordinat.lon,
           beklenenNesil: beklenenNesil,
         );
       } catch (e) {
@@ -1054,6 +1089,8 @@ class PrayerService {
         city,
         sonuc.aylik,
         timezone: sonuc.timezone,
+        lat: sonuc.lat,
+        lon: sonuc.lon,
         beklenenNesil: beklenenNesil,
       );
     } catch (e) {
@@ -1067,12 +1104,12 @@ class PrayerService {
     final mem = _aylikOnbellek[_aylikOnbellekAnahtari(city)];
     if (mem != null &&
         _aylikListeGecerliMi(mem.aylik, city, timezone: mem.timezone)) {
-      return _listeKopyala(mem.aylik);
+      return _gecmisGunleriAyikla(mem.aylik, city, timezone: mem.timezone);
     }
     final prefs = await SharedPreferences.getInstance();
     final disk = _readDiskMonthlyCache(prefs, city);
     if (disk != null && _aylikListeGecerliMi(disk, city, prefs: prefs)) {
-      return _listeKopyala(disk);
+      return _gecmisGunleriAyikla(disk, city, prefs: prefs);
     }
 
     final tekGun = await _getCachedPrayerTimes(city);
@@ -1224,6 +1261,8 @@ class PrayerService {
   static Map<String, dynamic> _aylikOgedenGunlukHarita(
     Map<String, String> gun, {
     String? timezone,
+    double? lat,
+    double? lon,
   }) {
     return {
       'tarih': gun['tarih'] ?? '',
@@ -1242,6 +1281,8 @@ class PrayerService {
       'aksam': gun['aksam'] ?? '',
       'yatsi': gun['yatsi'] ?? '',
       if (timezone != null && timezone.isNotEmpty) '_timezone': timezone,
+      if (lat != null && lon != null) '_lat': lat,
+      if (lat != null && lon != null) '_lon': lon,
     };
   }
 
@@ -1851,7 +1892,14 @@ class PrayerService {
     throw Exception('Diyanet servisi geçersiz yanıt döndü');
   }
 
-  static Future<({List<Map<String, String>> aylik, String? timezone})>
+  static Future<
+    ({
+      List<Map<String, String>> aylik,
+      String? timezone,
+      double? lat,
+      double? lon,
+    })
+  >
   _fetchAladhanMonthlyPrayerTimes(
     String city, {
     String country = '',
@@ -1896,6 +1944,8 @@ class PrayerService {
               sonuc = (
                 aylik: _aylikListeleriBirlestir(ek.aylik, sonuc.aylik),
                 timezone: donenTz,
+                lat: sonuc.lat ?? ek.lat,
+                lon: sonuc.lon ?? ek.lon,
               );
             }
           } catch (_) {}
@@ -1932,7 +1982,14 @@ class PrayerService {
     );
   }
 
-  static Future<({List<Map<String, String>> aylik, String? timezone})>
+  static Future<
+    ({
+      List<Map<String, String>> aylik,
+      String? timezone,
+      double? lat,
+      double? lon,
+    })
+  >
   _fetchAladhanMonthlyByCoordinates(
     double lat,
     double lon, {
@@ -1973,6 +2030,8 @@ class PrayerService {
               sonuc = (
                 aylik: _aylikListeleriBirlestir(ek.aylik, sonuc.aylik),
                 timezone: donenTz,
+                lat: sonuc.lat ?? ek.lat,
+                lon: sonuc.lon ?? ek.lon,
               );
             }
           } catch (_) {}
@@ -1985,7 +2044,12 @@ class PrayerService {
     );
   }
 
-  static ({List<Map<String, String>> aylik, String? timezone})
+  static ({
+    List<Map<String, String>> aylik,
+    String? timezone,
+    double? lat,
+    double? lon,
+  })
   _aladhanTakvimYanitiniAyristir(String body) {
     final decoded = json.decode(body);
     final data = decoded is Map ? decoded['data'] : null;
@@ -2018,15 +2082,34 @@ class PrayerService {
 
     final aylik = <Map<String, String>>[];
     String? timezone;
+    double? lat;
+    double? lon;
 
     for (final raw in rawList) {
       if (raw is! Map) continue;
       final item = Map<String, dynamic>.from(raw);
       final meta = item['meta'];
-      if (timezone == null && meta is Map) {
-        final tzStr = meta['timezone']?.toString().trim();
-        if (tzStr != null && tzStr.isNotEmpty) {
-          timezone = tzStr;
+      if (meta is Map) {
+        if (timezone == null) {
+          final tzStr = meta['timezone']?.toString().trim();
+          if (tzStr != null && tzStr.isNotEmpty) {
+            timezone = tzStr;
+          }
+        }
+        if (lat == null || lon == null) {
+          final adayLat = _doubleOku(meta['latitude']);
+          final adayLon = _doubleOku(meta['longitude']);
+          if (adayLat != null &&
+              adayLon != null &&
+              adayLat.isFinite &&
+              adayLon.isFinite &&
+              adayLat >= -90 &&
+              adayLat <= 90 &&
+              adayLon >= -180 &&
+              adayLon <= 180) {
+            lat = adayLat;
+            lon = adayLon;
+          }
         }
       }
       final timingsRaw = item['timings'];
@@ -2098,7 +2181,7 @@ class PrayerService {
       throw Exception('Aladhan aylık yanıtında geçerli vakit bulunamadı');
     }
 
-    return (aylik: aylik, timezone: timezone);
+    return (aylik: aylik, timezone: timezone, lat: lat, lon: lon);
   }
 
   static Future<Map<String, dynamic>> fetchPrayerTimesByCoordinates(
@@ -2525,10 +2608,54 @@ class PrayerService {
     });
   }
 
+  static ({double lat, double lon})? _atomikKoordinatOku(
+    Map<String, dynamic>? atomik,
+  ) {
+    if (atomik == null) return null;
+    final adayLat = _doubleOku(atomik['lat']);
+    final adayLon = _doubleOku(atomik['lon']);
+    if (adayLat != null &&
+        adayLon != null &&
+        adayLat.isFinite &&
+        adayLon.isFinite &&
+        adayLat >= -90 &&
+        adayLat <= 90 &&
+        adayLon >= -180 &&
+        adayLon <= 180) {
+      return (lat: adayLat, lon: adayLon);
+    }
+    return null;
+  }
+
+  static List<Map<String, String>> _gecmisGunleriAyikla(
+    List<Map<String, String>> kaynak,
+    String city, {
+    String? timezone,
+    SharedPreferences? prefs,
+  }) {
+    if (kaynak.isEmpty) return const [];
+    final tzName = timezone ?? _kayitliTimezone(city, prefs: prefs);
+    final bugunIso = _bugunKisa(
+      turkiyeSaati: _turkiyeSehriMi(city),
+      timezone: tzName,
+    );
+    final guncel = <Map<String, String>>[
+      for (final gun in kaynak)
+        if ((_gunIsoCoz(gun) ?? (gun['iso'] ?? '').trim()).isEmpty ||
+            (_gunIsoCoz(gun) ?? (gun['iso'] ?? '').trim())
+                    .compareTo(bugunIso) >=
+                0)
+          Map<String, String>.from(gun),
+    ];
+    return guncel.isNotEmpty ? guncel : _listeKopyala(kaynak);
+  }
+
   static Future<void> _cacheMonthlyPrayerTimes(
     String city,
     List<Map<String, String>> liste, {
     String? timezone,
+    double? lat,
+    double? lon,
     int? beklenenNesil,
   }) async {
     if (beklenenNesil != null && beklenenNesil != _aktifSehirNesli) {
@@ -2536,7 +2663,12 @@ class PrayerService {
     }
     final anahtar = _aylikOnbellekAnahtari(city);
     final simdi = DateTime.now();
-    _aylikOnbellek[anahtar] = (aylik: _listeKopyala(liste), timezone: timezone);
+    _aylikOnbellek[anahtar] = (
+      aylik: _listeKopyala(liste),
+      timezone: timezone,
+      lat: lat,
+      lon: lon,
+    );
     _aylikOnbellekZamani[anahtar] = simdi;
     return _diskCacheSiradaYaz(() async {
       if (beklenenNesil != null && beklenenNesil != _aktifSehirNesli) {
@@ -2560,6 +2692,8 @@ class PrayerService {
           'zaman': simdi.millisecondsSinceEpoch,
           'ay': ay,
           if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
+          if (lat != null && lon != null) 'lat': lat,
+          if (lat != null && lon != null) 'lon': lon,
           'veri': liste,
         };
         await prefs.setString(_kAtomikAylik, json.encode(atomik));
@@ -2647,8 +2781,18 @@ class PrayerService {
                       kayitliAy.isNotEmpty &&
                       kayitliAy != buAy));
 
+        final koord = diskListe != null
+            ? _atomikKoordinatOku(atomik)
+            : (memKayit?.lat != null && memKayit?.lon != null
+                  ? (lat: memKayit!.lat!, lon: memKayit.lon!)
+                  : null);
         return (
-          gun: _aylikOgedenGunlukHarita(gun, timezone: tz),
+          gun: _aylikOgedenGunlukHarita(
+            gun,
+            timezone: tz,
+            lat: koord?.lat,
+            lon: koord?.lon,
+          ),
           yenileGerekli: yenileGerekli,
         );
       }
@@ -2789,7 +2933,23 @@ class PrayerService {
         bugunIso: bugunIso,
       );
       if (aylikBugun != null) {
-        return aylikBugun.gun;
+        final gun = aylikBugun.gun;
+        if ((gun['_lat'] == null || gun['_lon'] == null) && tekGunMap != null) {
+          final tekLat = _doubleOku(tekGunMap['_lat']);
+          final tekLon = _doubleOku(tekGunMap['_lon']);
+          if (tekLat != null &&
+              tekLon != null &&
+              tekLat.isFinite &&
+              tekLon.isFinite &&
+              tekLat >= -90 &&
+              tekLat <= 90 &&
+              tekLon >= -180 &&
+              tekLon <= 180) {
+            gun['_lat'] = tekLat;
+            gun['_lon'] = tekLon;
+          }
+        }
+        return gun;
       }
 
       if (anyDate && tekGunMap != null) {
