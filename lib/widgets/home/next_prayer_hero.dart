@@ -69,6 +69,7 @@ class NextPrayerHero extends StatefulWidget {
   final VoidCallback onRetry;
   final VoidCallback? onSelectCity;
   final VoidCallback onTap;
+  final DateTime Function()? simdiGetir;
 
   const NextPrayerHero({
     super.key,
@@ -80,6 +81,7 @@ class NextPrayerHero extends StatefulWidget {
     required this.onRetry,
     this.onSelectCity,
     required this.onTap,
+    this.simdiGetir,
   });
 
   @override
@@ -146,7 +148,7 @@ class _NextPrayerHeroState extends State<NextPrayerHero>
       return;
     }
 
-    final cihazSimdi = DateTime.now();
+    final cihazSimdi = (widget.simdiGetir ?? DateTime.now)();
     final cihazSaniye = DateTime(
       cihazSimdi.year,
       cihazSimdi.month,
@@ -572,15 +574,13 @@ class _IlerlemeCubugu extends StatelessWidget {
           }
         }
 
-        return ClipRRect(
+        return LinearProgressIndicator(
+          value: ilerleme,
+          minHeight: 2,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: LinearProgressIndicator(
-            value: ilerleme,
-            minHeight: 2,
-            backgroundColor: AppColors.border,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              AppColors.gold,
-            ),
+          backgroundColor: AppColors.border,
+          valueColor: AlwaysStoppedAnimation<Color>(
+            AppColors.gold,
           ),
         );
       },

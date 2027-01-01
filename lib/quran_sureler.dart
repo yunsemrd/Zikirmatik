@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'languages.dart';
 
 const Map<String, Map<String, String>> kuranSureAdlari = {
@@ -1624,7 +1626,7 @@ const Map<String, Map<String, String>> kuranSureAdlari = {
   'İnfitar': {
     'tr': 'İnfitar',
     'en': 'Al-Infitar',
-    'ar': 'الإنفطار',
+    'ar': 'الانفطار',
     'de': 'Al-Infitar',
     'fr': 'Al-Infitar',
     'ru': 'Аль-Инфитар',
@@ -1632,7 +1634,7 @@ const Map<String, Map<String, String>> kuranSureAdlari = {
     'uz': 'Infitor',
     'kk': 'Инфитар',
     'fa': 'انفطار',
-    'ur': 'الإنفطار',
+    'ur': 'الانفطار',
     'id': 'Al-Infitar',
     'ms': 'Al-Infitar',
     'es': 'Al-Infitar',
@@ -1664,7 +1666,7 @@ const Map<String, Map<String, String>> kuranSureAdlari = {
   'İnşikak': {
     'tr': 'İnşikak',
     'en': 'Al-Inshiqaq',
-    'ar': 'الإنشقاق',
+    'ar': 'الانشقاق',
     'de': 'Al-Inschiqaq',
     'fr': 'Al-Inchiqaq',
     'ru': 'Аль-Иншикак',
@@ -1672,7 +1674,7 @@ const Map<String, Map<String, String>> kuranSureAdlari = {
     'uz': 'Inshiqoq',
     'kk': 'Иншиқақ',
     'fa': 'انشقاق',
-    'ur': 'الإنشقاق',
+    'ur': 'الانشقاق',
     'id': 'Al-Insyiqaq',
     'ms': 'Al-Insyiqaq',
     'es': 'Al-Inshiqaq',
@@ -2292,6 +2294,7 @@ String sureAdiCevir(String trSureAdi, [String? dilKodu]) {
 
 List<String> get kuranSureTrSirasi => kuranSureAdlari.keys.toList(growable: false);
 
+@visibleForTesting
 String sureNoToTrAdi(int sureNo) {
   final sirali = kuranSureTrSirasi;
   final clamped = sureNo.clamp(1, sirali.length);

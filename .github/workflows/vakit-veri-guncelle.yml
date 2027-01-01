@@ -70,10 +70,22 @@ jobs:
           RELEASE_EXISTS=false
           ASSET_EXISTS=false
 
-          if ASSETS=$(gh release view vakit-data --json assets --jq '.assets[].name' 2>/dev/null); then
+          ERR_FILE=$(mktemp)
+          trap 'rm -f "$ERR_FILE"' EXIT
+          if ASSETS=$(gh release view vakit-data --json assets --jq '.assets[].name' 2>"$ERR_FILE"); then
             RELEASE_EXISTS=true
             if grep -qx "$ASSET_NAME" <<< "$ASSETS"; then
               ASSET_EXISTS=true
+            fi
+          else
+            GH_RC=$?
+            GH_ERR=$(cat "$ERR_FILE")
+            if grep -qiE 'release not found|HTTP 404' <<< "$GH_ERR"; then
+              echo "vakit-data release henüz mevcut değil; oluşturulacak."
+              RELEASE_EXISTS=false
+            else
+              echo "gh release view başarısız oldu (çıkış=$GH_RC): $GH_ERR" >&2
+              exit "$GH_RC"
             fi
           fi
 

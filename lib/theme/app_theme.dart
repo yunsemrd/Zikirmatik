@@ -7,6 +7,46 @@ class TemaPaleti {
   final Color parlak;
 }
 
+@immutable
+class AppThemeColors extends ThemeExtension<AppThemeColors> {
+  const AppThemeColors({
+    required this.gold,
+    required this.goldBright,
+  });
+
+  final Color gold;
+  final Color goldBright;
+
+  static const AppThemeColors varsayilan = AppThemeColors(
+    gold: Color(0xFFD6B36A),
+    goldBright: Color(0xFFE8CE97),
+  );
+
+  static AppThemeColors of(BuildContext context) {
+    return Theme.of(context).extension<AppThemeColors>() ?? varsayilan;
+  }
+
+  @override
+  AppThemeColors copyWith({
+    Color? gold,
+    Color? goldBright,
+  }) {
+    return AppThemeColors(
+      gold: gold ?? this.gold,
+      goldBright: goldBright ?? this.goldBright,
+    );
+  }
+
+  @override
+  AppThemeColors lerp(ThemeExtension<AppThemeColors>? other, double t) {
+    if (other is! AppThemeColors) return this;
+    return AppThemeColors(
+      gold: Color.lerp(gold, other.gold, t) ?? gold,
+      goldBright: Color.lerp(goldBright, other.goldBright, t) ?? goldBright,
+    );
+  }
+}
+
 class AppColors {
   AppColors._();
 
@@ -181,18 +221,27 @@ class AppTheme {
     final anahtar = AppColors.temaRenkleri.containsKey(temaRengi)
         ? temaRengi
         : AppColors.varsayilanTemaRengi;
+    final palet = AppColors.temaRenkleri[anahtar]!;
     AppColors.temaRengiUygula(anahtar);
-    return _temaOnbellegi.putIfAbsent(anahtar, _darkOlustur);
+    return _temaOnbellegi.putIfAbsent(anahtar, () => _darkOlustur(palet));
   }
 
-  static ThemeData get dark => _darkOlustur();
+  static ThemeData get dark {
+    final palet = TemaPaleti(
+      vurgu: AppColors.gold,
+      parlak: AppColors.goldBright,
+    );
+    return _darkOlustur(palet);
+  }
 
-  static ThemeData _darkOlustur() {
+  static ThemeData _darkOlustur(TemaPaleti palet) {
+    final vurgu = palet.vurgu;
+    final parlak = palet.parlak;
     final colorScheme = ColorScheme.dark(
-      primary: AppColors.gold,
+      primary: vurgu,
       onPrimary: AppColors.background,
       primaryContainer: AppColors.surfaceHigh,
-      onPrimaryContainer: AppColors.goldBright,
+      onPrimaryContainer: parlak,
       secondary: AppColors.textSecondary,
       onSecondary: AppColors.background,
       secondaryContainer: AppColors.surfaceHigh,
@@ -209,6 +258,9 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
+      extensions: [
+        AppThemeColors(gold: vurgu, goldBright: parlak),
+      ],
       scaffoldBackgroundColor: AppColors.background,
       canvasColor: AppColors.background,
       splashFactory: InkRipple.splashFactory,
@@ -227,6 +279,8 @@ class AppTheme {
         centerTitle: false,
         iconTheme: IconThemeData(color: AppColors.textPrimary, size: 22),
         titleTextStyle: TextStyle(
+          fontFamily: govdeFontu,
+          fontFamilyFallback: _fontYedegi,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
@@ -263,10 +317,12 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.surfaceElevated,
         contentTextStyle: const TextStyle(
+          fontFamily: govdeFontu,
+          fontFamilyFallback: _fontYedegi,
           color: AppColors.textPrimary,
           fontSize: 13,
         ),
-        actionTextColor: AppColors.gold,
+        actionTextColor: vurgu,
         behavior: SnackBarBehavior.floating,
         elevation: 8,
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -277,11 +333,13 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.gold,
+          backgroundColor: vurgu,
           foregroundColor: AppColors.background,
           minimumSize: const Size(0, 52),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           textStyle: const TextStyle(
+            fontFamily: govdeFontu,
+            fontFamilyFallback: _fontYedegi,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -292,8 +350,10 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.gold,
+          foregroundColor: vurgu,
           textStyle: const TextStyle(
+            fontFamily: govdeFontu,
+            fontFamilyFallback: _fontYedegi,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -305,7 +365,7 @@ class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
-          highlightColor: AppColors.gold.withAlpha(20),
+          highlightColor: vurgu.withAlpha(20),
         ),
       ),
       inputDecorationTheme: InputDecorationThemeData(
@@ -331,7 +391,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: AppColors.gold, width: 1.4),
+          borderSide: BorderSide(color: vurgu, width: 1.4),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -342,7 +402,7 @@ class AppTheme {
         horizontalTitleGap: 12,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: AppColors.gold,
+        color: vurgu,
         linearTrackColor: AppColors.border,
         circularTrackColor: AppColors.border,
       ),
@@ -353,6 +413,8 @@ class AppTheme {
           border: Border.all(color: AppColors.border),
         ),
         textStyle: const TextStyle(
+          fontFamily: govdeFontu,
+          fontFamilyFallback: _fontYedegi,
           color: AppColors.textPrimary,
           fontSize: 12,
         ),

@@ -6,6 +6,8 @@ import 'languages.dart';
 import 'storage_service.dart';
 import 'theme/app_theme.dart';
 
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
+
 final GlobalKey<ScaffoldMessengerState> appMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
@@ -87,6 +89,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         return MaterialApp(
           title: 'Zikirmatik',
           debugShowCheckedModeBanner: false,
+          navigatorKey: appNavigatorKey,
           scaffoldMessengerKey: appMessengerKey,
           locale: _flutterLokali(currentLanguage),
           supportedLocales: desteklenenLokaller,
@@ -109,7 +112,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               systemNavigationBarContrastEnforced: false,
             ),
             child: Directionality(
-              textDirection: TextDirection.ltr,
+              textDirection: metinYonu,
               child: child ?? const SizedBox.shrink(),
             ),
           ),

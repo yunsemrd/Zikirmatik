@@ -5,14 +5,23 @@ import 'package:flutter/material.dart';
 import '../../languages.dart';
 import '../../theme/app_theme.dart';
 
+final Expando<bool> _sheetKilidi = Expando<bool>('sheet_kilidi');
+
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required String title,
   String? subtitle,
   required WidgetBuilder builder,
   double heightFactor = 0.78,
-}) {
-  return showModalBottomSheet<T>(
+}) async {
+  final anahtar =
+      ModalRoute.of(context) ?? Navigator.of(context, rootNavigator: false);
+  if (_sheetKilidi[anahtar] == true) {
+    return null;
+  }
+  _sheetKilidi[anahtar] = true;
+  try {
+    return await showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -60,7 +69,7 @@ Future<T?> showAppSheet<T>({
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 10, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 10, 12),
                   child: Row(
                     children: [
                       Expanded(
@@ -114,4 +123,7 @@ Future<T?> showAppSheet<T>({
       );
     },
   );
+  } finally {
+    _sheetKilidi[anahtar] = false;
+  }
 }

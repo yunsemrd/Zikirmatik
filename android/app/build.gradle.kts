@@ -56,10 +56,6 @@ android {
         versionName = flutter.versionName
     }
 
-    buildFeatures {
-        buildConfig = true
-    }
-
     flavorDimensions += "distribution"
     productFlavors {
         create("play") {
@@ -75,7 +71,7 @@ android {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias").trim()
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile").trim())
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile").trim())
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }

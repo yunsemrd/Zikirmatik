@@ -383,7 +383,7 @@ void main() {
 
       await expectLater(
         PrayerService.fetchMonthlyPrayerTimes('İSTANBUL', force: true),
-        throwsA(anything),
+        throwsA(isA<Exception>()),
       );
     });
 

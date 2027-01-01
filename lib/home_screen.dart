@@ -70,6 +70,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   bool _sifirlamaIsleniyor = false;
   int _baslangicOncesiArtis = 0;
   int _vakitIstekId = 0;
+  Future<void> _sayacKayitKuyrugu = Future<void>.value();
 
   Timer? _sehirUyariTimer;
   late final ValueNotifier<VakitSheetDurumu> _vakitDurumNotifier =
@@ -104,6 +105,8 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _sayacKayitKuyrugu;
+      if (!mounted) return;
       if (!_baslangicYuklendi) {
         final data = StorageService.hazir
             ? StorageService.loadAllSync()
@@ -152,7 +155,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     LanguageManager.activeLanguage.removeListener(_aktifDilDinleyici);
     _geceYenilemeTimer?.cancel();
     _sehirUyariTimer?.cancel();
-    _bekleyenSayaclariFlushEt();
+    unawaited(_bekleyenSayaclariFlushEt(baslangicOncesiZorla: true));
     _counterNotifier.dispose();
     _vakitDurumNotifier.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -173,20 +176,56 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         : bugunHicri(sehir: _seciliSehir).metin;
   }
 
-  Future<void> _tumSayaclariKaydet() async {
-    await StorageService.saveZikirDurumu(
-      aktifZikir: _zikiradi,
-      sayaclar: Map<String, int>.from(_zikirSayaclari),
-      toplamZikir: _toplamSayac,
-    );
+  Future<void> _tumSayaclariKaydet() {
+    final aktifZikir = _zikiradi;
+    final sayaclar = Map<String, int>.from(_zikirSayaclari);
+    final toplam = _toplamSayac;
+    final islem = _sayacKayitKuyrugu.then((_) async {
+      await StorageService.saveZikirDurumu(
+        aktifZikir: aktifZikir,
+        sayaclar: sayaclar,
+        toplamZikir: toplam,
+      );
+    });
+    _sayacKayitKuyrugu = islem.catchError((Object _) {});
+    return islem;
   }
 
-  void _bekleyenSayaclariFlushEt() {
+  Future<void> _bekleyenSayaclariFlushEt({
+    bool baslangicOncesiZorla = false,
+  }) {
     _sayacKaydetTimer?.cancel();
     _sayacKaydetTimer = null;
-    if (!_baslangicYuklendi || !_bekleyenSayacKaydi) return;
+    if (!_baslangicYuklendi) {
+      if (!baslangicOncesiZorla || _baslangicOncesiArtis <= 0) {
+        return _sayacKayitKuyrugu;
+      }
+      final artis = _baslangicOncesiArtis;
+      _baslangicOncesiArtis = 0;
+      _bekleyenSayacKaydi = false;
+      final islem = _sayacKayitKuyrugu.then((_) async {
+        await StorageService.init();
+        final mevcut = StorageService.loadAllSync();
+        final kayitliZikir = mevcut['zikir'] as String;
+        final hedefZikir = _gecerliZikirMi(kayitliZikir)
+            ? kayitliZikir
+            : _varsayilanZikirler.first;
+        final sayaclar = StorageService.zikirSayaclariSync();
+        final bazSayac = sayaclar[hedefZikir] ?? (mevcut['counter'] as int);
+        sayaclar[hedefZikir] = bazSayac + artis;
+        final toplam = StorageService.toplamZikir() + artis;
+        await StorageService.saveZikirDurumu(
+          aktifZikir: hedefZikir,
+          sayaclar: sayaclar,
+          toplamZikir: toplam,
+        );
+      });
+      _sayacKayitKuyrugu = islem.catchError((Object _) {});
+      return _sayacKayitKuyrugu;
+    }
+    if (!_bekleyenSayacKaydi) return _sayacKayitKuyrugu;
     _bekleyenSayacKaydi = false;
-    unawaited(_tumSayaclariKaydet().catchError((Object _) {}));
+    return _tumSayaclariKaydet().catchError((Object _) {});
   }
 
   @override
@@ -194,10 +233,11 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       unawaited(_uygulamaOneGeldi().catchError((Object _) {}));
     } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.detached) {
+      unawaited(_bekleyenSayaclariFlushEt(baslangicOncesiZorla: true));
+    } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden) {
-      _bekleyenSayaclariFlushEt();
+      unawaited(_bekleyenSayaclariFlushEt());
     }
   }
 
@@ -264,6 +304,8 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   void _geceYenilemePlanla() {
     _geceYenilemeTimer?.cancel();
+    final planlananIstekId = _vakitIstekId;
+    final planlananSehir = _seciliSehir;
     final simdi = _vakitler.isNotEmpty
         ? sehirDuvarSaati(_vakitler)
         : DateTime.now();
@@ -275,10 +317,14 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         ? const Duration(seconds: 1)
         : hamFark + const Duration(seconds: 1);
     _geceYenilemeTimer = Timer(bekleme, () async {
-      if (!mounted) return;
+      if (!mounted ||
+          planlananIstekId != _vakitIstekId ||
+          planlananSehir != _seciliSehir) {
+        return;
+      }
       setState(_gorunumTercihleriniYenile);
       await _fetchPrayerTimes();
-      if (!mounted) return;
+      if (!mounted || planlananSehir != _seciliSehir) return;
       _geceYenilemePlanla();
     });
   }
@@ -355,15 +401,8 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         _counter = 0;
         _counterNotifier.value = 0;
       }
-      if (_bekleyenSayacKaydi) {
-        _bekleyenSayacKaydi = false;
-        await _tumSayaclariKaydet();
-      } else {
-        if (_toplamSayac > 0) {
-          await StorageService.saveToplamZikir(_toplamSayac);
-        }
-        await StorageService.saveZikirSayaci(hedefZikir, 0);
-      }
+      _bekleyenSayacKaydi = false;
+      await _tumSayaclariKaydet();
       return true;
     } finally {
       _sifirlamaIsleniyor = false;
@@ -453,15 +492,17 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
             vakitler: _vakitler,
           ),
           onVakitHatirlatmaDegisti: (dakika) async {
+            final beklenenSehir = _seciliSehir;
             var hedefVakitler = _vakitler.isNotEmpty
                 ? Map<String, dynamic>.from(_vakitler)
                 : null;
             if (hedefVakitler == null &&
-                _seciliSehir != StorageService.varsayilanSehir) {
+                beklenenSehir != StorageService.varsayilanSehir) {
               hedefVakitler = await PrayerService.cachedPrayerTimes(
-                _seciliSehir,
+                beklenenSehir,
                 anyDate: true,
               );
+              if (!mounted || _seciliSehir != beklenenSehir) return;
             }
             if (hedefVakitler != null && hedefVakitler.isNotEmpty) {
               unawaited(
@@ -565,7 +606,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           istekId: istekId,
           vakitler: Map<String, dynamic>.from(vakitler),
           force: force,
-        ),
+        ).catchError((Object _) {}),
       );
     } catch (e) {
       debugPrint('Vakitler alınamadı: $e');
@@ -595,31 +636,35 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     required Map<String, dynamic> vakitler,
     required bool force,
   }) async {
-    final mevcut = await PrayerService.cachedUpcomingPrayerDays(
-      hedefSehir,
-      gunSayisi: 2,
-    );
-    if (mevcut.length >= 2) return;
-    List<Map<String, String>> aylik;
     try {
-      aylik = await PrayerService.fetchMonthlyPrayerTimes(hedefSehir);
+      final mevcut = await PrayerService.cachedUpcomingPrayerDays(
+        hedefSehir,
+        gunSayisi: 2,
+      );
+      if (!mounted ||
+          istekId != _vakitIstekId ||
+          hedefSehir != _seciliSehir ||
+          mevcut.length >= 2) {
+        return;
+      }
+      final aylik = await PrayerService.fetchMonthlyPrayerTimes(hedefSehir);
+      if (!mounted ||
+          istekId != _vakitIstekId ||
+          hedefSehir != _seciliSehir ||
+          aylik.length < 2) {
+        return;
+      }
+      await NotificationService.schedulePrayerNotifications(
+        vakitler,
+        force: force,
+      ).catchError((_) {});
     } catch (e) {
       debugPrint('Çok günlük vakit önbelleği hazırlanamadı: $e');
-      return;
     }
-    if (!mounted ||
-        istekId != _vakitIstekId ||
-        hedefSehir != _seciliSehir ||
-        aylik.length < 2) {
-      return;
-    }
-    await NotificationService.schedulePrayerNotifications(
-      vakitler,
-      force: force,
-    ).catchError((_) {});
   }
 
   Future<void> _sehirDegistir(String yeniSehir) async {
+    _geceYenilemeTimer?.cancel();
     _vakitIstekId++;
     unawaited(
       NotificationService.cancelPrayerNotifications().catchError((_) {}),
@@ -664,6 +709,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           ),
         ),
       );
+      _sehirUyariTimer?.cancel();
       _sehirUyariTimer = Timer(const Duration(seconds: 6), () {
         try {
           controller.close();

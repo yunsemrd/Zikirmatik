@@ -23,6 +23,16 @@ void main() {
     AppColors.temaRengiUygula(AppColors.varsayilanTemaRengi);
   });
 
+  void adimBekle(WidgetTester tester, String etiket, int sira, int toplam) {
+    expect(find.text(etiket), findsOneWidget);
+    final oranFinder = find.text('$sira / $toplam');
+    expect(oranFinder, findsOneWidget);
+    final directionality = tester.widget<Directionality>(
+      find.ancestor(of: oranFinder, matching: find.byType(Directionality)).first,
+    );
+    expect(directionality.textDirection, TextDirection.ltr);
+  }
+
   Future<void> sayfayiAc(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -64,7 +74,7 @@ void main() {
     await sayfayiAc(tester);
 
     expect(find.text('Tesbihat'), findsOneWidget);
-    expect(find.text('Adım 1 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 1, 7);
     expect(find.text("Âyetü'l-Kürsî"), findsOneWidget);
     expect(find.text('0 / 1'), findsOneWidget);
     expect(find.text('0 / 112'), findsOneWidget);
@@ -85,7 +95,7 @@ void main() {
       ),
       hasLength(1),
     );
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
     expect(find.text('Sübhânallah'), findsOneWidget);
     expect(find.text('0 / 33'), findsOneWidget);
     expect(find.text('1 / 112'), findsOneWidget);
@@ -102,7 +112,7 @@ void main() {
       await tester.tap(dokunButonu);
       await tester.pump();
     }
-    expect(find.text('Adım 3 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 3, 7);
     expect(find.text('Elhamdülillah'), findsOneWidget);
     expect(find.text('0 / 33'), findsOneWidget);
     expect(find.text('34 / 112'), findsOneWidget);
@@ -130,19 +140,19 @@ void main() {
       await tester.pump();
     }
 
-    expect(find.text('Adım 4 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 4, 7);
     expect(find.text('Allâhu Ekber'), findsAtLeastNWidgets(1));
     for (var i = 0; i < 33; i++) {
       await tester.tap(dokunButonu);
       await tester.pump();
     }
 
-    expect(find.text('Adım 5 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 5, 7);
     expect(find.text('Lâ ilâhe illallâhu vahdehû'), findsOneWidget);
     await tester.tap(dokunButonu);
     await tester.pump();
 
-    expect(find.text('Adım 6 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 6, 7);
     expect(
       find.textContaining('اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ'),
       findsOneWidget,
@@ -150,7 +160,7 @@ void main() {
     await tester.tap(dokunButonu);
     await tester.pump();
 
-    expect(find.text('Adım 7 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 7, 7);
     expect(find.text('Salavat-ı Şerife'), findsOneWidget);
     for (var i = 0; i < 10; i++) {
       await tester.tap(dokunButonu);
@@ -168,7 +178,7 @@ void main() {
     await tester.tap(bastanBasla);
     await tester.pump();
 
-    expect(find.text('Adım 1 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 1, 7);
     expect(find.text("Âyetü'l-Kürsî"), findsOneWidget);
     expect(find.text('0 / 1'), findsOneWidget);
     expect(find.text('0 / 112'), findsOneWidget);
@@ -184,7 +194,7 @@ void main() {
 
     await tester.tap(sonraki);
     await tester.pump();
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
 
     for (var i = 0; i < 3; i++) {
       await tester.tap(dokun);
@@ -194,16 +204,16 @@ void main() {
 
     await tester.tap(sonraki);
     await tester.pump();
-    expect(find.text('Adım 3 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 3, 7);
 
     await tester.tap(onceki);
     await tester.pump();
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
     expect(find.text('3 / 33'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tesbihat_adim_cipi_7')));
     await tester.pump();
-    expect(find.text('Adım 7 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 7, 7);
     expect(find.text('Salavat-ı Şerife'), findsOneWidget);
 
     await tester.tap(sonraki);
@@ -225,7 +235,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Tasbihat'), findsOneWidget);
-    expect(find.text('Step 1 / 7'), findsOneWidget);
+    adimBekle(tester, 'Step', 1, 7);
     expect(find.text('Ayat al-Kursi'), findsOneWidget);
     expect(find.text('Pronunciation'), findsOneWidget);
     expect(find.text('Meaning'), findsOneWidget);
@@ -233,7 +243,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tesbihat_dokun_butonu')));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('Step 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Step', 2, 7);
     expect(find.text('Subhanallah'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tesbihat_adim_cipi_7')));
@@ -271,7 +281,7 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.audioVolumeUp);
     await tester.pump();
 
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
     expect(find.text('Sübhânallah'), findsOneWidget);
     expect(find.text('0 / 33'), findsOneWidget);
     expect(find.text('1 / 112'), findsOneWidget);
@@ -301,14 +311,14 @@ void main() {
     await tester.tap(adimSifirlaFinder);
     await tester.pump();
 
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
     expect(find.text('0 / 33'), findsOneWidget);
     expect(find.text('Kalan: 33'), findsOneWidget);
     expect(find.text('1 / 112'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tesbihat_onceki_butonu')));
     await tester.pump();
-    expect(find.text('Adım 1 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 1, 7);
     expect(find.text('1 / 1'), findsOneWidget);
   });
 
@@ -342,18 +352,18 @@ void main() {
       await tester.tap(dokun);
       await tester.pump();
     }
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
     expect(find.text('5 / 33'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await sayfayiAc(tester);
 
-    expect(find.text('Adım 2 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 2, 7);
     expect(find.text('5 / 33'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tesbihat_sifirla_butonu')));
     await tester.pump();
-    expect(find.text('Adım 1 / 7'), findsOneWidget);
+    adimBekle(tester, 'Adım', 1, 7);
     expect(StorageService.tesbihatDurumuSync(), isNull);
   });
 

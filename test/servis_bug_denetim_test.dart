@@ -15,8 +15,11 @@ import 'package:zikirmatik/storage_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late tz.Location oncekiKonum;
+
   setUpAll(() {
     tz_data.initializeTimeZones();
+    oncekiKonum = tz.local;
   });
 
   setUp(() async {
@@ -25,6 +28,13 @@ void main() {
     PrayerService.debugResetCaches();
     PrayerService.httpClient = http.Client();
     await StorageService.init();
+  });
+
+  tearDown(() {
+    PrayerService.httpClient = http.Client();
+    PrayerService.debugResetCaches();
+    StorageService.debugReset();
+    tz.setLocalLocation(oncekiKonum);
   });
 
   group('KerahatVakitleri ve sonrakiVakitHesapla regresyon testleri', () {

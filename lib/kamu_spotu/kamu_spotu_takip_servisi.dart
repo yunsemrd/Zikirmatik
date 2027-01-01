@@ -71,11 +71,11 @@ class BirakmaTakibi {
         'gunlukMaliyet': _guvenliMaliyet(gunlukMaliyet),
       };
 
-  factory BirakmaTakibi.fromJson(String spotId, Map<String, dynamic> json) {
+  static BirakmaTakibi? tryFromJson(String spotId, Map<String, dynamic> json) {
     final hamTarih = json['baslangicZamani'];
-    final tarih = hamTarih is String
-        ? DateTime.tryParse(hamTarih) ?? DateTime.now()
-        : DateTime.now();
+    if (hamTarih is! String) return null;
+    final tarih = DateTime.tryParse(hamTarih);
+    if (tarih == null) return null;
     final hamMaliyet = json['gunlukMaliyet'];
     final maliyet = hamMaliyet is num ? hamMaliyet.toDouble() : 0.0;
     return BirakmaTakibi(
@@ -83,6 +83,12 @@ class BirakmaTakibi {
       baslangicZamani: tarih,
       gunlukMaliyet: _guvenliMaliyet(maliyet),
     );
+  }
+
+  factory BirakmaTakibi.fromJson(String spotId, Map<String, dynamic> json) {
+    final cozulmus = tryFromJson(spotId, json);
+    if (cozulmus != null) return cozulmus;
+    throw const FormatException('Geçersiz baslangicZamani');
   }
 }
 
@@ -100,6 +106,7 @@ class KamuSpotuTakipServisi {
   static Set<String>? _kaydedilenlerCache;
   static Map<String, Set<int>>? _adimlarCache;
   static Map<String, BirakmaTakibi>? _takiplerCache;
+  static Map<String, Object?> _bozukHamTakipler = <String, Object?>{};
 
   static final ValueNotifier<int> degisimNotifier = ValueNotifier<int>(0);
 
@@ -178,6 +185,7 @@ class KamuSpotuTakipServisi {
     _kaydedilenlerCache = null;
     _adimlarCache = null;
     _takiplerCache = null;
+    _bozukHamTakipler = <String, Object?>{};
   }
 
   static void _onbellegiYukle() {
@@ -227,6 +235,7 @@ class KamuSpotuTakipServisi {
 
     if (_takiplerCache == null) {
       final sonuc = <String, BirakmaTakibi>{};
+      final bozuklar = <String, Object?>{};
       try {
         final Object? hamTakipler = prefs.get(_kBirakmaTakibi);
         if (hamTakipler is String && hamTakipler.isNotEmpty) {
@@ -234,16 +243,24 @@ class KamuSpotuTakipServisi {
           if (cozulmus is Map<String, dynamic>) {
             for (final entry in cozulmus.entries) {
               if (entry.value is Map<String, dynamic>) {
-                sonuc[entry.key] = BirakmaTakibi.fromJson(
+                final takip = BirakmaTakibi.tryFromJson(
                   entry.key,
                   entry.value as Map<String, dynamic>,
                 );
+                if (takip != null) {
+                  sonuc[entry.key] = takip;
+                } else {
+                  bozuklar[entry.key] = entry.value;
+                }
+              } else {
+                bozuklar[entry.key] = entry.value;
               }
             }
           }
         }
       } catch (_) {}
       _takiplerCache = sonuc;
+      _bozukHamTakipler = bozuklar;
     }
   }
 
@@ -347,7 +364,8 @@ class KamuSpotuTakipServisi {
         baslangicZamani: DateTime.now(),
         gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(gunlukMaliyet),
       );
-      await _takipleriKaydet(prefs, yeniHarita);
+      await _takipleriKaydet(prefs, yeniHarita, kaldirilanId: spotId);
+      _bozukHamTakipler.remove(spotId);
       _takiplerCache = yeniHarita;
       degisimNotifier.value++;
     });
@@ -365,7 +383,8 @@ class KamuSpotuTakipServisi {
         baslangicZamani: DateTime.now(),
         gunlukMaliyet: BirakmaTakibi._guvenliMaliyet(mevcut?.gunlukMaliyet ?? 0),
       );
-      await _takipleriKaydet(prefs, yeniHarita);
+      await _takipleriKaydet(prefs, yeniHarita, kaldirilanId: spotId);
+      _bozukHamTakipler.remove(spotId);
       _takiplerCache = yeniHarita;
       degisimNotifier.value++;
     });
@@ -377,8 +396,11 @@ class KamuSpotuTakipServisi {
       final yeniHarita = Map<String, BirakmaTakibi>.from(
         _takiplerCache ?? const <String, BirakmaTakibi>{},
       );
-      if (yeniHarita.remove(spotId) != null) {
-        await _takipleriKaydet(prefs, yeniHarita);
+      final gecerliSilindi = yeniHarita.remove(spotId) != null;
+      final bozukVardi = _bozukHamTakipler.containsKey(spotId);
+      if (gecerliSilindi || bozukVardi) {
+        await _takipleriKaydet(prefs, yeniHarita, kaldirilanId: spotId);
+        _bozukHamTakipler.remove(spotId);
         _takiplerCache = yeniHarita;
         degisimNotifier.value++;
       }
@@ -387,9 +409,15 @@ class KamuSpotuTakipServisi {
 
   static Future<void> _takipleriKaydet(
     SharedPreferences prefs,
-    Map<String, BirakmaTakibi> harita,
-  ) async {
-    final jsonMap = <String, Map<String, dynamic>>{};
+    Map<String, BirakmaTakibi> harita, {
+    String? kaldirilanId,
+  }) async {
+    final jsonMap = <String, Object?>{};
+    for (final entry in _bozukHamTakipler.entries) {
+      if (entry.key != kaldirilanId && !harita.containsKey(entry.key)) {
+        jsonMap[entry.key] = entry.value;
+      }
+    }
     for (final entry in harita.entries) {
       jsonMap[entry.key] = entry.value.toJson();
     }

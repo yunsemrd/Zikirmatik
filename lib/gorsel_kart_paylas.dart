@@ -218,8 +218,8 @@ class GorselPaylasimKarti extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.background,
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
               colors: [
                 AppColors.surfaceElevated,
                 AppColors.background,
@@ -473,10 +473,23 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
       _durumHata = false;
     });
     try {
-      final renderObj = _boundaryKey.currentContext?.findRenderObject();
+      RenderObject? renderObj = _boundaryKey.currentContext?.findRenderObject();
       if (renderObj is! RenderRepaintBoundary) {
         _mesajGoster(GorselKartPaylas._paylasimHataMesaji(), hata: true);
         return;
+      }
+
+      RenderRepaintBoundary sinir = renderObj;
+      for (var deneme = 0; deneme < 3; deneme++) {
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+        renderObj = _boundaryKey.currentContext?.findRenderObject();
+        if (renderObj is! RenderRepaintBoundary) {
+          _mesajGoster(GorselKartPaylas._paylasimHataMesaji(), hata: true);
+          return;
+        }
+        sinir = renderObj;
+        if (!sinir.debugNeedsPaint) break;
       }
 
       final paylasimKutusu = context.findRenderObject();
@@ -484,8 +497,8 @@ class _GorselKartSheetIcerigiState extends State<_GorselKartSheetIcerigi> {
               paylasimKutusu.hasSize
           ? paylasimKutusu.localToGlobal(Offset.zero) & paylasimKutusu.size
           : null;
-      final pixelRatio = _gorselPixelRatioHesapla(renderObj.size);
-      final ui.Image image = await renderObj.toImage(pixelRatio: pixelRatio);
+      final pixelRatio = _gorselPixelRatioHesapla(sinir.size);
+      final ui.Image image = await sinir.toImage(pixelRatio: pixelRatio);
       ByteData? byteData;
       try {
         byteData = await image.toByteData(format: ui.ImageByteFormat.png);

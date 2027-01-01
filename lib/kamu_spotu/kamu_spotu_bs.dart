@@ -89,8 +89,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
         'Vrijeme i zdravlje su dvije blagodati koje mnogi ljudi neprimjetno protraće. Uređaji trebaju ostati korisni alati, a ne zamjena za ibadet, čitanje, rad i prisutnost s porodicom.',
     delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Kur\'anski ajet: „Tako mi vremena, čovjek je, doista, na gubitku, osim onih koji vjeruju i dobra djela čine, i koji jedni drugima istinu preporučuju i koji jedni drugima strpljenje preporučuju.“ (Sura El-Asr 103:1-3)\n\nHadis: „Dvije su blagodati u kojima su mnogi ljudi obmanuti (i olako ih gube): zdravlje i slobodno vrijeme.“ (Sahih el-Buhari, Rikak 1)',
-    delilKaynagi: 'Sura El-Asr 103:1-3 • Sahih el-Buhari, Rikak 1',
+        'Kur\'anski ajet: „Tako mi vremena, čovjek je, doista, na gubitku, osim onih koji vjeruju i dobra djela čine, i koji jedni drugima istinu preporučuju i koji jedni drugima strpljenje preporučuju.“ (Sura El-Asr 103:1–3)\n\nHadis: „Dvije su blagodati u kojima su mnogi ljudi obmanuti (i olako ih gube): zdravlje i slobodno vrijeme.“ (Sahih el-Buhari, Rikak 1)',
+    delilKaynagi: 'Sura El-Asr 103:1–3 • Sahih el-Buhari, Rikak 1',
     adimlar: [
       'Isključi nevažne obavijesti i postavi stroga dnevna ograničenja za društvene mreže, kratke videe i igre.',
       'Ostavi telefon izvan spavaće sobe barem sat prije spavanja i koristi obični budilnik.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
         'Kur\'an stavlja dobročinstvo roditeljima odmah nakon robovanja jedinom Allahu i zabranjuje čak i uzdah negodovanja („uh“). Briga o roditeljima i starijima cjeloživotna je dužnost zahvalnosti.',
     delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Kur\'anski ajet: „Gospodar tvoj zapovijeda da se samo Njemu klanjate i da roditeljima dobročinstvo činite. Kad jedno od njih dvoje, ili oboje, kod tebe starost dožive, ne reci im ni: ‚Uh!‘ — i ne podvikni na njih, i obraćaj im se riječima poštovanja punim. Budi prema njima pažljiv i ponizan i reci: ‚Gospodaru moj, smiluj im se, oni su mene, kad sam dijete bio, njegovali!‘“ (Sura El-Isra 17:23-24)\n\nHadis: „Došao je čovjek Allahovom Poslaniku (alejhis-selam) i upitao: ‚Ko je najpreči za moje lijepo druženje?‘ Reče: ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Zatim tvoj otac.‘“ (Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Sura El-Isra 17:23-24 • Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2',
+        'Kur\'anski ajet: „Gospodar tvoj zapovijeda da se samo Njemu klanjate i da roditeljima dobročinstvo činite. Kad jedno od njih dvoje, ili oboje, kod tebe starost dožive, ne reci im ni: ‚Uh!‘ — i ne podvikni na njih, i obraćaj im se riječima poštovanja punim. Budi prema njima pažljiv i ponizan i reci: ‚Gospodaru moj, smiluj im se, oni su mene, kad sam dijete bio, njegovali!‘“ (Sura El-Isra 17:23–24)\n\nHadis: „Došao je čovjek Allahovom Poslaniku (alejhis-selam) i upitao: ‚Ko je najpreči za moje lijepo druženje?‘ Reče: ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Tvoja majka.‘ ‚Zatim ko?‘ ‚Zatim tvoj otac.‘“ (Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Sura El-Isra 17:23–24 • Sahih el-Buhari, Edeb 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Zovi ili posjećuj roditelje i stariju rodbinu svake sedmice redovno, ne čekajući praznike.',
       'Spusti glas, odloži telefon i strpljivo slušaj čak i kad se priče ili pitanja ponavljaju.',
@@ -271,8 +271,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikBs = {
         'U islamu ljudska prava (hakovi) traže izravnu nadoknadu ili halal od oštećenog. Pravednost u saobraćaju, redovima i radu gradi sigurnije i mirnije društvo.',
     delilTuru: "Kur'an i Hadis",
     delilMetni:
-        'Kur\'anski ajet: „Allah vam zapovijeda da odgovorne službe onima koji su ih dostojni povjeravate i kada ljudima sudite da pravično sudite. Kako je divan Allahov savjet! Allah doista sve čuje i sve vidi.“ (Sura En-Nisa 4:58)\n\nHadis: „Musliman je onaj od čijeg su jezika i ruku mirni drugi muslimani (i ljudi).“ (Sahih el-Buhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadis: „Vjernik je onaj od kojeg su ljudi sigurni za svoje živote i imetke.“ (Tirmizi, Iman 12; Nesai, Iman 8)',
-    delilKaynagi: 'Sura En-Nisa 4:58 • Sahih el-Buhari, Iman 4 • Tirmizi, Iman 12',
+        'Kur\'anski ajet: „Allah vam zapovijeda da odgovorne službe onima koji su ih dostojni povjeravate i kada ljudima sudite da pravično sudite. Kako je divan Allahov savjet! Allah doista sve čuje i sve vidi.“ (Sura En-Nisa 4:58)\n\nHadis: „Musliman je onaj od čijeg su jezika i ruku mirni drugi muslimani (i ljudi).“ (Sahih el-Buhari, Iman 4; Sahih Muslim, Iman 64)\n\nHadis: „Vjernik je onaj od kojeg su ljudi sigurni za svoje živote i imetke.“ (Džami\' et-Tirmizi, Iman 12; Nesai, Iman 8)',
+    delilKaynagi: "Sura En-Nisa 4:58 • Sahih el-Buhari, Iman 4 • Džami' et-Tirmizi, Iman 12",
     adimlar: [
       'Poštuj ograničenja brzine, crveno svjetlo i pješačke prelaze; ne koristi telefon u vožnji i uvijek propusti vozila hitne pomoći.',
       'Ostavi slobodnima trotoare, mjesta za osobe s invaliditetom, zaustavne trake i ulaze u zgrade.',

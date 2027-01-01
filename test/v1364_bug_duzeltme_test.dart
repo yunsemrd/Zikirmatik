@@ -35,6 +35,7 @@ void main() {
 
   tearDown(() {
     KamuSpotuTakipServisi.debugReset();
+    PrayerService.httpClient = http.Client();
     PrayerService.debugResetCaches();
     LanguageManager.init('tr');
   });

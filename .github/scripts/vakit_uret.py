@@ -162,6 +162,8 @@ def kaynaktan_acik_veri_seti(
     for release in releases:
         if not isinstance(release, dict):
             continue
+        if release.get("draft") or release.get("prerelease"):
+            continue
         for asset in release.get("assets") or []:
             if isinstance(asset, dict) and asset.get("name") == asset_adi:
                 indirme_url = asset.get("browser_download_url")
@@ -243,7 +245,9 @@ def _yearly_ilce_cek(ilce_id: int, yil: int) -> list[list[str]]:
             with urllib.request.urlopen(istek, timeout=20) as yanit:
                 ham = yanit.read().decode("utf-8")
             decoded = json.loads(ham)
-            if not isinstance(decoded, dict) or decoded.get("success") is False:
+            if not isinstance(decoded, dict) or (
+                "success" in decoded and decoded.get("success") is not True
+            ):
                 raise RuntimeError(f"Geçersiz API yanıtı (ilçe={ilce_id})")
             data = decoded.get("data")
             if not isinstance(data, list) or not data:
@@ -339,6 +343,13 @@ def dogrula_ve_normalize_et(
             if not all(SAAT_REGEX.match(saat) for saat in satir[1:]):
                 raise ValueError(
                     f"İlçe {ilce_str} {iso} için geçersiz saat formatı: {satir[1:]}"
+                )
+            dakikalar = [
+                int(saat[:2]) * 60 + int(saat[3:]) for saat in satir[1:]
+            ]
+            if not all(dakikalar[i] < dakikalar[i + 1] for i in range(5)):
+                raise ValueError(
+                    f"İlçe {ilce_str} {iso} için kronolojik sıra hatası: {satir[1:]}"
                 )
             onceki = gun_haritasi.get(iso)
             if onceki is not None and onceki != satir:

@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +84,8 @@ void main() {
   });
 
   tearDown(() {
+    PrayerService.httpClient = http.Client();
+    PrayerService.debugResetCaches();
     LanguageManager.init('tr');
   });
 
@@ -193,7 +195,9 @@ void main() {
     test(
         'Uluslararası şehirde Aladhan calendarByCity kullanılır, ağ hatasında tek günlük önbellek 1 elemanlı döner',
         () async {
-      final bugun = DateTime.now();
+      final bugun = DateTime(2026, 6, 15, 12);
+      PrayerService.debugSunniSimdi = bugun;
+      addTearDown(() => PrayerService.debugSunniSimdi = null);
       PrayerService.httpClient = MockClient((request) async {
         if (request.url.path.contains('/v1/calendarByCity/')) {
           return http.Response(
@@ -247,6 +251,7 @@ void main() {
         }),
       });
       PrayerService.debugResetCaches();
+      PrayerService.debugSunniSimdi = bugun;
       PrayerService.httpClient =
           MockClient((_) async => http.Response('hata', 500));
 
@@ -267,7 +272,7 @@ void main() {
 
     testWidgets('30 günlük tabloyu çizer ve bugünün satırını vurgular',
         (tester) async {
-      final bugun = DateTime.now();
+      final bugun = PrayerService.turkiyeSimdi();
       final liste = _sahteAylikListe(bugun);
 
       await tester.pumpWidget(
@@ -349,7 +354,7 @@ void main() {
 
     testWidgets('Yenileme ve hata/tekrar dene akışını doğru yönetir',
         (tester) async {
-      final bugun = DateTime.now();
+      final bugun = PrayerService.turkiyeSimdi();
       var deneme = 0;
 
       await tester.pumpWidget(
@@ -383,7 +388,7 @@ void main() {
     });
 
     testWidgets('360x640 dar ekranda taşma olmadan çizilir', (tester) async {
-      final bugun = DateTime.now();
+      final bugun = PrayerService.turkiyeSimdi();
       final liste = _sahteAylikListe(bugun);
 
       final hatalar = <FlutterErrorDetails>[];
@@ -449,7 +454,7 @@ void main() {
 
     testWidgets('Ramazan ve Aylık İmsakiye sekmeleri arasında geçiş çalışır',
         (tester) async {
-      final bugun = DateTime.now();
+      final bugun = PrayerService.turkiyeSimdi();
       final liste = _sahteAylikListe(bugun);
 
       await tester.pumpWidget(

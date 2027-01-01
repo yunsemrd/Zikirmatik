@@ -353,6 +353,40 @@ class QuranPage extends StatefulWidget {
     return sonuc;
   }
 
+  static final Map<QuranSurum, Map<int, int>> _sayfaSureIndeksHaritasi = {};
+
+  static Map<int, int> _sayfaSureHaritasiGetir(QuranSurum surum) {
+    return _sayfaSureIndeksHaritasi.putIfAbsent(surum, () {
+      final kayitlar = sureKayitlariForSurum(surum);
+      final harita = <int, int>{};
+      for (var i = 0; i < kayitlar.length; i++) {
+        harita.putIfAbsent(kayitlar[i].value, () => i);
+      }
+      return harita;
+    });
+  }
+
+  static final Map<
+    (QuranSurum, String),
+    List<({String tr, String yerellesmis, String arapca})>
+  > _normalizeSureOnbellegi = {};
+
+  static List<({String tr, String yerellesmis, String arapca})>
+      _normalizeSureListesiGetir(QuranSurum surum, String dilKodu) {
+    return _normalizeSureOnbellegi.putIfAbsent((surum, dilKodu), () {
+      final kayitlar = sureKayitlariForSurum(surum);
+      return kayitlar
+          .map(
+            (giris) => (
+              tr: sureAramaNormalize(giris.key),
+              yerellesmis: sureAramaNormalize(sureAdiCevir(giris.key, dilKodu)),
+              arapca: sureAramaNormalize(sureAdiCevir(giris.key, 'ar')),
+            ),
+          )
+          .toList(growable: false);
+    });
+  }
+
   static int aktifSureIndexForSayfa(
     int sayfa, {
     int? seciliSureIndex,
@@ -367,10 +401,9 @@ class QuranPage extends StatefulWidget {
     }
     if (sayfa <= baslangicSayfasi) return 0;
 
-    for (var i = 0; i < kayitlar.length; i++) {
-      if (kayitlar[i].value == sayfa) {
-        return i;
-      }
+    final tamEslesme = _sayfaSureHaritasiGetir(surum)[sayfa];
+    if (tamEslesme != null) {
+      return tamEslesme;
     }
 
     var targetIndex = 0;
@@ -477,8 +510,8 @@ class QuranPage extends StatefulWidget {
     double pixelOrani,
   ) {
     final fiziksel = mantiksalGenislik * pixelOrani;
-    if (!fiziksel.isFinite || fiziksel <= 0) return 1800.0;
-    return (fiziksel * 1.5).clamp(1600.0, 2400.0);
+    if (!fiziksel.isFinite || fiziksel <= 0) return 1280.0;
+    return (fiziksel * 1.5).clamp(1080.0, 1600.0);
   }
 
   @override
@@ -509,11 +542,12 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   bool _okumaModu = false;
   bool _sistemArayuzuGizli = false;
   int _yuklemeNesli = 0;
-  double _renderMaxBoyut = 1800.0;
+  double _renderMaxBoyut = 1280.0;
   bool _kaldiginYerUyarisiBekliyor = false;
   int? _kullaniciSeciliSureIndex;
   int _drawerSekme = 0;
   Set<int> _yerImleri = {};
+  List<int> _siraliYerImleri = const [];
   final TextEditingController _pageInputController = TextEditingController();
   final TextEditingController _sureAramaController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -621,8 +655,14 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _yerImleri = _yerImleriSync().toSet();
+    _yerImleriniAyarla(_yerImleriSync());
     unawaited(_pdfDesteginiHazirla());
+  }
+
+  void _yerImleriniAyarla(Iterable<int> yeni) {
+    _yerImleri = yeni.toSet();
+    _siraliYerImleri =
+        QuranPage.gecerliYerImleri(_yerImleri, _totalPages).toList()..sort();
   }
 
   @override
@@ -670,12 +710,20 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
         _sayfaKaydetTimer?.cancel();
       }
       _yuklemeNesli++;
-      _yerImleri = _yerImleriSync().toSet();
+      final eskiController = _pdfController;
+      _pdfController = null;
+      _aktifDokumaniKapat();
+      if (eskiController != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          eskiController.dispose();
+        });
+      }
+      _totalPages = 0;
+      _yerImleriniAyarla(_yerImleriSync());
       _kullaniciSeciliSureIndex = null;
       _suruklenenSayfa = null;
       _pdfHatasi = false;
       _pdfYukleniyor = true;
-      _totalPages = 0;
       _pdfDesteginiHazirlaVeAc();
     }
   }
@@ -695,10 +743,20 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
   Future<void> _pdfDesteginiHazirlaVeAc() async {
     final nesil = _yuklemeNesli;
-    final destek = await _pdfDestekVarMi();
-    if (!mounted || nesil != _yuklemeNesli) return;
-    _pdfDesteklenmiyor = !destek;
-    await _sonSayfadanAc();
+    try {
+      final destek = await _pdfDestekVarMi();
+      if (!mounted || nesil != _yuklemeNesli) return;
+      _pdfDesteklenmiyor = !destek;
+      await _sonSayfadanAc();
+    } catch (e) {
+      debugPrint('PDF desteği hazırlanamadı: $e');
+      if (!mounted || nesil != _yuklemeNesli) return;
+      setState(() {
+        _pdfDesteklenmiyor = true;
+        _pdfHatasi = true;
+        _pdfYukleniyor = false;
+      });
+    }
   }
 
   @override
@@ -884,10 +942,23 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
   void _handlePageInput(String value) {
     final page = int.tryParse(batiRakamlari(value.trim()));
-    if (page != null && page >= 1 && page <= _totalPages) {
+    if (page != null && _totalPages > 0 && page >= 1 && page <= _totalPages) {
       _goToPage(page);
     } else {
       _pageInputController.text = '$_currentPage';
+      if (_totalPages > 0) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                '${ceviri('sayfa')}: 1–$_totalPages',
+                textDirection: metinYonu,
+              ),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+      }
     }
     FocusScope.of(context).unfocus();
   }
@@ -906,14 +977,22 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
   }
 
   Future<void> _yerImiDegistir() async {
-    final eklendi = await _yerImiToggle(_currentPage);
-    if (!mounted) return;
+    final nesil = _yuklemeNesli;
+    final aktifController = _pdfController;
+    final hedefSayfa = _currentPage;
+    final eklendi = await _yerImiToggle(hedefSayfa);
+    if (!mounted ||
+        nesil != _yuklemeNesli ||
+        !identical(_pdfController, aktifController)) {
+      return;
+    }
     setState(() {
       if (eklendi) {
-        _yerImleri.add(_currentPage);
+        _yerImleri.add(hedefSayfa);
       } else {
-        _yerImleri.remove(_currentPage);
+        _yerImleri.remove(hedefSayfa);
       }
+      _yerImleriniAyarla(_yerImleri);
     });
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()
@@ -938,14 +1017,18 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     final sorgu = QuranPage.sureAramaNormalize(_sureArama.trim());
     final sureKayitlari = _sureKayitlari;
     if (sorgu.isEmpty) return sureKayitlari;
-    return sureKayitlari.where((giris) {
-      final trAdi = giris.key;
-      final yerellesmis = QuranPage.sureAdiCevir(trAdi, dilKodu);
-      final arapca = QuranPage.sureAdiCevir(trAdi, 'ar');
-      return QuranPage.sureAramaNormalize(yerellesmis).contains(sorgu) ||
-          QuranPage.sureAramaNormalize(trAdi).contains(sorgu) ||
-          QuranPage.sureAramaNormalize(arapca).contains(sorgu);
-    }).toList();
+    final normListe =
+        QuranPage._normalizeSureListesiGetir(widget.surum, dilKodu);
+    final sonuc = <MapEntry<String, int>>[];
+    for (var i = 0; i < sureKayitlari.length; i++) {
+      final norm = normListe[i];
+      if (norm.yerellesmis.contains(sorgu) ||
+          norm.tr.contains(sorgu) ||
+          norm.arapca.contains(sorgu)) {
+        sonuc.add(sureKayitlari[i]);
+      }
+    }
+    return sonuc;
   }
 
   void _scrollToCurrentSurah() {
@@ -964,11 +1047,15 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     final maxScroll = math.max(0.0, _scrollController.position.maxScrollExtent);
     final safeOffset = offset.clamp(0.0, maxScroll);
 
-    _scrollController.animateTo(
-      safeOffset,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scrollController.jumpTo(safeOffset);
+    } else {
+      _scrollController.animateTo(
+        safeOffset,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   void _onSureSelected(int sayfaNo, {int? sureIndex}) {
@@ -1041,7 +1128,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
         backgroundColor: AppColors.surfaceElevated,
         disabledBackgroundColor: AppColors.surface.withAlpha(90),
         shape: const CircleBorder(),
-        minimumSize: const Size(42, 42),
+        minimumSize: const Size(48, 48),
       ),
       icon: Icon(
         icon,
@@ -1083,12 +1170,12 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                               borderRadius: BorderRadius.circular(AppRadius.md),
                               border: Border.all(color: AppColors.border),
                             ),
-                      child: ClipRRect(
-                        borderRadius: _okumaModu
-                            ? BorderRadius.zero
-                            : BorderRadius.circular(AppRadius.md),
-                        child: _pdfAlani(),
-                      ),
+                      child: _okumaModu
+                          ? _pdfAlani()
+                          : ClipRRect(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              child: _pdfAlani(),
+                            ),
                     ),
                   ),
                 ),
@@ -1140,17 +1227,35 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
             builder: (context, sayfa, _) {
               final aktifSureTr = _sureKayitlari[_aktifSureIndex].key;
               final aktifSureAdi = QuranPage.sureAdiCevir(aktifSureTr);
-              final altBaslik = _pdfYukleniyor
-                  ? ceviri('yukleniyor')
-                  : !_belgeHazir
-                      ? ceviri('kuran_yuklenemedi')
-                      : '$sayfa / $_totalPages • $aktifSureAdi • ${ceviri('cuz')} ${_cuzBulundu(sayfa)}';
-              return Text(
-                altBaslik,
-                textDirection: metinYonu,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+              if (_pdfYukleniyor || !_belgeHazir) {
+                return Text(
+                  _pdfYukleniyor
+                      ? ceviri('yukleniyor')
+                      : ceviri('kuran_yuklenemedi'),
+                  textDirection: metinYonu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                );
+              }
+              final stil = Theme.of(context).textTheme.bodySmall;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text('$sayfa / $_totalPages', style: stil),
+                  ),
+                  Flexible(
+                    child: Text(
+                      ' • $aktifSureAdi • ${ceviri('cuz')} ${_cuzBulundu(sayfa)}',
+                      textDirection: metinYonu,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: stil,
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -1194,6 +1299,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
   Widget _pdfAlani() {
     final aktifController = _pdfController;
+    final nesil = _yuklemeNesli;
     return RepaintBoundary(
       child: ColoredBox(
         color: AppColors.backgroundSoft,
@@ -1208,7 +1314,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                   scrollDirection: Axis.horizontal,
                   pageSnapping: true,
                   onDocumentLoaded: (document) {
-                    if (!mounted || !identical(_pdfController, aktifController)) {
+                    if (!mounted ||
+                        nesil != _yuklemeNesli ||
+                        !identical(_pdfController, aktifController)) {
                       unawaited(document.close().catchError((_) {}));
                       return;
                     }
@@ -1237,16 +1345,16 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                         _currentPage = guvenliSayfa;
                         _kullaniciSeciliSureIndex = null;
                       }
-                      if (yerImleriTemizlendi) {
-                        _yerImleri = temizYerImleri;
-                      }
+                      _yerImleriniAyarla(
+                        yerImleriTemizlendi ? temizYerImleri : _yerImleri,
+                      );
                       _pageInputController.text = '$_currentPage';
                     });
 
                     if (yerImleriTemizlendi) {
                       unawaited(
                         _saveYerImleri(
-                          _yerImleri.toList()..sort(),
+                          List<int>.from(_siraliYerImleri),
                         ),
                       );
                     }
@@ -1271,7 +1379,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
 
                     if (sayfaDuzeltildi) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
+                        if (mounted &&
+                            nesil == _yuklemeNesli &&
+                            identical(_pdfController, aktifController)) {
                           _pdfController?.jumpToPage(_currentPage);
                         }
                       });
@@ -1279,7 +1389,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                     _sayfaKaydet(_currentPage);
                   },
                   onDocumentError: (error) {
-                    if (!mounted || !identical(_pdfController, aktifController)) {
+                    if (!mounted ||
+                        nesil != _yuklemeNesli ||
+                        !identical(_pdfController, aktifController)) {
                       return;
                     }
                     debugPrint('Kur\'an PDF yüklenemedi: $error');
@@ -1290,7 +1402,9 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                     });
                   },
                   onPageChanged: (page) {
-                    if (!mounted || !identical(_pdfController, aktifController)) {
+                    if (!mounted ||
+                        nesil != _yuklemeNesli ||
+                        !identical(_pdfController, aktifController)) {
                       return;
                     }
                     if (_kullaniciSeciliSureIndex != null &&
@@ -1331,12 +1445,19 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                 ),
                 Expanded(
                   child: Center(
-                    child: SizedBox(
-                      width: 96,
-                      height: 42,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 84,
+                        maxWidth: 112,
+                        minHeight: 48,
+                      ),
                       child: TextField(
                         controller: _pageInputController,
                         textDirection: TextDirection.ltr,
+                        maxLength: 3,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontFeatures: const [
                             FontFeature.tabularFigures(),
@@ -1347,11 +1468,12 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                         decoration: InputDecoration(
                           hintText: '$sayfa',
                           hintTextDirection: TextDirection.ltr,
+                          counterText: '',
                           isDense: true,
                           filled: true,
                           fillColor: AppColors.surfaceElevated,
                           contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10,
+                            vertical: 12,
                             horizontal: 8,
                           ),
                         ),
@@ -1379,7 +1501,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                   trackHeight: 2,
                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                   overlayShape:
-                      const RoundSliderOverlayShape(overlayRadius: 12),
+                      const RoundSliderOverlayShape(overlayRadius: 20),
                   tickMarkShape: SliderTickMarkShape.noTickMark,
                   activeTrackColor: AppColors.gold,
                   inactiveTrackColor: AppColors.border,
@@ -1420,7 +1542,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 10, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 10, 10),
               child: Row(
                 children: [
                   Expanded(
@@ -1435,17 +1557,39 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                         const SizedBox(height: 2),
                         ValueListenableBuilder<int>(
                           valueListenable: _sayfaNotifier,
-                          builder: (context, sayfa, _) => Text(
-                            _pdfYukleniyor
-                                ? ceviri('yukleniyor')
-                                : _belgeHazir
-                                    ? '$sayfa / $_totalPages • ${ceviri('cuz')} ${_cuzBulundu(sayfa)}'
-                                    : '',
-                            textDirection: metinYonu,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
+                          builder: (context, sayfa, _) {
+                            final stil = Theme.of(context).textTheme.bodySmall;
+                            if (_pdfYukleniyor || !_belgeHazir) {
+                              return Text(
+                                _pdfYukleniyor ? ceviri('yukleniyor') : '',
+                                textDirection: metinYonu,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: stil,
+                              );
+                            }
+                            return Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Directionality(
+                                  textDirection: TextDirection.ltr,
+                                  child: Text(
+                                    '$sayfa / $_totalPages',
+                                    style: stil,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    ' • ${ceviri('cuz')} ${_cuzBulundu(sayfa)}',
+                                    textDirection: metinYonu,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: stil,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -1486,28 +1630,40 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
     final secili = _drawerSekme == deger;
     const yaricap = BorderRadius.all(Radius.circular(AppRadius.pill));
     return Expanded(
-      child: Material(
-        color: secili
-            ? AppColors.gold.withAlpha(20)
-            : AppColors.surface.withAlpha(160),
-        borderRadius: yaricap,
-        child: InkWell(
-          onTap: () => setState(() => _drawerSekme = deger),
+      child: Semantics(
+        button: true,
+        selected: secili,
+        child: Material(
+          color: secili
+              ? AppColors.gold.withAlpha(20)
+              : AppColors.surface.withAlpha(160),
           borderRadius: yaricap,
-          splashColor: AppColors.gold.withAlpha(14),
-          highlightColor: Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 9),
-            child: Text(
-              etiket,
-              textDirection: metinYonu,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: secili ? FontWeight.w600 : FontWeight.w400,
-                color: secili ? AppColors.gold : AppColors.textSecondary,
+          child: InkWell(
+            onTap: () => setState(() => _drawerSekme = deger),
+            borderRadius: yaricap,
+            splashColor: AppColors.gold.withAlpha(14),
+            highlightColor: Colors.transparent,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 9,
+                    horizontal: 4,
+                  ),
+                  child: Text(
+                    etiket,
+                    textDirection: metinYonu,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: secili ? FontWeight.w600 : FontWeight.w400,
+                      color: secili ? AppColors.gold : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -1662,8 +1818,7 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
       QuranPage.cuzBulForSayfa(sayfa, surum: widget.surum);
 
   Widget _yerImiListesi() {
-    final sayfalar =
-        QuranPage.gecerliYerImleri(_yerImleri, _totalPages).toList()..sort();
+    final sayfalar = _siraliYerImleri;
     if (sayfalar.isEmpty) {
       return Center(
         child: Padding(
@@ -1734,20 +1889,34 @@ class _QuranPageState extends State<QuranPage> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                      IconButton(
-                        onPressed: () async {
-                          await _yerImiToggle(sayfa);
-                          if (!mounted) return;
-                          setState(() {
-                            _yerImleri = _yerImleriSync().toSet();
-                          });
-                        },
-                        visualDensity: VisualDensity.compact,
-                        tooltip: ceviri('sil'),
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          size: 18,
-                          color: AppColors.textMuted,
+                      Semantics(
+                        button: true,
+                        label: ceviri('sil'),
+                        child: IconButton(
+                          onPressed: () async {
+                            final nesil = _yuklemeNesli;
+                            final aktifController = _pdfController;
+                            await _yerImiToggle(sayfa);
+                            if (!mounted ||
+                                nesil != _yuklemeNesli ||
+                                !identical(_pdfController, aktifController)) {
+                              return;
+                            }
+                            setState(() {
+                              _yerImleriniAyarla(_yerImleriSync());
+                            });
+                          },
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          tooltip: ceviri('sil'),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ),
                     ],

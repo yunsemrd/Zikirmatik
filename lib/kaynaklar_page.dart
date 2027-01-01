@@ -18,13 +18,15 @@ class KaynaklarPage extends StatelessWidget {
     final messenger = ScaffoldMessenger.maybeOf(context);
     var acildi = false;
     try {
-      final uri = Uri.parse(rawUrl);
-      final ozel = urlAcici;
-      if (ozel != null) {
-        await ozel(uri);
-        acildi = true;
-      } else if (await canLaunchUrl(uri)) {
-        acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final uri = Uri.tryParse(rawUrl);
+      if (uri != null && uri.scheme == 'https') {
+        final ozel = urlAcici;
+        if (ozel != null) {
+          await ozel(uri);
+          acildi = true;
+        } else if (await canLaunchUrl(uri)) {
+          acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
       }
     } catch (e) {
       debugPrint('Bağlantı açma hatası: $e');

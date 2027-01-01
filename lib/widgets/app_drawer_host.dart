@@ -73,8 +73,10 @@ class AppDrawerHostState extends State<AppDrawerHost>
   late final AnimationController _bit;
   late final CurvedAnimation _basEgri;
   late final CurvedAnimation _bitEgri;
-  late final Animation<Offset> _basKaydirma;
-  late final Animation<Offset> _bitKaydirma;
+  late final Animation<Offset> _basSolKaydirma;
+  late final Animation<Offset> _basSagKaydirma;
+  late final Animation<Offset> _bitSolKaydirma;
+  late final Animation<Offset> _bitSagKaydirma;
   late final Listenable _birlesik;
   late final _MaksimumAnimasyon _perdeAnimasyonu;
 
@@ -89,14 +91,18 @@ class AppDrawerHostState extends State<AppDrawerHost>
       ..addStatusListener(_durumDegisti);
     _basEgri = CurvedAnimation(parent: _bas, curve: Curves.easeOutCubic);
     _bitEgri = CurvedAnimation(parent: _bit, curve: Curves.easeOutCubic);
-    _basKaydirma = Tween<Offset>(
+    final solTween = Tween<Offset>(
       begin: const Offset(-1, 0),
       end: Offset.zero,
-    ).animate(_basEgri);
-    _bitKaydirma = Tween<Offset>(
+    );
+    final sagTween = Tween<Offset>(
       begin: const Offset(1, 0),
       end: Offset.zero,
-    ).animate(_bitEgri);
+    );
+    _basSolKaydirma = solTween.animate(_basEgri);
+    _basSagKaydirma = sagTween.animate(_basEgri);
+    _bitSolKaydirma = solTween.animate(_bitEgri);
+    _bitSagKaydirma = sagTween.animate(_bitEgri);
     _birlesik = Listenable.merge([_bas, _bit]);
     _perdeAnimasyonu = _MaksimumAnimasyon(
       ilk: _bas,
@@ -145,6 +151,9 @@ class AppDrawerHostState extends State<AppDrawerHost>
 
   @override
   Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final basSag = rtl;
+    final bitSag = !rtl;
     final genislik = math.min(
       MediaQuery.sizeOf(context).width * 0.86,
       widget.maxWidth,
@@ -175,30 +184,32 @@ class AppDrawerHostState extends State<AppDrawerHost>
             ),
           ),
           _kenarAlani(
-            sag: false,
+            kontrol: _bas,
+            sag: basSag,
             genislik: genislik,
-            sistemKenar: solSistemKenar,
+            sistemKenar: basSag ? sagSistemKenar : solSistemKenar,
           ),
           if (widget.endDrawer != null)
             _kenarAlani(
-              sag: true,
+              kontrol: _bit,
+              sag: bitSag,
               genislik: genislik,
-              sistemKenar: sagSistemKenar,
+              sistemKenar: bitSag ? sagSistemKenar : solSistemKenar,
             ),
           _perde(kapali),
           if (_monteEdildi)
             _panel(
               kontrol: _bas,
-              kaydirma: _basKaydirma,
-              sag: false,
+              kaydirma: basSag ? _basSagKaydirma : _basSolKaydirma,
+              sag: basSag,
               genislik: genislik,
               child: widget.drawer,
             ),
           if (_monteEdildi && widget.endDrawer != null)
             _panel(
               kontrol: _bit,
-              kaydirma: _bitKaydirma,
-              sag: true,
+              kaydirma: bitSag ? _bitSagKaydirma : _bitSolKaydirma,
+              sag: bitSag,
               genislik: genislik,
               child: widget.endDrawer!,
             ),
@@ -251,6 +262,7 @@ class AppDrawerHostState extends State<AppDrawerHost>
             ignoring: etkilemez,
             child: SlideTransition(
               position: kaydirma,
+              textDirection: TextDirection.ltr,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragStart: (_) => kontrol.stop(),
@@ -280,11 +292,11 @@ class AppDrawerHostState extends State<AppDrawerHost>
   }
 
   Widget _kenarAlani({
+    required AnimationController kontrol,
     required bool sag,
     required double genislik,
     required double sistemKenar,
   }) {
-    final kontrol = sag ? _bit : _bas;
     return Positioned(
       top: 0,
       bottom: 0,
@@ -321,7 +333,8 @@ class AppDrawerHostState extends State<AppDrawerHost>
     required double genislik,
   }) {
     if (genislik <= 0) return;
-    if (sag ? !_bas.isDismissed : !_bit.isDismissed) return;
+    final diger = identical(kontrol, _bas) ? _bit : _bas;
+    if (!diger.isDismissed) return;
     final onceKapali = kontrol.isDismissed;
     final yon = sag ? -1.0 : 1.0;
     final yeni = kontrol.value + (dx / genislik) * yon;
@@ -336,7 +349,8 @@ class AppDrawerHostState extends State<AppDrawerHost>
     required double hiz,
     required bool sag,
   }) {
-    if (sag ? !_bas.isDismissed : !_bit.isDismissed) return;
+    final diger = identical(kontrol, _bas) ? _bit : _bas;
+    if (!diger.isDismissed) return;
     final acilmaYonu = sag ? -1.0 : 1.0;
     final etkinHiz = hiz * acilmaYonu;
     if (etkinHiz.abs() >= _hizEsigi) {

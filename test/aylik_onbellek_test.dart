@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -149,6 +149,11 @@ void main() {
     PrayerService.httpClient = MockClient(
       (_) async => http.Response('hata', 500),
     );
+  });
+
+  tearDown(() {
+    PrayerService.httpClient = http.Client();
+    PrayerService.debugResetCaches();
   });
 
   test('Geçerli aylık önbellek bugünü içeriyorsa ağ isteği atılmaz', () async {
@@ -303,7 +308,9 @@ void main() {
 
   test('Bugün aylık listede yoksa günlük akışa düşülür', () async {
     var gunlukIstek = 0;
-    final simdi = DateTime.now();
+    final simdi = DateTime(2026, 6, 15, 12);
+    PrayerService.debugSunniSimdi = simdi;
+    addTearDown(() => PrayerService.debugSunniSimdi = null);
     final yarin = DateTime(simdi.year, simdi.month, simdi.day + 1);
     final aylik = _aylikListe(yarin, 10);
     SharedPreferences.setMockInitialValues(
@@ -311,6 +318,8 @@ void main() {
         sehir: 'LONDRA (LONDON)',
         liste: aylik,
         timezone: 'Europe/London',
+        zaman: simdi,
+        ay: '${simdi.year}-${_ikiHane(simdi.month)}',
       ),
     );
     PrayerService.debugResetCaches();
@@ -545,7 +554,7 @@ void main() {
         _aylikOnbellekDegeri(
           sehir: 'DUZCE',
           liste: liste,
-          zaman: DateTime.now().subtract(const Duration(days: 10)),
+          zaman: bugun.subtract(const Duration(days: 10)),
           ay: oncekiAyStr,
         ),
       );

@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,14 +13,23 @@ import 'package:zikirmatik/prayer_service.dart';
 import 'package:zikirmatik/storage_service.dart';
 
 void main() {
+  late tz.Location oncekiKonum;
+
   setUpAll(() {
     tz_data.initializeTimeZones();
+    oncekiKonum = tz.local;
   });
 
   setUp(() async {
     StorageService.debugReset();
     SharedPreferences.setMockInitialValues({});
     await StorageService.init();
+  });
+
+  tearDown(() {
+    StorageService.debugReset();
+    PrayerService.debugResetCaches();
+    tz.setLocalLocation(oncekiKonum);
   });
 
   test('Bugün sessize alınan vakit silinmek yerine yarına planlanır', () {

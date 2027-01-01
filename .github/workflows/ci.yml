@@ -21,6 +21,16 @@ jobs:
       - name: Depoyu çek
         uses: actions/checkout@v4
 
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Vakit üretim betiği kontrolü
+        run: |
+          python -m py_compile .github/scripts/vakit_uret.py
+          python -c "import importlib.util, pathlib, sys; spec = importlib.util.spec_from_file_location('vakit_uret', '.github/scripts/vakit_uret.py'); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); y = 2026; ids = [9146]; dates = mod.beklenen_tarihler(y); ok = {'9146': [[d, '05:00', '06:30', '13:00', '16:30', '19:30', '21:00'] for d in dates]}; mod.dogrula_ve_normalize_et(ok, yil=y, ilce_idleri=ids); bad = {'9146': [[dates[0], '05:00', '06:30', '13:00', '12:30', '19:30', '21:00']] + ok['9146'][1:]}; raised = False; exec('try:\n mod.dogrula_ve_normalize_et(bad, yil=y, ilce_idleri=ids)\nexcept ValueError:\n raised = True'); assert raised, 'Kronolojik sıra hatası yakalanmadı'"
+
       - name: Flutter kur
         uses: subosito/flutter-action@v2
         with:

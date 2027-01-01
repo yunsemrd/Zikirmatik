@@ -28,13 +28,14 @@ const double _durmaEsigiDerece = 0.05;
 const double _yumusatmaHizi = 14.0;
 
 @visibleForTesting
-double? pusulaYonuHesapla({
+({double? yon, bool yEkseniModu}) pusulaYonuVeModHesapla({
   required double ax,
   required double ay,
   required double az,
   required double mx,
   required double my,
   required double mz,
+  bool yEkseniModu = false,
 }) {
   if (!ax.isFinite ||
       !ay.isFinite ||
@@ -42,16 +43,18 @@ double? pusulaYonuHesapla({
       !mx.isFinite ||
       !my.isFinite ||
       !mz.isFinite) {
-    return null;
+    return (yon: null, yEkseniModu: yEkseniModu);
   }
   final double norm = math.sqrt(ax * ax + ay * ay + az * az);
-  if (!norm.isFinite) return null;
+  if (!norm.isFinite) return (yon: null, yEkseniModu: yEkseniModu);
   if (norm < 0.1) {
     final double magHoriz = math.sqrt(mx * mx + my * my);
-    if (!magHoriz.isFinite || magHoriz < 0.1) return null;
+    if (!magHoriz.isFinite || magHoriz < 0.1) {
+      return (yon: null, yEkseniModu: yEkseniModu);
+    }
     final double raw = math.atan2(-mx, my) * 180 / math.pi;
-    if (!raw.isFinite) return null;
-    return (raw + 360) % 360;
+    if (!raw.isFinite) return (yon: null, yEkseniModu: yEkseniModu);
+    return (yon: (raw + 360) % 360, yEkseniModu: yEkseniModu);
   }
 
   final double ux = ax / norm;
@@ -63,7 +66,9 @@ double? pusulaYonuHesapla({
   final double hy = my - dot * uy;
   final double hz = mz - dot * uz;
   final double hNorm = math.sqrt(hx * hx + hy * hy + hz * hz);
-  if (!hNorm.isFinite || hNorm < 0.1) return null;
+  if (!hNorm.isFinite || hNorm < 0.1) {
+    return (yon: null, yEkseniModu: yEkseniModu);
+  }
 
   final double nx = hx / hNorm;
   final double ny = hy / hNorm;
@@ -83,21 +88,46 @@ double? pusulaYonuHesapla({
   final double zhz = uz * uz - 1;
   final double zHorizNorm = math.sqrt(zhx * zhx + zhy * zhy + zhz * zhz);
 
+  final bool yeniYModu = yEkseniModu
+      ? (yHorizNorm.isFinite && yHorizNorm > 0.20)
+      : (yHorizNorm.isFinite && yHorizNorm >= 0.30);
+
   final double kuzeyBilesen;
   final double doguBilesen;
-  if (yHorizNorm.isFinite && yHorizNorm >= 0.25) {
+  if (yeniYModu) {
     kuzeyBilesen = yhx * nx + yhy * ny + yhz * nz;
     doguBilesen = yhx * ex + yhy * ey + yhz * ez;
   } else if (zHorizNorm.isFinite && zHorizNorm >= 0.1) {
     kuzeyBilesen = zhx * nx + zhy * ny + zhz * nz;
     doguBilesen = zhx * ex + zhy * ey + zhz * ez;
   } else {
-    return null;
+    return (yon: null, yEkseniModu: yeniYModu);
   }
 
   final double heading = math.atan2(doguBilesen, kuzeyBilesen) * 180 / math.pi;
-  if (!heading.isFinite) return null;
-  return (heading + 360) % 360;
+  if (!heading.isFinite) return (yon: null, yEkseniModu: yeniYModu);
+  return (yon: (heading + 360) % 360, yEkseniModu: yeniYModu);
+}
+
+@visibleForTesting
+double? pusulaYonuHesapla({
+  required double ax,
+  required double ay,
+  required double az,
+  required double mx,
+  required double my,
+  required double mz,
+  bool yEkseniModu = false,
+}) {
+  return pusulaYonuVeModHesapla(
+    ax: ax,
+    ay: ay,
+    az: az,
+    mx: mx,
+    my: my,
+    mz: mz,
+    yEkseniModu: yEkseniModu,
+  ).yon;
 }
 
 double kisaAciFarki(double hedef, double mevcut) {
@@ -403,6 +433,8 @@ class _QiblaPageState extends State<QiblaPage>
   bool _ilkYonAlindi = false;
 
   double _declination = 0.0;
+  bool _sapmaHatasi = false;
+  bool _yEkseniModu = false;
 
   final ValueNotifier<double> _gercekYon = ValueNotifier<double>(0.0);
 
@@ -483,6 +515,7 @@ class _QiblaPageState extends State<QiblaPage>
     _magSub?.cancel();
     _magSub = null;
     _ivmeIlkVeri = false;
+    _yEkseniModu = false;
     if (_yonTicker.isActive) {
       _yonTicker.stop();
     }
@@ -666,12 +699,19 @@ class _QiblaPageState extends State<QiblaPage>
     if (!kibleAcisi.isFinite || !mesafeKm.isFinite) return;
 
     double declination = 0.0;
+    var sapmaHatasi = false;
     try {
       final geoMag = GeoMag();
       final sonuc = geoMag.calculate(lat, lon);
-      if (sonuc.dec.isFinite) declination = sonuc.dec;
-    } catch (e) {
-      debugPrint("Manyetik sapma hesaplanamadı: $e");
+      if (sonuc.dec.isFinite) {
+        declination = sonuc.dec;
+      } else {
+        sapmaHatasi = true;
+        debugPrint('Manyetik sapma sonlu değil, 0.0 kullanılıyor.');
+      }
+    } catch (e, st) {
+      sapmaHatasi = true;
+      debugPrint('Manyetik sapma hesaplanamadı: $e\n$st');
     }
 
     if (!mounted) return;
@@ -679,6 +719,7 @@ class _QiblaPageState extends State<QiblaPage>
       _qiblaAcisi = kibleAcisi;
       _kabeMesafeKm = mesafeKm;
       _declination = declination;
+      _sapmaHatasi = sapmaHatasi;
       _izinVerildi = true;
       _yukleniyor = false;
       _sensorHatasi = false;
@@ -885,14 +926,17 @@ class _QiblaPageState extends State<QiblaPage>
   }
 
   double? _calculateHeading(MagnetometerEvent mag) {
-    return pusulaYonuHesapla(
+    final sonuc = pusulaYonuVeModHesapla(
       ax: _ax,
       ay: _ay,
       az: _az,
       mx: mag.x,
       my: mag.y,
       mz: mag.z,
+      yEkseniModu: _yEkseniModu,
     );
+    _yEkseniModu = sonuc.yEkseniModu;
+    return sonuc.yon;
   }
 
   void _tekrarDene() {
@@ -905,7 +949,9 @@ class _QiblaPageState extends State<QiblaPage>
       _sensorVerisiGeldi = false;
       _sehirYedegiKullanildi = false;
       _aktifSehirAdi = '';
+      _sapmaHatasi = false;
     });
+    _yEkseniModu = false;
     _ilkYonAlindi = false;
     _sonMetinGuncellemeMs = 0;
     _sonMetin = '0.0°';
@@ -1117,6 +1163,9 @@ class _QiblaPageState extends State<QiblaPage>
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
                 onPressed: _tekrarDene,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                ),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(
                   ceviri('tekrar_dene'),
@@ -1132,7 +1181,7 @@ class _QiblaPageState extends State<QiblaPage>
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border),
-                  minimumSize: const Size(0, 46),
+                  minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
@@ -1302,24 +1351,22 @@ class _QiblaPageState extends State<QiblaPage>
                     ),
                   ),
                 ),
-                RepaintBoundary(
-                  child: ValueListenableBuilder<double>(
-                    valueListenable: _gercekYon,
-                    builder: (context, heading, child) {
-                      final hamAci = (_qiblaAcisi - heading) * (math.pi / 180.0);
-                      final aci = hamAci.isFinite ? hamAci : 0.0;
-                      return Transform.rotate(angle: aci, child: child);
-                    },
-                    child: RepaintBoundary(
-                      child: SizedBox(
-                        width: pusulaBoyu,
-                        height: pusulaBoyu,
-                        child: Center(
-                          child: Icon(
-                            Icons.navigation_rounded,
-                            size: pusulaBoyu * 0.48,
-                            color: vurgu,
-                          ),
+                ValueListenableBuilder<double>(
+                  valueListenable: _gercekYon,
+                  builder: (context, heading, child) {
+                    final hamAci = (_qiblaAcisi - heading) * (math.pi / 180.0);
+                    final aci = hamAci.isFinite ? hamAci : 0.0;
+                    return Transform.rotate(angle: aci, child: child);
+                  },
+                  child: RepaintBoundary(
+                    child: SizedBox(
+                      width: pusulaBoyu,
+                      height: pusulaBoyu,
+                      child: Center(
+                        child: Icon(
+                          Icons.navigation_rounded,
+                          size: pusulaBoyu * 0.48,
+                          color: vurgu,
                         ),
                       ),
                     ),
@@ -1406,11 +1453,15 @@ class _QiblaPageState extends State<QiblaPage>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
                   child: Icon(
-                    Icons.info_outline_rounded,
-                    color: AppColors.textMuted,
+                    _sapmaHatasi
+                        ? Icons.warning_amber_rounded
+                        : Icons.info_outline_rounded,
+                    color: _sapmaHatasi
+                        ? AppColors.gold
+                        : AppColors.textMuted,
                     size: 15,
                   ),
                 ),
@@ -1529,7 +1580,9 @@ class _DurumIpucu extends StatelessWidget {
       valueListenable: tamUstunde,
       builder: (context, tam, _) {
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 280),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 280),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
@@ -1572,50 +1625,70 @@ class _DurumIpucu extends StatelessWidget {
 class _SabitPusulaKadrani extends CustomPainter {
   final Color vurgu;
 
+  static Size? _onbellekBoyut;
+  static Path? _onbellekMajorPath;
+  static Path? _onbellekMinorPath;
+  static Color? _onbellekVurgu;
+  static Paint? _onbellekMajorPaint;
+  static Paint? _onbellekMinorPaint;
+
   const _SabitPusulaKadrani({required this.vurgu});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 10;
+    if (_onbellekBoyut != size ||
+        _onbellekMajorPath == null ||
+        _onbellekMinorPath == null) {
+      final center = Offset(size.width / 2, size.height / 2);
+      final radius = size.width / 2 - 10;
 
-    final majorPath = Path();
-    final minorPath = Path();
+      final majorPath = Path();
+      final minorPath = Path();
 
-    for (var i = 0; i < 72; i++) {
-      final a = (i / 72) * math.pi * 2 - math.pi / 2;
-      final major = i % 6 == 0;
-      final inner = radius - (major ? 9 : 5);
-      final dx = math.cos(a);
-      final dy = math.sin(a);
-      final p1x = center.dx + dx * inner;
-      final p1y = center.dy + dy * inner;
-      final p2x = center.dx + dx * (radius - 1);
-      final p2y = center.dy + dy * (radius - 1);
-      if (major) {
-        majorPath
-          ..moveTo(p1x, p1y)
-          ..lineTo(p2x, p2y);
-      } else {
-        minorPath
-          ..moveTo(p1x, p1y)
-          ..lineTo(p2x, p2y);
+      for (var i = 0; i < 72; i++) {
+        final a = (i / 72) * math.pi * 2 - math.pi / 2;
+        final major = i % 6 == 0;
+        final inner = radius - (major ? 9 : 5);
+        final dx = math.cos(a);
+        final dy = math.sin(a);
+        final p1x = center.dx + dx * inner;
+        final p1y = center.dy + dy * inner;
+        final p2x = center.dx + dx * (radius - 1);
+        final p2y = center.dy + dy * (radius - 1);
+        if (major) {
+          majorPath
+            ..moveTo(p1x, p1y)
+            ..lineTo(p2x, p2y);
+        } else {
+          minorPath
+            ..moveTo(p1x, p1y)
+            ..lineTo(p2x, p2y);
+        }
       }
+
+      _onbellekBoyut = size;
+      _onbellekMajorPath = majorPath;
+      _onbellekMinorPath = minorPath;
     }
 
-    final minorPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 0.9
-      ..color = AppColors.textMuted.withAlpha(36);
-    canvas.drawPath(minorPath, minorPaint);
+    if (_onbellekVurgu != vurgu ||
+        _onbellekMajorPaint == null ||
+        _onbellekMinorPaint == null) {
+      _onbellekVurgu = vurgu;
+      _onbellekMinorPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 0.9
+        ..color = AppColors.textMuted.withAlpha(36);
+      _onbellekMajorPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.6
+        ..color = vurgu.withAlpha(105);
+    }
 
-    final majorPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.6
-      ..color = vurgu.withAlpha(105);
-    canvas.drawPath(majorPath, majorPaint);
+    canvas.drawPath(_onbellekMinorPath!, _onbellekMinorPaint!);
+    canvas.drawPath(_onbellekMajorPath!, _onbellekMajorPaint!);
   }
 
   @override

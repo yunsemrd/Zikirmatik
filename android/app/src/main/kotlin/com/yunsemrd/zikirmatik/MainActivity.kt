@@ -34,18 +34,26 @@ class MainActivity : FlutterActivity() {
                 "servisEtkin" -> result.success(konumServisiEtkinMi())
                 "sonKonum" -> result.success(sonBilinenKonum())
                 "guncelKonum" -> guncelKonum(result)
+                "konumIptal" -> {
+                    aktifKonumIslemleriniIptalEt(true)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
     }
 
-    private val aktifKonumTemizlikleri = mutableSetOf<() -> Unit>()
+    private val aktifKonumTemizlikleri = mutableSetOf<(Boolean) -> Unit>()
 
-    override fun onDestroy() {
+    private fun aktifKonumIslemleriniIptalEt(iptalYanitiVer: Boolean) {
         for (temizlik in aktifKonumTemizlikleri.toList()) {
-            temizlik()
+            temizlik(iptalYanitiVer)
         }
         aktifKonumTemizlikleri.clear()
+    }
+
+    override fun onDestroy() {
+        aktifKonumIslemleriniIptalEt(false)
         super.onDestroy()
     }
 
@@ -76,11 +84,45 @@ class MainActivity : FlutterActivity() {
         return inceKonumIzniVarMi() || kaba
     }
 
+    private fun koordinatGecerliMi(konum: Location): Boolean =
+        konum.latitude.isFinite() &&
+            konum.longitude.isFinite() &&
+            konum.latitude in -90.0..90.0 &&
+            konum.longitude in -180.0..180.0
+
+    private fun dogrulukYeterliMi(konum: Location, maksDogrulukM: Float): Boolean {
+        if (!konum.hasAccuracy()) return true
+        return konum.accuracy.isFinite() &&
+            konum.accuracy >= 0f &&
+            konum.accuracy <= maksDogrulukM
+    }
+
+    private fun konumTazeMi(konum: Location, simdiMs: Long): Boolean {
+        if (konum.time <= 0L) return false
+        val yasMs = simdiMs - konum.time
+        return yasMs >= -SON_KONUM_GELECEK_TOLERANS_MS && yasMs <= SON_KONUM_MAKS_YAS_MS
+    }
+
+    private fun konumTazeVeYeterliMi(konum: Location, simdiMs: Long): Boolean =
+        koordinatGecerliMi(konum) &&
+            konumTazeMi(konum, simdiMs) &&
+            dogrulukYeterliMi(konum, SON_KONUM_MAKS_DOGRULUK_M)
+
+    private fun konumDahaIyiMi(aday: Location, mevcut: Location): Boolean {
+        val zamanFarkiMs = aday.time - mevcut.time
+        if (zamanFarkiMs > KONUM_ANLAMLI_TAZELIK_MS) return true
+        if (zamanFarkiMs < -KONUM_ANLAMLI_TAZELIK_MS) return false
+        val adayDogruluk = if (aday.hasAccuracy()) aday.accuracy else Float.MAX_VALUE
+        val mevcutDogruluk = if (mevcut.hasAccuracy()) mevcut.accuracy else Float.MAX_VALUE
+        return adayDogruluk < mevcutDogruluk
+    }
+
     @SuppressLint("MissingPermission")
     private fun sonBilinenKonum(): Map<String, Any>? {
         if (!konumIzniVarMi()) return null
 
         val yonetici = konumYoneticisi
+        val simdiMs = System.currentTimeMillis()
         var enIyi: Location? = null
 
         for (saglayici in listOf(
@@ -94,8 +136,10 @@ class MainActivity : FlutterActivity() {
                 null
             } ?: continue
 
+            if (!konumTazeVeYeterliMi(konum, simdiMs)) continue
+
             val mevcut = enIyi
-            if (mevcut == null || konum.time > mevcut.time) {
+            if (mevcut == null || konumDahaIyiMi(konum, mevcut)) {
                 enIyi = konum
             }
         }
@@ -112,8 +156,9 @@ class MainActivity : FlutterActivity() {
 
         val yonetici = konumYoneticisi
         val saglayicilar = mutableListOf<String>()
+        val inceIzin = inceKonumIzniVarMi()
 
-        if (inceKonumIzniVarMi()) {
+        if (inceIzin) {
             try {
                 if (yonetici.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     saglayicilar.add(LocationManager.GPS_PROVIDER)
@@ -133,27 +178,70 @@ class MainActivity : FlutterActivity() {
             return
         }
 
+        val hedefDogrulukM = if (inceIzin) IYI_KONUM_DOGRULUK_M else SON_KONUM_MAKS_DOGRULUK_M
         val anaThread = Looper.getMainLooper()
         val handler = Handler(anaThread)
+        val kalanSaglayicilar = mutableSetOf<String>()
+        var enIyiAnlik: Location? = null
         var bitti = false
-        var temizlik: (() -> Unit)? = null
+        var temizlik: ((Boolean) -> Unit)? = null
 
         val dinleyici = object : LocationListener {
             override fun onLocationChanged(konum: Location) {
                 if (bitti) return
-                bitti = true
-                temizlik?.let { aktifKonumTemizlikleri.remove(it) }
-                try {
-                    yonetici.removeUpdates(this)
-                } catch (_: Exception) {
+                val simdiMs = System.currentTimeMillis()
+                if (!koordinatGecerliMi(konum)) return
+                if (konum.time > 0L && !konumTazeMi(konum, simdiMs)) return
+                if (!dogrulukYeterliMi(konum, SON_KONUM_MAKS_DOGRULUK_M)) return
+
+                val mevcut = enIyiAnlik
+                if (mevcut == null || konumDahaIyiMi(konum, mevcut)) {
+                    enIyiAnlik = konum
                 }
-                handler.removeCallbacksAndMessages(null)
-                result.success(konum.konumaCevir())
+
+                if (dogrulukYeterliMi(konum, hedefDogrulukM)) {
+                    bitti = true
+                    temizlik?.let { aktifKonumTemizlikleri.remove(it) }
+                    handler.removeCallbacksAndMessages(null)
+                    try {
+                        yonetici.removeUpdates(this)
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        result.success(konum.konumaCevir())
+                    } catch (_: Exception) {
+                    }
+                }
             }
 
-            override fun onProviderEnabled(saglayici: String) {}
+            override fun onProviderEnabled(saglayici: String) {
+                if (bitti) return
+                if (saglayici in saglayicilar) {
+                    kalanSaglayicilar.add(saglayici)
+                }
+            }
 
-            override fun onProviderDisabled(saglayici: String) {}
+            override fun onProviderDisabled(saglayici: String) {
+                if (bitti) return
+                kalanSaglayicilar.remove(saglayici)
+                if (kalanSaglayicilar.isEmpty()) {
+                    bitti = true
+                    temizlik?.let { aktifKonumTemizlikleri.remove(it) }
+                    handler.removeCallbacksAndMessages(null)
+                    try {
+                        yonetici.removeUpdates(this)
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        result.error(
+                            "konum_saglayici_kapali",
+                            "Konum sağlayıcısı kapatıldı.",
+                            null,
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+            }
 
             @Deprecated("Deprecated in Java")
             override fun onStatusChanged(
@@ -163,17 +251,24 @@ class MainActivity : FlutterActivity() {
             ) {}
         }
 
-        val iptalEt: () -> Unit = {
-            bitti = true
-            handler.removeCallbacksAndMessages(null)
-            try {
-                yonetici.removeUpdates(dinleyici)
-            } catch (_: Exception) {
+        val iptalEt: (Boolean) -> Unit = { iptalYanitiVer ->
+            if (!bitti) {
+                bitti = true
+                handler.removeCallbacksAndMessages(null)
+                try {
+                    yonetici.removeUpdates(dinleyici)
+                } catch (_: Exception) {
+                }
+                if (iptalYanitiVer) {
+                    try {
+                        result.success(null)
+                    } catch (_: Exception) {
+                    }
+                }
             }
         }
         temizlik = iptalEt
 
-        var kayitliSaglayiciVar = false
         for (saglayici in saglayicilar) {
             try {
                 yonetici.requestLocationUpdates(
@@ -183,12 +278,12 @@ class MainActivity : FlutterActivity() {
                     dinleyici,
                     anaThread,
                 )
-                kayitliSaglayiciVar = true
+                kalanSaglayicilar.add(saglayici)
             } catch (_: Exception) {
             }
         }
 
-        if (!kayitliSaglayiciVar) {
+        if (kalanSaglayicilar.isEmpty()) {
             if (!bitti) {
                 bitti = true
                 try {
@@ -211,7 +306,11 @@ class MainActivity : FlutterActivity() {
                 yonetici.removeUpdates(dinleyici)
             } catch (_: Exception) {
             }
-            result.success(sonBilinenKonum())
+            val sonuc = enIyiAnlik?.konumaCevir() ?: sonBilinenKonum()
+            try {
+                result.success(sonuc)
+            } catch (_: Exception) {
+            }
         }, KONUM_ZAMAN_ASIMI_MS)
     }
 
@@ -225,5 +324,10 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val KONUM_ZAMAN_ASIMI_MS = 12_000L
+        const val SON_KONUM_MAKS_YAS_MS = 3_600_000L
+        const val SON_KONUM_GELECEK_TOLERANS_MS = 60_000L
+        const val KONUM_ANLAMLI_TAZELIK_MS = 120_000L
+        const val SON_KONUM_MAKS_DOGRULUK_M = 5_000f
+        const val IYI_KONUM_DOGRULUK_M = 150f
     }
 }

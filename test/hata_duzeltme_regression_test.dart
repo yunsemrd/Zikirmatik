@@ -18,8 +18,11 @@ import 'package:zikirmatik/widgets/app_dialogs.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late tz.Location oncekiKonum;
+
   setUpAll(() {
     tz_data.initializeTimeZones();
+    oncekiKonum = tz.local;
   });
 
   setUp(() async {
@@ -27,6 +30,13 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await StorageService.init();
     LanguageManager.init('tr');
+  });
+
+  tearDown(() {
+    StorageService.debugReset();
+    PrayerService.debugResetCaches();
+    LanguageManager.init('tr');
+    tz.setLocalLocation(oncekiKonum);
   });
 
   group('Bug 1: QuranPage cüz/sure başlangıç sayfaları ve göstergeler', () {

@@ -35,6 +35,7 @@ void main() {
   });
 
   tearDown(() {
+    PrayerService.httpClient = http.Client();
     PrayerService.debugResetCaches();
     QuranPage.debugPdfDestekKontrolu = hasPdfSupport;
     LanguageManager.init('tr');

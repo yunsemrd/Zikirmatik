@@ -16,10 +16,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'When a craving hits, drink a glass of water, take slow breaths, and step away from the trigger—most acute urges fade in 3 to 5 minutes.',
       'Set aside the daily money you spent on cigarettes in a separate jar or account so your real savings stay visible.',
       'Replace coffee-and-smoke breaks with a brisk walk, herbal tea, miswak, or sugar-free gum.',
-      'Share your plan with family and use free cessation counseling or medical guidance (such as ALO 171 or YEDAM 115 in Türkiye) when withdrawal feels tough.',
+      'Share your plan with family and use free cessation counseling or medical guidance when withdrawal feels tough.',
     ],
     destekHatti:
-        'Contact your local free Quitline or health support service (e.g., ALO 171 or YEDAM 115 in Türkiye).',
+        'Contact your local free quitline or health support service.',
   ),
   'alkol': KamuSpotuIcerik(
     baslik: 'Stay Away from Alcohol',
@@ -39,7 +39,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'If stopping causes withdrawal symptoms or feels overwhelming, speak promptly with a physician or a confidential counseling center.',
     ],
     destekHatti:
-        'Speak with your doctor or a confidential counseling helpline (e.g., YEDAM 115 in Türkiye).',
+        'Speak with your doctor or a confidential counseling helpline.',
   ),
   'madde': KamuSpotuIcerik(
     baslik: 'Say No to Drugs & Harmful Substances',
@@ -59,7 +59,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'In a medical emergency or overdose risk, call emergency services (112/911) immediately and go to the nearest treatment center.',
     ],
     destekHatti:
-        '24/7 confidential addiction helpline: contact your national substance-use support line or local clinic (e.g., YEDAM 115 in Türkiye).',
+        '24/7 confidential addiction helpline: contact your national substance-use support line or local clinic.',
   ),
   'kumar': KamuSpotuIcerik(
     baslik: 'Break Free from Gambling & Betting',
@@ -76,10 +76,10 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'Disable online wagering transactions on your bank cards and ask a trusted family member to help review household spending.',
       'Accept past losses as closed and resist the urge to "win it back," which only increases debt.',
       'Set up a realistic monthly debt-repayment plan based strictly on lawful income and modest expenses.',
-      'Reach out to a behavioral addiction counselor or support line (such as YEDAM 115 in Türkiye) when urges return.',
+      'Reach out to a behavioral addiction counselor or support line when urges return.',
     ],
     destekHatti:
-        'Free, confidential behavioral addiction counseling is available through local support services (e.g., YEDAM 115 in Türkiye).',
+        'Free, confidential behavioral addiction counseling is available through local support services.',
   ),
   'ekran': KamuSpotuIcerik(
     baslik: 'Overcome Screen & Digital Addiction',
@@ -89,8 +89,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'Time and health are two blessings many people waste without noticing. Devices should remain useful tools rather than replacing worship, reading, work, and family presence.',
     delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Quranic Verse: "By time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience." (Surah Al-Asr 103:1-3)\n\nProphetic Hadith: "There are two blessings which many people lose (and are deceived into wasting): good health and free time." (Sahih al-Bukhari, Riqaq 1)',
-    delilKaynagi: 'Surah Al-Asr 103:1-3 • Sahih al-Bukhari, Riqaq 1',
+        'Quranic Verse: "By time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience." (Surah Al-Asr 103:1–3)\n\nProphetic Hadith: "There are two blessings which many people lose (and are deceived into wasting): good health and free time." (Sahih al-Bukhari, Riqaq 1)',
+    delilKaynagi: 'Surah Al-Asr 103:1–3 • Sahih al-Bukhari, Riqaq 1',
     adimlar: [
       'Turn off non-essential notifications and set firm daily app timers on social media, short-video, and gaming apps.',
       'Leave phones outside the bedroom at least an hour before sleep and use a simple alarm clock instead.',
@@ -99,7 +99,7 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
       'Review your weekly screen-time report and seek digital-wellness counseling if screen use disrupts sleep, study, or work.',
     ],
     destekHatti:
-        'Digital wellness & behavioral support counseling is available via local community health services (e.g., YEDAM 115 in Türkiye).',
+        'Digital wellness & behavioral support counseling is available via local community health services.',
   ),
   'zararli_gida': KamuSpotuIcerik(
     baslik: 'Avoid Excess Sugar, Energy Drinks & Inactivity',
@@ -235,8 +235,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'Modesty (haya) and privacy are core pillars of Islamic character. A home is a sanctuary, not a public showcase; guarding family privacy honors both your loved ones and your faith.',
     delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Quranic Verse: "Tell the believing men to reduce [some] of their vision and guard their private parts. That is purer for them. Indeed, Allah is Acquainted with what they do. And tell the believing women to reduce [some] of their vision and guard their private parts..." (Surah An-Nur 24:30-31)\n\nProphetic Hadith: "Modesty (haya) is part of faith." (Sahih al-Bukhari, Iman 16)\n\nProphetic Hadith: "Every religion has a distinct character, and the character of Islam is modesty." (Sunan Ibn Majah, Zuhd 17)',
-    delilKaynagi: 'Surah An-Nur 24:30-31 • Sahih al-Bukhari, Iman 16 • Sunan Ibn Majah, Zuhd 17',
+        'Quranic Verse: "Tell the believing men to reduce [some] of their vision and guard their private parts. That is purer for them. Indeed, Allah is Acquainted with what they do. And tell the believing women to reduce [some] of their vision and guard their private parts..." (Surah An-Nur 24:30–31)\n\nProphetic Hadith: "Modesty (haya) is part of faith." (Sahih al-Bukhari, Iman 16)\n\nProphetic Hadith: "Every religion has a distinct character, and the character of Islam is modesty." (Sunan Ibn Majah, Zuhd 17)',
+    delilKaynagi: 'Surah An-Nur 24:30–31 • Sahih al-Bukhari, Iman 16 • Sunan Ibn Majah, Zuhd 17',
     adimlar: [
       'Avoid posting public photos or videos that reveal your children\'s faces, school details, daily routines, or home address.',
       'Keep marital disagreements and private household matters off social media and out of casual conversations.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'The Quran places kindness to parents right after worshipping Allah alone and forbids even a sigh of impatience ("uff"). Caring for parents and elders is a lifelong duty of gratitude.',
     delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Quranic Verse: "And your Lord has decreed that you not worship except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], \'uff,\' and do not repel them but speak to them a noble word. And lower to them the wing of humility out of mercy and say, \'My Lord, have mercy upon them as they brought me up [when I was] small.\'" (Surah Al-Isra 17:23-24)\n\nProphetic Hadith: "A man came to the Messenger of Allah (peace be upon him) and asked, \'O Messenger of Allah, who among the people is most deserving of my good companionship?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Then your father.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
-    delilKaynagi: 'Surah Al-Isra 17:23-24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
+        'Quranic Verse: "And your Lord has decreed that you not worship except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], \'uff,\' and do not repel them but speak to them a noble word. And lower to them the wing of humility out of mercy and say, \'My Lord, have mercy upon them as they brought me up [when I was] small.\'" (Surah Al-Isra 17:23–24)\n\nProphetic Hadith: "A man came to the Messenger of Allah (peace be upon him) and asked, \'O Messenger of Allah, who among the people is most deserving of my good companionship?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Your mother.\' The man asked, \'Then who?\' He said, \'Then your father.\'" (Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2)',
+    delilKaynagi: 'Surah Al-Isra 17:23–24 • Sahih al-Bukhari, Adab 2; Sahih Muslim, Birr 2',
     adimlar: [
       'Call or visit your parents and older relatives on a steady weekly rhythm rather than waiting for holidays.',
       'Lower your voice, put your phone aside, and listen patiently even when stories or questions are repeated.',
@@ -271,8 +271,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'In Islam, people\'s rights (huquq al-\'ibad) require direct restitution or forgiveness from the person wronged. Practicing fairness in traffic, queues, and daily work builds a safer, calmer community.',
     delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Quranic Verse: "Indeed, Allah commands you to render trusts to whom they are due and when you judge between people to judge with justice. Excellent is that which Allah instructs you. Indeed, Allah is ever Hearing and Seeing." (Surah An-Nisa 4:58)\n\nProphetic Hadith: "A Muslim is the one from whose tongue and hand the Muslims (and people) are safe." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nProphetic Hadith: "The believer is the one whom people trust with their lives and wealth." (Jami at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
-    delilKaynagi: 'Surah An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami at-Tirmidhi, Iman 12',
+        'Quranic Verse: "Indeed, Allah commands you to render trusts to whom they are due and when you judge between people to judge with justice. Excellent is that which Allah instructs you. Indeed, Allah is ever Hearing and Seeing." (Surah An-Nisa 4:58)\n\nProphetic Hadith: "A Muslim is the one from whose tongue and hand the Muslims (and people) are safe." (Sahih al-Bukhari, Iman 4; Sahih Muslim, Iman 64)\n\nProphetic Hadith: "The believer is the one whom people trust with their lives and wealth." (Jami\' at-Tirmidhi, Iman 12; Sunan an-Nasa\'i, Iman 8)',
+    delilKaynagi: "Surah An-Nisa 4:58 • Sahih al-Bukhari, Iman 4 • Jami' at-Tirmidhi, Iman 12",
     adimlar: [
       'Obey speed limits, red lights, and crosswalks; never use your phone while driving and always yield to emergency vehicles.',
       'Keep sidewalks, accessible parking spaces, emergency shoulders, and building entrances clear.',
@@ -325,8 +325,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikEn = {
         'The Quran sternly warns those who give short measure or weight, and the Prophet (peace be upon him) declared, "Whoever deceives us is not one of us." Honest labor is the foundation of lawful provision.',
     delilTuru: 'Quran & Prophetic Hadith',
     delilMetni:
-        'Quranic Verse: "Woe to those who give less [than due], who, when they take a measure from people, take in full. But if they give by measure or by weight to them, they cause loss." (Surah Al-Mutaffifin 83:1-3)\n\nProphetic Hadith: "Whoever deceives us is not one of us." (Sahih Muslim, Iman 164)',
-    delilKaynagi: 'Surah Al-Mutaffifin 83:1-3 • Sahih Muslim, Iman 164',
+        'Quranic Verse: "Woe to those who give less [than due], who, when they take a measure from people, take in full. But if they give by measure or by weight to them, they cause loss." (Surah Al-Mutaffifin 83:1–3)\n\nProphetic Hadith: "Whoever deceives us is not one of us." (Sahih Muslim, Iman 164)',
+    delilKaynagi: 'Surah Al-Mutaffifin 83:1–3 • Sahih Muslim, Iman 164',
     adimlar: [
       'Disclose any flaw in a product or service clearly instead of hiding defects from buyers.',
       'Give exact weight, measure, pricing, and invoicing without taking a cent you have not earned.',

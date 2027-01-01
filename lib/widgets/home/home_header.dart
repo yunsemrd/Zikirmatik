@@ -4,7 +4,7 @@ import '../../cities.dart';
 import '../../languages.dart';
 import '../../theme/app_theme.dart';
 
-class HomeHeader extends StatelessWidget {
+class HomeHeader extends StatefulWidget {
   final String sehir;
   final DateTime? referansTarih;
   final VoidCallback onMenu;
@@ -18,11 +18,34 @@ class HomeHeader extends StatelessWidget {
     required this.onCityTap,
   });
 
+  @override
+  State<HomeHeader> createState() => _HomeHeaderState();
+}
+
+class _HomeHeaderState extends State<HomeHeader> {
+  (String, String, int, int, int)? _sonTarihAnahtari;
+  String? _sonTarihMetni;
+
   String _tarih(BuildContext context) {
+    final ham = widget.referansTarih ?? DateTime.now();
+    final localeEtiketi =
+        Localizations.maybeLocaleOf(context)?.toLanguageTag() ?? '';
+    final anahtar = (
+      localeEtiketi,
+      LanguageManager.current,
+      ham.year,
+      ham.month,
+      ham.day,
+    );
+    if (_sonTarihAnahtari == anahtar && _sonTarihMetni != null) {
+      return _sonTarihMetni!;
+    }
     final localizations = MaterialLocalizations.of(context);
-    final ham = referansTarih ?? DateTime.now();
     final takvimGunu = DateTime(ham.year, ham.month, ham.day);
-    return batiRakamlari(localizations.formatFullDate(takvimGunu));
+    final metin = batiRakamlari(localizations.formatFullDate(takvimGunu));
+    _sonTarihAnahtari = anahtar;
+    _sonTarihMetni = metin;
+    return metin;
   }
 
   @override
@@ -42,13 +65,13 @@ class HomeHeader extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 key: const Key('home_menu_buton'),
-                onTap: onMenu,
+                onTap: widget.onMenu,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 splashColor: AppColors.gold.withAlpha(14),
                 highlightColor: Colors.transparent,
                 child: const SizedBox(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                   child: Icon(
                     Icons.menu_rounded,
                     size: 22,
@@ -61,7 +84,7 @@ class HomeHeader extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: InkWell(
-              onTap: onCityTap,
+              onTap: widget.onCityTap,
               borderRadius: BorderRadius.circular(AppRadius.sm),
               splashColor: AppColors.gold.withAlpha(12),
               highlightColor: Colors.transparent,
@@ -83,7 +106,7 @@ class HomeHeader extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
-                            sehirAdiGoster(sehir),
+                            sehirAdiGoster(widget.sehir),
                             textDirection: metinYonu,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

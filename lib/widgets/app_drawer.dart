@@ -59,7 +59,7 @@ class AppDrawer extends StatelessWidget {
     this.onKapat,
   });
 
-  static const String _surum = '1.3.67';
+  static const String _surum = '1.3.68';
 
   static String get mevcutSurum => _surum;
 
@@ -68,8 +68,8 @@ class AppDrawer extends StatelessWidget {
   );
 
   static const BoxDecoration _drawerKenarDekor = BoxDecoration(
-    border: Border(
-      right: BorderSide(color: AppColors.border),
+    border: BorderDirectional(
+      end: BorderSide(color: AppColors.border),
     ),
   );
   static const BoxDecoration _altCubukDekor = BoxDecoration(
@@ -77,13 +77,14 @@ class AppDrawer extends StatelessWidget {
     border: Border(top: BorderSide(color: AppColors.border)),
   );
 
-  static const EdgeInsets _listePadding = EdgeInsets.fromLTRB(0, 8, 0, 12);
+  static const EdgeInsetsDirectional _listePadding =
+      EdgeInsetsDirectional.fromSTEB(0, 8, 0, 12);
   static const EdgeInsets _satirPadding = EdgeInsets.symmetric(
     horizontal: 20,
     vertical: 11,
   );
-  static const EdgeInsets _grupBaslikPadding =
-      EdgeInsets.fromLTRB(20, 6, 20, 4);
+  static const EdgeInsetsDirectional _grupBaslikPadding =
+      EdgeInsetsDirectional.fromSTEB(20, 6, 20, 4);
   static const BoxConstraints _satirMinKisit = BoxConstraints(minHeight: 46);
   static const BoxConstraints _ekBilgiMaxKisit = BoxConstraints(maxWidth: 102);
 
@@ -396,7 +397,7 @@ class AppDrawer extends StatelessWidget {
 
   Widget _ustBaslik(BuildContext context, TextTheme textTheme) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 10, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 10, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -461,7 +462,7 @@ class AppDrawer extends StatelessWidget {
     return DecoratedBox(
       decoration: _altCubukDekor,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 18, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 18, 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -479,7 +480,7 @@ class AppDrawer extends StatelessWidget {
                   splashColor: splashRengi,
                   highlightColor: Colors.transparent,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 34),
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -528,7 +529,7 @@ class AppDrawer extends StatelessWidget {
                     splashColor: splashRengi,
                     highlightColor: Colors.transparent,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
+                      constraints: const BoxConstraints(minHeight: 48),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -572,8 +573,8 @@ class AppDrawer extends StatelessWidget {
                 child: Tooltip(
                   message: '${ceviri('yapimci')} • github.com/yunsemrd',
                   child: const SizedBox(
-                    width: 38,
-                    height: 38,
+                    width: 48,
+                    height: 48,
                     child: Icon(
                       Icons.code_rounded,
                       size: 19,

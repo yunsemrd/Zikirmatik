@@ -178,20 +178,26 @@ Future<void> _arkaPlanSessizeAl(int index, {String? hedefIso}) async {
           '${konumSimdi.day.toString().padLeft(2, '0')}';
     }
     await StorageService.vakitSessizeAl(index, gunIso: konumBugunIso);
-    await NotificationService.cancelVakitNotification(index);
-
     if (vakitler != null) {
-      await NotificationService.schedulePrayerNotifications(
-        vakitler,
-        force: true,
-      );
+      try {
+        await NotificationService.schedulePrayerNotifications(
+          vakitler,
+          force: true,
+        );
+        return;
+      } catch (e) {
+        debugPrint('Sessize alma sonrası yeniden planlama hatası: $e');
+      }
     }
+    await NotificationService.cancelVakitNotification(index);
   } catch (e) {
     debugPrint('Arka plan sessize alma hatası: $e');
   }
 }
 
 enum IzinDurumu { tamam, bildirimYok, tamAlarmYok }
+
+enum _PlanlamaSonucu { planlandi, atlandi, basarisiz }
 
 class NotificationService {
   static const DarwinNotificationDetails _iosDetails =
@@ -406,7 +412,8 @@ class NotificationService {
   @visibleForTesting
   static Future<AndroidScheduleMode> planlamaModu() => _planlamaModu();
 
-  static Future<AndroidScheduleMode?> _guvenliZonedSchedule({
+  static Future<({_PlanlamaSonucu durum, AndroidScheduleMode? mod})>
+  _guvenliZonedScheduleSonuc({
     required int id,
     required String title,
     required String body,
@@ -434,7 +441,10 @@ class NotificationService {
           ? tz.TZDateTime.from(simdiGetir(), tz.local)
           : tz.TZDateTime.now(tz.local);
       if (!scheduledDate.isAfter(an)) {
-        return androidScheduleMode;
+        return (
+          durum: _PlanlamaSonucu.atlandi,
+          mod: androidScheduleMode,
+        );
       }
     }
 
@@ -465,20 +475,32 @@ class NotificationService {
 
     try {
       await cagir(androidScheduleMode);
-      return androidScheduleMode;
+      return (
+        durum: _PlanlamaSonucu.planlandi,
+        mod: androidScheduleMode,
+      );
     } catch (e) {
       if (androidScheduleMode == AndroidScheduleMode.exactAllowWhileIdle) {
         debugPrint('Tam alarm ($id) kurulamadı, inexact kipine düşülüyor: $e');
         try {
           await cagir(AndroidScheduleMode.inexactAllowWhileIdle);
-          return AndroidScheduleMode.inexactAllowWhileIdle;
+          return (
+            durum: _PlanlamaSonucu.planlandi,
+            mod: AndroidScheduleMode.inexactAllowWhileIdle,
+          );
         } catch (yedekHata) {
           debugPrint('Yedek bildirim planlama hatası ($id): $yedekHata');
-          return null;
+          return (
+            durum: _PlanlamaSonucu.basarisiz,
+            mod: null,
+          );
         }
       }
       debugPrint('Bildirim planlama hatası ($id): $e');
-      return null;
+      return (
+        durum: _PlanlamaSonucu.basarisiz,
+        mod: null,
+      );
     }
   }
 
@@ -504,18 +526,21 @@ class NotificationService {
     })?
     planlayici,
     DateTime Function()? simdiGetir,
-  }) => _guvenliZonedSchedule(
-    id: id,
-    title: title,
-    body: body,
-    scheduledDate: scheduledDate,
-    notificationDetails: notificationDetails,
-    androidScheduleMode: androidScheduleMode,
-    payload: payload,
-    matchDateTimeComponents: matchDateTimeComponents,
-    planlayici: planlayici,
-    simdiGetir: simdiGetir,
-  );
+  }) async {
+    final sonuc = await _guvenliZonedScheduleSonuc(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      notificationDetails: notificationDetails,
+      androidScheduleMode: androidScheduleMode,
+      payload: payload,
+      matchDateTimeComponents: matchDateTimeComponents,
+      planlayici: planlayici,
+      simdiGetir: simdiGetir,
+    );
+    return sonuc.durum == _PlanlamaSonucu.basarisiz ? null : sonuc.mod;
+  }
 
   static Future<void> _siradaCalistir(Future<void> Function() islem) {
     final istek = _planlamaSirasi.catchError((_) {}).then((_) => islem());
@@ -560,7 +585,7 @@ class NotificationService {
         _arkaPlanGoreviAdi,
         frequency: const Duration(hours: 12),
         initialDelay: const Duration(hours: 2),
-        existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
         constraints: Constraints(networkType: NetworkType.notRequired),
       );
     } catch (e) {
@@ -742,7 +767,7 @@ class NotificationService {
       _cokGunlukIdBaslangic + gunIndeksi * _cokGunlukGunAdimi + 17;
 
   static int _varsayilanPlanGunSayisi() =>
-      defaultTargetPlatform == TargetPlatform.iOS ? 4 : 7;
+      defaultTargetPlatform == TargetPlatform.iOS ? 4 : _maksimumCokGunlukSayi;
 
   static String _isoTarihMetni(DateTime tarih) =>
       '${tarih.year.toString().padLeft(4, '0')}-'
@@ -821,6 +846,20 @@ class NotificationService {
     sahurZamani: sahurZamani,
     cokGunlukImza: cokGunlukImza,
   );
+
+  static Future<void> _eskiAlarmlariTemizle(Set<int> beklenenIdler) async {
+    try {
+      final bekleyen = await _plugin.pendingNotificationRequests();
+      for (final istek in bekleyen) {
+        if (_yonetilenAlarmIdMi(istek.id) &&
+            !beklenenIdler.contains(istek.id)) {
+          await _plugin.cancel(id: istek.id);
+        }
+      }
+    } catch (e) {
+      debugPrint('Eski vakit alarmları temizlenemedi: $e');
+    }
+  }
 
   static Future<bool> _planlarKuruluMu(Set<int> beklenenIdler) async {
     try {
@@ -1087,11 +1126,11 @@ class NotificationService {
         debugPrint('Çok günlük vakit alarmları eksik, yeniden kuruluyor.');
       }
 
-      await _cancelPrayerNotificationsInternal();
-
+      final toplamPlan = cokGunlukPlan.alarmlar.length;
+      var planlananSayisi = 0;
       var hepsiBasarili = true;
       for (final alarm in cokGunlukPlan.alarmlar) {
-        final sonucMod = await _guvenliZonedSchedule(
+        final sonuc = await _guvenliZonedScheduleSonuc(
           id: alarm.id,
           title: alarm.title,
           body: alarm.body,
@@ -1103,15 +1142,26 @@ class NotificationService {
           payload: alarm.payload,
           matchDateTimeComponents: alarm.tekrar,
         );
-        if (sonucMod == null) {
+        if (sonuc.durum == _PlanlamaSonucu.basarisiz) {
           hepsiBasarili = false;
-        } else if (sonucMod != aktifMod) {
-          aktifMod = sonucMod;
+        } else {
+          if (sonuc.durum == _PlanlamaSonucu.planlandi) {
+            planlananSayisi++;
+          }
+          if (sonuc.mod != null && sonuc.mod != aktifMod) {
+            aktifMod = sonuc.mod!;
+          }
         }
       }
 
+      final imzaKaydedilebilir =
+          hepsiBasarili && (toplamPlan == 0 || planlananSayisi > 0);
+      if (imzaKaydedilebilir) {
+        await _eskiAlarmlariTemizle(cokGunlukPlan.beklenenIdler);
+      }
+
       try {
-        if (hepsiBasarili) {
+        if (imzaKaydedilebilir) {
           final kaydedilenImza = _bildirimImzasi(
             vakitler,
             konumSimdi,
@@ -1169,8 +1219,8 @@ class NotificationService {
       debugPrint('Vakit alarmları eksik, yeniden kuruluyor.');
     }
 
-    await _cancelPrayerNotificationsInternal();
-
+    var toplamPlan = 0;
+    var planlananSayisi = 0;
     var hepsiBasarili = true;
     Future<void> planla({
       required int id,
@@ -1181,7 +1231,8 @@ class NotificationService {
       String? payload,
       DateTimeComponents? matchDateTimeComponents,
     }) async {
-      final sonucMod = await _guvenliZonedSchedule(
+      toplamPlan++;
+      final sonuc = await _guvenliZonedScheduleSonuc(
         id: id,
         title: title,
         body: body,
@@ -1191,10 +1242,15 @@ class NotificationService {
         payload: payload,
         matchDateTimeComponents: matchDateTimeComponents,
       );
-      if (sonucMod == null) {
+      if (sonuc.durum == _PlanlamaSonucu.basarisiz) {
         hepsiBasarili = false;
-      } else if (sonucMod != aktifMod) {
-        aktifMod = sonucMod;
+      } else {
+        if (sonuc.durum == _PlanlamaSonucu.planlandi) {
+          planlananSayisi++;
+        }
+        if (sonuc.mod != null && sonuc.mod != aktifMod) {
+          aktifMod = sonuc.mod!;
+        }
       }
     }
 
@@ -1241,7 +1297,7 @@ class NotificationService {
         title: vakitHatirlatmaBasligi(index),
         body:
             '$hatirlatmaDk ${ceviri('dk_once')} • '
-            '${saatGoster(saatMetni)}',
+            '\u2066${saatGoster(saatMetni)}\u2069',
         scheduledDate: hatirlatmaZamani,
         notificationDetails: _hatirlatmaDetaylari(hatirlatmaDk: hatirlatmaDk),
         payload: hedefIso != null ? 'vakit:$index:$hedefIso' : 'vakit:$index',
@@ -1280,8 +1336,14 @@ class NotificationService {
       );
     }
 
+    final imzaKaydedilebilir =
+        hepsiBasarili && (toplamPlan == 0 || planlananSayisi > 0);
+    if (imzaKaydedilebilir) {
+      await _eskiAlarmlariTemizle(bildirimPlani.beklenenIdler);
+    }
+
     try {
-      if (hepsiBasarili) {
+      if (imzaKaydedilebilir) {
         final kaydedilenImza = _bildirimImzasi(
           vakitler,
           konumSimdi,
@@ -1742,7 +1804,7 @@ class NotificationService {
                 title: vakitHatirlatmaBasligi(i),
                 body:
                     '$hatirlatmaDk ${ceviri('dk_once')} • '
-                    '${saatGoster(saatMetni)}',
+                    '\u2066${saatGoster(saatMetni)}\u2069',
                 zaman: hatirlatmaYerel,
                 aksiyonlu: true,
                 payload: 'vakit:$i:$iso',

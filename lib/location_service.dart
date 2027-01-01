@@ -46,6 +46,7 @@ class KonumServisi {
   static const MethodChannel _kanal = MethodChannel('zikirmatik/konum');
 
   static const Duration kanalZamanAsimi = Duration(seconds: 14);
+  static const Duration kisaKanalZamanAsimi = Duration(seconds: 5);
 
   @visibleForTesting
   static Future<bool> Function()? debugServisEtkinMi;
@@ -73,8 +74,12 @@ class KonumServisi {
     if (debugServisEtkinMi != null) return debugServisEtkinMi!();
     if (!_androidMi) return false;
     try {
-      final sonuc = await _kanal.invokeMethod<bool>('servisEtkin');
+      final sonuc = await _kanal
+          .invokeMethod<bool>('servisEtkin')
+          .timeout(kisaKanalZamanAsimi);
       return sonuc ?? false;
+    } on TimeoutException {
+      return false;
     } on PlatformException {
       return false;
     } on MissingPluginException {
@@ -105,8 +110,12 @@ class KonumServisi {
   static Future<KonumBilgisi?> sonBilinenKonum() async {
     if (!_androidMi) return null;
     try {
-      final harita = await _kanal.invokeMapMethod<String, dynamic>('sonKonum');
+      final harita = await _kanal
+          .invokeMapMethod<String, dynamic>('sonKonum')
+          .timeout(kisaKanalZamanAsimi);
       return _haritadanCoz(harita);
+    } on TimeoutException {
+      return null;
     } on PlatformException {
       return null;
     } on MissingPluginException {
@@ -123,6 +132,11 @@ class KonumServisi {
           .timeout(kanalZamanAsimi);
       return _haritadanCoz(harita);
     } on TimeoutException {
+      try {
+        unawaited(
+          _kanal.invokeMethod<void>('konumIptal').catchError((Object _) {}),
+        );
+      } catch (_) {}
       rethrow;
     } on PlatformException catch (hata) {
       if (hata.code == 'konum_izni_yok') throw const KonumIzniYok();

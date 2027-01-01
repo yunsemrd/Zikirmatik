@@ -89,8 +89,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'Vaxt və sağlamlıq insanların çoxunun fərqinə varmadan israf etdiyi iki nemətdir. Cihazlar ibadətin, mütaliənin, işin və ailənin yerini tutmamalı, yalnız faydalı alət olaraq qalmalıdır.',
     delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Quran ayəsi: «Əsrə and olsun ki, insan həqiqətən ziyan içindədir. Ancaq iman gətirib saleh əməllər edənlər, bir-birinə haqqı tövsiyə edənlər və bir-birinə səbri tövsiyə edənlər müstəsnadır.» (Əsr surəsi 103:1-3)\n\nHədisi-şərif: «İki nemət vardır ki, insanların çoxu onların qədrini bilməkdə aldanır: sağlamlıq və boş vaxt.» (Səhih Buxari, Riqaq 1)',
-    delilKaynagi: 'Əsr surəsi 103:1-3 • Səhih Buxari, Riqaq 1',
+        'Quran ayəsi: «Əsrə and olsun ki, insan həqiqətən ziyan içindədir. Ancaq iman gətirib saleh əməllər edənlər, bir-birinə haqqı tövsiyə edənlər və bir-birinə səbri tövsiyə edənlər müstəsnadır.» (Əsr surəsi 103:1–3)\n\nHədisi-şərif: «İki nemət vardır ki, insanların çoxu onların qədrini bilməkdə aldanır: sağlamlıq və boş vaxt.» (Səhih Buxari, Riqaq 1)',
+    delilKaynagi: 'Əsr surəsi 103:1–3 • Səhih Buxari, Riqaq 1',
     adimlar: [
       'Vacib olmayan bildirişləri söndür və sosial şəbəkə, qısa video və oyun tətbiqlərinə gündəlik vaxt limiti qoy.',
       'Yatmazdan ən azı bir saat əvvəl telefonu yataq otağından kənarda qoy və sadə zəngli saatdan istifadə et.',
@@ -253,8 +253,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'Quran valideynlərə yaxşılığı Allaha ibadətdən dərhal sonra gətirir və hətta «uf» deməyi belə qadağan edir. Valideynlərə və böyüklərə qayğı ömür boyu davam edən şükran borcudur.',
     delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Quran ayəsi: «Rəbbin yalnız Ona ibadət etməyi və valideynlərə yaxşılıq etməyi buyurdu. Əgər onlardan biri və ya hər ikisi sənin yanında qocalığa çatsa, onlara "uf" belə demə, onları qovma və onlara xoş söz söylə. Onlara mərhəmət və təvazökarlıqla qanad açaraq: "Rəbbim! Kiçik ikən məni mərhəmətlə böyütdükləri kimi Sən də onlara rəhm et!" – de.» (İsra surəsi 17:23-24)\n\nHədisi-şərif: «Bir nəfər Allah Rəsulunun (s.ə.s.) yanına gəlib soruşdu: "İnsanlar arasında gözəl rəftarıma ən layiq kimdir?" Buyurdu: "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Sonra atan."» (Səhih Buxari, Ədəb 2; Səhih Müslim, Birr 2)',
-    delilKaynagi: 'İsra surəsi 17:23-24 • Səhih Buxari, Ədəb 2; Səhih Müslim, Birr 2',
+        'Quran ayəsi: «Rəbbin yalnız Ona ibadət etməyi və valideynlərə yaxşılıq etməyi buyurdu. Əgər onlardan biri və ya hər ikisi sənin yanında qocalığa çatsa, onlara "uf" belə demə, onları qovma və onlara xoş söz söylə. Onlara mərhəmət və təvazökarlıqla qanad açaraq: "Rəbbim! Kiçik ikən məni mərhəmətlə böyütdükləri kimi Sən də onlara rəhm et!" – de.» (İsra surəsi 17:23–24)\n\nHədisi-şərif: «Bir nəfər Allah Rəsulunun (s.ə.s.) yanına gəlib soruşdu: "İnsanlar arasında gözəl rəftarıma ən layiq kimdir?" Buyurdu: "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Anan." "Sonra kim?" "Sonra atan."» (Səhih Buxari, Ədəb 2; Səhih Müslim, Birr 2)',
+    delilKaynagi: 'İsra surəsi 17:23–24 • Səhih Buxari, Ədəb 2; Səhih Müslim, Birr 2',
     adimlar: [
       'Bayramları gözləmədən hər həftə müntəzəm olaraq valideynlərinə və yaşlı qohumlarına zəng et və ya baş çək.',
       'Səsini alçalt, telefonu kənara qoy və hekayələr və ya suallar təkrarlansa belə səbirlə dinlə.',
@@ -271,8 +271,8 @@ const Map<String, KamuSpotuIcerik> kamuSpotuIcerikAz = {
         'İslamda qul haqqı zərər çəkən şəxslə halallaşmağı və ya haqqı bərpa etməyi tələb edir. Yolda, növbədə və işdə ədalətli olmaq daha təhlükəsiz və sakit cəmiyyət qurur.',
     delilTuru: 'Quran və Hədis',
     delilMetni:
-        'Quran ayəsi: «Şübhəsiz ki, Allah sizə əmanətləri sahiblərinə qaytarmağı və insanlar arasında hökm verdiyiniz zaman ədalətlə hökm verməyi əmr edir. Allah bununla sizə necə də gözəl öyüd verir! Şübhəsiz ki, Allah Eşidəndir, Görəndir.» (Nisa surəsi 4:58)\n\nHədisi-şərif: «Müsəlman o kəsdir ki, müsəlmanlar (və insanlar) onun dilindən və əlindən əmin-amanlıqda olsunlar.» (Səhih Buxari, İman 4; Səhih Müslim, İman 64)\n\nHədisi-şərif: «Mömin, insanların canları və malları barədə özündən əmin olduğu kimsədir.» (Tirmizi, İman 12; Nəsai, İman 8)',
-    delilKaynagi: 'Nisa surəsi 4:58 • Səhih Buxari, İman 4 • Tirmizi, İman 12',
+        'Quran ayəsi: «Şübhəsiz ki, Allah sizə əmanətləri sahiblərinə qaytarmağı və insanlar arasında hökm verdiyiniz zaman ədalətlə hökm verməyi əmr edir. Allah bununla sizə necə də gözəl öyüd verir! Şübhəsiz ki, Allah Eşidəndir, Görəndir.» (Nisa surəsi 4:58)\n\nHədisi-şərif: «Müsəlman o kəsdir ki, müsəlmanlar (və insanlar) onun dilindən və əlindən əmin-amanlıqda olsunlar.» (Səhih Buxari, İman 4; Səhih Müslim, İman 64)\n\nHədisi-şərif: «Mömin, insanların canları və malları barədə özündən əmin olduğu kimsədir.» (Camiüt-Tirmizi, İman 12; Nəsai, İman 8)',
+    delilKaynagi: 'Nisa surəsi 4:58 • Səhih Buxari, İman 4 • Camiüt-Tirmizi, İman 12',
     adimlar: [
       'Sürət həddinə, qırmızı işığa və piyada keçidlərinə əməl et; sükan arxasında telefondan istifadə etmə və təcili yardım maşınlarına yol ver.',
       'Səkiləri, əlillər üçün dayanacaqları, təcili zolaqları və bina girişlərini boş saxla.',

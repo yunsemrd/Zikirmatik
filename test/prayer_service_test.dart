@@ -64,6 +64,11 @@ void main() {
     PrayerService.debugResetCaches();
   });
 
+  tearDown(() {
+    PrayerService.httpClient = http.Client();
+    PrayerService.debugResetCaches();
+  });
+
   test('DÜZCE için vakitler Diyanet formatında gelir', () async {
     final times = await PrayerService.fetchPrayerTimes('DÜZCE');
     expect(times, isNotEmpty);
@@ -272,7 +277,9 @@ void main() {
     'Listede olmayan özel şehir timingsByAddress ve calendarByAddress kullanır, meta koordinatlarını çıkarır',
     () async {
       final istekler = <Uri>[];
-      final now = DateTime.now();
+      final now = DateTime(2026, 6, 15, 12);
+      PrayerService.debugSunniSimdi = now;
+      addTearDown(() => PrayerService.debugSunniSimdi = null);
       String p(int v) => v.toString().padLeft(2, '0');
       final aylikGunler = List.generate(30, (i) {
         final gun = now.add(Duration(days: i));

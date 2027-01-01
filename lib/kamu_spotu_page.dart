@@ -293,12 +293,12 @@ class _KamuSpotuPageState extends State<KamuSpotuPage> {
             color: AppColors.textMuted,
           ),
           prefixIconConstraints: const BoxConstraints(
-            minWidth: 38,
-            minHeight: 36,
+            minWidth: 44,
+            minHeight: 48,
           ),
           suffixIconConstraints: const BoxConstraints(
-            minWidth: 36,
-            minHeight: 36,
+            minWidth: 48,
+            minHeight: 48,
           ),
           suffixIcon: _sorgu.isEmpty
               ? null
@@ -374,27 +374,35 @@ class _KamuSpotuPageState extends State<KamuSpotuPage> {
     required bool secili,
     required VoidCallback onSelected,
   }) {
-    return InkWell(
-      key: chipKey,
-      onTap: onSelected,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: secili ? AppColors.gold : Colors.transparent,
-              width: 2,
+    return Semantics(
+      button: true,
+      selected: secili,
+      child: InkWell(
+        key: chipKey,
+        onTap: onSelected,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: secili ? AppColors.gold : Colors.transparent,
+                  width: 2,
+                ),
+              ),
             ),
-          ),
-        ),
-        child: Text(
-          etiket,
-          textDirection: metinYonu,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
-            color: secili ? AppColors.gold : AppColors.textSecondary,
+            child: Text(
+              etiket,
+              textDirection: metinYonu,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
+                color: secili ? AppColors.gold : AppColors.textSecondary,
+              ),
+            ),
           ),
         ),
       ),
@@ -633,47 +641,100 @@ class _KamuSpotuPageState extends State<KamuSpotuPage> {
   }
 }
 
-String _sayiMetniniNormalle(String ham) {
+String? _sayiMetniniNormalle(String ham) {
   final buffer = StringBuffer();
+  var arapcaOndalikSayisi = 0;
   for (final rune in ham.trim().runes) {
     if (rune >= 0x0660 && rune <= 0x0669) {
       buffer.writeCharCode(0x0030 + (rune - 0x0660));
     } else if (rune >= 0x06F0 && rune <= 0x06F9) {
       buffer.writeCharCode(0x0030 + (rune - 0x06F0));
     } else if (rune == 0x066B) {
-      buffer.write(',');
+      arapcaOndalikSayisi++;
+      buffer.write('\u066B');
     } else if (rune == 0x066C || rune == 0x0020 || rune == 0x00A0) {
       continue;
-    } else {
+    } else if ((rune >= 0x0030 && rune <= 0x0039) ||
+        rune == 0x002E ||
+        rune == 0x002C) {
       buffer.writeCharCode(rune);
+    } else {
+      return null;
     }
   }
   final s = buffer.toString();
+  if (s.isEmpty) return null;
+  if (arapcaOndalikSayisi > 1) return null;
+  if (arapcaOndalikSayisi == 1) {
+    final parcalar = s.split('\u066B');
+    final solHam = parcalar[0];
+    final sag = parcalar[1];
+    if (sag.isEmpty || !RegExp(r'^\d+$').hasMatch(sag)) {
+      return null;
+    }
+    if (solHam.isEmpty) {
+      return '0.$sag';
+    }
+    if (solHam.contains('.') || solHam.contains(',')) {
+      if (!RegExp(r'^\d{1,3}([.,]\d{3})+$').hasMatch(solHam)) {
+        return null;
+      }
+      final sol = solHam.replaceAll('.', '').replaceAll(',', '');
+      return '$sol.$sag';
+    }
+    if (!RegExp(r'^\d+$').hasMatch(solHam)) {
+      return null;
+    }
+    return '$solHam.$sag';
+  }
   final sonNokta = s.lastIndexOf('.');
   final sonVirgul = s.lastIndexOf(',');
   if (sonNokta >= 0 && sonVirgul >= 0) {
     final sonIndex = sonNokta > sonVirgul ? sonNokta : sonVirgul;
-    final tam = s.substring(0, sonIndex).replaceAll('.', '').replaceAll(',', '');
-    final kesir = s
-        .substring(sonIndex + 1)
-        .replaceAll('.', '')
-        .replaceAll(',', '');
-    return '$tam.$kesir';
+    final ondalikAyrac = s[sonIndex];
+    final binlikAyrac = ondalikAyrac == '.' ? ',' : '.';
+    final tam = s.substring(0, sonIndex);
+    final kesir = s.substring(sonIndex + 1);
+    if (kesir.isEmpty ||
+        kesir.contains('.') ||
+        kesir.contains(',') ||
+        !RegExp(r'^\d+$').hasMatch(kesir)) {
+      return null;
+    }
+    final binlikDesen = RegExp(
+      r'^\d{1,3}(' + RegExp.escape(binlikAyrac) + r'\d{3})+$',
+    );
+    if (!binlikDesen.hasMatch(tam)) {
+      return null;
+    }
+    return '${tam.replaceAll(binlikAyrac, '')}.$kesir';
   }
   final ayrac = sonNokta >= 0 ? '.' : (sonVirgul >= 0 ? ',' : null);
-  if (ayrac == null) return s;
+  if (ayrac == null) {
+    return RegExp(r'^\d+$').hasMatch(s) ? s : null;
+  }
   final parcalar = s.split(ayrac);
   if (parcalar.length > 2) {
+    final ilk = parcalar.first;
+    final binlikGecerli = RegExp(r'^[1-9]\d{0,2}$').hasMatch(ilk) &&
+        parcalar.skip(1).every((p) => RegExp(r'^\d{3}$').hasMatch(p));
+    if (!binlikGecerli) {
+      return null;
+    }
     return parcalar.join();
   }
   final sol = parcalar[0];
   final sag = parcalar[1];
-  if (sag.length == 3 &&
-      sol.isNotEmpty &&
-      sol.length <= 3 &&
-      sol != '0' &&
-      RegExp(r'^\d+$').hasMatch(sol) &&
-      RegExp(r'^\d{3}$').hasMatch(sag)) {
+  if (sag.isEmpty || !RegExp(r'^\d+$').hasMatch(sag)) {
+    return null;
+  }
+  if (sol.isEmpty) {
+    return '0.$sag';
+  }
+  if (!RegExp(r'^\d+$').hasMatch(sol)) {
+    return null;
+  }
+  if (sag.length == 3 && sol.length <= 3 && sol != '0') {
     return '$sol$sag';
   }
   return '$sol.$sag';
@@ -776,10 +837,10 @@ class _KamuSpotuDetaySheetIcerigiState
                                 ? AppColors.gold
                                 : AppColors.textSecondary,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                              horizontal: 10,
                               vertical: 6,
                             ),
-                            minimumSize: const Size(0, 34),
+                            minimumSize: const Size(48, 48),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           icon: Icon(
@@ -857,25 +918,30 @@ class _KamuSpotuDetaySheetIcerigiState
                 ),
               ),
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
                 decoration: const BoxDecoration(
                   color: AppColors.surface,
                   border: Border(top: BorderSide(color: AppColors.border)),
                 ),
-                child: FilledButton.icon(
-                  key: Key('kamu_spotu_paylas_buton_${spot.id}'),
-                  onPressed: widget.onPaylas,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.gold,
-                    foregroundColor: AppColors.background,
-                    minimumSize: const Size(double.infinity, 48),
-                  ),
-                  icon: const Icon(Icons.share_rounded, size: 18),
-                  label: Text(
-                    kamuSpotuUiMetni('paylas_buton', dil),
-                    textDirection: metinYonu,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                    child: FilledButton.icon(
+                      key: Key('kamu_spotu_paylas_buton_${spot.id}'),
+                      onPressed: widget.onPaylas,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.gold,
+                        foregroundColor: AppColors.background,
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                      icon: const Icon(Icons.share_rounded, size: 18),
+                      label: Text(
+                        kamuSpotuUiMetni('paylas_buton', dil),
+                        textDirection: metinYonu,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -962,10 +1028,11 @@ class _KamuSpotuDetaySheetIcerigiState
                   key: Key('kamu_spotu_takip_baslat_${spot.id}'),
                   onPressed: () {
                     final ham = _sayiMetniniNormalle(_maliyetController.text);
-                    final parsed = double.tryParse(ham) ?? 0;
-                    final maliyet = (!parsed.isFinite || parsed < 0)
-                        ? 0.0
-                        : parsed;
+                    final parsed = ham == null ? null : double.tryParse(ham);
+                    final maliyet =
+                        (parsed == null || !parsed.isFinite || parsed < 0)
+                            ? 0.0
+                            : parsed;
                     KamuSpotuTakipServisi.takipBaslat(
                       spot.id,
                       gunlukMaliyet: maliyet,
@@ -974,7 +1041,7 @@ class _KamuSpotuDetaySheetIcerigiState
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.gold,
                     foregroundColor: AppColors.background,
-                    minimumSize: const Size(double.infinity, 40),
+                    minimumSize: const Size(double.infinity, 48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
@@ -1055,7 +1122,7 @@ class _KamuSpotuDetaySheetIcerigiState
                           KamuSpotuTakipServisi.takipSifirla(spot.id),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
-                        minimumSize: const Size(0, 32),
+                        minimumSize: const Size(48, 48),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
@@ -1069,7 +1136,7 @@ class _KamuSpotuDetaySheetIcerigiState
                           KamuSpotuTakipServisi.takipKaldir(spot.id),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textMuted,
-                        minimumSize: const Size(0, 32),
+                        minimumSize: const Size(48, 48),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
@@ -1204,8 +1271,8 @@ class _KamuSpotuDetaySheetIcerigiState
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 24,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 24),
               child: Padding(
                 padding: const EdgeInsets.only(top: 1),
                 child: tamamlandi

@@ -1,5 +1,7 @@
 library;
 
+import 'package:flutter/foundation.dart';
+
 import 'languages.dart';
 import 'storage_service.dart';
 
@@ -46,8 +48,24 @@ final Map<int, ResmiRamazanDonemi> resmiRamazanDonemleri = {
     baslangic: DateTime(2027, 2, 8),
     gunSayisi: 29,
   ),
+  1449: ResmiRamazanDonemi(
+    hicriYil: 1449,
+    baslangic: DateTime(2028, 1, 28),
+    gunSayisi: 29,
+  ),
+  1450: ResmiRamazanDonemi(
+    hicriYil: 1450,
+    baslangic: DateTime(2029, 1, 16),
+    gunSayisi: 29,
+  ),
+  1451: ResmiRamazanDonemi(
+    hicriYil: 1451,
+    baslangic: DateTime(2030, 1, 5),
+    gunSayisi: 30,
+  ),
 };
 
+@visibleForTesting
 ResmiRamazanDonemi? resmiRamazanDonemi(int hicriYil) =>
     resmiRamazanDonemleri[hicriYil];
 

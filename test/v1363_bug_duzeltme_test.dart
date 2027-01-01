@@ -44,6 +44,7 @@ void main() {
   tearDown(() {
     KonumServisi.debugReset();
     NotificationService.debugResetIzinKancalari();
+    PrayerService.httpClient = http.Client();
     PrayerService.debugResetCaches();
     LanguageManager.init('tr');
   });

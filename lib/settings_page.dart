@@ -86,12 +86,19 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _temaRengiDegistir(String deger) async {
+    final onceki = _temaRengi;
     setState(() => _temaRengi = deger);
-    await StorageService.saveTemaRengi(deger);
-    if (mounted) {
-      setState(() => _temaRengi = StorageService.temaRengi());
+    try {
+      await StorageService.saveTemaRengi(deger);
+      if (mounted) {
+        setState(() => _temaRengi = StorageService.temaRengi());
+      }
+      widget.onGorunumDegisti();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _temaRengi = onceki);
+      }
     }
-    widget.onGorunumDegisti();
   }
 
   Future<void> _hatirlatmaDegistir(int deger) async {
@@ -545,7 +552,7 @@ class _SecimSatiri<T> extends StatelessWidget {
                 size: 20,
                 color: secili
                     ? AppColors.gold
-                    : AppColors.textMuted.withAlpha(110),
+                    : AppColors.textMuted.withAlpha(200),
               ),
             ],
           ),

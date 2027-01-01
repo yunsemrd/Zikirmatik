@@ -2,6 +2,59 @@
 
 Bu dosya, kullanıcıya yansıyan önemli değişiklikleri listeler.
 
+## [1.3.68] - 2027-01-01
+
+### Eklendi
+
+- Android Auto Backup ve veri aktarım kuralları (`android:allowBackup="true"`, `backup_rules.xml`, `data_extraction_rules.xml`) eklendi; `files/` dizinindeki yıllık vakit önbellek paketleri (`tr_*.json.gz` ve `.tmp`) yedekleme dışında bırakılırken `SharedPreferences` verileri korundu.
+- Native Android konum kanalına (`MainActivity.kt`) aktif isteği temiz biçimde sonlandıran `konumIptal` yöntemi eklendi.
+- CI (`ci.yml`) iş akışına `vakit_uret.py` için Python `py_compile` söz dizimi ve kronolojik sıra doğrulama adımı eklendi.
+- `resmiRamazanDonemleri` tablosuna Diyanet 1449 (2028), 1450 (2029) ve 1451 (2030) Ramazan başlangıç ve uzunlukları eklendi.
+
+### Düzeltildi
+
+- **RTL ve BiDi:** `app.dart` kök `Directionality` artık aktif dil yönünü (`metinYonu`) izliyor; `AppDrawerHost` ve `AppDrawer` RTL'de başlangıç kenarından açılıyor; `EdgeInsetsDirectional` ve `AlignmentDirectional` geçişleri tamamlandı; bildirim metinlerindeki saatler ve Kur'an/Tesbihat oran metinleri BiDi/LTR izole edildi.
+- **Bildirimler:** `schedulePrayerNotifications` artık önce yeni alarmları kurup sonra yalnızca artık ID'leri temizliyor; WorkManager periyodu `ExistingPeriodicWorkPolicy.keep` olarak güncellendi; Android varsayılan çok günlük plan süresi 14 güne çıkarıldı; tümü atlanan planlarda imza kaydedilmiyor.
+- **Depolama ve Vakit Servisi:** `StorageService` tüm senkron okuyucularında tip-güvenli `try/catch`, tek seri yazma kuyruğu, `isFinite` kontrolü, `reload()` kilidi ve v1–v6 `remove()` doğrulaması uygulandı; `PrayerService` `.json.gz` indirme/açma akış tabanlı boyut sınırlarına (12 MB / 32 MB), JSON yanıt limitine (4 MB), in-flight aylık nesil takibine ve Aladhan `429` / `HttpDate` `Retry-After` desteğine kavuştu; `sonraki_vakit.dart` şehir `_timezone` ve DST `fold` geçişlerini doğru hesaplıyor.
+- **Ekranlar, Tema ve Erişilebilirlik:** `HomeScreen`, `RamazanPage`, `QuranPage`, `QiblaPage`, `EsmaulHusnaPage`, `KamuSpotuPage`, `AppDialogs`, `AppSheet` (rota bazlı çift tıklama kilidi), `SettingsPage` ve `AppThemeColors` içindeki yarış durumları, PDF bellek tavanı (1600px), kıble histerezisi, `48dp` dokunma hedefleri, `Semantics`, 320px/2.0x yerleşim ve sayı normalizasyonu (`٫` ondalık / çoklu ayırıcı reddi) düzeltildi.
+- **İçerik ve Çeviri:** İngilizce kamu spotundan Türkiye yardım hatları kaldırıldı; Arapça acil adımına `112` eklendi; Farsça `kerahat_aksam`, İtalyanca `v_gunes`, Arnavutça/Boşnakça/Rusça `v_geldi`, Azerbaycanca `Şəban`, Boşnakça `jutarnji kerahet`, Felemenkçe `Mogen` ve Kur'an `الانفطار`/`الانشقاق` imlaları düzeltildi.
+- `android/app/build.gradle.kts` içinde release `storeFile` yolu `rootProject.file(...)` ile `android/` köküne göre çözümlenecek şekilde düzeltildi (`key.properties.example` açıklaması güncellendi); kullanılmayan `buildFeatures { buildConfig = true }` bloğu kaldırıldı.
+- `MainActivity.kt` içinde `onProviderDisabled` sırasında etkin sağlayıcı kalmadığında dinleyici/zaman aşımı temizlenip Flutter tarafına temiz hata dönülüyor; `sonBilinenKonum` ve anlık konum güncellemelerine tazelik (1 saat) ve doğruluk (5000 m / ince izin için 150 m hedef) filtreleri eklendi.
+- `.github/scripts/vakit_uret.py` içinde günlük vakitlere kesin artan dakika kontrolü (`imsak < gunes < ogle < ikindi < aksam < yatsi`), release taramasında `draft`/`prerelease` filtresi ve `/yearly` API yanıtında `"success"` anahtarı varsa `True` şartı eklendi.
+- `.github/workflows/vakit-veri-guncelle.yml` içinde `gh release view` hatalarını sessizce yutan `2>/dev/null` kaldırıldı; "release bulunamadı" durumu gerçek ağ/yetki hatalarından ayrıldı.
+- `README.tr.md` içindeki eski uygulama içi güncelleyici ve `--dart-define=FDROID=true` ifadeleri `README.md` ile eşitlendi; eksik `1.3.63`–`1.3.67` değişiklik günlüğü kayıtları ve Fastlane `74.txt` notu eklendi.
+
+## [1.3.67] - 2026-12-31
+
+### Düzeltildi
+
+- Arka plan gün değişimi yenilemesi, özel şehir kıble koordinat hesabı ve imsakiye kaydırma davranışı düzeltildi.
+
+## [1.3.66] - 2026-12-25
+
+### Düzeltildi
+
+- Yıl sonu vakit paketi, hicri takvim, tema, bildirim ve Kur'an kayıt hataları düzeltildi.
+- Kilitli depolama (locked-storage) çökmelerini önlemek amacıyla `AndroidManifest.xml` içindeki `ScheduledNotificationBootReceiver` alıcısından Direct Boot (`directBootAware`), `LOCKED_BOOT_COMPLETED` ve `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` yapılandırmaları bilinçli olarak kaldırıldı (`test/tam_alarm_izin_test.dart` ile korundu).
+
+## [1.3.65] - 2026-12-20
+
+### Düzeltildi
+
+- Kur'an çekmece kapatma, şehir takvimi, Ramazan saat dilimi ve uçan istek yarışı sorunları düzeltildi.
+
+## [1.3.64] - 2026-12-20
+
+### Düzeltildi
+
+- Çok günlük sessize alma, kamu spotu yazma yarışı ve şehir gece yenilemesi düzeltildi.
+
+## [1.3.63] - 2026-12-20
+
+### Düzeltildi
+
+- Kıble eğim sapması, saat dilimi, bildirim ve yarış durumu hataları düzeltildi.
+
 ## [1.3.62] - 2026-12-20
 
 ### Performans

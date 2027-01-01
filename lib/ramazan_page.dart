@@ -89,6 +89,9 @@ class RamazanPage extends StatefulWidget {
 
 class _RamazanPageState extends State<RamazanPage>
     with WidgetsBindingObserver {
+  static final Set<String> _normalizeTurkiyeSehirleri =
+      turkiyeSehirleri.map(aramaAnahtari).toSet();
+
   final ScrollController _imsakiyeScrollController = ScrollController();
   final GlobalKey _ornekSatirKey = GlobalKey();
 
@@ -103,7 +106,19 @@ class _RamazanPageState extends State<RamazanPage>
   String? _imsakiyeHata;
   int _istekId = 0;
   int _yedekIstekId = 0;
+  int _sahurIstekId = 0;
+  Future<void> _sahurIslemKuyrugu = Future<void>.value();
   bool _imsakiyeBaslatildi = false;
+
+  String? _onbellekDonemAnahtari;
+  HicriTarih? _onbellekHicri;
+  ({
+    int yil,
+    bool ramazanAyinda,
+    DateTime baslangic,
+    DateTime bayram,
+    int gunSayisi,
+  })? _onbellekDonem;
 
   Map<String, dynamic> get _etkinVakitler =>
       widget.vakitler.isNotEmpty ? widget.vakitler : _yedekVakitler;
@@ -360,9 +375,8 @@ class _RamazanPageState extends State<RamazanPage>
     if (timezone != null && timezone.isNotEmpty) {
       return sehirDuvarSaati(vakitler);
     }
-    final sehirAnahtari = aramaAnahtari(widget.sehir);
     final turkiyeSehriMi =
-        turkiyeSehirleri.any((s) => aramaAnahtari(s) == sehirAnahtari);
+        _normalizeTurkiyeSehirleri.contains(aramaAnahtari(widget.sehir));
     return turkiyeSehriMi ? PrayerService.turkiyeSimdi() : DateTime.now();
   }
 
@@ -389,30 +403,69 @@ class _RamazanPageState extends State<RamazanPage>
   }
 
   Future<void> _sahurDegistir(bool acik) async {
+    final istekId = ++_sahurIstekId;
     setState(() => _sahurAlarmi = acik);
-    await StorageService.saveSahurAlarmi(acik);
-    try {
-      if (!acik) {
-        await NotificationService.cancelSahurNotification();
+    final islem = _sahurIslemKuyrugu.then((_) async {
+      if (istekId != _sahurIstekId) return;
+      await StorageService.saveSahurAlarmi(acik);
+      if (istekId != _sahurIstekId) return;
+      try {
+        if (!acik) {
+          await NotificationService.cancelSahurNotification();
+          if (istekId != _sahurIstekId) return;
+        }
+        Map<String, dynamic>? hedefVakitler = _etkinVakitler.isNotEmpty
+            ? Map<String, dynamic>.from(_etkinVakitler)
+            : null;
+        if (hedefVakitler == null && !_sehirSecilmedi) {
+          hedefVakitler = await PrayerService.cachedPrayerTimes(
+            widget.sehir,
+            anyDate: true,
+          );
+        }
+        if (!mounted || istekId != _sahurIstekId) return;
+        if (hedefVakitler != null && hedefVakitler.isNotEmpty) {
+          await NotificationService.schedulePrayerNotifications(
+            hedefVakitler,
+            force: true,
+          );
+        }
+      } catch (e) {
+        debugPrint('Sahur bildirimi güncellenemedi: $e');
       }
-      Map<String, dynamic>? hedefVakitler = _etkinVakitler.isNotEmpty
-          ? Map<String, dynamic>.from(_etkinVakitler)
-          : null;
-      if (hedefVakitler == null && !_sehirSecilmedi) {
-        hedefVakitler = await PrayerService.cachedPrayerTimes(
-          widget.sehir,
-          anyDate: true,
-        );
-      }
-      if (hedefVakitler != null && hedefVakitler.isNotEmpty) {
-        await NotificationService.schedulePrayerNotifications(
-          hedefVakitler,
-          force: true,
-        );
-      }
-    } catch (e) {
-      debugPrint('Sahur bildirimi güncellenemedi: $e');
+    });
+    _sahurIslemKuyrugu = islem.catchError((Object _) {});
+    await _sahurIslemKuyrugu;
+  }
+
+  ({
+    HicriTarih hicri,
+    ({
+      int yil,
+      bool ramazanAyinda,
+      DateTime baslangic,
+      DateTime bayram,
+      int gunSayisi,
+    }) donem,
+  }) _gunlukDonemGetir(DateTime bugun) {
+    final anahtar =
+        '${widget.sehir}|${LanguageManager.current}|${bugun.year}-${bugun.month}-${bugun.day}';
+    final cachedHicri = _onbellekHicri;
+    final cachedDonem = _onbellekDonem;
+    if (_onbellekDonemAnahtari == anahtar &&
+        cachedHicri != null &&
+        cachedDonem != null) {
+      return (hicri: cachedHicri, donem: cachedDonem);
     }
+    final hicri = bugunHicri(
+      referansTarih: bugun,
+      sehir: widget.sehir,
+    );
+    final donem = ramazanDonemiHesapla(hicri, bugun: bugun);
+    _onbellekDonemAnahtari = anahtar;
+    _onbellekHicri = hicri;
+    _onbellekDonem = donem;
+    return (hicri: hicri, donem: donem);
   }
 
   Future<void> _orucDegistir(DateTime gun) async {
@@ -445,7 +498,11 @@ class _RamazanPageState extends State<RamazanPage>
               if (sehirEtiketi.isNotEmpty)
                 Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 112),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width < 360
+                          ? (_aktifSekme == 1 ? 72.0 : 88.0)
+                          : 120.0,
+                    ),
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(
                         end: _aktifSekme == 1 ? AppSpacing.xs : AppSpacing.lg,
@@ -531,11 +588,9 @@ class _RamazanPageState extends State<RamazanPage>
     final imsak = _saatMetni('Fajr', _saatMetni('imsak', '--:--'));
     final iftar = _saatMetni('Maghrib', _saatMetni('aksam', '--:--'));
     final bugun = _sehirSimdi();
-    final hicri = bugunHicri(
-      referansTarih: bugun,
-      sehir: widget.sehir,
-    );
-    final donem = ramazanDonemiHesapla(hicri, bugun: bugun);
+    final gunluk = _gunlukDonemGetir(bugun);
+    final hicri = gunluk.hicri;
+    final donem = gunluk.donem;
     final ramazanAyinda = donem.ramazanAyinda;
     final ramazanBaslangic = donem.baslangic;
     final bayram = donem.bayram;
@@ -691,22 +746,24 @@ class _RamazanPageState extends State<RamazanPage>
               children: [
                 LayoutBuilder(
                   builder: (context, kisit) {
-                    const sutun = 7;
+                    final sutun = kisit.maxWidth < 360 ? 5 : 7;
                     const aralik = 6.0;
-                    final hucre =
+                    final hucreGenislik =
                         (kisit.maxWidth - aralik * (sutun - 1)) / sutun;
+                    final hucreYukseklik =
+                        hucreGenislik < 48.0 ? 48.0 : hucreGenislik;
                     final satir = (orucGunSayisi + sutun - 1) ~/ sutun;
                     return SizedBox(
-                      height: satir * hucre + aralik * (satir - 1),
+                      height: satir * hucreYukseklik + aralik * (satir - 1),
                       child: GridView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: orucGunSayisi,
                         gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
+                            SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: sutun,
                           mainAxisSpacing: aralik,
                           crossAxisSpacing: aralik,
-                          childAspectRatio: 1,
+                          mainAxisExtent: hucreYukseklik,
                         ),
                         itemBuilder: (context, index) {
                           final gun = index + 1;
@@ -720,49 +777,55 @@ class _RamazanPageState extends State<RamazanPage>
                           final bugunMu = tarih.year == bugun.year &&
                               tarih.month == bugun.month &&
                               tarih.day == bugun.day;
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                            onTap: () => _orucDegistir(tarih),
-                            child: Ink(
-                              decoration: BoxDecoration(
-                                color: tutuldu
-                                    ? AppColors.gold.withAlpha(22)
-                                    : AppColors.surfaceElevated,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
-                                border: Border.all(
-                                  color: bugunMu
-                                      ? AppColors.gold
-                                      : AppColors.border,
-                                  width: 1.0,
+                          return Semantics(
+                            button: true,
+                            selected: tutuldu,
+                            label: '$gun',
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              onTap: () => _orucDegistir(tarih),
+                              child: Ink(
+                                decoration: BoxDecoration(
+                                  color: tutuldu
+                                      ? AppColors.gold.withAlpha(22)
+                                      : AppColors.surfaceElevated,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.sm),
+                                  border: Border.all(
+                                    color: bugunMu
+                                        ? AppColors.gold
+                                        : AppColors.border,
+                                    width: 1.0,
+                                  ),
                                 ),
-                              ),
-                              child: Center(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        '$gun',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: tutuldu
-                                              ? AppColors.gold
-                                              : AppColors.textPrimary,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
+                                child: Center(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          '$gun',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: tutuldu
+                                                ? AppColors.gold
+                                                : AppColors.textPrimary,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      if (tutuldu)
-                                        Icon(
-                                          Icons.check_rounded,
-                                          size: 12,
-                                          color: AppColors.gold,
-                                        ),
-                                    ],
+                                        if (tutuldu)
+                                          Icon(
+                                            Icons.check_rounded,
+                                            size: 12,
+                                            color: AppColors.gold,
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -777,6 +840,9 @@ class _RamazanPageState extends State<RamazanPage>
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
                     onPressed: () async {
                       final simdi = _sehirSimdi();
                       final simdiGun = DateTime(
@@ -952,6 +1018,9 @@ class _RamazanPageState extends State<RamazanPage>
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
                   onPressed: () => _imsakiyeYukle(force: true),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: Text(
@@ -1036,30 +1105,36 @@ class _RamazanSekme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        splashColor: AppColors.gold.withAlpha(12),
-        highlightColor: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: secili ? AppColors.gold : Colors.transparent,
-                width: 2,
+      child: Semantics(
+        button: true,
+        selected: secili,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: AppColors.gold.withAlpha(12),
+          highlightColor: Colors.transparent,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: secili ? AppColors.gold : Colors.transparent,
+                  width: 2,
+                ),
               ),
             ),
-          ),
-          child: Text(
-            etiket,
-            textDirection: metinYonu,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
-              color: secili ? AppColors.gold : AppColors.textSecondary,
+            child: Text(
+              etiket,
+              textDirection: metinYonu,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
+                color: secili ? AppColors.gold : AppColors.textSecondary,
+              ),
             ),
           ),
         ),
@@ -1340,7 +1415,7 @@ class _GeriSayimBolumu extends StatelessWidget {
   }
 }
 
-class _GeriSayim extends StatelessWidget {
+class _GeriSayim extends StatefulWidget {
   final String vakit;
   final Map<String, dynamic> vakitler;
 
@@ -1350,12 +1425,59 @@ class _GeriSayim extends StatelessWidget {
   });
 
   @override
+  State<_GeriSayim> createState() => _GeriSayimState();
+}
+
+class _GeriSayimState extends State<_GeriSayim> {
+  (int saat, int dakika)? _ayrilmisVakit;
+  DateTime? _hedef;
+  int? _sonGunAnahtari;
+
+  @override
+  void initState() {
+    super.initState();
+    _vakitGuncelle();
+  }
+
+  @override
+  void didUpdateWidget(covariant _GeriSayim oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.vakit != widget.vakit ||
+        !identical(oldWidget.vakitler, widget.vakitler)) {
+      _vakitGuncelle();
+    }
+  }
+
+  void _vakitGuncelle() {
+    _ayrilmisVakit = _saatDakikaAyristir(widget.vakit);
+    _hedef = null;
+    _sonGunAnahtari = null;
+  }
+
+  DateTime? _hedefZamaniGetir(DateTime referans) {
+    final ayrilmis = _ayrilmisVakit;
+    if (ayrilmis == null) return null;
+    final gunAnahtari =
+        referans.year * 10000 + referans.month * 100 + referans.day;
+    final mevcut = _hedef;
+    if (mevcut != null &&
+        _sonGunAnahtari == gunAnahtari &&
+        mevcut.isAfter(_karsilastirmaReferansi(mevcut, referans))) {
+      return mevcut;
+    }
+    final yeni = _hedefZamaniOlustur(ayrilmis.$1, ayrilmis.$2, referans);
+    _hedef = yeni;
+    _sonGunAnahtari = gunAnahtari;
+    return yeni;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<DateTime>(
       valueListenable: ClockService.instance.simdi,
       builder: (context, simdi, _) {
-        final referans = sehirDuvarSaati(vakitler, simdi: simdi);
-        final kalan = _kalanMetni(_vakitZamani(vakit, referans), referans);
+        final referans = sehirDuvarSaati(widget.vakitler, simdi: simdi);
+        final kalan = _kalanMetni(_hedefZamaniGetir(referans), referans);
         return Semantics(
           label: ceviri('kalan_sure'),
           value: kalan,
@@ -1379,7 +1501,7 @@ class _GeriSayim extends StatelessWidget {
   }
 }
 
-DateTime? _vakitZamani(String ham, DateTime simdi) {
+(int, int)? _saatDakikaAyristir(String ham) {
   final parca = ham.split(':');
   if (parca.length < 2) return null;
   final saat = int.tryParse(parca[0].trim());
@@ -1392,6 +1514,10 @@ DateTime? _vakitZamani(String ham, DateTime simdi) {
       dakika > 59) {
     return null;
   }
+  return (saat, dakika);
+}
+
+DateTime _hedefZamaniOlustur(int saat, int dakika, DateTime simdi) {
   if (simdi is tz.TZDateTime) {
     var zaman = tz.TZDateTime(
       simdi.location,
@@ -1442,9 +1568,8 @@ DateTime? _vakitZamani(String ham, DateTime simdi) {
   return zamanDuvar;
 }
 
-String _kalanMetni(DateTime? hedef, DateTime simdi) {
-  if (hedef == null) return '--:--';
-  final ref = (hedef.isUtc && !simdi.isUtc)
+DateTime _karsilastirmaReferansi(DateTime hedef, DateTime simdi) {
+  return (hedef.isUtc && !simdi.isUtc)
       ? DateTime.utc(
           simdi.year,
           simdi.month,
@@ -1456,6 +1581,11 @@ String _kalanMetni(DateTime? hedef, DateTime simdi) {
           simdi.microsecond,
         )
       : simdi;
+}
+
+String _kalanMetni(DateTime? hedef, DateTime simdi) {
+  if (hedef == null) return '--:--';
+  final ref = _karsilastirmaReferansi(hedef, simdi);
   var kalan = hedef.difference(ref);
   if (kalan.isNegative) kalan = Duration.zero;
   final saat = kalan.inHours.toString().padLeft(2, '0');

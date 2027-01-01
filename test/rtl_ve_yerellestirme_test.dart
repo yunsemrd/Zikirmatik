@@ -30,7 +30,7 @@ void main() {
 
   group('MyApp ve RTL yön yardımcıları', () {
     testWidgets(
-      'ar, fa, ur dillerinde düzen LTR kalırken metinYonu RTL olur',
+      'ar, fa, ur dillerinde kök yön ve metinYonu RTL olur',
       (tester) async {
         tester.view.physicalSize = const Size(1200, 2800);
         tester.view.devicePixelRatio = 3.0;
@@ -55,8 +55,8 @@ void main() {
           final scaffoldCtx = tester.element(find.byType(Scaffold).first);
           expect(
             Directionality.of(scaffoldCtx),
-            TextDirection.ltr,
-            reason: '$dil dilinde uygulama düzeni LTR kalmalı',
+            TextDirection.rtl,
+            reason: '$dil dilinde uygulama kök yönü RTL olmalı',
           );
         }
 

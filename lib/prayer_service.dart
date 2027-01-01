@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -10,6 +11,46 @@ import 'package:timezone/timezone.dart' as tz;
 import 'cities.dart';
 import 'storage_service.dart';
 
+const int _maksimumPaketSikistirilmisBoyut = 12 * 1024 * 1024;
+const int _maksimumPaketAcilmisBoyut = 32 * 1024 * 1024;
+const int _maksimumJsonYanitBoyut = 4 * 1024 * 1024;
+
+class _SinirliByteSink implements Sink<List<int>> {
+  _SinirliByteSink(this.maksBoyut);
+
+  final int maksBoyut;
+  final BytesBuilder _builder = BytesBuilder(copy: false);
+  int _toplam = 0;
+
+  @override
+  void add(List<int> data) {
+    _toplam += data.length;
+    if (_toplam > maksBoyut) {
+      throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
+    }
+    _builder.add(data);
+  }
+
+  @override
+  void close() {}
+
+  Uint8List takeBytes() => _builder.takeBytes();
+}
+
+Uint8List _guvenliGzipAc(Uint8List bytes, int maksBoyut) {
+  final cikis = _SinirliByteSink(maksBoyut);
+  final donusum = gzip.decoder.startChunkedConversion(cikis);
+  const parcaBoyutu = 64 * 1024;
+  for (var ofset = 0; ofset < bytes.length; ofset += parcaBoyutu) {
+    final bitis = (ofset + parcaBoyutu < bytes.length)
+        ? ofset + parcaBoyutu
+        : bytes.length;
+    donusum.add(bytes.sublist(ofset, bitis));
+  }
+  donusum.close();
+  return cikis.takeBytes();
+}
+
 final RegExp _paketYmdRegex = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 final RegExp _paketSaatRegex = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
 
@@ -17,13 +58,10 @@ final RegExp _paketSaatRegex = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
 _trVakitPaketiniCozVeFiltrele(
   ({Uint8List bytes, int beklenenYil, String ilceIdStr, String bugunIso}) girdi,
 ) {
-  if (girdi.bytes.length > 12 * 1024 * 1024) {
+  if (girdi.bytes.length > _maksimumPaketSikistirilmisBoyut) {
     throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
   }
-  final acilmis = gzip.decode(girdi.bytes);
-  if (acilmis.length > 32 * 1024 * 1024) {
-    throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
-  }
+  final acilmis = _guvenliGzipAc(girdi.bytes, _maksimumPaketAcilmisBoyut);
   final metin = utf8.decode(acilmis);
   final decoded = json.decode(metin);
   if (decoded is! Map) {
@@ -131,6 +169,7 @@ class PrayerService {
 
   static final Map<String, Future<List<Map<String, String>>>>
   _ucanAylikIstekler = {};
+  static final Map<String, int> _ucanAylikIstekNesilleri = {};
 
   static final Map<String, Future<Map<String, dynamic>>>
   _ucanKoordinatIstekler = {};
@@ -209,6 +248,7 @@ class PrayerService {
     _ucanIstekler.clear();
     _ucanIstekNesilleri.clear();
     _ucanAylikIstekler.clear();
+    _ucanAylikIstekNesilleri.clear();
     _ucanKoordinatIstekler.clear();
     _ucanKoordinatNesilleri.clear();
     _sonHatalar.clear();
@@ -844,13 +884,24 @@ class PrayerService {
 
   static String _ikiHane(int deger) => deger.toString().padLeft(2, '0');
 
-  static final RegExp _boslukVeyaParantezRegex = RegExp(r'[\s(]');
+  static final RegExp _temizSaatRegex = RegExp(r'(\d{1,2}):(\d{2})');
 
   static String _temizSaat(dynamic deger) {
     final metin = deger?.toString().trim() ?? '';
     if (metin.isEmpty) return '';
-    final kesim = metin.indexOf(_boslukVeyaParantezRegex);
-    return kesim == -1 ? metin : metin.substring(0, kesim).trim();
+    final eslesme = _temizSaatRegex.firstMatch(metin);
+    if (eslesme == null) return '';
+    final saat = int.tryParse(eslesme.group(1)!);
+    final dakika = int.tryParse(eslesme.group(2)!);
+    if (saat == null ||
+        dakika == null ||
+        saat < 0 ||
+        saat > 23 ||
+        dakika < 0 ||
+        dakika > 59) {
+      return '';
+    }
+    return '${_ikiHane(saat)}:${_ikiHane(dakika)}';
   }
 
   static final RegExp _dmyRegex = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$');
@@ -946,9 +997,16 @@ class PrayerService {
       return Future.value(const []);
     }
     final memKey = _aylikOnbellekAnahtari(city);
-    final istekNesli = _aktifSehirAnahtari == _normalize(city)
-        ? _aktifSehirNesli
-        : -1;
+    final normSehir = _normalize(city);
+    final int istekNesli;
+    if (_aktifSehirAnahtari.isEmpty) {
+      _aktifSehirIsaretle(city);
+      istekNesli = _aktifSehirNesli;
+    } else if (_aktifSehirAnahtari == normSehir) {
+      istekNesli = _aktifSehirNesli;
+    } else {
+      istekNesli = -1;
+    }
 
     if (!force) {
       final mem = _aylikOnbellek[memKey];
@@ -958,17 +1016,21 @@ class PrayerService {
           _gecmisGunleriAyikla(mem.aylik, city, timezone: mem.timezone),
         );
       }
-      final ucanForce = _ucanAylikIstekler['$memKey|force'];
-      if (ucanForce != null) {
+      final forceKey = '$memKey|force';
+      final ucanForce = _ucanAylikIstekler[forceKey];
+      if (ucanForce != null &&
+          _ucanAylikIstekNesilleri[forceKey] == istekNesli) {
         return ucanForce.then(_listeKopyala);
       }
       final ucan = _ucanAylikIstekler[memKey];
-      if (ucan != null) {
+      if (ucan != null && _ucanAylikIstekNesilleri[memKey] == istekNesli) {
         return ucan.then(_listeKopyala);
       }
     } else {
-      final ucanForce = _ucanAylikIstekler['$memKey|force'];
-      if (ucanForce != null) {
+      final forceKey = '$memKey|force';
+      final ucanForce = _ucanAylikIstekler[forceKey];
+      if (ucanForce != null &&
+          _ucanAylikIstekNesilleri[forceKey] == istekNesli) {
         return ucanForce.then(_listeKopyala);
       }
     }
@@ -978,12 +1040,14 @@ class PrayerService {
       city,
       memKey: memKey,
       force: force,
-      beklenenNesil: istekNesli >= 0 ? istekNesli : null,
+      beklenenNesil: istekNesli,
     );
     _ucanAylikIstekler[ucusAnahtari] = istek;
+    _ucanAylikIstekNesilleri[ucusAnahtari] = istekNesli;
     istek.then<void>((_) {}, onError: (_) {}).whenComplete(() {
       if (identical(_ucanAylikIstekler[ucusAnahtari], istek)) {
         _ucanAylikIstekler.remove(ucusAnahtari);
+        _ucanAylikIstekNesilleri.remove(ucusAnahtari);
       }
     });
     return istek.then(_listeKopyala);
@@ -1322,15 +1386,138 @@ class PrayerService {
     return false;
   }
 
+  static Future<Uint8List> _sinirliStreamOku(
+    http.StreamedResponse yanit, {
+    required int maksBoyut,
+    required Duration toplamZamanAsimi,
+    required Exception Function() boyutHatasi,
+  }) {
+    final icerikUzunlugu = yanit.contentLength;
+    if (icerikUzunlugu != null && icerikUzunlugu > maksBoyut) {
+      unawaited(yanit.stream.drain<void>().catchError((Object _) {}));
+      return Future<Uint8List>.error(boyutHatasi());
+    }
+    final builder = BytesBuilder(copy: false);
+    var toplam = 0;
+    final tamamlayici = Completer<Uint8List>();
+    StreamSubscription<List<int>>? abonelik;
+    Timer? zamanlayici;
+
+    void bitirHata(Object hata, [StackTrace? iz]) {
+      if (tamamlayici.isCompleted) return;
+      zamanlayici?.cancel();
+      tamamlayici.completeError(hata, iz);
+      final aktif = abonelik;
+      if (aktif != null) {
+        unawaited(aktif.cancel().catchError((Object _) {}));
+      }
+    }
+
+    zamanlayici = Timer(toplamZamanAsimi, () {
+      bitirHata(TimeoutException('Yanıt zaman aşımına uğradı'));
+    });
+
+    abonelik = yanit.stream.listen(
+      (parca) {
+        if (tamamlayici.isCompleted) return;
+        toplam += parca.length;
+        if (toplam > maksBoyut) {
+          bitirHata(boyutHatasi());
+          return;
+        }
+        builder.add(parca);
+      },
+      onError: (Object hata, StackTrace iz) => bitirHata(hata, iz),
+      onDone: () {
+        if (tamamlayici.isCompleted) return;
+        zamanlayici?.cancel();
+        tamamlayici.complete(builder.takeBytes());
+      },
+      cancelOnError: true,
+    );
+
+    return tamamlayici.future;
+  }
+
+  static Future<http.Response> _sinirliJsonGetGonder(
+    String url, {
+    Map<String, String>? headers,
+    required Duration timeout,
+    int maksBoyut = _maksimumJsonYanitBoyut,
+  }) async {
+    final sonZaman = DateTime.now().add(timeout);
+    final istek = http.Request('GET', Uri.parse(url));
+    if (headers != null) {
+      istek.headers.addAll(headers);
+    }
+    final streamed = await httpClient.send(istek).timeout(timeout);
+    final kalan = sonZaman.difference(DateTime.now());
+    if (kalan <= Duration.zero) {
+      unawaited(streamed.stream.drain<void>().catchError((Object _) {}));
+      throw TimeoutException('Yanıt zaman aşımına uğradı');
+    }
+    final bytes = await _sinirliStreamOku(
+      streamed,
+      maksBoyut: maksBoyut,
+      toplamZamanAsimi: kalan,
+      boyutHatasi: () =>
+          const FormatException('API yanıt boyutu sınırı aşıldı'),
+    );
+    return http.Response.bytes(
+      bytes,
+      streamed.statusCode,
+      headers: streamed.headers,
+      request: streamed.request,
+      reasonPhrase: streamed.reasonPhrase,
+      isRedirect: streamed.isRedirect,
+      persistentConnection: streamed.persistentConnection,
+    );
+  }
+
+  static dynamic _jsonYanitCoz(http.Response response) =>
+      json.decode(utf8.decode(response.bodyBytes, allowMalformed: true));
+
+  static int _retryAfterSaniyeCoz(String? ham) {
+    final temiz = ham?.trim() ?? '';
+    if (temiz.isEmpty) return 300;
+    final saniye = int.tryParse(temiz);
+    if (saniye != null) {
+      return saniye > 0 ? saniye.clamp(1, 3600) : 300;
+    }
+    try {
+      final tarih = HttpDate.parse(temiz);
+      final fark = tarih.difference(DateTime.now().toUtc()).inSeconds;
+      if (fark > 0) return fark.clamp(1, 3600);
+    } catch (_) {}
+    return 300;
+  }
+
   static void _saglayici429Kaydet(String saglayici, http.Response response) {
-    final ham = response.headers['retry-after']?.trim();
-    final saniye = int.tryParse(ham ?? '');
-    final beklemeSaniye = (saniye != null && saniye > 0)
-        ? saniye.clamp(1, 3600)
-        : 300;
+    final beklemeSaniye = _retryAfterSaniyeCoz(
+      response.headers['retry-after'],
+    );
     _saglayiciBekleme[saglayici] = DateTime.now().add(
       Duration(seconds: beklemeSaniye),
     );
+  }
+
+  static Future<http.Response> _aladhanIstekGonder(
+    String url, {
+    required Duration timeout,
+  }) async {
+    if (_saglayiciBeklemedeMi('aladhan')) {
+      throw Exception('Aladhan bekleme süresinde');
+    }
+    final response = await _sinirliJsonGetGonder(
+      url,
+      timeout: timeout,
+      headers: const {'Accept': 'application/json'},
+    );
+    if (response.statusCode == 429) {
+      _saglayici429Kaydet('aladhan', response);
+      throw Exception('Aladhan hız sınırı (429)');
+    }
+    return response;
   }
 
   static Future<http.Response> _diyanetIstekGonder(
@@ -1341,16 +1528,15 @@ class PrayerService {
     if (_saglayiciBeklemedeMi(saglayici)) {
       throw Exception('$saglayici bekleme süresinde');
     }
-    final response = await httpClient
-        .get(
-          Uri.parse(url),
-          headers: {
-            'User-Agent':
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Zikirmatik/1.0',
-            'Accept': 'application/json',
-          },
-        )
-        .timeout(timeout);
+    final response = await _sinirliJsonGetGonder(
+      url,
+      timeout: timeout,
+      headers: const {
+        'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Zikirmatik/1.0',
+        'Accept': 'application/json',
+      },
+    );
     if (response.statusCode == 429) {
       _saglayici429Kaydet(saglayici, response);
       throw Exception('$saglayici hız sınırı (429)');
@@ -1395,8 +1581,9 @@ class PrayerService {
       'https://ezanvakti.imsakiyem.com/api/prayer-times/$ilceId/yearly',
       timeout: const Duration(seconds: 12),
     );
-    final decoded = json.decode(response.body);
-    if (decoded is! Map || decoded['success'] == false) {
+    final decoded = _jsonYanitCoz(response);
+    if (decoded is! Map ||
+        (decoded.containsKey('success') && decoded['success'] != true)) {
       throw Exception('imsakiyem yanıtı geçersiz');
     }
     final data = decoded['data'];
@@ -1472,7 +1659,7 @@ class PrayerService {
       timeout: const Duration(seconds: 5),
     );
     return _diyanetListeVerisiniAyristir(
-      json.decode(response.body),
+      _jsonYanitCoz(response),
       bugunIso: bugunIso,
       saglayiciAdi: 'emushaf',
     );
@@ -1488,7 +1675,7 @@ class PrayerService {
       timeout: const Duration(seconds: 4),
     );
     return _diyanetListeVerisiniAyristir(
-      json.decode(response.body),
+      _jsonYanitCoz(response),
       bugunIso: bugunIso,
       saglayiciAdi: 'mtopal',
     );
@@ -1518,6 +1705,17 @@ class PrayerService {
     final carpan = 1 << (deneme - 1).clamp(0, 6);
     final sure = _paketHataBeklemeSuresi * carpan;
     return sure > _maksimumPaketBekleme ? _maksimumPaketBekleme : sure;
+  }
+
+  static bool _gecerliPaketYili(int yil) => yil >= 2020 && yil <= 2100;
+
+  static bool _sembolikBagMi(String yol) {
+    try {
+      return FileSystemEntity.typeSync(yol, followLinks: false) ==
+          FileSystemEntityType.link;
+    } catch (_) {
+      return false;
+    }
   }
 
   static String _vakitPaketiUrl(int yil) =>
@@ -1561,12 +1759,19 @@ class PrayerService {
     required String bugunIso,
     required bool eskiYillariTemizle,
   }) async {
+    if (!_gecerliPaketYili(yil)) return (bulundu: false, gunler: null);
     final dir = await _paketDiziniGetir();
     if (dir == null) return (bulundu: false, gunler: null);
     final dosya = File('${dir.path}${Platform.pathSeparator}tr_$yil.json.gz');
-    if (!dosya.existsSync()) return (bulundu: false, gunler: null);
+    if (_sembolikBagMi(dosya.path) || !dosya.existsSync()) {
+      return (bulundu: false, gunler: null);
+    }
 
     try {
+      final uzunluk = await dosya.length();
+      if (uzunluk > _maksimumPaketSikistirilmisBoyut) {
+        throw const FormatException('Vakit paketi boyutu sınırı aşıldı');
+      }
       final bytes = await dosya.readAsBytes();
       final sonuc = await Isolate.run(
         () => _trVakitPaketiniCozVeFiltrele((
@@ -1586,7 +1791,9 @@ class PrayerService {
     } catch (e) {
       debugPrint('Bozuk yerel vakit paketi siliniyor (tr_$yil.json.gz): $e');
       try {
-        await dosya.delete();
+        if (!_sembolikBagMi(dosya.path)) {
+          await dosya.delete();
+        }
       } catch (_) {}
       return (bulundu: false, gunler: null);
     }
@@ -1606,33 +1813,48 @@ class PrayerService {
     required String bugunIso,
     required bool eskiYillariTemizle,
   }) async {
-    final response = await httpClient
-        .get(
-          Uri.parse(_vakitPaketiUrl(yil)),
-          headers: const {
-            'User-Agent': 'Zikirmatik/1.0',
-            'Accept': 'application/octet-stream',
-          },
-        )
-        .timeout(const Duration(seconds: 7));
-    if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
-      throw Exception('Vakit paketi HTTP ${response.statusCode}');
+    if (!_gecerliPaketYili(yil)) {
+      throw const FormatException('Geçersiz vakit paketi yılı');
     }
-    if (response.bodyBytes.length > 12 * 1024 * 1024) {
-      throw Exception('Vakit paketi boyutu beklenenden büyük');
+    final sonZaman = DateTime.now().add(const Duration(seconds: 7));
+    final istek = http.Request('GET', Uri.parse(_vakitPaketiUrl(yil)))
+      ..headers.addAll(const {
+        'User-Agent': 'Zikirmatik/1.0',
+        'Accept': 'application/octet-stream',
+      });
+    final streamed = await httpClient
+        .send(istek)
+        .timeout(const Duration(seconds: 7));
+    if (streamed.statusCode != 200) {
+      unawaited(streamed.stream.drain<void>().catchError((Object _) {}));
+      throw Exception('Vakit paketi HTTP ${streamed.statusCode}');
+    }
+    final kalan = sonZaman.difference(DateTime.now());
+    if (kalan <= Duration.zero) {
+      unawaited(streamed.stream.drain<void>().catchError((Object _) {}));
+      throw TimeoutException('Vakit paketi indirme zaman aşımı');
+    }
+    final bytes = await _sinirliStreamOku(
+      streamed,
+      maksBoyut: _maksimumPaketSikistirilmisBoyut,
+      toplamZamanAsimi: kalan,
+      boyutHatasi: () => Exception('Vakit paketi boyutu beklenenden büyük'),
+    );
+    if (bytes.isEmpty) {
+      throw Exception('Vakit paketi HTTP ${streamed.statusCode}');
     }
 
-    final bytes = response.bodyBytes;
+    final dogrulama = await Isolate.run(
+      () => _trVakitPaketiniCozVeFiltrele((
+        bytes: bytes,
+        beklenenYil: yil,
+        ilceIdStr: dogrulamaIlceId.toString(),
+        bugunIso: bugunIso,
+      )),
+    );
+
     final dir = await _paketDiziniGetir();
     if (dir == null) {
-      final dogrulama = await Isolate.run(
-        () => _trVakitPaketiniCozVeFiltrele((
-          bytes: bytes,
-          beklenenYil: yil,
-          ilceIdStr: dogrulamaIlceId.toString(),
-          bugunIso: bugunIso,
-        )),
-      );
       return (
         bytes: bytes,
         dogrulamaIlceId: dogrulamaIlceId,
@@ -1648,21 +1870,16 @@ class PrayerService {
     final gecici = File(
       '${dir.path}${Platform.pathSeparator}tr_$yil.json.gz.tmp',
     );
+    if (_sembolikBagMi(hedef.path) || _sembolikBagMi(gecici.path)) {
+      throw const FileSystemException('Geçersiz vakit paketi yolu');
+    }
 
     try {
       await gecici.writeAsBytes(bytes, flush: true);
-      final dogrulama = await Isolate.run(
-        () => _trVakitPaketiniCozVeFiltrele((
-          bytes: bytes,
-          beklenenYil: yil,
-          ilceIdStr: dogrulamaIlceId.toString(),
-          bugunIso: bugunIso,
-        )),
-      );
       try {
         await gecici.rename(hedef.path);
       } on FileSystemException {
-        if (await hedef.exists()) {
+        if (!_sembolikBagMi(hedef.path) && await hedef.exists()) {
           await hedef.delete();
         }
         await gecici.rename(hedef.path);
@@ -1678,7 +1895,9 @@ class PrayerService {
       );
     } catch (e) {
       try {
-        if (await gecici.exists()) await gecici.delete();
+        if (!_sembolikBagMi(gecici.path) && await gecici.exists()) {
+          await gecici.delete();
+        }
       } catch (_) {}
       rethrow;
     }
@@ -1691,6 +1910,9 @@ class PrayerService {
     required bool force,
     required bool eskiYillariTemizle,
   }) async {
+    if (!_gecerliPaketYili(yil)) {
+      throw const FormatException('Geçersiz vakit paketi yılı');
+    }
     if (!force) {
       final sonHata = _paketHataBekleme[yil];
       if (sonHata != null) {
@@ -1916,11 +2138,14 @@ class PrayerService {
         ? "https://api.aladhan.com/v1/calendarByAddress/$yolEk?address=${Uri.encodeComponent(asciiCity)}${_aladhanAyarParametreleri()}"
         : "https://api.aladhan.com/v1/calendarByCity/$yolEk?city=${Uri.encodeComponent(asciiCity)}&country=${Uri.encodeComponent(country)}${_aladhanAyarParametreleri()}";
 
-    final response = await httpClient
-        .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 12));
+    final response = await _aladhanIstekGonder(
+      url,
+      timeout: const Duration(seconds: 12),
+    );
     if (response.statusCode == 200) {
-      var sonuc = _aladhanTakvimYanitiniAyristir(response.body);
+      var sonuc = _aladhanTakvimYanitiniAyristir(
+        utf8.decode(response.bodyBytes, allowMalformed: true),
+      );
       final donenTz = sonuc.timezone;
       if (yil == null &&
           timezone == null &&
@@ -2006,11 +2231,14 @@ class PrayerService {
     final url =
         "https://api.aladhan.com/v1/calendar/$yolEk?latitude=$normLat&longitude=$normLon${_aladhanAyarParametreleri()}";
 
-    final response = await httpClient
-        .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 12));
+    final response = await _aladhanIstekGonder(
+      url,
+      timeout: const Duration(seconds: 12),
+    );
     if (response.statusCode == 200) {
-      var sonuc = _aladhanTakvimYanitiniAyristir(response.body);
+      var sonuc = _aladhanTakvimYanitiniAyristir(
+        utf8.decode(response.bodyBytes, allowMalformed: true),
+      );
       final donenTz = sonuc.timezone;
       if (yil == null &&
           timezone == null &&
@@ -2237,11 +2465,14 @@ class PrayerService {
     final url =
         "https://api.aladhan.com/v1/timings/$day-$month-${now.year}?latitude=$latitude&longitude=$longitude${_aladhanAyarParametreleri()}";
 
-    final response = await httpClient
-        .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 5));
+    final response = await _aladhanIstekGonder(
+      url,
+      timeout: const Duration(seconds: 5),
+    );
     if (response.statusCode == 200) {
-      var sonuc = _aladhanTekGunAyristir(response.body);
+      var sonuc = _aladhanTekGunAyristir(
+        utf8.decode(response.bodyBytes, allowMalformed: true),
+      );
       final donenTz = sonuc['_timezone']?.toString().trim();
       if (cachedTz == null && donenTz != null && donenTz.isNotEmpty) {
         final gercekTarih = _sehirSimdi(timezone: donenTz);
@@ -2253,11 +2484,14 @@ class PrayerService {
           final gUrl =
               "https://api.aladhan.com/v1/timings/$gDay-$gMonth-${gercekTarih.year}?latitude=$latitude&longitude=$longitude${_aladhanAyarParametreleri()}";
           try {
-            final gYanit = await httpClient
-                .get(Uri.parse(gUrl))
-                .timeout(const Duration(seconds: 5));
+            final gYanit = await _aladhanIstekGonder(
+              gUrl,
+              timeout: const Duration(seconds: 5),
+            );
             if (gYanit.statusCode == 200) {
-              sonuc = _aladhanTekGunAyristir(gYanit.body);
+              sonuc = _aladhanTekGunAyristir(
+                utf8.decode(gYanit.bodyBytes, allowMalformed: true),
+              );
             }
           } catch (_) {}
         }
@@ -2289,11 +2523,14 @@ class PrayerService {
         ? "https://api.aladhan.com/v1/timingsByAddress?address=${Uri.encodeComponent(asciiCity)}${_aladhanAyarParametreleri()}"
         : "https://api.aladhan.com/v1/timingsByCity?city=${Uri.encodeComponent(asciiCity)}&country=${Uri.encodeComponent(country)}${_aladhanAyarParametreleri()}";
 
-    final response = await httpClient
-        .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 5));
+    final response = await _aladhanIstekGonder(
+      url,
+      timeout: const Duration(seconds: 5),
+    );
     if (response.statusCode == 200) {
-      return _aladhanTekGunAyristir(response.body);
+      return _aladhanTekGunAyristir(
+        utf8.decode(response.bodyBytes, allowMalformed: true),
+      );
     } else {
       throw Exception('Aladhan vakitleri alınamadı (${response.statusCode})');
     }
@@ -2658,7 +2895,10 @@ class PrayerService {
     double? lon,
     int? beklenenNesil,
   }) async {
-    if (beklenenNesil != null && beklenenNesil != _aktifSehirNesli) {
+    if (beklenenNesil != null &&
+        (beklenenNesil < 0 ||
+            beklenenNesil != _aktifSehirNesli ||
+            _aktifSehirAnahtari != _normalize(city))) {
       return;
     }
     final anahtar = _aylikOnbellekAnahtari(city);
@@ -2671,7 +2911,10 @@ class PrayerService {
     );
     _aylikOnbellekZamani[anahtar] = simdi;
     return _diskCacheSiradaYaz(() async {
-      if (beklenenNesil != null && beklenenNesil != _aktifSehirNesli) {
+      if (beklenenNesil != null &&
+          (beklenenNesil < 0 ||
+              beklenenNesil != _aktifSehirNesli ||
+              _aktifSehirAnahtari != _normalize(city))) {
         return;
       }
       try {

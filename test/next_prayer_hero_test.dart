@@ -30,7 +30,7 @@ void main() {
   });
 
   testWidgets('kart sonraki vakti ve geri sayımı hatasız kurar', (tester) async {
-    final simdi = DateTime.now();
+    final simdi = DateTime(2026, 6, 15, 12, 0);
     final gecmis = simdi.subtract(const Duration(hours: 2));
     final ileri = simdi.add(const Duration(hours: 2));
     String saat(DateTime t) =>
@@ -56,6 +56,7 @@ void main() {
             seciliSehir: 'DÜZCE',
             onRetry: () {},
             onTap: () {},
+            simdiGetir: () => simdi,
           ),
         ),
       ),
@@ -78,6 +79,7 @@ void main() {
             seciliSehir: 'DÜZCE',
             onRetry: () {},
             onTap: () {},
+            simdiGetir: () => simdi,
           ),
         ),
       ),
@@ -104,6 +106,7 @@ void main() {
             seciliSehir: 'DÜZCE',
             onRetry: () {},
             onTap: () {},
+            simdiGetir: () => simdi,
           ),
         ),
       ),

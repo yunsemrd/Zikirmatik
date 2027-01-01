@@ -1,3 +1,5 @@
+# storeFile path is resolved relative to android/ (Gradle rootProject).
+# Example: android/upload-keystore.jks -> storeFile=upload-keystore.jks
 storePassword=CHANGE_ME
 keyPassword=CHANGE_ME
 keyAlias=upload

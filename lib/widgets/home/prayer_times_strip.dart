@@ -85,15 +85,20 @@ class _PrayerTimesStripState extends State<PrayerTimesStrip> {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                vakitSaat(widget.vakitler, i),
-                textDirection: TextDirection.ltr,
-                maxLines: 1,
-                style: textTheme.bodySmall?.copyWith(
-                  height: 1.15,
-                  fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
-                  color: secili ? AppColors.goldBright : AppColors.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  vakitSaat(widget.vakitler, i),
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: textTheme.bodySmall?.copyWith(
+                    height: 1.15,
+                    fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
+                    color:
+                        secili ? AppColors.goldBright : AppColors.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ],

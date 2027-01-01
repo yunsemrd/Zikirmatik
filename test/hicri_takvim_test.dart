@@ -5,7 +5,10 @@ import 'package:zikirmatik/languages.dart';
 import 'package:zikirmatik/storage_service.dart';
 
 void main() {
-  tearDown(() => LanguageManager.init('tr'));
+  tearDown(() {
+    StorageService.debugReset();
+    LanguageManager.init('tr');
+  });
 
   test('Bilinen bir tarih doğru hicri yıla düşer', () {
     final hicri = hicriTariheCevir(DateTime(2026, 11, 12));
@@ -76,7 +79,8 @@ void main() {
     await StorageService.init();
     await StorageService.saveHicriKaydirma(1);
 
-    final bugun = StorageService.gunAnahtari(DateTime.now());
+    final simdi = DateTime(2026, 6, 15, 12);
+    final bugun = StorageService.gunAnahtari(simdi);
     await StorageService.saveResmiHicri(
       iso: bugun,
       gun: 3,
@@ -84,7 +88,7 @@ void main() {
       yil: 1448,
     );
 
-    final hicri = bugunHicri();
+    final hicri = bugunHicri(referansTarih: simdi);
     expect(hicri.gun, 3);
     expect(hicri.ay, 9);
     expect(hicri.yil, 1448);
@@ -97,12 +101,16 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await StorageService.init();
 
+    final simdi = DateTime(2026, 6, 15, 12);
     final dun = StorageService.gunAnahtari(
-      DateTime.now().subtract(const Duration(days: 1)),
+      simdi.subtract(const Duration(days: 1)),
     );
     await StorageService.saveResmiHicri(iso: dun, gun: 3, ay: 9, yil: 1448);
 
-    expect(bugunHicri().metin, kaydirmaliHicriTariheCevir(DateTime.now()).metin);
+    expect(
+      bugunHicri(referansTarih: simdi).metin,
+      kaydirmaliHicriTariheCevir(simdi).metin,
+    );
   });
 
   test('Hicri gün düzeltmesi matematiksel hesaba uygulanır', () async {
@@ -111,9 +119,10 @@ void main() {
     await StorageService.init();
 
     await StorageService.saveHicriKaydirma(1);
-    final yarin = DateTime.now().add(const Duration(days: 1));
+    final simdi = DateTime(2026, 6, 15, 12);
+    final yarin = simdi.add(const Duration(days: 1));
     expect(
-      kaydirmaliHicriTariheCevir(DateTime.now()).kisaMetin,
+      kaydirmaliHicriTariheCevir(simdi).kisaMetin,
       hicriTariheCevir(yarin).kisaMetin,
     );
   });

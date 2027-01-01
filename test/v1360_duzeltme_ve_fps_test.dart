@@ -148,9 +148,9 @@ void main() {
     });
 
     test('renderMaxBoyutHesapla beklenen boyutlari dondurur', () {
-      expect(QuranPage.renderMaxBoyutHesapla(360, 3), 1620.0);
-      expect(QuranPage.renderMaxBoyutHesapla(200, 2), 1600.0);
-      expect(QuranPage.renderMaxBoyutHesapla(1200, 2), 2400.0);
+      expect(QuranPage.renderMaxBoyutHesapla(360, 3), 1600.0);
+      expect(QuranPage.renderMaxBoyutHesapla(200, 2), 1080.0);
+      expect(QuranPage.renderMaxBoyutHesapla(1200, 2), 1600.0);
     });
   });
 

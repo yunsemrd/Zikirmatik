@@ -995,7 +995,9 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
   static String _normalize(String metin) {
     final sb = StringBuffer();
     for (final rune in metin.runes) {
-      if ((rune >= 0x064B && rune <= 0x065F) || rune == 0x0670) {
+      if ((rune >= 0x064B && rune <= 0x065F) ||
+          rune == 0x0670 ||
+          rune == 0x0640) {
         continue;
       }
       if (rune == 0x27 ||
@@ -1016,7 +1018,11 @@ class _EsmaulHusnaPageState extends State<EsmaulHusnaPage> {
           sb.write('ه');
           break;
         case 'ى':
+        case 'ی':
           sb.write('ي');
+          break;
+        case 'ک':
+          sb.write('ك');
           break;
         case 'İ':
         case 'I':
@@ -1411,50 +1417,56 @@ class _EsmaSekme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        splashColor: AppColors.gold.withAlpha(12),
-        highlightColor: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: secili ? AppColors.gold : Colors.transparent,
-                width: 2,
+      child: Semantics(
+        button: true,
+        selected: secili,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: AppColors.gold.withAlpha(12),
+          highlightColor: Colors.transparent,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: secili ? AppColors.gold : Colors.transparent,
+                  width: 2,
+                ),
               ),
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  etiket,
-                  textDirection: metinYonu,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
-                    color: secili ? AppColors.gold : AppColors.textSecondary,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    etiket,
+                    textDirection: metinYonu,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: secili ? FontWeight.w600 : FontWeight.w500,
+                      color: secili ? AppColors.gold : AppColors.textSecondary,
+                    ),
                   ),
                 ),
-              ),
-              if (sayi != null) ...[
-                const SizedBox(width: 6),
-                Text(
-                  '$sayi',
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: secili ? AppColors.gold : AppColors.textMuted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                if (sayi != null) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '$sayi',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: secili ? AppColors.gold : AppColors.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -1498,8 +1510,10 @@ class _EsmaSatirKarti extends StatelessWidget {
         ? _EsmaKartStilleri.ebcedSayiMetinleri[esma.sira - 1]
         : '${esma.ebced}';
 
+    final darEkran = MediaQuery.sizeOf(context).width < 360;
+
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         AppSpacing.md,
         AppSpacing.sm,
@@ -1526,29 +1540,43 @@ class _EsmaSatirKarti extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        esma.okunusu,
-                        textDirection: TextDirection.ltr,
-                        style: _EsmaKartStilleri.okunusYaziStili,
+                if (darEkran) ...[
+                  Text(
+                    esma.okunusu,
+                    textDirection: TextDirection.ltr,
+                    style: _EsmaKartStilleri.okunusYaziStili,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    esma.arapca,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.start,
+                    style: _EsmaKartStilleri.arapcaYaziStili,
+                  ),
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          esma.okunusu,
+                          textDirection: TextDirection.ltr,
+                          style: _EsmaKartStilleri.okunusYaziStili,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 132),
-                      child: Text(
-                        esma.arapca,
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.start,
-                        style: _EsmaKartStilleri.arapcaYaziStili,
+                      const SizedBox(width: AppSpacing.sm),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 132),
+                        child: Text(
+                          esma.arapca,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.start,
+                          style: _EsmaKartStilleri.arapcaYaziStili,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 const SizedBox(height: 5),
                 Text(
                   esma.anlam(dilKodu),
@@ -1610,13 +1638,14 @@ class _FavoriYildizButonu extends StatelessWidget {
           final favori = favoriler.contains(sira);
           return Semantics(
             button: true,
+            selected: favori,
             label: favori ? favoriCikarEtiketi : favoriEkleEtiketi,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _dokunuldu,
               child: SizedBox(
-                width: 40,
-                height: 40,
+                width: 48,
+                height: 48,
                 child: Icon(
                   favori ? Icons.star_rounded : Icons.star_border_rounded,
                   size: 21,
@@ -1936,16 +1965,14 @@ class _EsmaDetaySheetIcerigiState extends State<_EsmaDetaySheetIcerigi> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ClipRRect(
+                LinearProgressIndicator(
+                  value: ilerleme,
+                  minHeight: 5,
                   borderRadius: const BorderRadius.all(
                     Radius.circular(AppRadius.pill),
                   ),
-                  child: LinearProgressIndicator(
-                    value: ilerleme,
-                    minHeight: 5,
-                    color: tamamlandi ? AppColors.success : AppColors.gold,
-                    backgroundColor: AppColors.border,
-                  ),
+                  color: tamamlandi ? AppColors.success : AppColors.gold,
+                  backgroundColor: AppColors.border,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppCard(

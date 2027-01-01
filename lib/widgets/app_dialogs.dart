@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../cities.dart';
@@ -76,12 +77,26 @@ class AppDialogs {
   static const double _tekSatirTileYuksekligi = 52;
   static const double _ciftSatirTileYuksekligi = 64;
 
+  static String _dilAramaKucukHarf(String metin) {
+    return metin
+        .replaceAll('İ', 'i')
+        .replaceAll('ı', 'i')
+        .toLowerCase();
+  }
+
+  static String _turkceBuyukHarf(String metin) {
+    return metin
+        .replaceAll('i', 'İ')
+        .replaceAll('ı', 'I')
+        .toUpperCase();
+  }
+
   static final List<_DilGirdisi> _dilGirdileri = [
     for (final entry in dunyaDilleriMap.entries)
       _DilGirdisi(
         kod: entry.key,
         ad: entry.value,
-        adKucuk: entry.value.toLowerCase(),
+        adKucuk: _dilAramaKucukHarf(entry.value),
       ),
   ];
 
@@ -165,7 +180,7 @@ class AppDialogs {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            final aranan = arama.trim().toLowerCase();
+            final aranan = _dilAramaKucukHarf(arama.trim());
             final filtrelenmis = aranan.isEmpty
                 ? _dilGirdileri
                 : _dilGirdileri
@@ -204,7 +219,11 @@ class AppDialogs {
                               clipBehavior: Clip.hardEdge,
                               child: ListView.builder(
                                 shrinkWrap: true,
-                                itemExtent: _dilSatirYuksekligi,
+                                itemExtent:
+                                    MediaQuery.textScalerOf(context).scale(1.0) >
+                                            1.0
+                                        ? null
+                                        : _dilSatirYuksekligi,
                                 cacheExtent: 400,
                                 itemCount: filtrelenmis.length,
                                 itemBuilder: (context, index) {
@@ -219,12 +238,16 @@ class AppDialogs {
                                     onTap: () async {
                                       if (seciliyor) return;
                                       seciliyor = true;
-                                      await LanguageManager.setLanguage(
-                                        girdi.kod,
-                                      );
-                                      onDilDegisti();
-                                      if (sheetContext.mounted) {
-                                        Navigator.of(sheetContext).pop();
+                                      try {
+                                        await LanguageManager.setLanguage(
+                                          girdi.kod,
+                                        );
+                                        onDilDegisti();
+                                        if (sheetContext.mounted) {
+                                          Navigator.of(sheetContext).pop();
+                                        }
+                                      } finally {
+                                        seciliyor = false;
                                       }
                                     },
                                   );
@@ -461,6 +484,12 @@ class AppDialogs {
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                   child: _AramaKutusu(
                     hintText: ceviri('ara'),
+                    maxLength: 80,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.deny(
+                        RegExp(r'[\x00-\x1F\x7F]'),
+                      ),
+                    ],
                     onChanged: (v) => setSheetState(() {
                       arama = v;
                       konumHata = null;
@@ -496,7 +525,7 @@ class AppDialogs {
                           itemCount: filtrelenmis.length + (ozelVar ? 1 : 0),
                           itemBuilder: (context, index) {
                             if (ozelVar && index == 0) {
-                              final ozelAd = aramaTemiz.toUpperCase();
+                              final ozelAd = _turkceBuyukHarf(aramaTemiz);
                               return _SheetListTile(
                                 icon: Icons.add_location_alt_outlined,
                                 baslik: '${ceviri('ozel_sehir')}: $ozelAd',
@@ -732,6 +761,9 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
       widget.vakitler != null && widget.vakitler!.isNotEmpty;
 
   bool _aksiyonKapandi = false;
+  bool _saatSeciliyor = false;
+  bool _sessizDegisiyor = false;
+  final Set<int> _degisenVakitler = <int>{};
 
   Future<bool> _yenidenPlanla() async {
     var vakitler = widget.vakitler;
@@ -776,22 +808,28 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
   }
 
   Future<void> _sessizSaatSec(bool baslangicMi) async {
-    final mevcut = baslangicMi ? _sessizBaslangic : _sessizBitis;
-    final secilen = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: mevcut ~/ 60, minute: mevcut % 60),
-    );
-    if (!mounted || secilen == null) return;
-    final dakika = secilen.hour * 60 + secilen.minute;
-    setState(() {
-      if (baslangicMi) {
-        _sessizBaslangic = dakika;
-      } else {
-        _sessizBitis = dakika;
-      }
-    });
-    await StorageService.saveSessizAraligi(_sessizBaslangic, _sessizBitis);
-    await _yenidenPlanla();
+    if (_saatSeciliyor) return;
+    _saatSeciliyor = true;
+    try {
+      final mevcut = baslangicMi ? _sessizBaslangic : _sessizBitis;
+      final secilen = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay(hour: mevcut ~/ 60, minute: mevcut % 60),
+      );
+      if (!mounted || secilen == null) return;
+      final dakika = secilen.hour * 60 + secilen.minute;
+      setState(() {
+        if (baslangicMi) {
+          _sessizBaslangic = dakika;
+        } else {
+          _sessizBitis = dakika;
+        }
+      });
+      await StorageService.saveSessizAraligi(_sessizBaslangic, _sessizBitis);
+      await _yenidenPlanla();
+    } finally {
+      _saatSeciliyor = false;
+    }
   }
 
   @override
@@ -817,26 +855,32 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
                 altBaslikYonu: TextDirection.ltr,
                 deger: !_kapali.contains(i),
                 onChanged: (acik) async {
-                  setState(() {
-                    if (acik) {
-                      _kapali.remove(i);
-                    } else {
-                      _kapali.add(i);
-                    }
-                  });
-                  await StorageService.saveKapaliVakitler(_kapali);
-                  if (!acik && !_vakitVarMi) {
-                    try {
-                      if (_kapali.length == vakitAnahtarlari.length) {
-                        await NotificationService.cancelPrayerNotifications();
+                  if (_degisenVakitler.contains(i)) return;
+                  _degisenVakitler.add(i);
+                  try {
+                    setState(() {
+                      if (acik) {
+                        _kapali.remove(i);
                       } else {
-                        await NotificationService.cancelVakitNotification(i);
+                        _kapali.add(i);
                       }
-                    } catch (e) {
-                      debugPrint('Bildirim iptal edilemedi: $e');
+                    });
+                    await StorageService.saveKapaliVakitler(_kapali);
+                    if (!acik && !_vakitVarMi) {
+                      try {
+                        if (_kapali.length == vakitAnahtarlari.length) {
+                          await NotificationService.cancelPrayerNotifications();
+                        } else {
+                          await NotificationService.cancelVakitNotification(i);
+                        }
+                      } catch (e) {
+                        debugPrint('Bildirim iptal edilemedi: $e');
+                      }
+                    } else {
+                      await _yenidenPlanla();
                     }
-                  } else {
-                    await _yenidenPlanla();
+                  } finally {
+                    _degisenVakitler.remove(i);
                   }
                 },
               ),
@@ -854,9 +898,15 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
               altBaslikYonu: TextDirection.ltr,
               deger: _sessiz,
               onChanged: (acik) async {
-                setState(() => _sessiz = acik);
-                await StorageService.saveSessizSaatler(acik);
-                await _yenidenPlanla();
+                if (_sessizDegisiyor) return;
+                _sessizDegisiyor = true;
+                try {
+                  setState(() => _sessiz = acik);
+                  await StorageService.saveSessizSaatler(acik);
+                  await _yenidenPlanla();
+                } finally {
+                  _sessizDegisiyor = false;
+                }
               },
             ),
             if (_sessiz)
@@ -966,10 +1016,14 @@ class _BildirimSecenekleriIcerigiState extends State<_BildirimSecenekleriIcerigi
 class _AramaKutusu extends StatefulWidget {
   final String hintText;
   final ValueChanged<String> onChanged;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
 
   const _AramaKutusu({
     required this.hintText,
     required this.onChanged,
+    this.maxLength,
+    this.inputFormatters,
   });
 
   @override
@@ -1017,9 +1071,12 @@ class _AramaKutusuState extends State<_AramaKutusu> {
     return TextField(
       controller: _controller,
       textDirection: metinYonu,
+      maxLength: widget.maxLength,
+      inputFormatters: widget.inputFormatters,
       onChanged: _degisti,
       decoration: InputDecoration(
         isDense: true,
+        counterText: widget.maxLength != null ? '' : null,
         hintText: widget.hintText,
         hintTextDirection: metinYonu,
         prefixIcon: const Icon(Icons.search_rounded, size: 20),
@@ -1200,8 +1257,12 @@ class _DilSatiri extends StatelessWidget {
               ? const Border(bottom: BorderSide(color: AppColors.border))
               : null,
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppDialogs._dilSatirYuksekligi,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
             children: [
               Expanded(
@@ -1253,6 +1314,7 @@ class _DilSatiri extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -1275,7 +1337,7 @@ class _SessizAralikSatiri extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 46),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 7, 12, 7),
         child: Row(
           children: [
             Icon(
@@ -1381,7 +1443,7 @@ class _AyarSatiri extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 10, 6),
           child: Row(
             children: [
               Icon(
@@ -1787,19 +1849,26 @@ class _SehirListesiState extends State<_SehirListesi> {
   }
 
   Widget _turkiyeListesi(BuildContext context) {
+    final buyukMetin = MediaQuery.textScalerOf(context).scale(1.0) > 1.0;
     return CustomScrollView(
       key: const PageStorageKey<String>('sehir_liste_turkiye'),
       cacheExtent: 400,
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
-          sliver: SliverFixedExtentList(
-            itemExtent: AppDialogs._tekSatirTileYuksekligi,
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => _sehirSatiri(turkiyeSehirleri[index]),
-              childCount: turkiyeSehirleri.length,
-            ),
-          ),
+          sliver: buyukMetin
+              ? SliverList.builder(
+                  itemCount: turkiyeSehirleri.length,
+                  itemBuilder: (context, index) =>
+                      _sehirSatiri(turkiyeSehirleri[index]),
+                )
+              : SliverFixedExtentList(
+                  itemExtent: AppDialogs._tekSatirTileYuksekligi,
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _sehirSatiri(turkiyeSehirleri[index]),
+                    childCount: turkiyeSehirleri.length,
+                  ),
+                ),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),

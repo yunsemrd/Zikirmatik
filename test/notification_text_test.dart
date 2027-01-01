@@ -38,7 +38,7 @@ void main() {
 
   test('Bildirim gövdesi vakit adı ve saati içerir', () {
     LanguageManager.init('tr');
-    expect(vakitBildirimGovdesi(0, '06:00'), 'İmsak • 06:00');
+    expect(vakitBildirimGovdesi(0, '06:00'), 'İmsak • \u206606:00\u2069');
   });
 
   test('Tüm desteklenen dillerde güneş vakti başlığı "güneş doğdu" içermez', () {

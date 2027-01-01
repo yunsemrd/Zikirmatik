@@ -90,12 +90,11 @@ Release imzası `android/key.properties` üzerinden yapılandırılır. Dosya yo
 release APK imzasız üretilir (F-Droid APK'yı kendi imzalar); yalnızca yerel test
 için `-PallowDebugSigning=true` parametresiyle debug imzası kullanılabilir.
 
-İki dağıtım kanalı (Gradle flavor) vardır:
+İki dağıtım kanalı (Gradle flavor) vardır. Uygulama içi APK güncelleyici ve
+`REQUEST_INSTALL_PACKAGES` izni tüm derlemelerden kaldırılmıştır:
 
-- `play`: GitHub / Google Play dağıtımı; uygulama içi güncelleyici etkin.
-- `fdroid`: F-Droid derlemesi; Google Play Services yok, uygulama içi
-  güncelleyici kapalı ve `REQUEST_INSTALL_PACKAGES` izni kaldırılmış.
-  `--dart-define=FDROID=true` ile derlenir.
+- `play`: GitHub / Google Play dağıtımı.
+- `fdroid`: F-Droid derlemesi; Google Play Services içermez.
 
 ```bash
 flutter build appbundle --release --flavor play
@@ -110,7 +109,7 @@ flutter build apk --release --flavor play --target-platform android-arm64
 F-Droid derlemesini yerel olarak doğrulamak için:
 
 ```bash
-flutter build apk --release --flavor fdroid --dart-define=FDROID=true
+flutter build apk --release --flavor fdroid
 ```
 
 > Split APK (`--split-per-abi`) kullanılmıyor; güncel telefonlar için tek arm64 dosyası yeterli.

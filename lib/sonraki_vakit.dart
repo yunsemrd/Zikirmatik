@@ -37,6 +37,38 @@ DateTime sehirDuvarSaati(Map<String, dynamic> vakitler, {DateTime? simdi}) {
   return DateTime(n.year, n.month, n.day, n.hour, n.minute, n.second);
 }
 
+tz.TZDateTime _enErkenSonrakiOlusum(
+  tz.Location konum,
+  int yil,
+  int ay,
+  int gun,
+  int saat,
+  int dakika,
+  tz.TZDateTime referans,
+) {
+  final aday = tz.TZDateTime(konum, yil, ay, gun, saat, dakika);
+  final onceki = aday.subtract(const Duration(hours: 1));
+  if (onceki.year == aday.year &&
+      onceki.month == aday.month &&
+      onceki.day == aday.day &&
+      onceki.hour == aday.hour &&
+      onceki.minute == aday.minute &&
+      onceki.isAfter(referans)) {
+    return onceki;
+  }
+  if (aday.isAfter(referans)) return aday;
+  final sonraki = aday.add(const Duration(hours: 1));
+  if (sonraki.year == aday.year &&
+      sonraki.month == aday.month &&
+      sonraki.day == aday.day &&
+      sonraki.hour == aday.hour &&
+      sonraki.minute == aday.minute &&
+      sonraki.isAfter(referans)) {
+    return sonraki;
+  }
+  return tz.TZDateTime(konum, yil, ay, gun + 1, saat, dakika);
+}
+
 SonrakiVakit? sonrakiVakitHesapla(
   Map<String, dynamic> vakitler,
   DateTime simdi,
@@ -54,43 +86,50 @@ SonrakiVakit? sonrakiVakitHesapla(
     final DateTime zaman;
 
     if (simdi is tz.TZDateTime) {
-      var aday = tz.TZDateTime(
-        simdi.location,
-        simdi.year,
-        simdi.month,
-        simdi.day,
+      final hedefKonum = konum ?? simdi.location;
+      final referans = konum != null
+          ? tz.TZDateTime.from(simdi, konum)
+          : simdi;
+      zaman = _enErkenSonrakiOlusum(
+        hedefKonum,
+        referans.year,
+        referans.month,
+        referans.day,
         saat,
         dakika,
+        referans,
       );
-      if (!aday.isAfter(simdi)) {
-        aday = tz.TZDateTime(
-          simdi.location,
-          simdi.year,
-          simdi.month,
-          simdi.day + 1,
-          saat,
-          dakika,
-        );
-      }
-      zaman = aday;
     } else if (simdi.isUtc) {
-      var aday = DateTime.utc(
-        simdi.year,
-        simdi.month,
-        simdi.day,
-        saat,
-        dakika,
-      );
-      if (!aday.isAfter(simdi)) {
-        aday = DateTime.utc(
+      if (konum != null) {
+        final referans = tz.TZDateTime.from(simdi, konum);
+        zaman = _enErkenSonrakiOlusum(
+          konum,
+          referans.year,
+          referans.month,
+          referans.day,
+          saat,
+          dakika,
+          referans,
+        );
+      } else {
+        var aday = DateTime.utc(
           simdi.year,
           simdi.month,
-          simdi.day + 1,
+          simdi.day,
           saat,
           dakika,
         );
+        if (!aday.isAfter(simdi)) {
+          aday = DateTime.utc(
+            simdi.year,
+            simdi.month,
+            simdi.day + 1,
+            saat,
+            dakika,
+          );
+        }
+        zaman = aday;
       }
-      zaman = aday;
     } else if (konum != null) {
       final sehirSimdi = tz.TZDateTime(
         konum,
@@ -103,24 +142,15 @@ SonrakiVakit? sonrakiVakitHesapla(
         simdi.millisecond,
         simdi.microsecond,
       );
-      var sehirAday = tz.TZDateTime(
+      final sehirAday = _enErkenSonrakiOlusum(
         konum,
         simdi.year,
         simdi.month,
         simdi.day,
         saat,
         dakika,
+        sehirSimdi,
       );
-      if (!sehirAday.isAfter(sehirSimdi)) {
-        sehirAday = tz.TZDateTime(
-          konum,
-          simdi.year,
-          simdi.month,
-          simdi.day + 1,
-          saat,
-          dakika,
-        );
-      }
       final fark = sehirAday.difference(sehirSimdi);
       final yerelAday = DateTime(
         sehirAday.year,
