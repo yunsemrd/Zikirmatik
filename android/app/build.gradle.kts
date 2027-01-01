@@ -71,7 +71,10 @@ android {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias").trim()
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile").trim())
+                val hamStoreFile = keystoreProperties.getProperty("storeFile").trim()
+                val kokStoreFile = rootProject.file(hamStoreFile)
+                val modulStoreFile = file(hamStoreFile)
+                storeFile = if (kokStoreFile.exists()) kokStoreFile else modulStoreFile
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
